@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHECHIL — Панель управления</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#1a1a18;color:#1a1a18;min-height:100vh}
+:root{--y:#fecc00;--dk:#1a1a18;--r:8px;--rl:12px}
+
+/* LOGIN */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-wrap{width:340px}
+.login-logo{text-align:center;margin-bottom:32px}
+.login-logo-text{font-size:26px;font-weight:700;letter-spacing:3px;color:var(--y)}
+.login-logo-text span{color:#fff;font-weight:300}
+.login-logo-sub{font-size:11px;color:rgba(255,255,255,.3);margin-top:4px;letter-spacing:1.5px;text-transform:uppercase}
+.login-card{background:#fff;border-radius:var(--rl);padding:28px 24px}
+.login-card h2{font-size:16px;font-weight:600;margin-bottom:20px}
+.fg{margin-bottom:14px}
+label{display:block;font-size:11.5px;font-weight:700;color:#888;margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+input,textarea,select{width:100%;padding:9px 12px;border:1px solid #e0e0e0;border-radius:var(--r);font-size:14px;font-family:inherit;outline:none;transition:border .15s;background:#fff;color:#1a1a18}
+input:focus,textarea:focus,select:focus{border-color:var(--y)}
+.btn-login{width:100%;padding:11px;background:var(--y);border:none;border-radius:var(--r);font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:6px;color:var(--dk);transition:background .15s}
+.btn-login:hover{background:#f0c200}
+.login-err{color:#e24b4a;font-size:12.5px;margin-top:10px;display:none;text-align:center}
+.login-hint{font-size:11px;color:#bbb;margin-top:16px;text-align:center;border-top:1px solid #f0f0f0;padding-top:12px}
+
+/* CMS APP */
+#cms-app{display:none}
+.layout{display:grid;grid-template-columns:255px 1fr;min-height:100vh;background:#f5f4ef}
+.sb{background:var(--dk);color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between}
+.sb-logo-text{font-size:18px;font-weight:700;letter-spacing:2px;color:var(--y)}
+.sb-logo-text span{color:#fff;font-weight:300}
+.sb-logo-sub{font-size:10px;color:rgba(255,255,255,.3);margin-top:2px}
+.logout-btn{padding:4px 10px;background:rgba(255,255,255,.08);border:none;border-radius:6px;color:rgba(255,255,255,.5);font-size:11px;cursor:pointer;font-family:inherit;transition:all .15s}
+.logout-btn:hover{background:rgba(255,255,255,.15);color:#fff}
+.sb-section{padding:12px 8px 3px 14px;font-size:10px;font-weight:700;letter-spacing:1.3px;color:rgba(255,255,255,.3);text-transform:uppercase}
+.tab-toggle{display:flex;gap:4px;margin:8px 10px;background:rgba(255,255,255,.06);border-radius:var(--r);padding:3px}
+.tab-toggle button{flex:1;padding:6px;border:none;background:transparent;color:rgba(255,255,255,.5);border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;font-family:inherit;transition:all .15s}
+.tab-toggle button.active{background:var(--y);color:var(--dk)}
+.cat-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r);cursor:pointer;transition:background .15s;margin:1px 6px}
+.cat-item:hover{background:rgba(255,255,255,.07)}
+.cat-item.active{background:rgba(254,204,0,.15);color:var(--y)}
+.ci-em{font-size:17px;width:22px;text-align:center;flex-shrink:0}
+.ci-name{flex:1;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-cnt{font-size:11px;color:rgba(255,255,255,.3);background:rgba(255,255,255,.07);padding:1px 6px;border-radius:20px;flex-shrink:0}
+.cat-item.active .ci-cnt{color:rgba(254,204,0,.6);background:rgba(254,204,0,.1)}
+.ci-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.18);flex-shrink:0}
+.ci-dot.off{background:#e24b4a}
+.add-cat-btn{margin:6px 14px 14px;padding:8px 10px;background:rgba(254,204,0,.1);border:1px dashed rgba(254,204,0,.3);border-radius:var(--r);color:var(--y);font-size:12.5px;font-weight:500;cursor:pointer;text-align:center;transition:background .15s}
+.add-cat-btn:hover{background:rgba(254,204,0,.18)}
+.main{display:flex;flex-direction:column}
+.topbar{background:#fff;border-bottom:.5px solid rgba(0,0,0,.08);padding:12px 20px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}
+.topbar h1{font-size:15px;font-weight:600;flex:1}
+.btn{padding:6px 13px;border-radius:var(--r);border:.5px solid rgba(0,0,0,.12);background:#fff;color:#1a1a18;font-size:12.5px;cursor:pointer;transition:all .15s;font-family:inherit;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn:hover{background:#f5f4ef}
+.btn-y{background:var(--y);color:var(--dk);border-color:var(--y);font-weight:600}
+.btn-y:hover{background:#f0c200}
+.btn-danger{color:#e24b4a;border-color:#f09595}
+.btn-danger:hover{background:#fcebeb}
+.btn-sm{padding:5px 10px;font-size:11.5px}
+.content{padding:16px 20px;flex:1}
+.cat-hdr{background:#fff;border:.5px solid rgba(0,0,0,.08);border-radius:var(--rl);padding:14px 18px;margin-bottom:14px;display:flex;align-items:center;gap:12px}
+.cat-hdr-em{font-size:30px}
+.cat-hdr-info{flex:1}
+.cat-hdr-info h2{font-size:17px;font-weight:600;margin-bottom:2px}
+.cat-hdr-info p{font-size:12px;color:#888}
+.cat-hdr-actions{display:flex;gap:6px;flex-wrap:wrap}
+.badge{padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:500;border:none;cursor:pointer;font-family:inherit}
+.badge-vis{background:#eaf3de;color:#3b6d11}
+.badge-hid{background:#fcebeb;color:#a32d2d}
+.promo-badge{background:#faeeda;color:#633806}
+.toolbar{display:flex;gap:8px;margin-bottom:12px;align-items:center}
+.search{flex:1;padding:7px 11px;border:.5px solid rgba(0,0,0,.1);border-radius:var(--r);font-size:13px;font-family:inherit;background:#fff;color:#1a1a18}
+.search:focus{outline:none;border-color:var(--y)}
+.items-cnt{font-size:12px;color:#888;white-space:nowrap}
+.tbl-wrap{background:#fff;border:.5px solid rgba(0,0,0,.08);border-radius:var(--rl);overflow:hidden}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+thead{background:#f9f9f7}
+th{padding:9px 12px;text-align:left;font-size:11px;font-weight:700;color:#888;letter-spacing:.5px;text-transform:uppercase;border-bottom:.5px solid rgba(0,0,0,.06)}
+td{padding:9px 12px;font-size:13px;border-bottom:.5px solid rgba(0,0,0,.06);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafaf8}
+.item-img{width:34px;height:34px;border-radius:6px;object-fit:cover;border:.5px solid rgba(0,0,0,.08);display:block}
+.item-img-ph{width:34px;height:34px;border-radius:6px;background:#f5f4ef;border:.5px solid rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;font-size:10px;color:#bbb}
+.iname{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:1px}
+.idesc{font-size:11.5px;color:#888;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.price-main{font-weight:600}
+.price-sale{font-size:11px;color:#3b6d11;margin-top:1px}
+.vol{font-size:11.5px;color:#888}
+.st{display:inline-flex;padding:2px 7px;border-radius:20px;font-size:11px;font-weight:500}
+.st-on{background:#eaf3de;color:#3b6d11}
+.st-off{background:#fcebeb;color:#a32d2d}
+.row-acts{display:flex;gap:3px}
+.ib{width:28px;height:28px;border-radius:6px;border:.5px solid rgba(0,0,0,.1);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .15s;color:#888}
+.ib:hover{background:#f5f4ef;color:#1a1a18}
+.ib.danger:hover{background:#fcebeb;color:#e24b4a}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.mo.open{display:flex}
+.md{background:#fff;border-radius:var(--rl);width:100%;max-width:540px;max-height:92vh;overflow-y:auto}
+.mh{padding:18px 18px 0;display:flex;align-items:center;justify-content:space-between}
+.mh h3{font-size:16px;font-weight:600}
+.mb{padding:16px 18px}
+.mf{padding:0 18px 18px;display:flex;gap:8px;justify-content:flex-end}
+.fg{margin-bottom:12px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.img-prv{margin-top:7px;width:56px;height:56px;border-radius:8px;object-fit:cover;border:.5px solid rgba(0,0,0,.1)}
+.img-ph{margin-top:7px;width:56px;height:56px;border-radius:8px;background:#f5f4ef;border:1px dashed rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-size:10px;color:#bbb;text-align:center}
+textarea{resize:vertical;min-height:60px}
+.empty{text-align:center;padding:50px 20px;color:#888}
+.empty .eem{font-size:40px;margin-bottom:10px}
+.empty h3{font-size:15px;font-weight:500;margin-bottom:5px;color:#1a1a18}
+.notif{position:fixed;bottom:20px;right:20px;background:var(--dk);color:#fff;padding:11px 16px;border-radius:var(--r);font-size:13px;z-index:200;display:flex;align-items:center;gap:7px;animation:sin .2s ease}
+@keyframes sin{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+.nd{width:7px;height:7px;border-radius:50%;background:var(--y);flex-shrink:0}
+.promo-row{background:#f9f9f7;border-radius:var(--r);padding:10px 12px;border:.5px solid rgba(0,0,0,.08)}
+.day-select{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.day-btn{padding:4px 10px;border-radius:20px;border:.5px solid rgba(0,0,0,.1);background:transparent;cursor:pointer;font-size:12px;font-family:inherit;color:#888;transition:all .15s}
+.day-btn.active{background:var(--y);color:var(--dk);border-color:var(--y);font-weight:600}
+.exp-box{background:#f9f9f7;border-radius:var(--r);padding:10px;font-size:11.5px;font-family:monospace;color:#888;max-height:180px;overflow-y:auto;word-break:break-all}
+.settings-card{background:#fff;border:.5px solid rgba(0,0,0,.08);border-radius:var(--rl);padding:20px;margin-bottom:14px}
+.settings-card h3{font-size:14px;font-weight:600;margin-bottom:14px;padding-bottom:10px;border-bottom:.5px solid rgba(0,0,0,.06)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-wrap">
+    <div class="login-logo">
+      <div class="login-logo-text">CHECHIL <span>CMS</span></div>
+      <div class="login-logo-sub">Панель управления</div>
+    </div>
+    <div class="login-card">
+      <h2>Вход в систему</h2>
+      <div class="fg"><label>Логин</label><input type="text" id="login-u" placeholder="Введите логин" autocomplete="username"></div>
+      <div class="fg"><label>Пароль</label><input type="password" id="login-p" placeholder="Введите пароль" autocomplete="current-password" onkeydown="if(event.key==='Enter')tryLogin()"></div>
+      <button class="btn-login" onclick="tryLogin()">Войти →</button>
+      <div class="login-err" id="login-err">Неверный логин или пароль</div>
+      <div class="login-hint">Доступ только для сотрудников CHECHIL</div>
+    </div>
+  </div>
+</div>
+
+<!-- CMS APP -->
+<div id="cms-app">
+<div class="layout">
+  <div class="sb">
+    <div class="sb-logo">
+      <div>
+        <div class="sb-logo-text">CHECHIL <span>CMS</span></div>
+        <div class="sb-logo-sub">Управление меню</div>
+      </div>
+      <button class="logout-btn" onclick="logout()">Выйти</button>
+    </div>
+    <div class="tab-toggle">
+      <button id="tab-kitchen" class="active" onclick="switchTab('kitchen')">🍽 Кухня</button>
+      <button id="tab-bar" onclick="switchTab('bar')">🍺 Бар</button>
+    </div>
+    <div id="cat-list"></div>
+    <div class="add-cat-btn" onclick="openAddCat()">+ Добавить категорию</div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <h1 id="topbar-title">Выберите категорию</h1>
+      <div style="display:flex;gap:7px">
+        <button class="btn btn-sm" onclick="openExport()">📥 Экспорт JSON</button>
+        <button class="btn btn-y btn-sm" id="add-item-btn" style="display:none" onclick="openAddItem()">+ Позиция</button>
+      </div>
+    </div>
+    <div class="content" id="content">
+      <div class="empty"><div class="eem">📋</div><h3>Выберите категорию</h3><p>Нажмите на категорию в сайдбаре</p></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="mo" id="mo" onclick="closeMoOverlay(event)"><div class="md" id="md"></div></div>
+
+<script>
+// =====================
+// AUTH
+// =====================
+// Смените LOGIN и PASSWORD на свои!
+const CREDENTIALS = {
+  login: 'chechil_admin',
+  password: 'Chechil2024!'
+};
+const SESSION_KEY = 'che_cms_auth';
+
+function tryLogin() {
+  const u = document.getElementById('login-u').value.trim();
+  const p = document.getElementById('login-p').value;
+  if (u === CREDENTIALS.login && p === CREDENTIALS.password) {
+    sessionStorage.setItem(SESSION_KEY, '1');
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('cms-app').style.display = 'block';
+    renderSidebar();
+  } else {
+    const err = document.getElementById('login-err');
+    err.style.display = 'block';
+    document.getElementById('login-p').value = '';
+    setTimeout(() => { err.style.display = 'none'; }, 3000);
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem(SESSION_KEY);
+  location.reload();
+}
+
+// Проверяем сессию при загрузке
+if (sessionStorage.getItem(SESSION_KEY) === '1') {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('cms-app').style.display = 'block';
+}
+
+// Блокируем F12 и правую кнопку для затруднения просмотра пароля
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key)) || (e.ctrlKey && e.key === 'U')) {
+    e.preventDefault();
+  }
+});
+
+// =====================
+// DATA
+// =====================
+const DAYS = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+
+const KITCHEN_DEFAULT = [
+  {id:'nabory',name:'Наборы',emoji:'🥩',hidden:false,items:[
+    {id:1,name:'Мясные пленники',desc:'Стейки баранины, куриное филе, рибай, ролл из говядины, язык, овощи гриль',price:27994,weight:'1800/450/140г',hidden:false},
+    {id:3,name:'4 Фарша',desc:'Колбаски из говядины, баранины, конины и курицы с картофелем',price:14994,weight:'800/800/120/140г',hidden:false},
+    {id:6,name:'Spice Birds',desc:'Аппетитные крылья в соусах: медовый барбекю, терияки, буффало и кочудян',price:10994,weight:'1800/80г',hidden:false},
+    {id:9,name:'Золото Маккены',desc:'Куриные наггетсы, мини-чебуреки с мясом, картофельные хэшбрауны',price:7994,weight:'800/200г',hidden:false},
+  ]},
+  {id:'zakuski',name:'Закуски',emoji:'🍖',hidden:false,items:[
+    {id:20,name:'Красница',desc:'Маринованная сёмга, нежный творожный крем, хрустящие огурцы и руккола',price:3694,weight:'100/100/50г',hidden:false},
+    {id:21,name:'Каз Мяс',desc:'Аппетитные кусочки ростбифа, сочные казы и бекон из конины',price:5794,weight:'300/30г',hidden:false},
+    {id:22,name:'4 Сыра',desc:'Гауда, блю чиз, бри и молодой твёрдый сыр с грушей, виноградом и мёдом',price:4294,weight:'200/150/30г',hidden:false},
+    {id:25,name:'Сельдь собственного посола',desc:'Сельдь с обжаренным картофелем, красным лучком, корнишонами',price:2794,weight:'200/200/50г',hidden:false},
+    {id:27,name:'Огород',desc:'Набор из свежих овощей и ароматной зелени',price:2794,weight:'400/50г',hidden:false},
+  ]},
+  {id:'salaty',name:'Салаты',emoji:'🥗',hidden:false,items:[
+    {id:30,name:'Салат Грильята',desc:'Кусочки запечённого ростбифа, микс-салат и овощи гриль',price:3294,weight:'340г',hidden:false},
+    {id:34,name:'Салат Нисуаз с тунцом',desc:'Насыщенный по вкусу и содержанию салат для ценителей классики',price:3294,weight:'370г',hidden:false},
+    {id:37,name:'Чезарио с хрустящими креветками',desc:'Хрустящие креветки, брокколи, зелень, перепелиные яйца',price:3194,weight:'285г',hidden:false},
+    {id:40,name:'Хориатики с фокаччо',desc:'Греческая классика: спелые помидоры и огурцы, перец, маслины, фета',price:3494,weight:'600г',hidden:false},
+  ]},
+  {id:'supy',name:'Супы',emoji:'🍲',hidden:false,items:[
+    {id:50,name:'Суп с говяжьим ребром',desc:'Нутом и овощами',price:3294,weight:'500г',hidden:false},
+    {id:51,name:'Том Ям',desc:'Суп с морепродуктами и рисом',price:3494,weight:'500г',hidden:false},
+    {id:52,name:'Суп Чикен Том Ям',desc:'Ароматный пикантный суп с куриной грудкой, шпинатом, шиитаке',price:2494,weight:'500г',hidden:false},
+    {id:54,name:'Рамен с курицей',desc:'Микс лапши, поджаренного мяса, грибов шиитаке, шпината и яйца',price:2794,weight:'500г',hidden:false},
+  ]},
+  {id:'grill',name:'Гриль',emoji:'🥩',hidden:false,items:[
+    {id:61,name:'Ковбой стейк',desc:'Рибай на кости с прожаркой по вашему желанию',price:5994,weight:'330/300/70г',hidden:false},
+    {id:62,name:'Пеппер стейк',desc:'Стейк из говядины в пряном перце с обжаренными грибами',price:6294,weight:'400/100/30г',hidden:false},
+    {id:63,name:'Стейк Tamanawk',desc:'Большой стейк с овощами и пеппер соусом',price:9494,weight:'600/300/70г',hidden:false},
+    {id:65,name:'Бургер',desc:'Крафтовый бургер на булочке бриошь с двойной котлетой из говядины',price:3594,weight:'300/100/30г',hidden:false},
+  ]},
+  {id:'mangal',name:'Мангал',emoji:'🔥',hidden:false,items:[
+    {id:113,name:'Шашлык из баранины',desc:'',price:3294,weight:'120г',hidden:false},
+    {id:116,name:'Люля-кебаб из баранины',desc:'',price:2494,weight:'180г',hidden:false},
+    {id:117,name:'Люля-кебаб из курицы',desc:'',price:1994,weight:'160г',hidden:false},
+    {id:121,name:'Шашлык из курицы',desc:'',price:1994,weight:'210г',hidden:false},
+  ]},
+  {id:'fish',name:'Рыба & Море',emoji:'🐟',hidden:false,items:[
+    {id:130,name:'Филе сёмги',desc:'В сливочном соусе из вяленых помидор со шпинатом и рисом',price:4994,weight:'400г',hidden:false},
+    {id:134,name:'Мидии блю чиз',desc:'Мидии в ароматном сливочном соусе с дор блю, подаём с ржаной булочкой',price:4994,weight:'400г',hidden:false},
+    {id:137,name:'Азиатские креветки Sweet Chili',desc:'Обжаренные в чесночном масле тигровые креветки',price:5794,weight:'300/100г',hidden:false},
+    {id:140,name:'Fish & Chips',desc:'Кусочки рыбы с хрустящей корочкой, картофель фри и соус',price:3594,weight:'300/100/50г',hidden:false},
+  ]},
+  {id:'pasta',name:'Паста',emoji:'🍝',hidden:false,items:[
+    {id:150,name:'Паста с сёмгой',desc:'Шпинатные феттучини. Нежная рыба, шпинат и соус песто',price:3294,weight:'400г',hidden:false},
+    {id:151,name:'Паста Bolognese Al Formajjio',desc:'Паста с мясным рагу под сыром моцарелла',price:2694,weight:'400г',hidden:false},
+    {id:152,name:'Чикен Альфредо',desc:'Папарделли. Любимая паста с ароматным сливочно-грибным рагу',price:2694,weight:'500г',hidden:false},
+  ]},
+  {id:'pizza',name:'Пицца',emoji:'🍕',hidden:false,items:[
+    {id:160,name:'Пицца Филадельфия',desc:'Охлаждённая сёмга, сливочный сыр, руккола',price:3494,weight:'450г',hidden:false},
+    {id:163,name:'Пицца Bonito',desc:'Кусочки сёмги, шпинат, помидоры и стружка тунца',price:3994,weight:'500г',hidden:false},
+    {id:165,name:'Пицца Формаджи',desc:'Самая сырная пицца',price:3294,weight:'350г',hidden:false},
+    {id:170,name:'Фокаччо',desc:'Хрустящая итальянская лепёшка с соусом из базилика',price:794,weight:'250г',hidden:false},
+  ]},
+  {id:'deserty',name:'Десерты',emoji:'🍰',hidden:false,items:[
+    {id:180,name:'Чизкейк',desc:'',price:1994,weight:'200г',hidden:false},
+    {id:181,name:'Медовый торт Coco Jambo',desc:'Медовые коржи с пропиткой из кокосового молока',price:1994,weight:'250г',hidden:false},
+    {id:185,name:'Шарик мороженого',desc:'Шоколад, ваниль, клубника или фисташка',price:494,weight:'50г',hidden:false},
+  ]},
+];
+
+const BAR_DEFAULT = [
+  {id:'razliv',name:'Пиво разливное',emoji:'🍺',hidden:false,promoDay:2,items:[
+    {id:620,name:'Чегулевское 0.4л',desc:'',price:694,volume:'0.4 л',saleDay:2,salePrice:450,hidden:false},
+    {id:621,name:'Жатецкий Гусь 0.3л',desc:'Лёгкое, светлое',price:794,volume:'0.3 л',saleDay:2,salePrice:400,hidden:false},
+    {id:622,name:'Жатецкий Гусь 0.5л',desc:'Лёгкое, светлое',price:1194,volume:'0.5 л',saleDay:2,salePrice:700,hidden:false},
+    {id:629,name:'Carlsberg 0.3л',desc:'',price:1194,volume:'0.3 л',saleDay:2,salePrice:600,hidden:false},
+    {id:630,name:'Carlsberg 0.5л',desc:'',price:1794,volume:'0.5 л',saleDay:2,salePrice:1400,hidden:false},
+    {id:637,name:'Krusovice 0.3л',desc:'',price:1094,volume:'0.3 л',saleDay:2,salePrice:550,hidden:false},
+    {id:638,name:'Krusovice 0.5л',desc:'',price:1894,volume:'0.5 л',saleDay:2,salePrice:1200,hidden:false},
+    {id:642,name:'Чегулевское 3л',desc:'Башня',price:3994,volume:'3 л',saleDay:2,salePrice:1997,hidden:false},
+    {id:643,name:'Жатецкий Гусь 3л',desc:'Башня',price:6494,volume:'3 л',saleDay:2,salePrice:3247,hidden:false},
+  ]},
+  {id:'fasov',name:'Пиво бутылочное',emoji:'🍾',hidden:false,promoDay:2,items:[
+    {id:660,name:'Bud',desc:'',price:1994,volume:'0.44 л',saleDay:2,salePrice:997,hidden:false},
+    {id:661,name:'Heineken',desc:'',price:1994,volume:'0.5 л',saleDay:2,salePrice:997,hidden:false},
+    {id:662,name:'Miller',desc:'',price:1694,volume:'0.33 л',saleDay:2,salePrice:847,hidden:false},
+    {id:663,name:'London Pride',desc:'',price:3794,volume:'0.5 л',saleDay:2,salePrice:1897,hidden:false},
+    {id:666,name:'Staropramen Non-Alcoholic',desc:'Безалкогольное',price:2594,volume:'0.33 л',saleDay:2,salePrice:1297,hidden:false},
+    {id:667,name:'Балтика 0',desc:'Светлое безалкогольное',price:1294,volume:'0.45 л',saleDay:2,salePrice:647,hidden:false},
+  ]},
+  {id:'viski',name:'Виски',emoji:'🥃',hidden:false,promoDay:1,items:[
+    {id:700,name:'The Glenlivet 12 YO',desc:'',price:4994,volume:'50 мл',saleDay:1,salePrice:4200,hidden:false},
+    {id:705,name:'Chivas Regal 12 YO',desc:'',price:3494,volume:'50 мл',saleDay:1,salePrice:2500,hidden:false},
+    {id:707,name:'Johnnie Walker Black Label 12 YO',desc:'',price:2994,volume:'50 мл',saleDay:1,salePrice:2500,hidden:false},
+    {id:708,name:'Johnnie Walker Red Label',desc:'',price:1794,volume:'50 мл',saleDay:1,salePrice:1300,hidden:false},
+    {id:709,name:'Jack Daniels Old No.7',desc:'',price:2994,volume:'50 мл',saleDay:1,salePrice:2300,hidden:false},
+    {id:717,name:'Jameson Irish Whiskey',desc:'',price:2594,volume:'50 мл',saleDay:1,salePrice:1900,hidden:false},
+  ]},
+  {id:'krepkoe',name:'Крепкие напитки',emoji:'🥃',hidden:false,promoDay:1,items:[
+    {id:741,name:'Patron REPOSADO',desc:'Текила',price:2994,volume:'50 мл',saleDay:1,salePrice:2600,hidden:false},
+    {id:745,name:'Olmeca Gold',desc:'Текила',price:1994,volume:'50 мл',saleDay:1,salePrice:1500,hidden:false},
+    {id:757,name:'Monkey 47',desc:'Джин',price:4594,volume:'50 мл',saleDay:1,salePrice:4000,hidden:false},
+    {id:758,name:'Bombay',desc:'Джин',price:1994,volume:'50 мл',saleDay:1,salePrice:1500,hidden:false},
+    {id:763,name:'Martell VS GB',desc:'Коньяк',price:3494,volume:'50 мл',saleDay:1,salePrice:2800,hidden:false},
+  ]},
+  {id:'vodka',name:'Водка',emoji:'🥃',hidden:false,promoDay:1,items:[
+    {id:780,name:'Reyka',desc:'',price:2894,volume:'50 мл',saleDay:1,salePrice:2315,hidden:false},
+    {id:782,name:'Grey Goose',desc:'',price:2594,volume:'50 мл',saleDay:1,salePrice:2075,hidden:false},
+    {id:784,name:'Smirnoff No.21',desc:'',price:1794,volume:'50 мл',saleDay:1,salePrice:1435,hidden:false},
+    {id:787,name:'Absolut Blue',desc:'',price:1794,volume:'50 мл',saleDay:1,salePrice:1435,hidden:false},
+  ]},
+  {id:'likery',name:'Ликёры & Вермуты',emoji:'🍸',hidden:false,promoDay:1,items:[
+    {id:810,name:'Jagermeister Ice Cold Shot',desc:'',price:1994,volume:'50 мл',saleDay:1,salePrice:1595,hidden:false},
+    {id:811,name:'Martini Fiero',desc:'',price:1994,volume:'100 мл',saleDay:1,salePrice:1595,hidden:false},
+    {id:815,name:'Baileys Irish Cream',desc:'',price:2494,volume:'50 мл',saleDay:1,salePrice:1995,hidden:false},
+  ]},
+  {id:'kokteyli',name:'Коктейли',emoji:'🍹',hidden:false,promoDay:3,items:[
+    {id:820,name:'CHE SHOT (6 шотов)',desc:'',price:3494,volume:'',saleDay:3,salePrice:3000,hidden:false},
+    {id:821,name:'Long Island Electric',desc:'',price:3494,volume:'',saleDay:3,salePrice:3000,hidden:false},
+    {id:822,name:'Long Island Iced Tea',desc:'',price:3494,volume:'',saleDay:3,salePrice:3000,hidden:false},
+  ]},
+  {id:'igristye',name:'Игристые вина',emoji:'🥂',hidden:false,promoDay:4,items:[
+    {id:860,name:'Salvalai Prosecco',desc:'Италия, брют',price:14994,volume:'0.75 л',saleDay:4,salePrice:12000,hidden:false},
+    {id:863,name:'Martini Asti D.O.C',desc:'Италия, сладкое',price:14994,volume:'0.75 л',saleDay:4,salePrice:12000,hidden:false},
+    {id:864,name:'Martini Prosseco D.O.C',desc:'Италия, сухое',price:14994,volume:'0.75 л',saleDay:4,salePrice:12000,hidden:false},
+  ]},
+  {id:'belvino',name:'Белые вина',emoji:'🍷',hidden:false,promoDay:4,items:[
+    {id:870,name:'Sun Gate Chardonnay',desc:'США, сухое',price:16994,volume:'0.75 л',saleDay:4,salePrice:14000,hidden:false},
+    {id:873,name:'El Chivo Sauvignon Blanc',desc:'Чили, сухое',price:14994,volume:'0.75 л',saleDay:4,salePrice:12000,hidden:false},
+    {id:875,name:'El Sanches Blanco',desc:'Испания, полусладкое',price:9994,volume:'0.75 л',saleDay:4,salePrice:7000,hidden:false},
+  ]},
+  {id:'krasvino',name:'Красные вина',emoji:'🍷',hidden:false,promoDay:4,items:[
+    {id:880,name:'Sun Gate Zinfandel',desc:'США, сухое',price:16994,volume:'0.75 л',saleDay:4,salePrice:14000,hidden:false},
+    {id:882,name:'El Chivo Merlot',desc:'Чили, сухое',price:14994,volume:'0.75 л',saleDay:4,salePrice:12000,hidden:false},
+    {id:887,name:'Киндзмараули',desc:'Грузия, красное полусладкое',price:15994,volume:'0.75 л',saleDay:4,salePrice:13000,hidden:false},
+    {id:893,name:'Домашнее вино',desc:'Красное / белое по бокалу',price:1294,volume:'150 мл',saleDay:4,salePrice:1035,hidden:false},
+  ]},
+  {id:'kafe',name:'Кофе & Чай',emoji:'☕',hidden:false,promoDay:null,items:[
+    {id:900,name:'Американо',desc:'',price:794,volume:'210 мл',hidden:false},
+    {id:901,name:'Эспрессо',desc:'',price:794,volume:'20 мл',hidden:false},
+    {id:902,name:'Капучино',desc:'',price:1294,volume:'330 мл',hidden:false},
+    {id:910,name:'Ташкентский чай',desc:'Чёрный чай с травами и специями',price:1694,volume:'500 мл',hidden:false},
+    {id:916,name:'Чёрный чай',desc:'',price:1094,volume:'500 мл',hidden:false},
+  ]},
+  {id:'bezalko',name:'Безалкогольные',emoji:'🧃',hidden:false,promoDay:null,items:[
+    {id:950,name:'Coca Cola / Sprite / Fanta',desc:'',price:1194,volume:'1 л',hidden:false},
+    {id:951,name:'Coca Cola / Sprite бутылка',desc:'',price:794,volume:'0.25 л',hidden:false},
+    {id:952,name:'Bon Aqua',desc:'',price:794,volume:'1 л',hidden:false},
+    {id:954,name:'Gorilla энергетик',desc:'',price:1294,volume:'0.25 л',hidden:false},
+    {id:957,name:'Соки Piko',desc:'Яблоко / Апельсин / Томат / Вишня / Ананас',price:1694,volume:'1 л',hidden:false},
+  ]},
+];
+
+let kitchenData = JSON.parse(localStorage.getItem('chechil_menu')||'null') || KITCHEN_DEFAULT;
+let barData     = JSON.parse(localStorage.getItem('chechil_bar')||'null')  || BAR_DEFAULT;
+let activeTab = 'kitchen', activeCatId = null, editCtx = null, searchQ = '', _selDay = null;
+
+function save(){ localStorage.setItem('chechil_menu',JSON.stringify(kitchenData)); localStorage.setItem('chechil_bar',JSON.stringify(barData)); }
+function getData(){ return activeTab==='kitchen' ? kitchenData : barData; }
+function setData(d){ if(activeTab==='kitchen') kitchenData=d; else barData=d; }
+function isBar(){ return activeTab==='bar'; }
+function nextId(){ return Date.now(); }
+function escH(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function notify(msg){
+  const n=document.createElement('div'); n.className='notif';
+  n.innerHTML=`<div class="nd"></div>${msg}`; document.body.appendChild(n);
+  setTimeout(()=>n.remove(),2500);
+}
+
+function switchTab(tab){
+  activeTab=tab; activeCatId=null; searchQ='';
+  document.getElementById('tab-kitchen').classList.toggle('active',tab==='kitchen');
+  document.getElementById('tab-bar').classList.toggle('active',tab==='bar');
+  document.getElementById('add-item-btn').style.display='none';
+  document.getElementById('topbar-title').textContent='Выберите категорию';
+  document.getElementById('content').innerHTML='<div class="empty"><div class="eem">📋</div><h3>Выберите категорию</h3></div>';
+  renderSidebar();
+}
+
+function renderSidebar(){
+  document.getElementById('cat-list').innerHTML=getData().map(c=>`
+    <div class="cat-item${c.id===activeCatId?' active':''}" onclick="selectCat('${c.id}')">
+      <span class="ci-em">${c.emoji||'📦'}</span>
+      <span class="ci-name">${c.name}${c.promoDay!=null?' 🔥':''}</span>
+      <span class="ci-cnt">${c.items.length}</span>
+      <span class="ci-dot${c.hidden?' off':''}" title="${c.hidden?'Скрыта':'Видима'}"></span>
+    </div>`).join('');
+}
+
+function selectCat(id){
+  activeCatId=id; searchQ='';
+  renderSidebar(); renderContent();
+  document.getElementById('add-item-btn').style.display='';
+}
+
+function renderContent(){
+  const cat=getData().find(c=>c.id===activeCatId); if(!cat)return;
+  document.getElementById('topbar-title').textContent=`${cat.emoji} ${cat.name}`;
+  const filtered=cat.items.filter(it=>!searchQ||it.name.toLowerCase().includes(searchQ.toLowerCase())||(it.desc||'').toLowerCase().includes(searchQ.toLowerCase()));
+  const bar=isBar();
+  document.getElementById('content').innerHTML=`
+    <div class="cat-hdr">
+      <span class="cat-hdr-em">${cat.emoji||'📦'}</span>
+      <div class="cat-hdr-info"><h2>${cat.name}</h2><p>${cat.items.length} позиций${cat.promoDay!=null?` · акция: ${DAYS[cat.promoDay]}`:''} · id: ${cat.id}</p></div>
+      <div class="cat-hdr-actions">
+        <button class="badge ${cat.hidden?'badge-hid':'badge-vis'}" onclick="toggleCat('${cat.id}')">${cat.hidden?'⛔ Скрыта':'✓ Видима'}</button>
+        ${cat.promoDay!=null?`<span class="badge promo-badge">🔥 ${DAYS[cat.promoDay]}</span>`:''}
+        <button class="btn btn-sm" onclick="openEditCat('${cat.id}')">✏️</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteCat('${cat.id}')">🗑</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input class="search" type="text" placeholder="Поиск..." value="${escH(searchQ)}" oninput="onSearch(this.value)">
+      <span class="items-cnt">${filtered.length} / ${cat.items.length}</span>
+    </div>
+    ${filtered.length===0?`<div class="empty"><div class="eem">🔍</div><h3>Ничего не найдено</h3></div>`:`
+    <div class="tbl-wrap"><table>
+      <thead><tr>
+        <th style="width:44px">Фото</th>
+        <th style="width:38%">Название</th>
+        <th style="width:${bar?'110px':'90px'}">Цена</th>
+        <th style="width:80px">${bar?'Объём':'Вес'}</th>
+        <th style="width:68px">Статус</th>
+        <th style="width:96px">Действия</th>
+      </tr></thead>
+      <tbody>${filtered.map(it=>`
+        <tr>
+          <td>${it.img?`<img class="item-img" src="${escH(it.img)}" onerror="this.style.display='none'">`:`<div class="item-img-ph">нет</div>`}</td>
+          <td><div class="iname">${escH(it.name)}</div>${it.desc?`<div class="idesc">${escH(it.desc)}</div>`:''}</td>
+          <td><div class="price-main">${it.price.toLocaleString('ru')} ₸</div>${bar&&it.salePrice?`<div class="price-sale">акция: ${it.salePrice.toLocaleString('ru')} ₸</div>`:''}</td>
+          <td class="vol">${bar?(it.volume||'—'):(it.weight||'—')}</td>
+          <td><span class="st ${it.hidden?'st-off':'st-on'}">${it.hidden?'Скрыт':'Акт.'}</span></td>
+          <td><div class="row-acts">
+            <button class="ib" onclick="toggleItem('${cat.id}',${it.id})" title="${it.hidden?'Показать':'Скрыть'}">${it.hidden?'👁':'🚫'}</button>
+            <button class="ib" onclick="openEditItem('${cat.id}',${it.id})" title="Редактировать">✏️</button>
+            <button class="ib danger" onclick="deleteItem('${cat.id}',${it.id})" title="Удалить">🗑</button>
+          </div></td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div>`}`;
+}
+
+function onSearch(v){ searchQ=v; renderContent(); }
+function toggleCat(id){ const c=getData().find(c=>c.id===id); c.hidden=!c.hidden; save(); renderSidebar(); renderContent(); notify(c.hidden?`«${c.name}» скрыта`:`«${c.name}» видима`); }
+function toggleItem(catId,itemId){ const c=getData().find(c=>c.id===catId); const it=c.items.find(i=>i.id===itemId); it.hidden=!it.hidden; save(); renderContent(); notify(it.hidden?`«${it.name}» скрыт`:`«${it.name}» активен`); }
+function deleteItem(catId,itemId){ const c=getData().find(c=>c.id===catId); const it=c.items.find(i=>i.id===itemId); if(!confirm(`Удалить «${it.name}»?`))return; c.items=c.items.filter(i=>i.id!==itemId); save(); renderSidebar(); renderContent(); notify(`«${it.name}» удалён`); }
+function deleteCat(id){ const d=getData(); const c=d.find(c=>c.id===id); if(!confirm(`Удалить «${c.name}» и все её позиции?`))return; setData(d.filter(c=>c.id!==id)); activeCatId=null; save(); renderSidebar(); document.getElementById('content').innerHTML='<div class="empty"><div class="eem">📋</div><h3>Выберите категорию</h3></div>'; document.getElementById('topbar-title').textContent='Выберите категорию'; document.getElementById('add-item-btn').style.display='none'; notify(`«${c.name}» удалена`); }
+
+function openAddItem(){ editCtx={catId:activeCatId,item:null}; showItemModal(); }
+function openEditItem(catId,itemId){ const c=getData().find(c=>c.id===catId); editCtx={catId,item:c.items.find(i=>i.id===itemId)}; showItemModal(); }
+function showItemModal(){
+  const it=editCtx.item; const bar=isBar();
+  const dHtml=[1,2,3,4].map(d=>`<button class="day-btn${it&&it.saleDay===d?' active':''}" onclick="toggleDayBtn(this,${d})">${DAYS[d]}</button>`).join('');
+  document.getElementById('md').innerHTML=`
+    <div class="mh"><h3>${it?'Редактировать':'Добавить позицию'}</h3><button class="ib" onclick="closeMo()">✕</button></div>
+    <div class="mb">
+      <div class="fg"><label>Название *</label><input id="f-name" value="${escH(it?.name||'')}"></div>
+      <div class="fg"><label>Описание</label><textarea id="f-desc">${escH(it?.desc||'')}</textarea></div>
+      <div class="fr">
+        <div class="fg"><label>Цена (₸) *</label><input type="number" id="f-price" value="${it?.price||''}"></div>
+        <div class="fg"><label>${bar?'Объём':'Вес'}</label><input id="f-vol" value="${escH(bar?(it?.volume||''):(it?.weight||''))}"></div>
+      </div>
+      ${bar?`<div class="fg promo-row"><label>День акции</label><div class="day-select" id="day-sel">${dHtml}<button class="day-btn${it&&!it.saleDay?' active':''}" onclick="toggleDayBtn(this,0)">Нет</button></div><input type="number" id="f-saleprice" placeholder="Цена по акции ₸" value="${it?.salePrice||''}" style="margin-top:8px"></div>`:''}
+      <div class="fg"><label>Фото (URL)</label><input id="f-img" value="${escH(it?.img||'')}" oninput="prvImg(this.value)"><div id="prv-wrap">${it?.img?`<img class="img-prv" src="${escH(it.img)}">`:'<div class="img-ph">нет</div>'}</div></div>
+      <div class="fg"><label>Статус</label><select id="f-hid"><option value="0" ${!it||!it.hidden?'selected':''}>Активен</option><option value="1" ${it?.hidden?'selected':''}>Скрыт</option></select></div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeMo()">Отмена</button><button class="btn btn-y" onclick="saveItem()">${it?'Сохранить':'Добавить'}</button></div>`;
+  openMo();
+}
+function toggleDayBtn(btn,day){ _selDay=day||null; document.querySelectorAll('#day-sel .day-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+function prvImg(url){ const w=document.getElementById('prv-wrap'); if(w) w.innerHTML=url?`<img class="img-prv" src="${escH(url)}" onerror="this.src=''">`:'<div class="img-ph">нет</div>'; }
+function saveItem(){
+  const name=document.getElementById('f-name').value.trim();
+  const price=parseInt(document.getElementById('f-price').value)||0;
+  if(!name){alert('Введите название');return;} if(!price){alert('Введите цену');return;}
+  const bar=isBar(); const cat=getData().find(c=>c.id===editCtx.catId);
+  const saleDay=_selDay; const salePrice=bar?(parseInt(document.getElementById('f-saleprice')?.value)||undefined):undefined;
+  const d={id:editCtx.item?editCtx.item.id:nextId(),name,desc:document.getElementById('f-desc').value.trim(),price,hidden:document.getElementById('f-hid').value==='1',...(bar?{volume:document.getElementById('f-vol').value.trim()}:{weight:document.getElementById('f-vol').value.trim()}),...(bar&&saleDay?{saleDay,salePrice}:{})};
+  const imgVal=document.getElementById('f-img').value.trim(); if(imgVal) d.img=imgVal;
+  if(!d.desc) delete d.desc; if(bar&&!d.volume) delete d.volume; if(!bar&&!d.weight) delete d.weight;
+  if(editCtx.item){const idx=cat.items.findIndex(i=>i.id===editCtx.item.id);cat.items[idx]=d;notify(`«${name}» обновлён`);}
+  else{cat.items.push(d);notify(`«${name}» добавлен`);}
+  save(); closeMo(); renderContent(); renderSidebar();
+}
+
+function openAddCat(){ editCtx=null; showCatModal(null); }
+function openEditCat(id){ editCtx={cat:getData().find(c=>c.id===id)}; showCatModal(editCtx.cat); }
+function showCatModal(cat){
+  const bar=isBar();
+  const dHtml=[1,2,3,4].map(d=>`<button class="day-btn${cat&&cat.promoDay===d?' active':''}" onclick="toggleDayBtn(this,${d})">${DAYS[d]}</button>`).join('');
+  document.getElementById('md').innerHTML=`
+    <div class="mh"><h3>${cat?'Редактировать категорию':'Новая категория'}</h3><button class="ib" onclick="closeMo()">✕</button></div>
+    <div class="mb">
+      <div class="fr"><div class="fg"><label>Название *</label><input id="fc-name" value="${escH(cat?.name||'')}"></div><div class="fg"><label>Emoji</label><input id="fc-emoji" value="${cat?.emoji||'📦'}" maxlength="4"></div></div>
+      ${!cat?`<div class="fg"><label>ID (латиница)</label><input id="fc-id" value=""></div>`:''}
+      ${bar?`<div class="fg promo-row"><label>День акции</label><div class="day-select" id="day-sel">${dHtml}<button class="day-btn${cat&&cat.promoDay==null?' active':''}" onclick="toggleDayBtn(this,0)">Нет</button></div></div>`:''}
+      <div class="fg"><label>Статус</label><select id="fc-hid"><option value="0" ${!cat||!cat.hidden?'selected':''}>Видима</option><option value="1" ${cat?.hidden?'selected':''}>Скрыта</option></select></div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeMo()">Отмена</button><button class="btn btn-y" onclick="saveCat(${!cat})">${cat?'Сохранить':'Добавить'}</button></div>`;
+  openMo();
+}
+function saveCat(isNew){
+  const name=document.getElementById('fc-name').value.trim(); const emoji=document.getElementById('fc-emoji').value.trim()||'📦'; const hidden=document.getElementById('fc-hid').value==='1'; const promoDay=_selDay||null;
+  if(!name){alert('Введите название');return;}
+  const data=getData();
+  if(isNew){ const id=document.getElementById('fc-id').value.trim().replace(/\s+/g,'_'); if(!id){alert('Введите ID');return;} if(data.find(c=>c.id===id)){alert('ID уже существует');return;} data.push({id,name,emoji,hidden,...(isBar()?{promoDay}:{}),items:[]}); activeCatId=id; notify(`«${name}» добавлена`); }
+  else{ const c=editCtx.cat; c.name=name; c.emoji=emoji; c.hidden=hidden; if(isBar()) c.promoDay=promoDay; notify(`«${name}» обновлена`); }
+  save(); closeMo(); renderSidebar(); if(activeCatId) renderContent();
+  document.getElementById('add-item-btn').style.display='';
+}
+
+function openExport(){
+  const json=JSON.stringify({kitchen:kitchenData,bar:barData},null,2);
+  document.getElementById('md').innerHTML=`
+    <div class="mh"><h3>Экспорт menu.json</h3><button class="ib" onclick="closeMo()">✕</button></div>
+    <div class="mb">
+      <p style="font-size:13px;color:#888;margin-bottom:10px">Положите файл в корень Netlify-репозитория. Содержит кухню и бар.</p>
+      <div class="exp-box">${escH(json.substring(0,600))}${json.length>600?'\n...(сокращено)':''}</div>
+      <p style="font-size:11.5px;color:#bbb;margin-top:7px">Кухня: ${kitchenData.length} кат., ${kitchenData.reduce((s,c)=>s+c.items.length,0)} блюд · Бар: ${barData.length} кат., ${barData.reduce((s,c)=>s+c.items.length,0)} позиций</p>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeMo()">Закрыть</button><button class="btn btn-y" onclick="dlJson()">⬇ Скачать</button></div>`;
+  openMo();
+}
+function dlJson(){ const json=JSON.stringify({kitchen:kitchenData,bar:barData},null,2); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([json],{type:'application/json'})); a.download='menu.json'; a.click(); notify('menu.json скачан!'); }
+
+function openMo(){ _selDay=null; document.getElementById('mo').classList.add('open'); }
+function closeMo(){ document.getElementById('mo').classList.remove('open'); }
+function closeMoOverlay(e){ if(e.target.id==='mo') closeMo(); }
+
+// Init sidebar if already logged in
+if(sessionStorage.getItem(SESSION_KEY)==='1') renderSidebar();
+</script>
+</body>
+</html>

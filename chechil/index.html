@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="fav.png" type="image/x-icon">
+  <title>CHECHIL Уральск</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body { margin: 0; padding: 0; background: #ffcc01; }
+
+    .wrap {
+      font-family: 'Montserrat', sans-serif;
+      background: #ffcc01;
+      min-height: 100vh;
+      padding: 0 0 40px;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* HERO / BANNER */
+    .hero {
+      width: 100%;
+      height: 171px;
+      overflow: hidden;
+      position: relative;
+      background: #1a1a1a;
+      perspective: 800px;
+      perspective-origin: 50% 50%;
+    }
+    .hero::before { display: none; }
+
+    .banner-slider {
+      width: 100%;
+      height: 171px;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+    .banner-track {
+      position: relative;
+      height: 171px;
+      transform-style: preserve-3d;
+    }
+    .banner-slide {
+      width: 100%;
+      height: 171px;
+      position: absolute;
+      top: 0; left: 0;
+      backface-visibility: hidden;
+      overflow: hidden;
+    }
+    .banner-slide img {
+      width: 100%;
+      height: 171px;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* LOGO */
+    .logo-ring {
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      background: #ffcc01;
+      margin: 0 auto 14px;
+      display: flex; align-items: center; justify-content: center;
+      border: 3px solid #333;
+      overflow: hidden;
+    }
+    .logo { width: 75px; height: 75px; object-fit: contain; }
+    .logo-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px; line-height: 1;
+      color: #1a1a1a; letter-spacing: 1px; text-align: center;
+    }
+    .logo-text span {
+      display: block; font-size: 11px; color: #555;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600; letter-spacing: 2px;
+      text-transform: uppercase; margin-top: 3px;
+    }
+    .brand-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px; color: #ffcc01; letter-spacing: 4px; margin-bottom: 4px;
+    }
+    .brand-sub {
+      font-size: 11px; color: #aaa; letter-spacing: 3px;
+      text-transform: uppercase; font-weight: 600;
+    }
+
+    /* CONTENT */
+    .content { padding: 20px 16px 0; }
+
+    .section-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 3px;
+      text-transform: uppercase; color: #1a1a1a; opacity: 0.5;
+      margin: 24px 0 10px 4px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: flex; align-items: center; gap: 14px;
+      background: #1a1a1a;
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 10px;
+      text-decoration: none;
+      color: #fff;
+      transition: transform 0.15s, opacity 0.15s;
+      width: 100%;
+    }
+    .btn:hover  { transform: translateY(-2px); opacity: 0.92; }
+    .btn:active { transform: scale(0.98); }
+
+    .btn.green  { background: #25D366; }
+    .btn.yellow { background: #ffcc01; color: #1a1a1a; }
+    .btn.red    { background: #FF0000; }
+    .btn.tiktok { background: #010101; }
+
+    .btn.gift {
+      background: #1a1a1a;
+      border: 2px solid #ffcc01;
+      position: relative; overflow: hidden;
+    }
+    .btn.gift::after {
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        -45deg, transparent, transparent 8px,
+        rgba(255,204,1,0.06) 8px, rgba(255,204,1,0.06) 16px
+      );
+    }
+    .btn.loyalty {
+      background: linear-gradient(135deg, #ffcc01 0%, #f0a500 100%);
+      color: #1a1a1a;
+    }
+
+    .btn-icon {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.15);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 20px;
+    }
+    .btn.yellow .btn-icon,
+    .btn.loyalty .btn-icon { background: rgba(0,0,0,0.12); }
+    .btn.gift .btn-icon {
+      background: rgba(255,204,1,0.15);
+      font-size: 22px;
+      position: relative; z-index: 1;
+    }
+
+    .btn-label { flex: 1; position: relative; z-index: 1; }
+    .btn-title { font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .btn-desc  { font-size: 11px; opacity: 0.7; margin-top: 2px; font-weight: 500; }
+    .btn-arrow { font-size: 18px; opacity: 0.45; position: relative; z-index: 1; }
+
+    .loyalty-badge {
+      display: inline-block;
+      background: rgba(0,0,0,0.12);
+      color: #1a1a1a;
+      font-size: 9px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 20px;
+      margin-top: 4px;
+    }
+
+    /* SOCIAL ICONS */
+    .social-icons {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 20px 4px 10px;
+    }
+    .social-icon {
+      width: 56px; height: 56px;
+      border-radius: 32%;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.2s;
+      text-decoration: none;
+    }
+    .social-icon:hover { transform: scale(1.1); }
+
+    /* PROMO CAROUSEL */
+    .promo-carousel-wrap {
+      overflow: hidden;
+      margin: 0 -16px;
+      padding: 0 16px;
+    }
+    .promo-carousel {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+    .promo-carousel::-webkit-scrollbar { display: none; }
+
+    .promo-card {
+      min-width: calc(100vw - 48px);
+      max-width: 432px;
+      scroll-snap-align: start;
+      background: #1a1a1a;
+      border-radius: 16px;
+      padding: 20px;
+      border-left: 4px solid #ffcc01;
+      flex-shrink: 0;
+    }
+    .promo-card.daily { border-left-color: #aaa; }
+    .promo-card.daily .promo-day { color: #aaa; }
+
+    .promo-day {
+      font-size: 10px; color: #ffcc01; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px;
+    }
+    .promo-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 21px; color: #fff; letter-spacing: 1px; line-height: 1.1;
+    }
+    .promo-desc {
+      font-size: 12px; color: #888; margin-top: 4px; font-weight: 500; line-height: 1.4;
+    }
+
+    .promo-dots {
+      display: flex; justify-content: center;
+      gap: 6px; margin-top: 12px;
+    }
+    .promo-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.2);
+      transition: all 0.3s; cursor: pointer;
+    }
+    .promo-dot.active {
+      background: #1a1a1a;
+      width: 18px; border-radius: 3px;
+    }
+    .carousel-hint {
+      text-align: center;
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 2px; color: #1a1a1a;
+      opacity: 0.35; margin-top: 8px;
+      text-transform: uppercase;
+    }
+
+    /* BADGES */
+    .badge-row { display: flex; gap: 8px; margin: 20px 4px 10px; }
+    .badge {
+      flex: 1; background: #1a1a1a;
+      border-radius: 12px; padding: 14px 10px; text-align: center;
+    }
+    .badge-icon { font-size: 22px; margin-bottom: 4px; }
+    .badge-text { font-size: 11px; color: #ffcc01; font-weight: 700; line-height: 1.3; }
+
+    .footer {
+      text-align: center; padding: 28px 20px 0;
+      font-size: 11px; color: #1a1a1a; opacity: 0.4;
+      font-weight: 600; letter-spacing: 1px;
+    }
+    .btn.delivery {
+  background: #ffcc01;
+  color: #1a1a1a;
+}
+
+.btn.delivery .btn-icon {
+  background: rgba(0,0,0,0.12);
+}
+
+    /* MEDIA */
+    @media (max-width: 480px) {
+      .brand-name  { font-size: 26px; }
+      .btn         { padding: 14px 16px; gap: 12px; }
+      .btn-icon    { width: 38px; height: 38px; }
+      .btn-title   { font-size: 14px; }
+      .btn-desc    { font-size: 10px; }
+      .promo-title { font-size: 19px; }
+      .badge-row   { gap: 6px; }
+      .badge       { padding: 12px 6px; }
+      .badge-icon  { font-size: 18px; }
+      .badge-text  { font-size: 10px; }
+      .content     { padding: 16px 12px 0; }
+      .promo-card  { width: 100%; }
+    }
+    @media (max-width: 360px) {
+      .logo-ring  { width: 76px; height: 76px; }
+      .brand-name { font-size: 22px; }
+      .btn-title  { font-size: 13px; }
+      .badge-row  { flex-direction: column; }
+      .promo-card { min-width: calc(100vw - 32px); }
+    }
+    .btn.menu {
+  background: #1a1a1a;
+  border: 2px solid rgba(255, 204, 1, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn.menu::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 204, 1, 0.08),
+    transparent
+  );
+  animation: shimmer 2.5s infinite;
+}
+
+@keyframes shimmer {
+  0%   { left: -100%; }
+  100% { left: 200%; }
+}
+  </style>
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-111CN8CW9B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-111CN8CW9B');
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="banner-slider">
+      <div class="banner-track" id="bannerTrack">
+        <div class="banner-slide"><img src="1.png" alt=""></div>
+        <div class="banner-slide"><img src="2.png" alt=""></div>
+        <div class="banner-slide"><img src="3.png" alt=""></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <div class="section-label">Связаться с нами</div>
+
+    <a class="btn green" href="https://wa.me/77774757744">
+      <div class="btn-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      </div>
+      <div class="btn-label">
+        <div class="btn-title">Забронировать стол</div>
+        <div class="btn-desc">Ответим в WhatsApp</div>
+      </div>
+      <div class="btn-arrow">›</div>
+    </a>
+    <a class="btn menu" href="https://menu.chechil-uralsk.ru/" target="_blank">
+  <div class="btn-icon">
+    🍽️
+  </div>
+  <div class="btn-label">
+    <div class="btn-title">Меню доставки</div>
+    <div class="btn-desc">Заказать блюда онлайн</div>
+  </div>
+  <div class="btn-arrow">›</div>
+</a>
+
+    <a class="btn gift" href="https://quiz.chechil-uralsk.ru/">
+      <div class="btn-icon">🎁</div>
+      <div class="btn-label">
+        <div class="btn-title">Ты именинник? Получи подарок!</div>
+        <div class="btn-desc">Дарим пиво по возрасту</div>
+      </div>
+      <div class="btn-arrow">›</div>
+    </a>
+
+    <a class="btn loyalty" href="https://irc.org.kz/app_stores/2">
+      <div class="btn-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#1a1a1a"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+      </div>
+      <div class="btn-label">
+        <div class="btn-title">Приложение лояльности</div>
+        <div class="btn-desc">Накапливай баллы и экономь</div>
+        <span class="loyalty-badge">APP STORE · GOOGLE PLAY</span>
+      </div>
+      <div class="btn-arrow">›</div>
+    </a>
+    <a class="btn" href="https://2gis.kz/uralsk/search/%D1%87%D0%B5%D1%87%D0%B8%D0%BB%20%D1%83%D1%80%D0%B0%D0%BB%D1%8C%D1%81%D0%BA/firm/70000001066441458/51.397679%2C51.238834?m=51.397714%2C51.23881%2F17.61">
+      <div class="btn-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffcc01"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+      </div>
+      <div class="btn-label">
+        <div class="btn-title">Как добраться</div>
+        <div class="btn-desc">Открыть в картах</div>
+      </div>
+      <div class="btn-arrow">›</div>
+    </a>
+
+    <div class="section-label">Мы в соцсетях</div>
+
+    <div class="social-icons">
+      <a class="social-icon" style="background:#833AB4" href="https://www.instagram.com/chechil_uralsk/">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+      </a>
+      <a class="social-icon" style="background:#010101" href="https://www.tiktok.com/@chechil_oral?_r=1&_t=ZS-966jaGxMZT2">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.73a4.85 4.85 0 01-1.01-.04z"/></svg>
+      </a>
+      <a class="social-icon" style="background:#FF0000" href="https://youtube.com/@chechil_uralsk">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+      </a>
+      <a class="social-icon" style="background:#000" href="https://www.threads.com/@chechil_uralsk?xmt=AQF0AIazac1nlgXQJZDvjbRxj3igDTQ6LjAUtpLyTp12YDQ">
+        <svg width="22" height="22" viewBox="0 0 192 192" fill="white"><path d="M141.537 88.988a66.667 66.667 0 00-2.518-1.143c-1.482-27.307-16.403-42.94-41.457-43.1h-.34c-14.986 0-27.449 6.396-35.12 18.035l13.779 9.452c5.73-8.695 14.724-10.548 21.348-10.548h.23c8.249.053 14.474 2.452 18.503 7.129 2.932 3.405 4.893 8.111 5.864 14.05-7.314-1.243-15.224-1.626-23.68-1.141-23.82 1.371-39.134 15.264-38.105 34.568.522 9.792 5.4 18.216 13.735 23.719 7.047 4.652 16.124 6.927 25.557 6.412 12.458-.683 22.231-5.436 29.049-14.127 5.178-6.6 8.453-15.153 9.898-25.93 5.937 3.583 10.337 8.298 12.767 13.966 4.132 9.635 4.373 25.468-8.546 38.376-11.319 11.308-24.925 16.2-45.488 16.351-22.809-.169-40.06-7.484-51.275-21.742C35.236 139.966 29.808 120.682 29.605 96c.203-24.682 5.63-43.966 16.133-57.317C56.954 24.425 74.204 17.11 97.013 16.94c22.975.17 40.526 7.52 52.171 21.847 5.71 7.026 10.015 15.86 12.853 26.162l16.147-4.308c-3.44-12.68-8.853-23.606-16.219-32.668C147.036 9.607 125.202.195 97.08 0h-.113C68.884.195 47.294 9.643 32.79 28.08 19.882 44.485 13.224 67.315 13.001 96v.065c.223 28.685 6.88 51.515 19.789 67.92 14.504 18.437 36.094 27.885 64.186 28.08h.113c24.923-.173 42.536-6.708 57.027-21.189 18.963-18.953 18.392-42.702 12.157-57.223-4.388-10.221-12.783-18.498-24.736-23.665zM96.45 129.02c-10.437.578-21.286-4.098-21.82-14.135-.397-7.442 5.296-15.746 22.461-16.735 1.966-.113 3.895-.169 5.79-.169 6.235 0 12.068.606 17.37 1.765-1.978 24.702-13.754 28.713-23.8 29.274z"/></svg>
+      </a>
+    </div>
+
+    <div class="section-label">Акции недели</div>
+
+    <div class="promo-carousel-wrap">
+      <div class="promo-carousel" id="promoCarousel">
+
+        <div class="promo-card">
+          <div class="promo-day">Понедельник</div>
+          <div class="promo-title">Крепкий понедельник</div>
+          <div class="promo-desc">Для тех, кто ценит по-настоящему &nbsp; сильный выбор — по цене магазина.</div>
+        </div>
+
+        <div class="promo-card">
+          <div class="promo-day">Вторник</div>
+          <div class="promo-title">Пенный вторник</div>
+          <div class="promo-desc">–50% на всё, что создаёт лёгкость и настроение.</div>
+        </div>
+
+        <div class="promo-card">
+          <div class="promo-day">Среда</div>
+          <div class="promo-title">Коктейльная среда</div>
+          <div class="promo-desc">Яркие вкусы по доступной цене.</div>
+        </div>
+
+        <div class="promo-card">
+          <div class="promo-day">Четверг</div>
+          <div class="promo-title">Изысканный четверг</div>
+          <div class="promo-desc">–50% на напитки, открываемые штопором.</div>
+        </div>
+
+        <div class="promo-card daily">
+          <div class="promo-day">Ежедневно · 13:00 – 18:00</div>
+          <div class="promo-title">Счастливые часы</div>
+          <div class="promo-desc">–20% на основное меню (кроме алкоголя и дискаунтов).</div>
+        </div>
+
+        <div class="promo-card">
+          <div class="promo-day">Вс – Чт · День рождения</div>
+          <div class="promo-title">День именинника</div>
+          <div class="promo-desc">Столько кружек пенного, сколько вам исполнилось лет.</div>
+        </div>
+
+      </div>
+      <div class="promo-dots" id="promoDots"></div>
+      <div class="carousel-hint">← листай →</div>
+    </div>
+
+    <div class="badge-row">
+      <div class="badge">
+        <div class="badge-icon">🕐</div>
+        <div class="badge-text">12:00 – 02:00</div>
+      </div>
+      <div class="badge">
+        <div class="badge-icon">📍</div>
+        <div class="badge-text">Уральск, Абулхаир хана 91/4</div>
+      </div>
+      <div class="badge">
+        <div class="badge-icon">🍺</div>
+        <div class="badge-text">Бар & Гриль</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">CHECHIL УРАЛЬСК</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  /* ── БАННЕР 3D FLIP ── */
+  var slides     = Array.from(document.querySelectorAll('.banner-slide'));
+  var slideCount = slides.length;
+  var current    = 0;
+  var animating  = false;
+
+  slides.forEach(function(s, i) {
+    s.style.transformOrigin = 'center bottom';
+    s.style.transition      = 'none';
+    s.style.transform       = i === 0 ? 'rotateX(0deg)' : 'rotateX(90deg)';
+    s.style.opacity         = i === 0 ? '1' : '0';
+    s.style.zIndex          = i === 0 ? '2' : '1';
+  });
+
+  function nextBanner() {
+    if (animating) return;
+    animating = true;
+    var cur  = slides[current];
+    var next = slides[(current + 1) % slideCount];
+
+    next.style.transition      = 'none';
+    next.style.transformOrigin = 'center bottom';
+    next.style.transform       = 'rotateX(90deg)';
+    next.style.opacity         = '1';
+    next.style.zIndex          = '3';
+    cur.style.zIndex           = '2';
+    next.getBoundingClientRect();
+
+    cur.style.transition      = 'transform 0.55s cubic-bezier(0.4,0,1,1)';
+    cur.style.transformOrigin = 'center top';
+    cur.style.transform       = 'rotateX(-90deg)';
+
+    setTimeout(function() {
+      next.style.transition = 'transform 0.55s cubic-bezier(0,0,0.2,1)';
+      next.style.transform  = 'rotateX(0deg)';
+    }, 480);
+
+    setTimeout(function() {
+      cur.style.transition = 'none';
+      cur.style.transform  = 'rotateX(90deg)';
+      cur.style.opacity    = '0';
+      cur.style.zIndex     = '1';
+      current = (current + 1) % slideCount;
+      animating = false;
+    }, 1050);
+  }
+
+  setInterval(nextBanner, 3500);
+
+  /* ── КАРУСЕЛЬ АКЦИЙ ── */
+  var carousel    = document.getElementById('promoCarousel');
+  var dotsWrap    = document.getElementById('promoDots');
+  var cards       = Array.from(carousel.querySelectorAll('.promo-card'));
+  var total       = cards.length;
+  var currentCard = 0;
+  var autoplay    = null;
+
+  cards.forEach(function(_, i) {
+    var dot = document.createElement('div');
+    dot.className = 'promo-dot' + (i === 0 ? ' active' : '');
+    dot.addEventListener('click', function() { goToCard(i); resetAutoplay(); });
+    dotsWrap.appendChild(dot);
+  });
+
+  function getCardWidth() {
+    return cards[0].getBoundingClientRect().width + 12;
+  }
+
+  function updateDots(i) {
+    dotsWrap.querySelectorAll('.promo-dot').forEach(function(d, idx) {
+      d.classList.toggle('active', idx === i);
+    });
+  }
+
+  function goToCard(i) {
+    currentCard = i;
+    carousel.scrollTo({ left: i * getCardWidth(), behavior: 'smooth' });
+    updateDots(i);
+  }
+
+  function startAutoplay() {
+    autoplay = setInterval(function() {
+      goToCard((currentCard + 1) % total);
+    }, 2800);
+  }
+
+  function resetAutoplay() {
+    clearInterval(autoplay);
+    startAutoplay();
+  }
+
+  var scrollTimer;
+  carousel.addEventListener('scroll', function() {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(function() {
+      var index = Math.round(carousel.scrollLeft / getCardWidth());
+      if (index !== currentCard && index >= 0 && index < total) {
+        currentCard = index;
+        updateDots(index);
+        resetAutoplay();
+      }
+    }, 80);
+  });
+
+  setTimeout(startAutoplay, 600);
+});
+</script>
+</body>
+</html>
