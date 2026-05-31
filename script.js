@@ -632,9 +632,22 @@ function initDeferredMenuImages(root) {
           loadDeferredImage(entry.target);
           _menuImgObserver.unobserve(entry.target);
         });
-      }, { rootMargin: USE_LIGHT_IOS_MODE ? '450px 0px' : '250px 0px' });
+      }, { rootMargin: USE_LIGHT_IOS_MODE ? '600px 0px' : '300px 0px' });
     }
     imgs.forEach(img => _menuImgObserver.observe(img));
+
+    // Fallback: через 800мс принудительно грузим всё что уже в viewport
+    // (Safari иногда не стреляет Observer при первом рендере)
+    setTimeout(() => {
+      const remaining = document.querySelectorAll('img[data-src]');
+      remaining.forEach(img => {
+        const rect = img.getBoundingClientRect();
+        if (rect.top < window.innerHeight + 600) {
+          loadDeferredImage(img);
+          if (_menuImgObserver) _menuImgObserver.unobserve(img);
+        }
+      });
+    }, 800);
     return;
   }
 
@@ -664,6 +677,8 @@ function sortByPriceDesc(items) {
 
 function buildMenu() {
   _cachedSecs = null; // сбрасываем кэш секций при пересборке меню
+  // Сбрасываем Observer — старые img[data-src] уже не нужны
+  if (_menuImgObserver) { _menuImgObserver.disconnect(); _menuImgObserver = null; }
   const token = ++_menuBuildToken;
   const menuContent = document.getElementById('menu-content');
   menuContent.innerHTML = '';
@@ -1119,8 +1134,13 @@ function scrollToSec(id, btn) {
   document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('active'));
   btn.classList.add('active');
   _activeCatIndex = Array.prototype.indexOf.call(btn.parentElement.children, btn);
-  const el=document.getElementById('sec-'+id);
-  if(el) el.scrollIntoView({behavior: USE_LIGHT_IOS_MODE ? 'auto' : 'smooth', block:'start'});
+  const el = document.getElementById('sec-' + id);
+  if (!el) return;
+  // window.scrollTo не вызывает белую вспышку на iOS Safari в отличие от scrollIntoView
+  const header = document.querySelector('.app-header');
+  const headerH = header ? header.offsetHeight : 0;
+  const top = el.getBoundingClientRect().top + window.scrollY - headerH - 4;
+  window.scrollTo({ top: top, behavior: 'smooth' });
 }
 
 let _cachedSecs = null;
