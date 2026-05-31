@@ -152,19 +152,68 @@ body { font-family:'Mabry Pro',sans-serif; background:var(--black); color:var(--
 
 /* Sticky */
 .sticky-bar { position:fixed; bottom:0; left:0; right:0; padding:10px 14px 16px; background:transparent; border-top:none; z-index:99; display:none; }
-.sticky-bar.show { display:flex; align-items:flex-end; gap:10px; }
-.sticky-btn { flex:1; padding:15px 18px; background:var(--yellow); border:none; border-radius:14px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; }
+.sticky-bar.show { display:flex; align-items:flex-end; gap:8px; }
+
+/* Кнопка — растягивается на всё доступное место */
+.sticky-btn {
+  flex: 1;
+  min-width: 0; /* ключевое — позволяет flex-item сжиматься */
+  padding: 13px 14px;
+  background: var(--yellow);
+  border: none;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  overflow: hidden;
+}
 .sticky-btn:active { transform:scale(.98); }
-.s-left { display:flex; align-items:center; gap:8px; }
-.s-badge { background:var(--black); color:var(--yellow); font-weight:900; font-size:12px; padding:3px 9px; border-radius:7px; }
-.s-text { font-family: mabry pro, bebas; font-weight:800; font-size:14px; color:var(--black); white-space:nowrap; }
-.s-sum { font-family:'Gilroy',sans-serif; font-size:20px; color:var(--black); }
+
+/* Левая часть: бейдж + текст */
+.s-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex-shrink: 1;
+}
+.s-badge {
+  background: var(--black);
+  color: var(--yellow);
+  font-weight: 900;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  flex-shrink: 0; /* бейдж с числом не сжимается */
+}
+.s-text {
+  font-family: mabry pro, bebas, sans-serif;
+  font-weight: 800;
+  font-size: clamp(12px, 3.5vw, 14px);
+  color: var(--black);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Правая часть: сумма */
+.s-sum {
+  font-family: 'Gilroy', sans-serif;
+  font-size: clamp(14px, 4.5vw, 20px);
+  color: var(--black);
+  white-space: nowrap;
+  flex-shrink: 0; /* сумма не сжимается — важнее */
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
 
 /* Delivery ring next to sticky bar */
 .sticky-delivery-ring {
   flex-shrink: 0;
-  width: 52px;
-  height: 52px;
+  width: 50px;
+  height: 50px;
   position: relative;
   display: flex;
   align-items: center;
@@ -173,8 +222,8 @@ body { font-family:'Mabry Pro',sans-serif; background:var(--black); color:var(--
   border-radius: 14px;
 }
 .sticky-delivery-ring svg {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   transform: rotate(-90deg);
   display: block;
 }
@@ -680,11 +729,9 @@ body.night .menu-card{border-color:rgba(255,255,255,.05);}
   background:var(--gold-grad);
   box-shadow:0 10px 32px -8px rgba(254,204,0,.55),0 2px 6px rgba(0,0,0,.18);
   transition:transform .2s var(--ease);
-  padding:13px 14px;
 }
 .sticky-btn:active{transform:translateY(1px) scale(.99);}
-.s-sum{font-family:'Gilroy',sans-serif;letter-spacing:.3px;white-space:nowrap;font-size:18px;}
-.s-badge{flex-shrink:0;}
+.s-sum{font-family:'Gilroy',sans-serif;letter-spacing:.3px;white-space:nowrap;}
 
 /* Overlay + bottom sheet */
 .overlay{background:rgba(8,8,8,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}
