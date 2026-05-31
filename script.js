@@ -540,7 +540,10 @@ function filterHidden(arr) {
 function mergeCMSImages(menuData) {
   for (const cat of menuData) {
     for (const item of cat.items) {
-      if (item.img) IMGS[item.id] = item.img;
+      // CMS image always wins — overwrite even if IMGS already has a value
+      if (item.img && item.img.trim()) {
+        IMGS[item.id] = item.img.trim();
+      }
     }
   }
 }
@@ -550,6 +553,18 @@ function loadCMS() {
     const rawB = localStorage.getItem('chechil_bar');
     const kitchen = rawK ? JSON.parse(rawK) : null;
     const bar     = rawB ? JSON.parse(rawB) : null;
+
+    // Debug: log CMS status to console
+    if (kitchen) {
+      const imgCount = kitchen.reduce((n, cat) => n + cat.items.filter(i => i.img && i.img.trim()).length, 0);
+      console.log(`[CMS] Кухня загружена: ${kitchen.length} категорий, ${imgCount} фото из CMS`);
+    }
+    if (bar) {
+      const imgCount = bar.reduce((n, cat) => n + cat.items.filter(i => i.img && i.img.trim()).length, 0);
+      console.log(`[CMS] Бар загружен: ${bar.length} категорий, ${imgCount} фото из CMS`);
+    }
+    if (!kitchen && !bar) console.log('[CMS] Данные не найдены в localStorage');
+
     return {
       kitchen: (kitchen && Array.isArray(kitchen) && kitchen.length) ? filterHidden(kitchen) : null,
       bar:     (bar     && Array.isArray(bar)     && bar.length)     ? filterHidden(bar)     : null,
@@ -558,8 +573,14 @@ function loadCMS() {
 }
 const _cms = loadCMS();
 const MENU = _cms.kitchen || MENU_DEFAULT;
-if (_cms.kitchen) mergeCMSImages(_cms.kitchen);
-if (_cms.bar)     mergeCMSImages(_cms.bar);
+if (_cms.kitchen) {
+  mergeCMSImages(_cms.kitchen);
+  console.log('[CMS] Применены фото кухни в IMGS');
+}
+if (_cms.bar) {
+  mergeCMSImages(_cms.bar);
+  console.log('[CMS] Применены фото бара в IMGS');
+}
 // === END CMS INTEGRATION (part 1 of 2) ===
 
 let mode='delivery', cart={}, isCartOpen=false;
@@ -618,7 +639,7 @@ function buildMenu() {
 }
 
 function card(it) {
-  const imgUrl = IMGS[it.id];
+  const imgUrl = (it.img && it.img.trim()) ? it.img.trim() : IMGS[it.id];
   const safeName = it.name.replace(/'/g, "&#39;");
   const imgHtml = imgUrl
     ? `<img src="${imgUrl}" alt="${safeName}" loading="lazy" onclick="openLightbox(this.src, this.alt); event.stopPropagation();" onerror="handleMenuImageError(this, ${it.id})">`
@@ -701,6 +722,8 @@ function total() {
   return t;
 }
 
+const FREE_DELIVERY_MIN = 20000;
+
 function updateUI() {
   const q=qty(), t=total();
   const cc=document.getElementById('cart-count');
@@ -710,11 +733,159 @@ function updateUI() {
     sb.classList.add('show');
     document.getElementById('s-count').textContent=q;
     document.getElementById('s-sum').textContent=t.toLocaleString('ru-RU')+' ₸';
-  }else sb.classList.remove('show');
+    updateStickyDeliveryRing(t);
+  }else{
+    sb.classList.remove('show');
+    removeStickyDeliveryRing();
+  }
 }
 
-function openCart() { isCartOpen=true; document.getElementById('overlay').classList.add('open'); document.getElementById('sheet').classList.add('open'); renderSheet(); }
-function closeCart() { isCartOpen=false; document.getElementById('overlay').classList.remove('open'); document.getElementById('sheet').classList.remove('open'); }
+function updateStickyDeliveryRing(t) {
+  if (mode !== 'delivery') { removeStickyDeliveryRing(); return; }
+  const sb = document.getElementById('sticky-bar');
+  if (!sb) return;
+
+  let ringEl = document.getElementById('sticky-dring');
+  const r = 14, circ = +(2 * Math.PI * r).toFixed(2);
+  const pct = Math.min(t / FREE_DELIVERY_MIN, 1);
+  const offset = +(circ - pct * circ).toFixed(2);
+  const isDone = pct >= 1;
+
+  if (!ringEl) {
+    ringEl = document.createElement('div');
+    ringEl.id = 'sticky-dring';
+    ringEl.className = 'sticky-delivery-ring';
+    ringEl.innerHTML = `<svg viewBox="0 0 36 36"><circle class="sdr-track" cx="18" cy="18" r="${r}"/><circle class="sdr-progress${isDone?' done':''}" id="sdr-p" cx="18" cy="18" r="${r}" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/></svg><span class="sdr-emoji">${isDone?'🎁':'🛵'}</span>`;
+    // Insert before sticky-btn
+    const btn = sb.querySelector('.sticky-btn');
+    if (btn) sb.insertBefore(ringEl, btn);
+    else sb.appendChild(ringEl);
+  } else {
+    const prog = document.getElementById('sdr-p');
+    if (prog) {
+      prog.style.strokeDashoffset = offset;
+      prog.className = 'sdr-progress' + (isDone ? ' done' : '');
+    }
+    const emoji = ringEl.querySelector('.sdr-emoji');
+    if (emoji) emoji.textContent = isDone ? '🎁' : '🛵';
+  }
+}
+
+function removeStickyDeliveryRing() {
+  const el = document.getElementById('sticky-dring');
+  if (el) el.remove();
+}
+
+// Legacy stubs (no longer used but kept to avoid errors)
+function updateDeliveryRing() {}
+function removeDeliveryRing() {}
+
+function openCart() {
+  isCartOpen = true;
+  document.getElementById('overlay').classList.add('open');
+  const sheet = document.getElementById('sheet');
+  sheet.classList.add('open');
+  // Lock body scroll but allow sheet to scroll
+  document.body.style.overflow = 'hidden';
+  renderSheet();
+}
+
+function closeCart() {
+  isCartOpen = false;
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('sheet').classList.remove('open');
+  document.body.style.overflow = '';
+  // Reset sheet position in case keyboard moved it
+  const sheet = document.getElementById('sheet');
+  sheet.style.bottom = '';
+  sheet.style.height = '';
+}
+
+// ===== KEYBOARD HANDLING FOR SHEET (Instagram, Safari, Chrome) =====
+(function() {
+  var sheet = null;
+  var baseHeight = null;
+
+  function getSheet() {
+    if (!sheet) sheet = document.getElementById('sheet');
+    return sheet;
+  }
+
+  function onViewportResize() {
+    var s = getSheet();
+    if (!s || !s.classList.contains('open')) return;
+
+    var vvh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    var vvOffsetTop = window.visualViewport ? window.visualViewport.offsetTop : 0;
+
+    // Available height from top of visible viewport
+    var availH = vvh;
+
+    // Sheet should be max 88% of available viewport
+    var maxH = Math.round(availH * 0.88);
+
+    s.style.height = maxH + 'px';
+    s.style.maxHeight = maxH + 'px';
+
+    // Position sheet at bottom of visual viewport
+    // bottom = distance from bottom of layout viewport to bottom of visual viewport
+    var layoutH = window.innerHeight;
+    var sheetBottom = layoutH - vvOffsetTop - vvh;
+    s.style.bottom = Math.max(0, sheetBottom) + 'px';
+  }
+
+  function onViewportScroll() {
+    onViewportResize();
+  }
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', onViewportResize, { passive: true });
+    window.visualViewport.addEventListener('scroll', onViewportScroll, { passive: true });
+  }
+
+  // Fallback: window resize (for browsers without visualViewport)
+  window.addEventListener('resize', function() {
+    if (!window.visualViewport) onViewportResize();
+  }, { passive: true });
+})();
+// ===== END KEYBOARD HANDLING =====
+
+function buildFreeDeliveryBar(t) {
+  if (mode !== 'delivery') return '';
+  const r = 18, circ = 2 * Math.PI * r;
+  const pct = Math.min(t / FREE_DELIVERY_MIN, 1);
+  const offset = circ - pct * circ;
+  const isDone = pct >= 1;
+  const remain = FREE_DELIVERY_MIN - t;
+
+  if (isDone) {
+    return `<div class="free-delivery-bar fdb-done">
+      <div class="fdb-ring-wrap">
+        <svg width="44" height="44" viewBox="0 0 44 44">
+          <circle class="fdb-track" cx="22" cy="22" r="${r}"/>
+          <circle class="fdb-progress done" cx="22" cy="22" r="${r}" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="0"/>
+        </svg>
+      </div>
+      <div class="fdb-text-wrap">
+        <div class="fdb-title">🎉 Бесплатная доставка!</div>
+        <div class="fdb-subtitle">Вы набрали на ${t.toLocaleString('ru-RU')} ₸ — доставка бесплатно</div>
+      </div>
+    </div>`;
+  }
+
+  return `<div class="free-delivery-bar">
+    <div class="fdb-ring-wrap">
+      <svg width="44" height="44" viewBox="0 0 44 44">
+        <circle class="fdb-track" cx="22" cy="22" r="${r}"/>
+        <circle class="fdb-progress" cx="22" cy="22" r="${r}" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"/>
+      </svg>
+    </div>
+    <div class="fdb-text-wrap">
+      <div class="fdb-title">До бесплатной доставки</div>
+      <div class="fdb-subtitle">Ещё <strong>${remain.toLocaleString('ru-RU')} ₸</strong> до бесплатной доставки от 20 000 ₸</div>
+    </div>
+  </div>`;
+}
 
 function renderSheet() {
   document.getElementById('sheet-title').textContent = '🛒 Корзина';
@@ -730,7 +901,7 @@ function renderSheet() {
     if(!it)continue;
     const itemPrice = (isMain && hhCart) ? Math.round(it.price * 0.8) : ((it.saleDay === todayDay && it.salePrice) ? it.salePrice : it.price);
     const sub=itemPrice*q; t+=sub;
-    const imgUrl=IMGS[id];
+    const imgUrl = (it.img && it.img.trim()) ? it.img.trim() : IMGS[id];
     html+=`<div class="ci">
       <div class="ci-img">${imgUrl?`<img src="${imgUrl}" alt="${it.name}" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='<span style=\"font-size:24px;display:flex;align-items:center;justify-content:center;height:100%\">${it.emoji||'🍽️'}</span>'">`:'<span style="font-size:24px;display:flex;align-items:center;justify-content:center;height:100%">'+(it.emoji||'🍽️')+'</span>'}</div>
       <div class="ci-info"><div class="ci-name">${it.name}</div><div class="ci-price">${itemPrice.toLocaleString('ru-RU')} ₸ × ${q} = ${sub.toLocaleString('ru-RU')} ₸${(isMain && hhCart) ? ' ⚡' : ''}</div></div>
@@ -741,7 +912,7 @@ function renderSheet() {
     document.getElementById('sheet-body').innerHTML=`<div class="empty-cart"><div class="ei">🛒</div><p>Корзина пуста. Добавьте что-нибудь!</p></div>`;
     return;
   }
-  const totalHtml=`<div class="total-row"><span class="total-label">Итого</span><span class="total-sum">${t.toLocaleString('ru-RU')} ₸</span></div><button class="clear-cart-btn" onclick="clearCart()">🗑️ Очистить корзину</button>`;
+  const totalHtml=`<div class="total-row"><span class="total-label">Итого</span><span class="total-sum">${t.toLocaleString('ru-RU')} ₸</span></div><button class="clear-cart-btn" onclick="clearCart()">🗑️ Очистить корзину</button>${buildFreeDeliveryBar(t)}`;
   const formHtml = `<div class="order-form">
     <div class="form-section">Оформить заказ</div>
       <div class="field"><label>Имя *</label><input type="text" id="fname" placeholder="Ваше имя"></div>
@@ -1116,7 +1287,7 @@ function scrollToBar() {
 function barCard(it) {
   const onSale = it.saleDay === todayDay && it.salePrice;
   const emoji = it.emoji || '🍹';
-  const imgUrl = IMGS[it.id];
+  const imgUrl = (it.img && it.img.trim()) ? it.img.trim() : IMGS[it.id];
   const safeName = it.name.replace(/'/g, "&#39;");
   const fallbackIcon = it.volume && it.volume.includes('л') && parseFloat(it.volume) >= 0.5 ? '🍾' : emoji;
   const imgHtml = imgUrl
@@ -1600,14 +1771,6 @@ window.addEventListener('load', function() {
 });
 
 (function(){
- const sheet=document.getElementById('sheet');
- if(window.visualViewport){
-   window.visualViewport.addEventListener('resize',function(){
-     if(sheet && sheet.classList.contains('open')){
-       sheet.style.height=(window.visualViewport.height-10)+'px';
-     }
-   });
- }
  document.addEventListener('focusin',function(e){
    if(e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')){
      setTimeout(function(){
