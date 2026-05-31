@@ -360,6 +360,84 @@ body { font-family:'Mabry Pro',sans-serif; background:var(--black); color:var(--
 .aps-text { font-weight: 800; font-size: 13px; color: var(--black); flex: 1; }
 .aps-arrow { font-size: 16px; color: var(--black); }
 
+/* ===== HAPPY HOURS BANNER ===== */
+.happy-hours-banner {
+  display: none;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #111 0%, #1a1a00 40%, #111 100%);
+  border-bottom: 2px solid #fecc00;
+  padding: 10px 16px;
+  align-items: center;
+  gap: 10px;
+  cursor: default;
+}
+.happy-hours-banner.active { display: flex; }
+.happy-hours-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 8px,
+    rgba(254,204,0,0.04) 8px,
+    rgba(254,204,0,0.04) 16px
+  );
+  pointer-events: none;
+}
+/* Shimmer sweep */
+@keyframes hhShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(400%); }
+}
+.happy-hours-banner::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 25%;
+  background: linear-gradient(90deg, transparent, rgba(254,204,0,0.12), transparent);
+  animation: hhShimmer 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes hhPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+.hh-icon { font-size: 24px; flex-shrink: 0; animation: hhPulse 1.8s ease-in-out infinite; }
+.hh-body { flex: 1; min-width: 0; }
+.hh-title {
+  font-family: 'Gilroy', sans-serif;
+  font-size: 14px;
+  font-weight: 900;
+  color: #fecc00;
+  letter-spacing: 1px;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hh-subtitle {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.65);
+  margin-top: 1px;
+  letter-spacing: 0.3px;
+}
+.hh-badge {
+  background: #fecc00;
+  color: #111;
+  font-family: 'Gilroy', sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(254,204,0,0.45);
+}
+/* ===== END HAPPY HOURS BANNER ===== */
+
 
 /* ===== LIGHTBOX ===== */
 .lightbox {
@@ -479,6 +557,14 @@ opacity:.9;
     <span class="aps-icon" id="aps-icon">🥃</span>
     <span class="aps-text" id="aps-text">Крепкий понедельник — спеццены на алкоголь!</span>
     <span class="aps-arrow">→</span>
+  </div>
+  <div class="happy-hours-banner" id="happy-hours-banner">
+    <span class="hh-icon">⚡</span>
+    <div class="hh-body">
+      <div class="hh-title">СЧАСТЛИВЫЕ ЧАСЫ В CHECHIL</div>
+      <div class="hh-subtitle">Скидка 20% на всё основное меню · с 13:00 до 18:00</div>
+    </div>
+    <div class="hh-badge">−20%</div>
   </div>
     <div class="cats" id="cats"></div>
   </div>
@@ -1071,6 +1157,7 @@ function gdriveUrl(id) { return `https://drive.google.com/thumbnail?id=${id}&sz=
 
 function enterMode() {
   setTimeout(initPromoStrip, 0);
+  setTimeout(initHappyHoursBanner, 0);
   buildCats(); buildMenu();
 }
 
@@ -1130,12 +1217,18 @@ function card(it) {
   const btn = inCart > 0
     ? `<div class="qty-ctrl" id="qc-${it.id}"><button onclick="chg(${it.id},-1,event)">−</button><span id="qn-${it.id}">${inCart}</span><button onclick="chg(${it.id},1,event)">+</button></div>`
     : `<button class="add-btn" id="ab-${it.id}" onclick="add(${it.id},event)">+</button>`;
-  return `<div class="menu-card" id="card-${it.id}">
+  const hh = isHappyHour();
+  const salePrice = hh ? Math.round(it.price * 0.8) : null;
+  const priceHtml = hh
+    ? `<div><span class="price-old">${it.price.toLocaleString('ru-RU')} ₸</span><span class="price-sale">${salePrice.toLocaleString('ru-RU')} ₸ <span class="sale-fire">⚡</span></span>${it.weight?`<div class="card-wt">${it.weight}</div>`:''}</div>`
+    : `<div><div class="card-price">${it.price.toLocaleString('ru-RU')}<span>₸</span></div>${it.weight?`<div class="card-wt">${it.weight}</div>`:''}</div>`;
+  return `<div class="menu-card" id="card-${it.id}" style="position:relative">
+    ${hh ? '<div class="sale-tag">−20%</div>' : ''}
     <div class="card-img">${imgHtml}<span class="fallback" style="display:${imgUrl?'none':'flex'}">${emoji}</span></div>
     <div class="card-body">
       <div><div class="card-name">${it.name}</div>${it.desc?`<div class="card-desc">${it.desc}</div>`:''}</div>
       <div class="card-bottom">
-        <div><div class="card-price">${it.price.toLocaleString('ru-RU')}<span>₸</span></div>${it.weight?`<div class="card-wt">${it.weight}</div>`:''}</div>
+        ${priceHtml}
         ${btn}
       </div>
     </div>
@@ -1181,10 +1274,11 @@ function refreshCard(id) {
 function qty() { return Object.values(cart).reduce((a,b)=>a+b,0); }
 function total() {
   let t = 0;
+  const hh = isHappyHour();
   for (const [idStr, q] of Object.entries(cart)) {
     const id = +idStr;
     let found = false;
-    for (const cat of MENU) { const it = cat.items.find(i => i.id === id); if (it) { t += it.price * q; found = true; break; } }
+    for (const cat of MENU) { const it = cat.items.find(i => i.id === id); if (it) { const p = hh ? Math.round(it.price * 0.8) : it.price; t += p * q; found = true; break; } }
     if (!found) for (const cat of BAR_MENU) {
       const it = cat.items.find(i => i.id === id);
       if (it) {
@@ -1215,18 +1309,20 @@ function renderSheet() {
   document.getElementById('sheet-title').textContent = '🛒 Корзина';
   const keys = Object.keys(cart);
   let html='', t=0;
+  const hhCart = isHappyHour();
   for(const idStr of keys) {
-    const id=+idStr, q=cart[id]; let it;
-    for(const cat of MENU){it=cat.items.find(i=>i.id===id);if(it)break;}
+    const id=+idStr, q=cart[id]; let it; let isMain=false;
+    for(const cat of MENU){it=cat.items.find(i=>i.id===id);if(it){isMain=true;break;}}
     if(!it){
       for(const cat of BAR_MENU){it=cat.items.find(i=>i.id===id);if(it)break;}
     }
     if(!it)continue;
-    const sub=it.price*q; t+=sub;
+    const itemPrice = (isMain && hhCart) ? Math.round(it.price * 0.8) : ((it.saleDay === todayDay && it.salePrice) ? it.salePrice : it.price);
+    const sub=itemPrice*q; t+=sub;
     const imgUrl=IMGS[id];
     html+=`<div class="ci">
       <div class="ci-img">${imgUrl?`<img src="${imgUrl}" alt="${it.name}" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='<span style=\"font-size:24px;display:flex;align-items:center;justify-content:center;height:100%\">${it.emoji||'🍽️'}</span>'">`:'<span style="font-size:24px;display:flex;align-items:center;justify-content:center;height:100%">'+(it.emoji||'🍽️')+'</span>'}</div>
-      <div class="ci-info"><div class="ci-name">${it.name}</div><div class="ci-price">${it.price.toLocaleString('ru-RU')} ₸ × ${q} = ${sub.toLocaleString('ru-RU')} ₸</div></div>
+      <div class="ci-info"><div class="ci-name">${it.name}</div><div class="ci-price">${itemPrice.toLocaleString('ru-RU')} ₸ × ${q} = ${sub.toLocaleString('ru-RU')} ₸${(isMain && hhCart) ? ' ⚡' : ''}</div></div>
       <div class="ci-qty"><button onclick="chg(${id},-1,event)">−</button><span>${q}</span><button onclick="chg(${id},1,event)">+</button></div>
     </div>`;
   }
@@ -1299,6 +1395,24 @@ const PROMOS = {
   3: { cls:'wed', icon:'🍹', name:'Коктейльная среда',   desc:'Спеццены на коктейли',             },
   4: { cls:'thu', icon:'🍷', name:'Винный четверг',      desc:'Спеццены на вино',                },
 };
+
+// ===== HAPPY HOURS =====
+function isHappyHour() {
+  const now = new Date();
+  const h = now.getHours();
+  return h >= 13 && h < 18;
+}
+
+function initHappyHoursBanner() {
+  const banner = document.getElementById('happy-hours-banner');
+  if (!banner) return;
+  if (isHappyHour()) {
+    banner.classList.add('active');
+  } else {
+    banner.classList.remove('active');
+  }
+}
+// ===== END HAPPY HOURS =====
 
 const BAR_MENU_DEFAULT = [
   { id:"razliv", name:"Пиво разливное", emoji:"🍺", promoDay:2, items:[
@@ -1669,17 +1783,24 @@ function sendOrder() {
   if (fphone) lines.push(`📱 *Телефон:* ${fphone}`);
   if (faddr) lines.push(`📍 *Адрес:* ${faddr}`);
   if (ftable) lines.push(`🪑 *Стол:* ${ftable}`);
+  const hhOrder = isHappyHour();
+  if (hhOrder) lines.push('⚡ *Счастливые часы: скидка 20% на основное меню*');
   lines.push('\n🍽️ *Состав заказа:*');
   let t = 0;
   for (const [idStr, q] of Object.entries(cart)) {
-    const id = +idStr; let it = null;
-    for (const cat of MENU) { it = cat.items.find(i => i.id === id); if (it) break; }
+    const id = +idStr; let it = null; let isMain = false;
+    for (const cat of MENU) { it = cat.items.find(i => i.id === id); if (it) { isMain = true; break; } }
     if (!it) for (const cat of BAR_MENU) { it = cat.items.find(i => i.id === id); if (it) break; }
     if (!it) continue;
     
-    const p = (it.saleDay === todayDay && it.salePrice) ? it.salePrice : it.price;
+    let p;
+    if (isMain && hhOrder) {
+      p = Math.round(it.price * 0.8);
+    } else {
+      p = (it.saleDay === todayDay && it.salePrice) ? it.salePrice : it.price;
+    }
     const sub = p * q; t += sub;
-    const saleMark = (it.saleDay === todayDay && it.salePrice) ? ' 🔥' : '';
+    const saleMark = (isMain && hhOrder) ? ' ⚡' : ((it.saleDay === todayDay && it.salePrice) ? ' 🔥' : '');
     lines.push(`• ${it.name}${it.volume ? ' (' + it.volume + ')' : ''} × ${q} = ${sub.toLocaleString('ru-RU')} ₸${saleMark}`);
   }
   lines.push(`\n💰 *Итого: ${t.toLocaleString('ru-RU')} ₸*`);
@@ -1716,6 +1837,33 @@ function testPromo(day) {
   buildCats();
   buildMenu();
   initPromoStrip();
+  initHappyHoursBanner();
+}
+
+// Тест счастливых часов прямо из консоли
+// testHappyHours(true)  — включить скидку 20%
+// testHappyHours(false) — выключить
+// testHappyHours()      — вернуть реальное время
+let _hhOverride = null;
+const _isHappyHourReal = isHappyHour;
+function isHappyHour() {
+  if (_hhOverride !== null) return _hhOverride;
+  const now = new Date();
+  const h = now.getHours();
+  return h >= 13 && h < 18;
+}
+function testHappyHours(state) {
+  if (state === undefined) {
+    _hhOverride = null;
+    console.log('%c ⚡ Счастливые часы: РЕАЛЬНОЕ ВРЕМЯ (' + (isHappyHour() ? 'АКТИВНЫ' : 'не активны') + ')', 'background:#111;color:#fecc00;padding:4px 8px;border-radius:4px;font-weight:bold');
+  } else {
+    _hhOverride = !!state;
+    console.log('%c ⚡ Счастливые часы: ' + (_hhOverride ? 'ВКЛЮЧЕНЫ (скидка 20%)' : 'ВЫКЛЮЧЕНЫ'), 'background:' + (_hhOverride ? '#fecc00' : '#333') + ';color:' + (_hhOverride ? '#000' : '#fecc00') + ';padding:4px 8px;border-radius:4px;font-weight:bold');
+  }
+  document.getElementById('menu-content').innerHTML = '';
+  buildCats();
+  buildMenu();
+  initHappyHoursBanner();
 }
 
 // ===== LIGHTBOX =====
