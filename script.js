@@ -236,6 +236,13 @@ function buildMenuImg(imgUrl, safeName, itemId) {
   return `<img ${srcAttrs} alt="${safeName}" loading="lazy" decoding="async" fetchpriority="low" width="108" height="115" onclick="openLightbox(this.dataset.src || this.src, this.alt); event.stopPropagation();" onerror="handleMenuImageError(this, ${itemId})">`;
 }
 
+// Показываем эмодзи-заглушку если фото не загрузилось
+function handleMenuImageError(img, itemId) {
+  img.style.display = 'none';
+  const fallback = img.nextElementSibling;
+  if (fallback) fallback.style.display = 'flex';
+}
+
 function loadDeferredImage(img) {
   if (!img || !img.dataset || !img.dataset.src) return;
   img.src = img.dataset.src;
@@ -341,29 +348,11 @@ function buildMenu() {
     ...BAR_MENU.map(cat => ({ cat, renderer: barCard, countText: 'позиций', before: null }))
   ];
 
-  if (!USE_LIGHT_IOS_MODE) {
-    sections.forEach(part => {
-      if (part.before) part.before();
-      else appendSection(part.cat, part.renderer, part.countText);
-    });
-    return;
-  }
-
-  let i = 0;
-  const buildNext = () => {
-    if (token !== _menuBuildToken) return;
-    const start = performance.now();
-    while (i < sections.length && performance.now() - start < 10) {
-      const part = sections[i++];
-      if (part.before) part.before();
-      else appendSection(part.cat, part.renderer, part.countText);
-    }
-    if (i < sections.length) {
-      requestAnimationFrame(buildNext);
-    } else {
-      }
-  };
-  requestAnimationFrame(buildNext);
+  // Строим меню синхронно — надёжнее chunked rAF на iOS
+  sections.forEach(part => {
+    if (part.before) part.before();
+    else appendSection(part.cat, part.renderer, part.countText);
+  });
 }
 
 function card(it) {
