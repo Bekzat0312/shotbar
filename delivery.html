@@ -23,6 +23,21 @@
 <meta property="og:site_name" content="CHECHIL">
 
 <!-- Schema.org Restaurant -->
+ <script>
+  // Версия меню выставляется автоматически админкой при каждом сохранении (Date.now()).
+  // delivery.html больше НЕ стирает данные — он только запоминает последнюю известную версию.
+  // Если версия изменилась (админ сохранил новое меню) — браузер просто продолжит работать
+  // с новыми данными, которые уже лежат в localStorage.
+  (function() {
+    try {
+      const storedVersion = localStorage.getItem('chechil_menu_version');
+      // Просто гарантируем что версия есть — без удаления данных
+      if (!storedVersion) {
+        localStorage.setItem('chechil_menu_version', '0');
+      }
+    } catch(e) {}
+  })();
+ </script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",

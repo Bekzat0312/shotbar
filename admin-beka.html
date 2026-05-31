@@ -381,7 +381,7 @@ let kitchenData = JSON.parse(localStorage.getItem('chechil_menu')||'null') || KI
 let barData     = JSON.parse(localStorage.getItem('chechil_bar')||'null')  || BAR_DEFAULT;
 let activeTab = 'kitchen', activeCatId = null, editCtx = null, searchQ = '', _selDay = null;
 
-function save(){ localStorage.setItem('chechil_menu',JSON.stringify(kitchenData)); localStorage.setItem('chechil_bar',JSON.stringify(barData)); }
+function save(){ const v = Date.now().toString(); localStorage.setItem('chechil_menu',JSON.stringify(kitchenData)); localStorage.setItem('chechil_bar',JSON.stringify(barData)); localStorage.setItem('chechil_menu_version', v); }
 function getData(){ return activeTab==='kitchen' ? kitchenData : barData; }
 function setData(d){ if(activeTab==='kitchen') kitchenData=d; else barData=d; }
 function isBar(){ return activeTab==='bar'; }
