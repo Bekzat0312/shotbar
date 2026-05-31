@@ -5,383 +5,7 @@ const FREE_DELIVERY_MIN = 20000;
 const IMGS = {"1": "https://drive.google.com/thumbnail?id=1lTNQHsQmFHG9RPuxtNKx_rdJcYZWtCCZ&sz=w400", "3": "https://drive.google.com/thumbnail?id=1ENFb5Ai4OMALvsFpJ_6ZXRAhzz2ULG5X&sz=w400", "6": "https://drive.google.com/thumbnail?id=1ph9PvatlqgkOM6MoP0qhKQClfb9-itzd&sz=w400", "9": "https://drive.google.com/thumbnail?id=1SdTy-RCkz4MWCd56A0-HipMUEXWi44px&sz=w400", "11": "https://drive.google.com/thumbnail?id=1u_JLFnJgb6CGblreueseiMwjCe-y5n2j&sz=w400", "12": "https://drive.google.com/thumbnail?id=1usZ0kl4n_bYzWZzxKMUYPyFm_E3olq_U&sz=w400", "13": "https://drive.google.com/thumbnail?id=1HDIXtFve862SzorEFiO9e4G518RjLRRm&sz=w400", "14": "https://drive.google.com/thumbnail?id=1za_UJnhR_8Wnm53qVVaVwsdM7HbptUNr&sz=w400", "15": "https://drive.google.com/thumbnail?id=1sAV8jsmGE2cmCGXB1BVwxiglATZ86gF6&sz=w400", "20": "https://drive.google.com/thumbnail?id=1mt74IkG1iLu1KgzFwHI5ZvEtQ3272caO&sz=w400", "21": "https://drive.google.com/thumbnail?id=10zFhtpqx6kSj818up9ZBYrS6G-cM-OX0&sz=w400", "22": "https://drive.google.com/thumbnail?id=1hArWwzFQ5jc8AEHUsA_HD-7GzMi3I4rL&sz=w400", "23": "https://drive.google.com/thumbnail?id=1pCCd86Tk4Se4cqhYSUHtYJL-WrCip48c&sz=w400", "24": "https://drive.google.com/thumbnail?id=14hVHKDvMBUYjhs4I5t2glV3AJejlD0Xi&sz=w400", "25": "https://drive.google.com/thumbnail?id=12_QvmrdD7j5S8iA4XRdw7cONyZGWh8dX&sz=w400", "26": "https://drive.google.com/thumbnail?id=1u49jj-pS3gWB781nwD15jXU6neyPPFa-&sz=w400", "27": "https://drive.google.com/thumbnail?id=1nlKkiQtgiVQW6WAgfEj_FV8eMWt1KO9M&sz=w400", "30": "https://drive.google.com/thumbnail?id=1Uk0PHvg8JuQU_Hbw-66HmWwkfYo_hGkd&sz=w400", "31": "https://drive.google.com/thumbnail?id=10DE2aCkfLqwNSFghtaGGk_KE48w2VzB1&sz=w400", "32": "https://drive.google.com/thumbnail?id=16cOkqtWJ6FQysfw35LvuFyFj_uPaNS7A&sz=w400", "33": "https://drive.google.com/thumbnail?id=1YoAsBM4oT9Oly9yCAYZAqJmQPx1_8kDx&sz=w400", "34": "https://drive.google.com/thumbnail?id=19avgbzc3AclnKZNr3gOvLR3q-PJyPOVz&sz=w400", "35": "https://drive.google.com/thumbnail?id=13EqL485H5O-2yQKN_RX_Fs-ExEBGJrw3&sz=w400", "36": "https://drive.google.com/thumbnail?id=1AibH0Sve-eyJRCX7Tx8syQuwkSCk2S26&sz=w400", "37": "https://drive.google.com/thumbnail?id=1u8r27miQvPIkUPaX3zN3vIySL6GcLAon&sz=w400", "38": "https://drive.google.com/thumbnail?id=1kUQNESu4RafBSrDJvZitMTPpBJYCS-r-&sz=w400", "39": "https://drive.google.com/thumbnail?id=17RdVo2sxf7V4J4IkSMArAdTzPPDsBj49&sz=w400", "40": "https://drive.google.com/thumbnail?id=1Zlx8caWezjBRYGDqugT4c5SfWipBe9LC&sz=w400", "41": "https://drive.google.com/thumbnail?id=10aEhpwNQWcfYI40J8Lhmi8mEPEDc1NaW&sz=w400", "50": "https://drive.google.com/thumbnail?id=1XUmkzirCkacTNAHFRXFjb4qtGl3azKVe&sz=w400", "51": "https://drive.google.com/thumbnail?id=1A9Z0YC6zsIENa_FvNG9QJ6WR4ElwpXWt&sz=w400", "52": "https://drive.google.com/thumbnail?id=1A9Z0YC6zsIENa_FvNG9QJ6WR4ElwpXWt&sz=w400", "53": "https://drive.google.com/thumbnail?id=1O2zdyWOT0FQpQixO6TvCuIYQ0U31IgJQ&sz=w400", "54": "https://drive.google.com/thumbnail?id=1LIKC_UaBsEBy91nRLocqIJn5Z5y0KhdC&sz=w400", "55": "https://drive.google.com/thumbnail?id=1LIKC_UaBsEBy91nRLocqIJn5Z5y0KhdC&sz=w400", "60": "https://drive.google.com/thumbnail?id=10zWVOrSuUYyu8C6eb2XYKWopgiy-ERF-&sz=w400", "61": "https://drive.google.com/thumbnail?id=1SIYIjgLaSccpAhOn4AYo7-482r3uGSUB&sz=w400", "62": "https://drive.google.com/thumbnail?id=176riS-qeFUb8lNEkAa6RURsdQ2dZhHtJ&sz=w400", "63": "https://drive.google.com/thumbnail?id=1SIYIjgLaSccpAhOn4AYo7-482r3uGSUB&sz=w400", "64": "https://drive.google.com/thumbnail?id=10zWVOrSuUYyu8C6eb2XYKWopgiy-ERF-&sz=w400", "65": "https://drive.google.com/thumbnail?id=1ifxzyubmAN8o18uGiadKRo7Ll50woYuO&sz=w400", "66": "https://drive.google.com/thumbnail?id=176riS-qeFUb8lNEkAa6RURsdQ2dZhHtJ&sz=w400", "70": "https://drive.google.com/thumbnail?id=1tqMvkwWe_pw5HroNzg0JNPyzjqmRSr1U&sz=w400", "71": "https://drive.google.com/thumbnail?id=12_9b7IhaLdx6YctaWhlY_GdGboyvD7-6&sz=w400", "72": "https://drive.google.com/thumbnail?id=13irH0EJAO5RqhtiHjJLF4-b3XKi6k8rD&sz=w400", "73": "https://drive.google.com/thumbnail?id=1tqMvkwWe_pw5HroNzg0JNPyzjqmRSr1U&sz=w400", "74": "https://drive.google.com/thumbnail?id=1tqMvkwWe_pw5HroNzg0JNPyzjqmRSr1U&sz=w400", "75": "https://drive.google.com/thumbnail?id=1O35SIWNRHg5H1C8Ut8MRxQRFS8hDdZv0&sz=w400", "76": "https://drive.google.com/thumbnail?id=1j0QZFpOyYcGsabbiq2i4WSGiHqiAo3qn&sz=w400", "77": "https://drive.google.com/thumbnail?id=1FqQZXZu3Q27zCmf81UjiWrn_WyiNi3mj&sz=w400", "78": "https://drive.google.com/thumbnail?id=1O35SIWNRHg5H1C8Ut8MRxQRFS8hDdZv0&sz=w400", "79": "https://drive.google.com/thumbnail?id=1Yb4aRLhWLYRNoVhqXlnGeJ1iNDjQ4Hjp&sz=w400", "80": "https://drive.google.com/thumbnail?id=1Yb4aRLhWLYRNoVhqXlnGeJ1iNDjQ4Hjp&sz=w400", "81": "https://drive.google.com/thumbnail?id=1Yb4aRLhWLYRNoVhqXlnGeJ1iNDjQ4Hjp&sz=w400", "82": "https://drive.google.com/thumbnail?id=1wUXGwSCsj4m7Kiulxfp3PcuMHGPrZKTz&sz=w400", "90": "https://drive.google.com/thumbnail?id=16LlLTgpZsAq0DqPMyDhgUC5q25hzVPy3&sz=w400", "91": "https://drive.google.com/thumbnail?id=1MX4dEmB6gED2gd5ffmCmaVreCuiIR7up&sz=w400", "92": "https://drive.google.com/thumbnail?id=1G-Q8AXraQGcHhVy9xh0Edrbk9G2jCfwy&sz=w400", "93": "https://drive.google.com/thumbnail?id=1NGZg_ZFcNXBf1w0Ts44bhZW3kRFKArFQ&sz=w400", "94": "https://drive.google.com/thumbnail?id=1Rkd5QiFnhd6DA2ay5e8q1AfrBWSHIUks&sz=w400", "95": "https://drive.google.com/thumbnail?id=1Ns7mEmlRmqFAItT0bXuD2oX9x2xhBx8L&sz=w400", "96": "https://drive.google.com/thumbnail?id=1ECTv3JyLM3Sf-AZNrPPEYeEvmnDoUg5o&sz=w400", "97": "https://drive.google.com/thumbnail?id=1m7BHWJR8EkLN-HVqPg14JzJXicuP6qhM&sz=w400", "98": "https://drive.google.com/thumbnail?id=16LlLTgpZsAq0DqPMyDhgUC5q25hzVPy3&sz=w400", "99": "https://drive.google.com/thumbnail?id=1OcIcud0tCI2Bo3FaW5h7KC2stc6PKS7e&sz=w400", "100": "https://drive.google.com/thumbnail?id=18LQB37k3ou1EZwCar4YGD52Fs2WlKXbk&sz=w400", "101": "https://drive.google.com/thumbnail?id=1hGtln_75kEJuPEX4usCWkHE91ugMHbhr&sz=w400", "102": "https://drive.google.com/thumbnail?id=1zPR9JcxtYLdEzOLw-7D41xbzajL_YPBt&sz=w400", "103": "https://drive.google.com/thumbnail?id=1GwRk5jzxEVlZC5fXRayhbmaH-o-pdYBm&sz=w400", "104": "https://drive.google.com/thumbnail?id=1YY5JEpCl5SaiLR2gMcKQsXRmVBRlsdyV&sz=w400", "110": "https://drive.google.com/thumbnail?id=1TxQ-24hO5W99WELibbxTWwSjq5Bw094Z&sz=w400", "111": "https://drive.google.com/thumbnail?id=1jU8mb0h0GZmjBeG4roVw8bMhTPPg0AAH&sz=w400", "112": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "113": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "114": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "115": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "116": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "117": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "118": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "119": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "120": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "121": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "122": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "123": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "130": "https://drive.google.com/thumbnail?id=1GXIRxsStm6IgKxcKXk0U1nE3v8I36EAF&sz=w400", "131": "https://drive.google.com/thumbnail?id=1Xlb7sOQorQcGbEXaRM98LoPN7uHiOeQM&sz=w400", "132": "https://drive.google.com/thumbnail?id=1YDk--j6I9WzDpBHo-AhACjmPSIkxJhA0&sz=w400", "133": "https://drive.google.com/thumbnail?id=1GXIRxsStm6IgKxcKXk0U1nE3v8I36EAF&sz=w400", "134": "https://drive.google.com/thumbnail?id=1SBIhFqqw542FuZUyyIzOqieCIIWgKvov&sz=w400", "135": "https://drive.google.com/thumbnail?id=1YDk--j6I9WzDpBHo-AhACjmPSIkxJhA0&sz=w400", "136": "https://drive.google.com/thumbnail?id=1obvH-sZONRuIAipJtNJDHTY7wy9MKqti&sz=w400", "137": "https://drive.google.com/thumbnail?id=1wEGeop_R3uVE1GFvt5-o0JZgngp05nm4&sz=w400", "138": "https://drive.google.com/thumbnail?id=1pZQ2J1zZHmxEZl0Cwi2-HPfXAuyxLG45&sz=w400", "139": "https://drive.google.com/thumbnail?id=1RTKiyNrs9AtH21s2N4EE0YgC-T94KigV&sz=w400", "140": "https://drive.google.com/thumbnail?id=1RTKiyNrs9AtH21s2N4EE0YgC-T94KigV&sz=w400", "141": "https://drive.google.com/thumbnail?id=15zh_B8tgnNCeRy10TmZEqSFkevDdNxA2&sz=w400", "150": "https://drive.google.com/thumbnail?id=1aBWyjbDN27DewmRhR1c2sJHIIaPi2_9H&sz=w400", "151": "https://drive.google.com/thumbnail?id=1EzarA45r0Lx6Mglztjzns6Sx1CqlzlOr&sz=w400", "152": "https://drive.google.com/thumbnail?id=1X8DE6tgKe5WvnK-yee9IH6Quy4g_ZEHf&sz=w400", "153": "https://drive.google.com/thumbnail?id=1aZPLDqrBRgiZlBmKVCj_kmBiRfhpHfW2&sz=w400", "154": "https://drive.google.com/thumbnail?id=1wkNW5WkQv6cKmVER3eCNiR-wwti2xYfo&sz=w400", "160": "https://drive.google.com/thumbnail?id=1JSLApT6RLCJ6rkUzeMxgB3cHgaQkkONi&sz=w400", "161": "https://drive.google.com/thumbnail?id=1ZHlU-3EMMYnSwQffUbBYghy951w4zAff&sz=w400", "162": "https://drive.google.com/thumbnail?id=1naoOOAfwFNsHiwDyqrfCP4ZkfK4rwcxv&sz=w400", "163": "https://drive.google.com/thumbnail?id=1kOKbkQAbVR6Cr6xgvHu43AlMXAlxnjXd&sz=w400", "164": "https://drive.google.com/thumbnail?id=1N2BSZl-Z6sssEVCi-HOC8qGjX-Jyv9FE&sz=w400", "165": "https://drive.google.com/thumbnail?id=1M41Ns8Ya_C4e73AH3VzlBpq-cFyoIonj&sz=w400", "166": "https://drive.google.com/thumbnail?id=1bI5KX54-b8ofbYy3VrsgRHHaUPlX_VfP&sz=w400", "167": "https://drive.google.com/thumbnail?id=1naoOOAfwFNsHiwDyqrfCP4ZkfK4rwcxv&sz=w400", "168": "https://drive.google.com/thumbnail?id=1naoOOAfwFNsHiwDyqrfCP4ZkfK4rwcxv&sz=w400", "169": "https://drive.google.com/thumbnail?id=1ZHlU-3EMMYnSwQffUbBYghy951w4zAff&sz=w400", "170": "https://drive.google.com/thumbnail?id=1JSLApT6RLCJ6rkUzeMxgB3cHgaQkkONi&sz=w400", "180": "https://drive.google.com/thumbnail?id=1DwSKhvYCFJW65yfvet0dqqJEcrGAgHHm&sz=w400", "181": "https://drive.google.com/thumbnail?id=1DwSKhvYCFJW65yfvet0dqqJEcrGAgHHm&sz=w400", "182": "https://drive.google.com/thumbnail?id=1Sd5uVXFRYNe0ouzjTmKZKoFJiyUw3B6m&sz=w400", "183": "https://drive.google.com/thumbnail?id=1DwSKhvYCFJW65yfvet0dqqJEcrGAgHHm&sz=w400", "184": "https://drive.google.com/thumbnail?id=1fSEEnCwP2WwUhgJD4fyoRSFWJX1SpAZW&sz=w400", "185": "https://drive.google.com/thumbnail?id=1ai4w-wrr5n93BnGV30N_C5ZzYc2xzAoo&sz=w400",
 
   // === BAR ITEMS ===
-  620: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  621: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  622: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  623: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  624: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  625: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  626: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  627: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  628: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  629: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  630: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  631: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  632: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  633: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  634: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  635: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  636: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  637: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  638: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  639: "https://images.unsplash.com/photo-1566740933430-b5e70b06d2d2?w=400&auto=format&q=75",
-  640: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=400&auto=format&q=75",
-  641: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=400&auto=format&q=75",
-  642: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=400&auto=format&q=75",
-  643: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=400&auto=format&q=75",
-  644: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=400&auto=format&q=75",
-  645: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=400&auto=format&q=75",
-  646: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=400&auto=format&q=75",
-  647: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=400&auto=format&q=75",
-  648: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=400&auto=format&q=75",
-  649: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=400&auto=format&q=75",
-  650: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=400&auto=format&q=75",
-  651: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=400&auto=format&q=75",
-  660: "https://images.unsplash.com/photo-1608270586620-248524c67de9?w=400&auto=format&q=75",
-  661: "https://images.unsplash.com/photo-1608270586620-248524c67de9?w=400&auto=format&q=75",
-  662: "https://images.unsplash.com/photo-1608270586620-248524c67de9?w=400&auto=format&q=75",
-  663: "https://images.unsplash.com/photo-1608270586620-248524c67de9?w=400&auto=format&q=75",
-  664: "https://images.unsplash.com/photo-1608270586620-248524c67de9?w=400&auto=format&q=75",
-  665: "https://images.unsplash.com/photo-1608270586620-248524c67de9?w=400&auto=format&q=75",
-  666: "https://images.unsplash.com/photo-1608270586620-248524c67de9?w=400&auto=format&q=75",
-  667: "https://images.unsplash.com/photo-1608270586620-248524c67de9?w=400&auto=format&q=75",
-  668: "https://images.unsplash.com/photo-1608270586620-248524c67de9?w=400&auto=format&q=75",
-  700: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  701: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  702: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  703: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  704: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  705: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  706: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  707: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  708: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  709: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  710: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  711: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  712: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  713: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  714: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  715: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  716: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  717: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  718: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  719: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  720: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  721: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  722: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  723: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  724: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  725: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  726: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  727: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  728: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  729: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  730: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  731: "https://images.unsplash.com/photo-1609330578888-d7d34c3f8718?w=400&auto=format&q=75",
-  740: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  741: "https://images.unsplash.com/photo-1698680568682-3f3e5dbb6019?w=400&auto=format&q=75",
-  742: "https://images.unsplash.com/photo-1698680568682-3f3e5dbb6019?w=400&auto=format&q=75",
-  743: "https://images.unsplash.com/photo-1698680568682-3f3e5dbb6019?w=400&auto=format&q=75",
-  744: "https://images.unsplash.com/photo-1698680568682-3f3e5dbb6019?w=400&auto=format&q=75",
-  745: "https://images.unsplash.com/photo-1698680568682-3f3e5dbb6019?w=400&auto=format&q=75",
-  746: "https://images.unsplash.com/photo-1698680568682-3f3e5dbb6019?w=400&auto=format&q=75",
-  747: "https://images.unsplash.com/photo-1585975754502-6e2e6ad94e02?w=400&auto=format&q=75",
-  748: "https://images.unsplash.com/photo-1585975754502-6e2e6ad94e02?w=400&auto=format&q=75",
-  749: "https://images.unsplash.com/photo-1585975754502-6e2e6ad94e02?w=400&auto=format&q=75",
-  750: "https://images.unsplash.com/photo-1585975754502-6e2e6ad94e02?w=400&auto=format&q=75",
-  751: "https://images.unsplash.com/photo-1585975754502-6e2e6ad94e02?w=400&auto=format&q=75",
-  752: "https://images.unsplash.com/photo-1585975754502-6e2e6ad94e02?w=400&auto=format&q=75",
-  753: "https://images.unsplash.com/photo-1585975754502-6e2e6ad94e02?w=400&auto=format&q=75",
-  754: "https://images.unsplash.com/photo-1585975754502-6e2e6ad94e02?w=400&auto=format&q=75",
-  755: "https://images.unsplash.com/photo-1585975754502-6e2e6ad94e02?w=400&auto=format&q=75",
-  756: "https://images.unsplash.com/photo-1585975754502-6e2e6ad94e02?w=400&auto=format&q=75",
-  757: "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=400&auto=format&q=75",
-  758: "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=400&auto=format&q=75",
-  759: "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=400&auto=format&q=75",
-  760: "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=400&auto=format&q=75",
-  761: "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=400&auto=format&q=75",
-  762: "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=400&auto=format&q=75",
-  763: "https://images.unsplash.com/photo-1527281400683-1aae777175f8?w=400&auto=format&q=75",
-  764: "https://images.unsplash.com/photo-1527281400683-1aae777175f8?w=400&auto=format&q=75",
-  765: "https://images.unsplash.com/photo-1527281400683-1aae777175f8?w=400&auto=format&q=75",
-  766: "https://images.unsplash.com/photo-1527281400683-1aae777175f8?w=400&auto=format&q=75",
-  767: "https://images.unsplash.com/photo-1527281400683-1aae777175f8?w=400&auto=format&q=75",
-  768: "https://images.unsplash.com/photo-1527281400683-1aae777175f8?w=400&auto=format&q=75",
-  769: "https://images.unsplash.com/photo-1527281400683-1aae777175f8?w=400&auto=format&q=75",
-  770: "https://images.unsplash.com/photo-1527281400683-1aae777175f8?w=400&auto=format&q=75",
-  780: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  781: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  782: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  783: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  784: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  785: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  786: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  787: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  788: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  789: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  790: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  791: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  792: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  793: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  794: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  795: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  796: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  797: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  798: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  799: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  800: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  801: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  802: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  803: "https://images.unsplash.com/photo-1470158499416-75be9aa0c4db?w=400&auto=format&q=75",
-  810: "https://images.unsplash.com/photo-1571950006230-f2b26dced5dc?w=400&auto=format&q=75",
-  811: "https://images.unsplash.com/photo-1571950006230-f2b26dced5dc?w=400&auto=format&q=75",
-  812: "https://images.unsplash.com/photo-1571950006230-f2b26dced5dc?w=400&auto=format&q=75",
-  813: "https://images.unsplash.com/photo-1571950006230-f2b26dced5dc?w=400&auto=format&q=75",
-  814: "https://images.unsplash.com/photo-1571950006230-f2b26dced5dc?w=400&auto=format&q=75",
-  815: "https://images.unsplash.com/photo-1571950006230-f2b26dced5dc?w=400&auto=format&q=75",
-  820: "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=400&auto=format&q=75",
-  821: "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=400&auto=format&q=75",
-  822: "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=400&auto=format&q=75",
-  823: "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=400&auto=format&q=75",
-  824: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=400&auto=format&q=75",
-  825: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=400&auto=format&q=75",
-  826: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=400&auto=format&q=75",
-  827: "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=400&auto=format&q=75",
-  828: "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=400&auto=format&q=75",
-  829: "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=400&auto=format&q=75",
-  830: "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=400&auto=format&q=75",
-  831: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=400&auto=format&q=75",
-  832: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&auto=format&q=75",
-  833: "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=400&auto=format&q=75",
-  834: "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=400&auto=format&q=75",
-  835: "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=400&auto=format&q=75",
-  836: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&auto=format&q=75",
-  837: "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=400&auto=format&q=75",
-  838: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&auto=format&q=75",
-  839: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&auto=format&q=75",
-  840: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&auto=format&q=75",
-  841: "https://images.unsplash.com/photo-1523677011781-c91d1bbe2f9e?w=400&auto=format&q=75",
-  842: "https://images.unsplash.com/photo-1523677011781-c91d1bbe2f9e?w=400&auto=format&q=75",
-  843: "https://images.unsplash.com/photo-1523677011781-c91d1bbe2f9e?w=400&auto=format&q=75",
-  844: "https://images.unsplash.com/photo-1523677011781-c91d1bbe2f9e?w=400&auto=format&q=75",
-  845: "https://images.unsplash.com/photo-1523677011781-c91d1bbe2f9e?w=400&auto=format&q=75",
-  846: "https://images.unsplash.com/photo-1523677011781-c91d1bbe2f9e?w=400&auto=format&q=75",
-  847: "https://images.unsplash.com/photo-1523677011781-c91d1bbe2f9e?w=400&auto=format&q=75",
-  848: "https://images.unsplash.com/photo-1523677011781-c91d1bbe2f9e?w=400&auto=format&q=75",
-  849: "https://images.unsplash.com/photo-1523677011781-c91d1bbe2f9e?w=400&auto=format&q=75",
-  850: "https://images.unsplash.com/photo-1523677011781-c91d1bbe2f9e?w=400&auto=format&q=75",
-  860: "https://images.unsplash.com/photo-1547595628-c61a29f496f0?w=400&auto=format&q=75",
-  861: "https://images.unsplash.com/photo-1547595628-c61a29f496f0?w=400&auto=format&q=75",
-  862: "https://images.unsplash.com/photo-1547595628-c61a29f496f0?w=400&auto=format&q=75",
-  863: "https://images.unsplash.com/photo-1547595628-c61a29f496f0?w=400&auto=format&q=75",
-  864: "https://images.unsplash.com/photo-1547595628-c61a29f496f0?w=400&auto=format&q=75",
-  865: "https://images.unsplash.com/photo-1547595628-c61a29f496f0?w=400&auto=format&q=75",
-  866: "https://images.unsplash.com/photo-1547595628-c61a29f496f0?w=400&auto=format&q=75",
-  867: "https://images.unsplash.com/photo-1547595628-c61a29f496f0?w=400&auto=format&q=75",
-  868: "https://images.unsplash.com/photo-1547595628-c61a29f496f0?w=400&auto=format&q=75",
-  870: "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?w=400&auto=format&q=75",
-  871: "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?w=400&auto=format&q=75",
-  872: "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?w=400&auto=format&q=75",
-  873: "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?w=400&auto=format&q=75",
-  874: "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?w=400&auto=format&q=75",
-  875: "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?w=400&auto=format&q=75",
-  876: "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?w=400&auto=format&q=75",
-  880: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=400&auto=format&q=75",
-  881: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=400&auto=format&q=75",
-  882: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=400&auto=format&q=75",
-  883: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=400&auto=format&q=75",
-  884: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=400&auto=format&q=75",
-  885: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=400&auto=format&q=75",
-  886: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=400&auto=format&q=75",
-  887: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=400&auto=format&q=75",
-  888: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=400&auto=format&q=75",
-  889: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=400&auto=format&q=75",
-  890: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=400&auto=format&q=75",
-  891: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=400&auto=format&q=75",
-  892: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=400&auto=format&q=75",
-  893: "https://images.unsplash.com/photo-1474722883778-792e7990302f?w=400&auto=format&q=75",
-  900: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400&auto=format&q=75",
-  901: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400&auto=format&q=75",
-  902: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400&auto=format&q=75",
-  903: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400&auto=format&q=75",
-  910: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&auto=format&q=75",
-  911: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&auto=format&q=75",
-  912: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&auto=format&q=75",
-  913: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&auto=format&q=75",
-  914: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&auto=format&q=75",
-  915: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&auto=format&q=75",
-  916: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&auto=format&q=75",
-  917: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&auto=format&q=75",
-  950: "https://images.unsplash.com/photo-1581636625402-29b2a704ef13?w=400&auto=format&q=75",
-  951: "https://images.unsplash.com/photo-1581636625402-29b2a704ef13?w=400&auto=format&q=75",
-  952: "https://images.unsplash.com/photo-1581636625402-29b2a704ef13?w=400&auto=format&q=75",
-  953: "https://images.unsplash.com/photo-1581636625402-29b2a704ef13?w=400&auto=format&q=75",
-  954: "https://images.unsplash.com/photo-1581636625402-29b2a704ef13?w=400&auto=format&q=75",
-  955: "https://images.unsplash.com/photo-1581636625402-29b2a704ef13?w=400&auto=format&q=75",
-  956: "https://images.unsplash.com/photo-1581636625402-29b2a704ef13?w=400&auto=format&q=75",
-  957: "https://images.unsplash.com/photo-1581636625402-29b2a704ef13?w=400&auto=format&q=75",
 };
-
-const ASTANA_ALKO_IMGS = {
-  // Пиво
-  623: "https://static.wixstatic.com/media/a4c9ad_5dbb0aed994d429581bfb9876efb2d56~mv2.jpg/v1/fit/w_225,h_225,q_90/file.jpg",
-  624: "https://static.wixstatic.com/media/a4c9ad_5dbb0aed994d429581bfb9876efb2d56~mv2.jpg/v1/fit/w_225,h_225,q_90/file.jpg",
-  629: "https://static.wixstatic.com/media/a4c9ad_cb226b4778f84fe1a1b3bf6ed6b3d8a1~mv2.jpg/v1/fit/w_600,h_600,q_90/file.jpg",
-  630: "https://static.wixstatic.com/media/a4c9ad_cb226b4778f84fe1a1b3bf6ed6b3d8a1~mv2.jpg/v1/fit/w_600,h_600,q_90/file.jpg",
-  631: "https://static.wixstatic.com/media/a4c9ad_a89ddc37a0b94b149fdea8356cfe2eda~mv2.jpg/v1/fit/w_600,h_600,q_90/file.jpg",
-  632: "https://static.wixstatic.com/media/a4c9ad_a89ddc37a0b94b149fdea8356cfe2eda~mv2.jpg/v1/fit/w_600,h_600,q_90/file.jpg",
-  641: "https://static.wixstatic.com/media/a4c9ad_5dbb0aed994d429581bfb9876efb2d56~mv2.jpg/v1/fit/w_225,h_225,q_90/file.jpg",
-  647: "https://static.wixstatic.com/media/a4c9ad_cb226b4778f84fe1a1b3bf6ed6b3d8a1~mv2.jpg/v1/fit/w_600,h_600,q_90/file.jpg",
-  648: "https://static.wixstatic.com/media/a4c9ad_a89ddc37a0b94b149fdea8356cfe2eda~mv2.jpg/v1/fit/w_600,h_600,q_90/file.jpg",
-  660: "https://static.wixstatic.com/media/a4c9ad_8c3339cfa40246faa6227a1a6b3a549c~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  661: "https://static.wixstatic.com/media/a4c9ad_638009ab4e864869a1d91d1fc678ebba~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  662: "https://static.wixstatic.com/media/a4c9ad_abf9d14aee434f5ea484ee46f46c8891~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-
-  // Виски
-  703: "https://static.wixstatic.com/media/a4c9ad_17439cac8f0a44b3afba8a1436a219c8~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  704: "https://static.wixstatic.com/media/a4c9ad_afff9dfe33cb4ecfb6260ee2fb08397a~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  705: "https://static.wixstatic.com/media/a4c9ad_a2fa0be4c57d4049bf90607af245357b~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  706: "https://static.wixstatic.com/media/a4c9ad_f79b6d67785f46e8b8a4c0712ef1381d~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  709: "https://static.wixstatic.com/media/a4c9ad_643cbf146dc54c1ebc9c1001e9687ee9~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  710: "https://static.wixstatic.com/media/a4c9ad_0d6871a4a7924ca59451f11c948244ba~mv2.jpg/v1/fit/w_400,h_400,q_90/file.jpg",
-  711: "https://static.wixstatic.com/media/a4c9ad_67adcd1345df415ca62e6a3ff0f1c013~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  712: "https://static.wixstatic.com/media/a4c9ad_67adcd1345df415ca62e6a3ff0f1c013~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  713: "https://static.wixstatic.com/media/a4c9ad_67adcd1345df415ca62e6a3ff0f1c013~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  714: "https://static.wixstatic.com/media/a4c9ad_d5c47d547da84632b6e0a21cbfe507f0~mv2.jpg/v1/fit/w_300,h_300,q_90/file.jpg",
-  715: "https://static.wixstatic.com/media/a4c9ad_9e25c35f0bb94ef5b8c6dd2ff65c9bae~mv2.jpg/v1/fit/w_210,h_210,q_90/file.jpg",
-  716: "https://static.wixstatic.com/media/a4c9ad_67adcd1345df415ca62e6a3ff0f1c013~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  717: "https://static.wixstatic.com/media/a4c9ad_67adcd1345df415ca62e6a3ff0f1c013~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  721: "https://static.wixstatic.com/media/a4c9ad_9546c7d0dc1642839cb3d79a5edcd480~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  722: "https://static.wixstatic.com/media/a4c9ad_9546c7d0dc1642839cb3d79a5edcd480~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  723: "https://static.wixstatic.com/media/a4c9ad_05281e0bc117495cb1780989b72cc89d~mv2.jpg/v1/fit/w_300,h_300,q_90/file.jpg",
-  724: "https://static.wixstatic.com/media/a4c9ad_dfbb0dd075204dacbad578e6f8ce4fdc~mv2.jpg/v1/fit/w_500,h_482,q_90/file.jpg",
-  725: "https://static.wixstatic.com/media/a4c9ad_604bae5e0e0c4edca47013593f41c04b~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  726: "https://static.wixstatic.com/media/a4c9ad_a279069000624be4982042671e9e0593~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  728: "https://static.wixstatic.com/media/a4c9ad_1403be3adc6e4b609e7b5ce5d6c07c2c~mv2.webp/v1/fit/w_400,h_400,q_90/file.webp",
-  729: "https://static.wixstatic.com/media/a4c9ad_1403be3adc6e4b609e7b5ce5d6c07c2c~mv2.webp/v1/fit/w_400,h_400,q_90/file.webp",
-
-  // Крепкие напитки
-  741: "https://static.wixstatic.com/media/a4c9ad_fcffd218f65f4bd1a3d841601fd6d763~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  742: "https://static.wixstatic.com/media/a4c9ad_15f420bf86da4f4e847b0ae5c71eb381~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  745: "https://static.wixstatic.com/media/a4c9ad_eb59c85225b645aa8d23f63e694f252a~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  746: "https://static.wixstatic.com/media/a4c9ad_5d6f8aeae48a4a3795d877fbb9d80976~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  754: "https://static.wixstatic.com/media/a4c9ad_2851330b10614627b026a71b8a1306a2~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  755: "https://static.wixstatic.com/media/a4c9ad_143ad6e30f1843888bcd274652d56ead~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  756: "https://static.wixstatic.com/media/a4c9ad_4d1c071203c54e2e944a4c9b9db0f389~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  758: "https://static.wixstatic.com/media/a4c9ad_7c70eebacb7d4650b4cdc4e8f0f79163~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  759: "https://static.wixstatic.com/media/a4c9ad_4e24e9ea1fa04c139028a674b4b6dbff~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  760: "https://static.wixstatic.com/media/a4c9ad_9b18760c49a94b8b9e61c58813a30c62~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  761: "https://static.wixstatic.com/media/a4c9ad_6e82ff5c3cfb43799637e0155a43ffbd~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  762: "https://static.wixstatic.com/media/a4c9ad_ae4fdcd221cd4b7fbc5b021e074dfefe~mv2.jpg/v1/fit/w_467,h_467,q_90/file.jpg",
-  763: "https://static.wixstatic.com/media/a4c9ad_6f99a88500684eaba3550e3e01c397b9~mv2.jpg/v1/fit/w_300,h_300,q_90/file.jpg",
-  764: "https://static.wixstatic.com/media/a4c9ad_f37fb84a557f40e6b348bc433a7deef4~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  765: "https://static.wixstatic.com/media/a4c9ad_8520a27ffc41425dad524d09cf1d6377~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  767: "https://static.wixstatic.com/media/a4c9ad_1d26968747e4432c9bf3e9001cc0e7df~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-
-  // Водка и ликеры
-  780: "https://static.wixstatic.com/media/a4c9ad_c1b86b566cc24f8e8e18c5848d8ba3b6~mv2.jpg/v1/fit/w_500,h_500,q_90/file.jpg",
-  781: "https://static.wixstatic.com/media/a4c9ad_09b0668468f94192ac2f3d56ba804cb0~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  782: "https://static.wixstatic.com/media/a4c9ad_3499f70e4d894e5d88ca9809905fba32~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  783: "https://static.wixstatic.com/media/a4c9ad_b059f9f1a3e44b33a38df74e36de5805~mv2.jpg/v1/fit/w_500,h_500,q_90/file.jpg",
-  784: "https://static.wixstatic.com/media/a4c9ad_0835d709f2ec4f569a7612d14d8f43dc~mv2.jpg/v1/fit/w_600,h_600,q_90/file.jpg",
-  785: "https://static.wixstatic.com/media/a4c9ad_511ac8c1463b47ffbbc5c96d505e2a45~mv2.jpg/v1/fit/w_300,h_300,q_90/file.jpg",
-  786: "https://static.wixstatic.com/media/a4c9ad_09b0668468f94192ac2f3d56ba804cb0~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  787: "https://static.wixstatic.com/media/a4c9ad_0b833616c7ad408ea72a6fde15832d47~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  788: "https://static.wixstatic.com/media/a4c9ad_8fa37d2daeed413e99f45c8579c4c026~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  789: "https://static.wixstatic.com/media/a4c9ad_d72423b41e104208b91f4b51e13c66d2~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  790: "https://static.wixstatic.com/media/a4c9ad_d72423b41e104208b91f4b51e13c66d2~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  795: "https://static.wixstatic.com/media/a4c9ad_16a702a75673489fb05aae50618439ed~mv2.jpg/v1/fit/w_225,h_225,q_90/file.jpg",
-  800: "https://static.wixstatic.com/media/a4c9ad_e0e7e731199f42cebdfe8f432430d400~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  810: "https://static.wixstatic.com/media/a4c9ad_a24f150d52fd48cda22f6f2f00b50d01~mv2.webp/v1/fit/w_340,h_340,q_90/file.webp",
-  811: "https://static.wixstatic.com/media/a4c9ad_ad4cd4c3ee4441fb803b179ebdfe67cb~mv2.jpg/v1/fit/w_700,h_700,q_90/file.jpg",
-  812: "https://static.wixstatic.com/media/a4c9ad_57e4ea382fc84a80b917777de28ef90c~mv2.png/v1/fit/w_300,h_300,q_90/file.png",
-  815: "https://static.wixstatic.com/media/a4c9ad_0397c602ebf64139b128f75c811d87d5~mv2.jpg/v1/fit/w_490,h_480,q_90/file.jpg",
-
-  // Вино и игристое
-  860: "https://static.wixstatic.com/media/a4c9ad_91db257264a24143af8562ef3aa04495~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  861: "https://static.wixstatic.com/media/a4c9ad_0941254cf3754b5ca5128d22f590b97c~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  862: "https://static.wixstatic.com/media/a4c9ad_a9f4c7e28d0e47fbb9f8100e40f03918~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  863: "https://static.wixstatic.com/media/a4c9ad_64f6801dc66a4649ae66974345a4f296~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  864: "https://static.wixstatic.com/media/a4c9ad_d19c3e2e30c0416da9df160902713622~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  870: "https://static.wixstatic.com/media/a4c9ad_3b8d52d675ee42d4889094ae3a67334a~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  871: "https://static.wixstatic.com/media/a4c9ad_250cdf67c6974945ae335ad6f3c1db31~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  873: "https://static.wixstatic.com/media/a4c9ad_8f436922317a41a69eba1ab2d899ae4a~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  874: "https://static.wixstatic.com/media/a4c9ad_e73863b78812442094766d32dfdb23a8~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  880: "https://static.wixstatic.com/media/a4c9ad_d8d7581176b74d32ab63d6dc8be778bc~mv2.jpg/v1/fit/w_500,h_500,q_90/file.jpg",
-  882: "https://static.wixstatic.com/media/a4c9ad_c52a2f16061c45c4893609e31bc7ddca~mv2.webp/v1/fit/w_350,h_350,q_90/file.webp",
-  883: "https://static.wixstatic.com/media/a4c9ad_ff495eb747bd4d25b286bd6eff22af1d~mv2.png/v1/fit/w_340,h_340,q_90/file.png",
-  884: "https://static.wixstatic.com/media/a4c9ad_8a0fa78277464da9bdfa56769d46df03~mv2.jpg/v1/fit/w_600,h_600,q_90/file.jpg",
-  891: "https://static.wixstatic.com/media/a4c9ad_6a55084944af4c6bb8460d07b76886da~mv2.webp/v1/fit/w_600,h_600,q_90/file.webp",
-};
-
-const CHE_WOLT_IMGS = {
-  // Chechil delivery and Wolt photos override the older Google Drive/stock images.
-  1: "https://imageproxy.wolt.com/assets/677bbf99afe75e6e9030377e?w=600",
-  3: "https://imageproxy.wolt.com/assets/67adb03489f6b4551b29c53f?w=600",
-  6: "https://imageproxy.wolt.com/assets/67697481df447703b56540a2?w=600",
-  9: "https://imageproxy.wolt.com/assets/676974dc3cb4387c35c70d4d?w=600",
-  11: "https://imageproxy.wolt.com/assets/67697528df447703b56543fd?w=600",
-  14: "https://imageproxy.wolt.com/assets/676975023cb4387c35c70d4e?w=600",
-  20: "https://imageproxy.wolt.com/assets/676975e499a539311e7312ac?w=600",
-  21: "https://imageproxy.wolt.com/assets/6769760699a539311e7312af?w=600",
-  22: "https://imageproxy.wolt.com/assets/6769761d99a539311e7312b7?w=600",
-  23: "https://imageproxy.wolt.com/assets/6769763d99a539311e7312c1?w=600",
-  24: "https://imageproxy.wolt.com/assets/676976a2df447703b5654434?w=600",
-  25: "https://imageproxy.wolt.com/assets/676976563cb4387c35c712ba?w=600",
-  27: "https://imageproxy.wolt.com/assets/676976873cb4387c35c712c7?w=600",
-  30: "https://imageproxy.wolt.com/assets/67697707df447703b5654442?w=600",
-  31: "https://imageproxy.wolt.com/assets/6769774399a539311e7312f1?w=600",
-  36: "https://imageproxy.wolt.com/assets/676977cd3cb4387c35c712f6?w=600",
-  37: "https://imageproxy.wolt.com/assets/676977ec99a539311e73130b?w=600",
-  38: "https://imageproxy.wolt.com/assets/6769780299a539311e73130d?w=600",
-  40: "https://imageproxy.wolt.com/assets/676978693cb4387c35c71343?w=600",
-  51: "https://imageproxy.wolt.com/assets/67697904df447703b56544b1?w=600",
-  61: "https://imageproxy.wolt.com/assets/67697f9e99a539311e73170a?w=600",
-  62: "https://imageproxy.wolt.com/assets/68fa2c36f070793ad1fe3473?w=600",
-  64: "https://imageproxy.wolt.com/assets/67697fd3df447703b5654b2f?w=600",
-  65: "https://imageproxy.wolt.com/assets/67adb42cb6b7de2eca58d52c?w=600",
-  70: "https://imageproxy.wolt.com/assets/67697e683cb4387c35c717ab?w=600",
-  73: "https://imageproxy.wolt.com/assets/67697e513cb4387c35c717a8?w=600",
-  74: "https://imageproxy.wolt.com/assets/67697e343cb4387c35c717a3?w=600",
-  75: "https://imageproxy.wolt.com/assets/69fc81e6c47358e7ca1f5654?w=600",
-  79: "https://imageproxy.wolt.com/assets/67adb27a2c28ca1ef7f48256?w=600",
-  80: "https://imageproxy.wolt.com/assets/67adb29a2c28ca1ef7f4825e?w=600",
-  81: "https://imageproxy.wolt.com/assets/67adb2a589f6b4551b29c61e?w=600",
-  90: "https://imageproxy.wolt.com/assets/67697c213cb4387c35c71737?w=600",
-  91: "https://imageproxy.wolt.com/assets/67697c013cb4387c35c7172d?w=600",
-  92: "https://imageproxy.wolt.com/assets/67697bcd99a539311e73166c?w=600",
-  93: "https://imageproxy.wolt.com/assets/67697be499a539311e731676?w=600",
-  94: "https://imageproxy.wolt.com/assets/67697af23cb4387c35c713b8?w=600",
-  95: "https://imageproxy.wolt.com/assets/67adac0689f6b4551b29c434?w=600",
-  96: "https://imageproxy.wolt.com/assets/67697ef899a539311e7316ef?w=600",
-  97: "https://imageproxy.wolt.com/assets/67697ee499a539311e7316e8?w=600",
-  99: "https://imageproxy.wolt.com/assets/67697a2d3cb4387c35c713a3?w=600",
-  100: "https://imageproxy.wolt.com/assets/676979fa99a539311e731628?w=600",
-  102: "https://imageproxy.wolt.com/assets/67697a843cb4387c35c713aa?w=600",
-  110: "https://imageproxy.wolt.com/assets/69fc822bc47358e7ca1f5688?w=600",
-  111: "https://imageproxy.wolt.com/assets/676982963cb4387c35c7182c?w=600",
-  130: "https://imageproxy.wolt.com/assets/676980a5df447703b5654b42?w=600",
-  134: "https://imageproxy.wolt.com/assets/6769822d99a539311e73175f?w=600",
-  136: "https://imageproxy.wolt.com/assets/676980ff99a539311e731732?w=600",
-  138: "https://imageproxy.wolt.com/assets/676980523cb4387c35c717eb?w=600",
-  140: "https://imageproxy.wolt.com/assets/690c9823429c9150f5650be0?w=600",
-  141: "https://imageproxy.wolt.com/assets/676980bd3cb4387c35c717f6?w=600",
-  152: "https://imageproxy.wolt.com/assets/67adb67889f6b4551b29c73e?w=600",
-  154: "https://imageproxy.wolt.com/assets/67698453df447703b5654bc4?w=600",
-  160: "https://imageproxy.wolt.com/assets/676985ec99a539311e7317c6?w=600",
-  161: "https://imageproxy.wolt.com/assets/676985c03cb4387c35c71890?w=600",
-  162: "https://imageproxy.wolt.com/assets/676985413cb4387c35c71887?w=600",
-  164: "https://imageproxy.wolt.com/assets/676985d999a539311e7317c3?w=600",
-  165: "https://imageproxy.wolt.com/assets/6769858bdf447703b5654bed?w=600",
-  166: "https://imageproxy.wolt.com/assets/6769852a99a539311e7317b1?w=600",
-  184: "https://imageproxy.wolt.com/assets/690c969f429c9150f5650bbf?w=600",
-  950: "https://imageproxy.wolt.com/assets/67698e9fdf447703b5654cbf?w=600",
-  951: "https://imageproxy.wolt.com/assets/67698ebbdf447703b5654cc1?w=600",
-  952: "https://imageproxy.wolt.com/assets/67698e643cb4387c35c71971?w=600",
-  953: "https://imageproxy.wolt.com/assets/67698e7d3cb4387c35c71973?w=600",
-};
-
-Object.assign(IMGS, ASTANA_ALKO_IMGS, CHE_WOLT_IMGS);
 
 const MENU_DEFAULT = [
   { id:'nabory', name:'Наборы', emoji:'🥩', items:[
@@ -604,6 +228,13 @@ function transparentImgSrc() {
   return 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="108" height="115" viewBox="0 0 108 115"%3E%3C/svg%3E';
 }
 
+// Показываем эмодзи-заглушку если фото не загрузилось
+function handleMenuImageError(img, itemId) {
+  img.style.display = 'none';
+  const fallback = img.nextElementSibling;
+  if (fallback) fallback.style.display = 'flex';
+}
+
 function buildMenuImg(imgUrl, safeName, itemId) {
   if (!imgUrl) return '';
   const srcAttrs = USE_LIGHT_IOS_MODE
@@ -722,7 +353,6 @@ function buildMenu() {
       if (part.before) part.before();
       else appendSection(part.cat, part.renderer, part.countText);
     });
-    setTimeout(initWikiImageLoader, 100);
     return;
   }
 
@@ -738,7 +368,6 @@ function buildMenu() {
     if (i < sections.length) {
       requestAnimationFrame(buildNext);
     } else {
-      setTimeout(initWikiImageLoader, 100);
     }
   };
   requestAnimationFrame(buildNext);
@@ -1130,12 +759,19 @@ function toast(msg) {
   setTimeout(()=>t.classList.remove('show'),2000);
 }
 
+let _isProgrammaticScroll = false;
+let _programmaticScrollTimer = null;
+
 function scrollToSec(id, btn) {
   document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('active'));
   btn.classList.add('active');
   _activeCatIndex = Array.prototype.indexOf.call(btn.parentElement.children, btn);
   const el = document.getElementById('sec-' + id);
   if (!el) return;
+  // Блокируем scroll-listener пока идёт программный скролл
+  _isProgrammaticScroll = true;
+  clearTimeout(_programmaticScrollTimer);
+  _programmaticScrollTimer = setTimeout(() => { _isProgrammaticScroll = false; }, 800);
   // window.scrollTo не вызывает белую вспышку на iOS Safari в отличие от scrollIntoView
   const header = document.querySelector('.app-header');
   const headerH = header ? header.offsetHeight : 0;
@@ -1147,6 +783,7 @@ let _cachedSecs = null;
 let _scrollTicking = false;
 window.addEventListener('scroll',()=>{
   if(_scrollTicking) return;
+  if(_isProgrammaticScroll) return; // игнорируем скролл от scrollToSec
   _scrollTicking = true;
   requestAnimationFrame(()=>{
     if(!_cachedSecs) _cachedSecs = Array.from(document.querySelectorAll('.menu-section'));
@@ -1163,9 +800,7 @@ window.addEventListener('scroll',()=>{
     if (nextIndex !== _activeCatIndex && pills[nextIndex]) {
       if (pills[_activeCatIndex]) pills[_activeCatIndex].classList.remove('active');
       pills[nextIndex].classList.add('active');
-      if (!USE_LIGHT_IOS_MODE) {
-        pills[nextIndex].scrollIntoView({block:'nearest',inline:'center'});
-      }
+      pills[nextIndex].scrollIntoView({block:'nearest',inline:'center'});
       _activeCatIndex = nextIndex;
     }
     _scrollTicking = false;
@@ -1742,187 +1377,6 @@ function clearCart() {
   toast('Корзина очищена');
 }
 
-
-// ===== DYNAMIC PRODUCT IMAGE LOADER (Wikipedia API) =====
-const WIKI_MAP = {
-  // Виски
-  700: "The Glenlivet",       701: "The Glenlivet",
-  702: "Glenfiddich",         703: "Chivas Regal",
-  704: "Chivas Regal",        705: "Chivas Regal",
-  706: "Monkey Shoulder",     707: "Johnnie Walker",
-  708: "Johnnie Walker",      709: "Jack Daniel's",
-  710: "Jack Daniel's",       711: "Jameson whiskey",
-  712: "Jameson whiskey",     713: "Jameson whiskey",
-  714: "Jameson whiskey",     715: "Jameson whiskey",
-  716: "Jameson whiskey",     717: "Jameson whiskey",
-  718: "Tullamore D.E.W.",    719: "Tullamore D.E.W.",
-  720: "Kilbeggan",           721: "Ballantine's",
-  722: "Ballantine's",        723: "Dewar's",
-  724: "Dewar's",             725: "Jim Beam",
-  726: "Jim Beam",            727: "Grant's whisky",
-  728: "William Lawson's",    729: "William Lawson's",
-  730: "William Lawson's",    731: "Clan McGregor whisky",
-  // Крепкие
-  740: "Absinthe",            741: "Patrón (tequila)",
-  742: "Patrón (tequila)",    743: "Jose Cuervo",
-  744: "Jose Cuervo",         745: "Olmeca Tequila",
-  746: "Olmeca Tequila",      747: "Havana Club",
-  748: "Havana Club",         749: "Havana Club",
-  750: "Havana Club",         751: "Captain Morgan",
-  752: "Captain Morgan",      753: "Captain Morgan",
-  754: "Bacardi",             755: "Bacardi",
-  756: "Bacardi",             757: "Monkey 47",
-  758: "Bombay Sapphire",     759: "Gordon's gin",
-  760: "Gordon's gin",        761: "Beefeater gin",
-  762: "Beefeater gin",       763: "Martell (cognac)",
-  764: "Ararat (brandy)",     765: "Ararat (brandy)",
-  766: "Ararat (brandy)",     767: "Ararat (brandy)",
-  768: "Ararat (brandy)",     769: "Armenian cognac",
-  770: "Armenian cognac",
-  // Водка
-  780: "Reyka",               781: "Absolut Elyx",
-  782: "Grey Goose (vodka)",  783: "Tito's Handmade Vodka",
-  784: "Smirnoff",            785: "Finlandia (vodka)",
-  786: "Absolut Vodka",       787: "Absolut Vodka",
-  788: "Russian Standard vodka", 789: "Nemiroff",
-  790: "Nemiroff",            791: "Vodka",
-  792: "Vodka",               793: "Vodka",
-  794: "Vodka",               795: "Romanov (vodka)",
-  796: "Vodka",               797: "Vodka",
-  798: "Vodka",               799: "Vodka",
-  800: "Vodka",               801: "Vodka",
-  802: "Vodka",               803: "Vodka",
-  // Ликёры
-  810: "Jägermeister",        811: "Martini (vermouth)",
-  812: "Martini (vermouth)",  813: "Martini (vermouth)",
-  814: "Kahlúa",              815: "Baileys Irish Cream",
-  // Пиво разливное (620-651)
-  620: "Beer",  621: "Žatec",   622: "Žatec",
-  623: "Bavaria (beer)", 624: "Bavaria (beer)",
-  625: "Bremen (beer)", 626: "Bremen (beer)",
-  627: "Beer", 628: "Beer",
-  629: "Carlsberg beer", 630: "Carlsberg beer",
-  631: "Kronenbourg 1664", 632: "Kronenbourg 1664",
-  633: "Kozel (beer)", 634: "Kozel (beer)",
-  635: "Zhiguli beer", 636: "Zhiguli beer",
-  637: "Krušovice", 638: "Krušovice",
-  // Башни
-  639: "Beer tower", 640: "Beer tower", 641: "Beer tower",
-  642: "Beer tower", 643: "Beer tower", 644: "Beer tower",
-  645: "Beer tower", 646: "Beer tower", 647: "Beer tower",
-  648: "Beer tower", 649: "Beer tower", 650: "Beer tower", 651: "Beer tower",
-  // Бутылочное
-  660: "Budweiser", 661: "Heineken",
-  662: "Miller Lite", 663: "London Pride",
-  664: "Stout", 665: "Beer",
-  666: "Staropramen", 667: "Baltika", 668: "Beer",
-  // Вино
-  860: "Asti Spumante", 861: "Prosecco",
-  862: "Prosecco", 863: "Martini Asti",
-  864: "Prosecco", 865: "Lambrusco",
-  866: "Lambrusco", 867: "Moscato d'Asti", 868: "Lambrusco",
-  870: "Chardonnay", 871: "Sauvignon blanc",
-  872: "White wine", 873: "Sauvignon blanc",
-  874: "Pinot grigio", 875: "White wine", 876: "White wine",
-  880: "Zinfandel", 881: "Red wine",
-  882: "Merlot", 883: "Cabernet Sauvignon",
-  884: "Cabernet Sauvignon", 885: "Red wine", 886: "Red wine",
-  887: "Kindzmarauli", 888: "Tsinandali",
-  889: "Alazani Valley wine", 890: "Alazani Valley wine", 891: "Pinot gris",
-  892: "Red wine", 893: "Red wine",
-};
-
-const wikiImgCache = {};
-const wikiImgLoading = {};
-const brokenMenuImages = {};
-
-function handleMenuImageError(img, itemId) {
-  img.style.display = 'none';
-  const fallback = img.nextElementSibling;
-  if (fallback) fallback.style.display = 'flex';
-  if (!brokenMenuImages[itemId]) {
-    brokenMenuImages[itemId] = true;
-    loadWikiImage(itemId, true);
-  }
-}
-
-async function loadWikiImage(itemId, force = false) {
-  if (!force && IMGS[itemId]) return; // already has image
-  const query = WIKI_MAP[itemId];
-  if (!query) return;
-  if (wikiImgLoading[itemId]) return;
-  if (wikiImgCache[query] !== undefined) {
-    if (wikiImgCache[query]) applyImageToCards(itemId, wikiImgCache[query]);
-    return;
-  }
-  wikiImgLoading[itemId] = true;
-  try {
-    const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`;
-    const res = await fetch(url);
-    const data = await res.json();
-    const img = data?.thumbnail?.source?.replace('/200px-','/400px-').replace('/320px-','/400px-') || '';
-    wikiImgCache[query] = img;
-    if (img) {
-      IMGS[itemId] = img;
-      applyImageToCards(itemId, img);
-    }
-  } catch(e) {
-  } finally {
-    delete wikiImgLoading[itemId];
-  }
-}
-
-function applyImageToCards(itemId, imgUrl) {
-  const card = document.getElementById('card-' + itemId);
-  if (!card) return;
-  const imgWrap = card.querySelector('.card-img');
-  if (!imgWrap) return;
-  const existingImg = imgWrap.querySelector('img');
-  const fallback = imgWrap.querySelector('.fallback');
-  if (existingImg) {
-    existingImg.src = imgUrl;
-    existingImg.style.display = 'block';
-    if (fallback) fallback.style.display = 'none';
-  } else {
-    const img = document.createElement('img');
-    img.src = imgUrl;
-    img.alt = '';
-    img.loading = 'lazy';
-    img.onclick = (e) => { openLightbox(imgUrl, ''); e.stopPropagation(); };
-    img.style.width = '100%';
-    img.style.height = '100%';
-    img.style.objectFit = 'cover';
-    img.onerror = () => handleMenuImageError(img, itemId);
-    imgWrap.insertBefore(img, fallback);
-    if (fallback) fallback.style.display = 'none';
-  }
-  // Also update cart if open
-  const ci = document.querySelector(`.ci-img img[alt=""]`);
-}
-
-// Load images for visible bar items using IntersectionObserver
-function initWikiImageLoader() {
-  const ids = Object.keys(WIKI_MAP).map(Number);
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const id = parseInt(entry.target.id.replace('card-', ''));
-          if (ids.includes(id)) loadWikiImage(id);
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { rootMargin: '200px' });
-    
-    ids.forEach(id => {
-      const card = document.getElementById('card-' + id);
-      if (card) observer.observe(card);
-    });
-  } else {
-    // Fallback: load all
-    ids.forEach(id => loadWikiImage(id));
-  }
-}
 
 function updateWorkingStatus(){
  const now=new Date();
