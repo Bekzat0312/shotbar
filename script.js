@@ -588,8 +588,58 @@ if (_cms.bar) {
 // === END CMS INTEGRATION (part 1 of 2) ===
 
 let mode='delivery', cart={}, isCartOpen=false;
+const IS_IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_MOBILE_SAFARI = IS_IOS && /Safari/i.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent);
+const USE_LIGHT_IOS_MODE = IS_MOBILE_SAFARI || (IS_IOS && window.innerWidth < 768);
+let _menuBuildToken = 0;
+let _activeCatIndex = 0;
+
+if (USE_LIGHT_IOS_MODE) {
+  document.documentElement.classList.add('ios-safari');
+}
 
 function gdriveUrl(id) { return `https://drive.google.com/thumbnail?id=${id}&sz=w400`; }
+
+function transparentImgSrc() {
+  return 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="108" height="115" viewBox="0 0 108 115"%3E%3C/svg%3E';
+}
+
+function buildMenuImg(imgUrl, safeName, itemId) {
+  if (!imgUrl) return '';
+  const srcAttrs = USE_LIGHT_IOS_MODE
+    ? `src="${transparentImgSrc()}" data-src="${imgUrl}"`
+    : `src="${imgUrl}"`;
+  return `<img ${srcAttrs} alt="${safeName}" loading="lazy" decoding="async" fetchpriority="low" width="108" height="115" onclick="openLightbox(this.dataset.src || this.src, this.alt); event.stopPropagation();" onerror="handleMenuImageError(this, ${itemId})">`;
+}
+
+function loadDeferredImage(img) {
+  if (!img || !img.dataset || !img.dataset.src) return;
+  img.src = img.dataset.src;
+  img.removeAttribute('data-src');
+}
+
+let _menuImgObserver = null;
+function initDeferredMenuImages(root) {
+  const scope = root || document;
+  const imgs = Array.from(scope.querySelectorAll('img[data-src]'));
+  if (!imgs.length) return;
+
+  if ('IntersectionObserver' in window) {
+    if (!_menuImgObserver) {
+      _menuImgObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          loadDeferredImage(entry.target);
+          _menuImgObserver.unobserve(entry.target);
+        });
+      }, { rootMargin: USE_LIGHT_IOS_MODE ? '450px 0px' : '250px 0px' });
+    }
+    imgs.forEach(img => _menuImgObserver.observe(img));
+    return;
+  }
+
+  imgs.forEach((img, i) => setTimeout(() => loadDeferredImage(img), i * 40));
+}
 
 function enterMode() {
   setTimeout(initPromoStrip, 0);
@@ -600,6 +650,7 @@ function enterMode() {
 function buildCats() {
   const scroll = document.getElementById('cats');
   const allCats = [...MENU, ...BAR_MENU];
+  _activeCatIndex = 0;
   scroll.innerHTML = allCats.map((c, i) => {
     const hasPromo = c.promoDay && c.promoDay === todayDay;
     const badge = hasPromo ? '🔥' : '';
@@ -613,46 +664,75 @@ function sortByPriceDesc(items) {
 
 function buildMenu() {
   _cachedSecs = null; // сбрасываем кэш секций при пересборке меню
-  document.getElementById('menu-content').innerHTML = MENU.map(cat => `
-    <div class="menu-section" id="sec-${cat.id}">
-      <div class="sec-head"><span class="sec-title">${cat.name}</span><span class="sec-count">${cat.items.length} блюд</span></div>
-      <div class="cards-grid">${sortByPriceDesc(cat.items).map(it => card(it)).join('')}</div>
-    </div>
-  `).join('');
+  const token = ++_menuBuildToken;
+  const menuContent = document.getElementById('menu-content');
+  menuContent.innerHTML = '';
 
-  // Bar divider
-  const divider = document.createElement('div');
-  divider.className = 'bar-divider';
-  divider.innerHTML = '<div class="bar-divider-line"></div><div class="bar-divider-text">★ БАР ★</div><div class="bar-divider-line"></div>';
-  document.getElementById('menu-content').appendChild(divider);
-
-  // Today promo banner
-  if (todayPromo) {
-    const banner = document.createElement('div');
-    banner.className = 'promo-banner ' + todayPromo.cls;
-    banner.innerHTML = `<span class="promo-icon">${todayPromo.icon}</span><div class="promo-text"><div class="promo-name">${todayPromo.name}</div><div class="promo-desc">${todayPromo.desc}</div></div><div class="promo-badge">${todayPromo.badge}</div>`;
-    document.getElementById('menu-content').appendChild(banner);
-  }
-
-  // Bar sections
-  BAR_MENU.forEach(cat => {
+  const appendSection = (cat, renderer, countText) => {
+    if (token !== _menuBuildToken) return null;
     const sec = document.createElement('div');
     sec.className = 'menu-section';
     sec.id = 'sec-' + cat.id;
     const hasPromo = cat.promoDay && cat.promoDay === todayDay;
-    sec.innerHTML = `<div class="sec-head"><span class="sec-title">${cat.name}</span><span class="sec-count">${cat.items.length} позиций${hasPromo ? ' 🔥' : ''}</span></div><div class="cards-grid">${sortByPriceDesc(cat.items).map(it => barCard(it)).join('')}</div>`;
-    document.getElementById('menu-content').appendChild(sec);
-  });
-  // Load Wikipedia images for bar items
-  setTimeout(initWikiImageLoader, 100);
+    const suffix = hasPromo ? ' 🔥' : '';
+    sec.innerHTML = `<div class="sec-head"><span class="sec-title">${cat.name}</span><span class="sec-count">${cat.items.length} ${countText}${suffix}</span></div><div class="cards-grid">${sortByPriceDesc(cat.items).map(it => renderer(it)).join('')}</div>`;
+    menuContent.appendChild(sec);
+    initDeferredMenuImages(sec);
+    return sec;
+  };
+
+  const appendBarExtras = () => {
+    if (token !== _menuBuildToken) return;
+    const divider = document.createElement('div');
+    divider.className = 'bar-divider';
+    divider.innerHTML = '<div class="bar-divider-line"></div><div class="bar-divider-text">★ БАР ★</div><div class="bar-divider-line"></div>';
+    menuContent.appendChild(divider);
+
+    if (todayPromo) {
+      const banner = document.createElement('div');
+      banner.className = 'promo-banner ' + todayPromo.cls;
+      banner.innerHTML = `<span class="promo-icon">${todayPromo.icon}</span><div class="promo-text"><div class="promo-name">${todayPromo.name}</div><div class="promo-desc">${todayPromo.desc}</div></div><div class="promo-badge">${todayPromo.badge}</div>`;
+      menuContent.appendChild(banner);
+    }
+  };
+
+  const sections = [
+    ...MENU.map(cat => ({ cat, renderer: card, countText: 'блюд', before: null })),
+    { before: appendBarExtras },
+    ...BAR_MENU.map(cat => ({ cat, renderer: barCard, countText: 'позиций', before: null }))
+  ];
+
+  if (!USE_LIGHT_IOS_MODE) {
+    sections.forEach(part => {
+      if (part.before) part.before();
+      else appendSection(part.cat, part.renderer, part.countText);
+    });
+    setTimeout(initWikiImageLoader, 100);
+    return;
+  }
+
+  let i = 0;
+  const buildNext = () => {
+    if (token !== _menuBuildToken) return;
+    const start = performance.now();
+    while (i < sections.length && performance.now() - start < 10) {
+      const part = sections[i++];
+      if (part.before) part.before();
+      else appendSection(part.cat, part.renderer, part.countText);
+    }
+    if (i < sections.length) {
+      requestAnimationFrame(buildNext);
+    } else {
+      setTimeout(initWikiImageLoader, 100);
+    }
+  };
+  requestAnimationFrame(buildNext);
 }
 
 function card(it) {
   const imgUrl = (it.img && it.img.trim()) ? it.img.trim() : IMGS[it.id];
   const safeName = it.name.replace(/'/g, "&#39;");
-  const imgHtml = imgUrl
-    ? `<img src="${imgUrl}" alt="${safeName}" loading="lazy" onclick="openLightbox(this.src, this.alt); event.stopPropagation();" onerror="handleMenuImageError(this, ${it.id})">`
-    : '';
+  const imgHtml = buildMenuImg(imgUrl, safeName, it.id);
   const emoji = it.emoji || '🍽️';
   const inCart = cart[it.id] || 0;
   const btn = inCart > 0
@@ -865,13 +945,14 @@ function closeCart() {
 (function() {
   var sheet = null;
   var baseHeight = null;
+  var viewportFrame = null;
 
   function getSheet() {
     if (!sheet) sheet = document.getElementById('sheet');
     return sheet;
   }
 
-  function onViewportResize() {
+  function applyViewportResize() {
     var s = getSheet();
     if (!s || !s.classList.contains('open')) return;
 
@@ -892,6 +973,14 @@ function closeCart() {
     var layoutH = window.innerHeight;
     var sheetBottom = layoutH - vvOffsetTop - vvh;
     s.style.bottom = Math.max(0, sheetBottom) + 'px';
+  }
+
+  function onViewportResize() {
+    if (viewportFrame) return;
+    viewportFrame = requestAnimationFrame(function() {
+      viewportFrame = null;
+      applyViewportResize();
+    });
   }
 
   function onViewportScroll() {
@@ -1029,8 +1118,9 @@ function toast(msg) {
 function scrollToSec(id, btn) {
   document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('active'));
   btn.classList.add('active');
+  _activeCatIndex = Array.prototype.indexOf.call(btn.parentElement.children, btn);
   const el=document.getElementById('sec-'+id);
-  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  if(el) el.scrollIntoView({behavior: USE_LIGHT_IOS_MODE ? 'auto' : 'smooth', block:'start'});
 }
 
 let _cachedSecs = null;
@@ -1042,12 +1132,22 @@ window.addEventListener('scroll',()=>{
     if(!_cachedSecs) _cachedSecs = Array.from(document.querySelectorAll('.menu-section'));
     const pills=document.querySelectorAll('.cat-pill');
     const y=window.scrollY+120;
-    _cachedSecs.forEach((s,i)=>{
+    let nextIndex = _activeCatIndex;
+    for (let i = 0; i < _cachedSecs.length; i++) {
+      const s = _cachedSecs[i];
       if(y>=s.offsetTop&&y<s.offsetTop+s.offsetHeight){
-        pills.forEach(p=>p.classList.remove('active'));
-        if(pills[i]){pills[i].classList.add('active');pills[i].scrollIntoView({block:'nearest',inline:'center'});}
+        nextIndex = i;
+        break;
       }
-    });
+    }
+    if (nextIndex !== _activeCatIndex && pills[nextIndex]) {
+      if (pills[_activeCatIndex]) pills[_activeCatIndex].classList.remove('active');
+      pills[nextIndex].classList.add('active');
+      if (!USE_LIGHT_IOS_MODE) {
+        pills[nextIndex].scrollIntoView({block:'nearest',inline:'center'});
+      }
+      _activeCatIndex = nextIndex;
+    }
     _scrollTicking = false;
   });
 },{passive:true});
@@ -1411,7 +1511,7 @@ function scrollToBar() {
 
   const el = document.getElementById(targetId);
   if (el) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.scrollIntoView({ behavior: USE_LIGHT_IOS_MODE ? 'auto' : 'smooth', block: 'start' });
   }
 }
 
@@ -1422,9 +1522,7 @@ function barCard(it) {
   const imgUrl = (it.img && it.img.trim()) ? it.img.trim() : IMGS[it.id];
   const safeName = it.name.replace(/'/g, "&#39;");
   const fallbackIcon = it.volume && it.volume.includes('л') && parseFloat(it.volume) >= 0.5 ? '🍾' : emoji;
-  const imgHtml = imgUrl
-    ? `<img src="${imgUrl}" alt="${safeName}" loading="lazy" onclick="openLightbox(this.src, this.alt); event.stopPropagation();" onerror="handleMenuImageError(this, ${it.id})">`
-    : '';
+  const imgHtml = buildMenuImg(imgUrl, safeName, it.id);
   
   const priceHtml = onSale
     ? `<div>
@@ -1864,7 +1962,7 @@ document.addEventListener('DOMContentLoaded',()=>{try{enterMode();}catch(e){cons
 function scrollFocused(){
  const el=document.activeElement;
  if(el && (el.tagName==='INPUT' || el.tagName==='TEXTAREA')){
-   setTimeout(()=>{el.scrollIntoView({block:'center',behavior:'smooth'});},300);
+   setTimeout(()=>{el.scrollIntoView({block:'center',behavior:USE_LIGHT_IOS_MODE?'auto':'smooth'});},300);
  }
 }
 if(window.visualViewport){
@@ -1910,13 +2008,3 @@ window.addEventListener('load', function() {
     setTimeout(function() { hint.classList.remove('show'); setTimeout(function() { hint.remove(); }, 400); }, 3000);
   }
 });
-
-(function(){
- document.addEventListener('focusin',function(e){
-   if(e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')){
-     setTimeout(function(){
-       e.target.scrollIntoView({behavior:'smooth',block:'center'});
-     },300);
-   }
- });
-})();

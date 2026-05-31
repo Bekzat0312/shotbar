@@ -916,3 +916,61 @@ body.night .free-delivery-bar.fdb-notice {
   color: #999 !important;
   line-height: 1.4;
 }
+
+/* iPhone Safari performance mode */
+html.ios-safari body {
+  text-rendering: auto;
+  min-height: 100dvh;
+}
+
+html.ios-safari #app {
+  min-height: 100dvh;
+}
+
+html.ios-safari .app-header,
+html.ios-safari .overlay,
+html.ios-safari .closed-modal-overlay,
+html.ios-safari .lb-close {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html.ios-safari .app-header,
+html.ios-safari .menu-card,
+html.ios-safari .sticky-btn,
+html.ios-safari .cart-btn,
+html.ios-safari .add-btn,
+html.ios-safari .geo-btn,
+html.ios-safari .order-btn,
+html.ios-safari .sheet,
+html.ios-safari .toast,
+html.ios-safari #workStatus {
+  box-shadow: none !important;
+}
+
+html.ios-safari .menu-section {
+  animation: none !important;
+  content-visibility: auto;
+  contain-intrinsic-size: 720px;
+}
+
+html.ios-safari .happy-hours-banner::after {
+  display: none;
+}
+
+html.ios-safari .hh-icon,
+html.ios-safari .pulse {
+  animation: none !important;
+}
+
+html.ios-safari .menu-card,
+html.ios-safari .card-img img,
+html.ios-safari .cat-pill,
+html.ios-safari .field input,
+html.ios-safari .field textarea {
+  transition: none !important;
+}
+
+html.ios-safari .cat-pill.active {
+  transform: none;
+}
