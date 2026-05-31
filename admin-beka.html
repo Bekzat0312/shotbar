@@ -168,6 +168,7 @@ textarea{resize:vertical;min-height:60px}
       <h1 id="topbar-title">Выберите категорию</h1>
       <div style="display:flex;gap:7px">
         <button class="btn btn-sm" onclick="openExport()">📥 Экспорт JSON</button>
+        <button class="btn btn-sm" onclick="diagPhotos()" title="Проверить сколько позиций имеют фото">📊 Фото</button>
         <button class="btn btn-y btn-sm" id="add-item-btn" style="display:none" onclick="openAddItem()">+ Позиция</button>
       </div>
     </div>
@@ -487,25 +488,85 @@ function showItemModal(){
         <div class="fg"><label>${bar?'Объём':'Вес'}</label><input id="f-vol" value="${escH(bar?(it?.volume||''):(it?.weight||''))}"></div>
       </div>
       ${bar?`<div class="fg promo-row"><label>День акции</label><div class="day-select" id="day-sel">${dHtml}<button class="day-btn${it&&!it.saleDay?' active':''}" onclick="toggleDayBtn(this,0)">Нет</button></div><input type="number" id="f-saleprice" placeholder="Цена по акции ₸" value="${it?.salePrice||''}" style="margin-top:8px"></div>`:''}
-      <div class="fg"><label>Фото (URL)</label><input id="f-img" value="${escH(it?.img||'')}" oninput="prvImg(this.value)"><div id="prv-wrap">${it?.img?`<img class="img-prv" src="${escH(it.img)}">`:'<div class="img-ph">нет</div>'}</div></div>
+      <div class="fg"><label>Фото (URL)</label>
+        <div style="display:flex;gap:6px;margin-bottom:6px">
+          <input id="f-img" value="${escH(it?.img||'')}" oninput="prvImg(this.value)" placeholder="https://... или загрузите файл" style="flex:1">
+          <label style="cursor:pointer;padding:7px 10px;background:#f5f4ef;border:1px solid #e0e0e0;border-radius:var(--r);font-size:12px;color:#555;white-space:nowrap;display:flex;align-items:center;gap:4px" title="Загрузить файл">
+            📁 Файл
+            <input type="file" accept="image/*" style="display:none" onchange="uploadImgFile(this)">
+          </label>
+        </div>
+        <div id="prv-wrap">${it?.img?`<img class="img-prv" src="${escH(it.img)}" onerror="this.outerHTML='<div class=\\'img-ph\\'style=\\'border-color:red\\'>❌ битая ссылка</div>'">`:'<div class="img-ph">нет</div>'}</div>
+        <div style="font-size:11px;color:#aaa;margin-top:4px">Вставьте прямую ссылку на фото или загрузите файл (сохранится как base64)</div>
+      </div>
       <div class="fg"><label>Статус</label><select id="f-hid"><option value="0" ${!it||!it.hidden?'selected':''}>Активен</option><option value="1" ${it?.hidden?'selected':''}>Скрыт</option></select></div>
     </div>
     <div class="mf"><button class="btn" onclick="closeMo()">Отмена</button><button class="btn btn-y" onclick="saveItem()">${it?'Сохранить':'Добавить'}</button></div>`;
   openMo();
 }
 function toggleDayBtn(btn,day){ _selDay=day||null; document.querySelectorAll('#day-sel .day-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
-function prvImg(url){ const w=document.getElementById('prv-wrap'); if(w) w.innerHTML=url?`<img class="img-prv" src="${escH(url)}" onerror="this.src=''">`:'<div class="img-ph">нет</div>'; }
+function prvImg(url){ const w=document.getElementById('prv-wrap'); if(w) w.innerHTML=url?`<img class="img-prv" src="${escH(url)}" onerror="this.outerHTML='<div class=\\'img-ph\\'style=\\'border:1px solid red;color:red\\'>❌ не грузится</div>'">`:'<div class="img-ph">нет</div>'; }
+
+function uploadImgFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 500 * 1024) {
+    // Large file: warn user
+    if (!confirm(`Файл ${(file.size/1024).toFixed(0)}КБ — это много для localStorage. Рекомендуем сжать до <200КБ.\n\nПродолжить?`)) {
+      input.value = ''; return;
+    }
+  }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const b64 = e.target.result;
+    const inp = document.getElementById('f-img');
+    if (inp) { inp.value = b64; prvImg(b64); }
+    notify('📸 Фото загружено!');
+  };
+  reader.readAsDataURL(file);
+}
+
+function diagPhotos() {
+  const kitchen = JSON.parse(localStorage.getItem('chechil_menu')||'[]');
+  const bar = JSON.parse(localStorage.getItem('chechil_bar')||'[]');
+  let total = 0, withImg = 0;
+  [...kitchen, ...bar].forEach(cat => {
+    cat.items.forEach(it => {
+      total++;
+      if (it.img && it.img.trim()) withImg++;
+    });
+  });
+  const lsSize = (JSON.stringify(localStorage).length / 1024).toFixed(1);
+  alert(`📊 Диагностика фото\n\nВсего позиций: ${total}\nС фото: ${withImg}\nБез фото: ${total - withImg}\n\nРазмер localStorage: ~${lsSize} КБ`);
+}
 function saveItem(){
   const name=document.getElementById('f-name').value.trim();
   const price=parseInt(document.getElementById('f-price').value)||0;
   if(!name){alert('Введите название');return;} if(!price){alert('Введите цену');return;}
   const bar=isBar(); const cat=getData().find(c=>c.id===editCtx.catId);
   const saleDay=_selDay; const salePrice=bar?(parseInt(document.getElementById('f-saleprice')?.value)||undefined):undefined;
-  const d={id:editCtx.item?editCtx.item.id:nextId(),name,desc:document.getElementById('f-desc').value.trim(),price,hidden:document.getElementById('f-hid').value==='1',...(bar?{volume:document.getElementById('f-vol').value.trim()}:{weight:document.getElementById('f-vol').value.trim()}),...(bar&&saleDay?{saleDay,salePrice}:{})};
-  const imgVal=document.getElementById('f-img').value.trim(); if(imgVal) d.img=imgVal;
-  if(!d.desc) delete d.desc; if(bar&&!d.volume) delete d.volume; if(!bar&&!d.weight) delete d.weight;
-  if(editCtx.item){const idx=cat.items.findIndex(i=>i.id===editCtx.item.id);cat.items[idx]=d;notify(`«${name}» обновлён`);}
-  else{cat.items.push(d);notify(`«${name}» добавлен`);}
+  const imgVal=document.getElementById('f-img').value.trim();
+  const d={
+    id: editCtx.item ? editCtx.item.id : nextId(),
+    name,
+    desc: document.getElementById('f-desc').value.trim(),
+    price,
+    hidden: document.getElementById('f-hid').value==='1',
+    ...(bar ? {volume: document.getElementById('f-vol').value.trim()} : {weight: document.getElementById('f-vol').value.trim()}),
+    ...(bar && saleDay ? {saleDay, salePrice} : {}),
+    ...(imgVal ? {img: imgVal} : {}),
+  };
+  if(!d.desc) delete d.desc;
+  if(bar && !d.volume) delete d.volume;
+  if(!bar && !d.weight) delete d.weight;
+  if(editCtx.item){
+    const idx=cat.items.findIndex(i=>i.id===editCtx.item.id);
+    cat.items[idx]=d;
+    notify(`«${name}» обновлён${imgVal?' 🖼️ фото сохранено':''}`);
+  } else {
+    cat.items.push(d);
+    notify(`«${name}» добавлен${imgVal?' 🖼️ с фото':''}`);
+  }
   save(); closeMo(); renderContent(); renderSidebar();
 }
 
