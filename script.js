@@ -603,11 +603,15 @@ function buildCats() {
   }).join('');
 }
 
+function sortByPriceDesc(items) {
+  return [...items].sort((a, b) => b.price - a.price);
+}
+
 function buildMenu() {
   document.getElementById('menu-content').innerHTML = MENU.map(cat => `
     <div class="menu-section" id="sec-${cat.id}">
       <div class="sec-head"><span class="sec-title">${cat.name}</span><span class="sec-count">${cat.items.length} блюд</span></div>
-      <div class="cards-grid">${cat.items.map(it => card(it)).join('')}</div>
+      <div class="cards-grid">${sortByPriceDesc(cat.items).map(it => card(it)).join('')}</div>
     </div>
   `).join('');
 
@@ -631,7 +635,7 @@ function buildMenu() {
     sec.className = 'menu-section';
     sec.id = 'sec-' + cat.id;
     const hasPromo = cat.promoDay && cat.promoDay === todayDay;
-    sec.innerHTML = `<div class="sec-head"><span class="sec-title">${cat.name}</span><span class="sec-count">${cat.items.length} позиций${hasPromo ? ' 🔥' : ''}</span></div><div class="cards-grid">${cat.items.map(it => barCard(it)).join('')}</div>`;
+    sec.innerHTML = `<div class="sec-head"><span class="sec-title">${cat.name}</span><span class="sec-count">${cat.items.length} позиций${hasPromo ? ' 🔥' : ''}</span></div><div class="cards-grid">${sortByPriceDesc(cat.items).map(it => barCard(it)).join('')}</div>`;
     document.getElementById('menu-content').appendChild(sec);
   });
   // Load Wikipedia images for bar items
@@ -706,23 +710,71 @@ function refreshCard(id) {
 function qty() { return Object.values(cart).reduce((a,b)=>a+b,0); }
 function total() {
   let t = 0;
-  const hh = isHappyHour();
   for (const [idStr, q] of Object.entries(cart)) {
     const id = +idStr;
     let found = false;
-    for (const cat of MENU) { const it = cat.items.find(i => i.id === id); if (it) { const p = hh ? Math.round(it.price * 0.8) : it.price; t += p * q; found = true; break; } }
+    for (const cat of MENU) {
+      const it = cat.items.find(i => i.id === id);
+      if (it) { t += getItemPrice(it, true) * q; found = true; break; }
+    }
     if (!found) for (const cat of BAR_MENU) {
       const it = cat.items.find(i => i.id === id);
-      if (it) {
-        const p = (it.saleDay === todayDay && it.salePrice) ? it.salePrice : it.price;
-        t += p * q; break;
-      }
+      if (it) { t += getItemPrice(it, false) * q; break; }
     }
   }
   return t;
 }
 
-const FREE_DELIVERY_MIN = 20000;
+// ===== ANIMATED COUNTER FOR STICKY BAR =====
+let _animSumFrame = null;
+let _animCountFrame = null;
+let _currentDisplaySum = 0;
+let _currentDisplayCount = 0;
+
+function animateValue(from, to, duration, onUpdate, onDone) {
+  const start = performance.now();
+  const diff = to - from;
+  function step(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    // ease out cubic
+    const ease = 1 - Math.pow(1 - progress, 3);
+    const val = Math.round(from + diff * ease);
+    onUpdate(val);
+    if (progress < 1) {
+      return requestAnimationFrame(step);
+    } else {
+      onUpdate(to);
+      if (onDone) onDone();
+    }
+  }
+  return requestAnimationFrame(step);
+}
+
+function updateStickyAnimated(newSum, newCount) {
+  const sumEl = document.getElementById('s-sum');
+  const countEl = document.getElementById('s-count');
+  if (!sumEl || !countEl) return;
+
+  // Cancel ongoing animations
+  if (_animSumFrame) cancelAnimationFrame(_animSumFrame);
+  if (_animCountFrame) cancelAnimationFrame(_animCountFrame);
+
+  const fromSum = _currentDisplaySum;
+  const fromCount = _currentDisplayCount;
+
+  // Short duration: 300ms — feels snappy but visible
+  _animSumFrame = animateValue(fromSum, newSum, 300, val => {
+    sumEl.textContent = val.toLocaleString('ru-RU') + ' ₸';
+  });
+  _animCountFrame = animateValue(fromCount, newCount, 200, val => {
+    countEl.textContent = val;
+  });
+
+  _currentDisplaySum = newSum;
+  _currentDisplayCount = newCount;
+}
+// ===== END ANIMATED COUNTER =====
 
 function updateUI() {
   const q=qty(), t=total();
@@ -731,17 +783,20 @@ function updateUI() {
   const sb=document.getElementById('sticky-bar');
   if(q>0){
     sb.classList.add('show');
-    document.getElementById('s-count').textContent=q;
-    document.getElementById('s-sum').textContent=t.toLocaleString('ru-RU')+' ₸';
+    updateStickyAnimated(t, q);
     updateStickyDeliveryRing(t);
   }else{
     sb.classList.remove('show');
+    _currentDisplaySum = 0;
+    _currentDisplayCount = 0;
     removeStickyDeliveryRing();
   }
 }
 
 function updateStickyDeliveryRing(t) {
   if (mode !== 'delivery') { removeStickyDeliveryRing(); return; }
+  // Скрываем кружок если доставка недоступна из-за акций
+  if (!shouldShowFreeDeliveryProgress()) { removeStickyDeliveryRing(); return; }
   const sb = document.getElementById('sticky-bar');
   if (!sb) return;
 
@@ -852,6 +907,20 @@ function closeCart() {
 
 function buildFreeDeliveryBar(t) {
   if (mode !== 'delivery') return '';
+
+  // Правило: при HappyHour или барной акции в корзине — доставка платная, не показываем
+  if (!shouldShowFreeDeliveryProgress()) {
+    // Показываем объяснение почему доставки нет
+    const reason = isHappyHour()
+      ? '⚡ Акция 20% действует — стоимость доставки уточните у менеджера'
+      : '🔥 Акционный товар в корзине — стоимость доставки уточните у менеджера';
+    return `<div class="free-delivery-bar fdb-notice">
+      <div class="fdb-text-wrap">
+        <div class="fdb-title" style="color:#888">${reason}</div>
+      </div>
+    </div>`;
+  }
+
   const r = 18, circ = 2 * Math.PI * r;
   const pct = Math.min(t / FREE_DELIVERY_MIN, 1);
   const offset = circ - pct * circ;
@@ -899,12 +968,14 @@ function renderSheet() {
       for(const cat of BAR_MENU){it=cat.items.find(i=>i.id===id);if(it)break;}
     }
     if(!it)continue;
-    const itemPrice = (isMain && hhCart) ? Math.round(it.price * 0.8) : ((it.saleDay === todayDay && it.salePrice) ? it.salePrice : it.price);
+    const itemPrice = getItemPrice(it, isMain);
     const sub=itemPrice*q; t+=sub;
+    // Метка скидки: ⚡ для кухни в HH, 🔥 для бара в день акции
+    const saleMark = (isMain && hhCart) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : '');
     const imgUrl = (it.img && it.img.trim()) ? it.img.trim() : IMGS[id];
     html+=`<div class="ci">
       <div class="ci-img">${imgUrl?`<img src="${imgUrl}" alt="${it.name}" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='<span style=\"font-size:24px;display:flex;align-items:center;justify-content:center;height:100%\">${it.emoji||'🍽️'}</span>'">`:'<span style="font-size:24px;display:flex;align-items:center;justify-content:center;height:100%">'+(it.emoji||'🍽️')+'</span>'}</div>
-      <div class="ci-info"><div class="ci-name">${it.name}</div><div class="ci-price">${itemPrice.toLocaleString('ru-RU')} ₸ × ${q} = ${sub.toLocaleString('ru-RU')} ₸${(isMain && hhCart) ? ' ⚡' : ''}</div></div>
+      <div class="ci-info"><div class="ci-name">${it.name}</div><div class="ci-price">${itemPrice.toLocaleString('ru-RU')} ₸ × ${q} = ${sub.toLocaleString('ru-RU')} ₸${saleMark}</div></div>
       <div class="ci-qty"><button onclick="chg(${id},-1,event)">−</button><span>${q}</span><button onclick="chg(${id},1,event)">+</button></div>
     </div>`;
   }
@@ -984,6 +1055,55 @@ function isHappyHour() {
   const h = now.getHours();
   return h >= 13 && h < 18;
 }
+
+// ===== CENTRAL PRICE LOGIC =====
+// Правила:
+// 1. Кухня в HappyHour (13-18) → −20%, независимо от дня
+// 2. Бар в день акции → акционная цена, независимо от HappyHour
+// 3. Акции НЕ пересекаются: если товар попал под HH (кухня), барные скидки на него не влияют
+// 4. Бесплатная доставка НЕ даётся если:
+//    - идут HappyHour (скидка 20% на кухню)
+//    - ИЛИ в корзине есть барный товар по акции дня
+
+function getItemPrice(it, isMainMenu) {
+  const hh = isHappyHour();
+  if (isMainMenu) {
+    // Кухня: HH даёт −20%
+    return hh ? Math.round(it.price * 0.8) : it.price;
+  } else {
+    // Бар: только акция дня, HH не влияет
+    return (it.saleDay === todayDay && it.salePrice) ? it.salePrice : it.price;
+  }
+}
+
+function cartHasBarPromo() {
+  // Есть ли в корзине хоть один барный товар по акции дня
+  for (const idStr of Object.keys(cart)) {
+    const id = +idStr;
+    for (const cat of BAR_MENU) {
+      const it = cat.items.find(i => i.id === id);
+      if (it && it.saleDay === todayDay && it.salePrice) return true;
+    }
+  }
+  return false;
+}
+
+function isFreeDeliveryAvailable(cartTotal) {
+  // Бесплатная доставка недоступна если:
+  // - идёт HappyHour (скидка 20% на кухню)
+  // - ИЛИ в корзине акционный барный товар
+  if (isHappyHour()) return false;
+  if (cartHasBarPromo()) return false;
+  return cartTotal >= FREE_DELIVERY_MIN;
+}
+
+function shouldShowFreeDeliveryProgress() {
+  // Показывать прогресс только когда доставка потенциально возможна
+  if (isHappyHour()) return false;
+  if (cartHasBarPromo()) return false;
+  return true;
+}
+// ===== END CENTRAL PRICE LOGIC =====
 
 function initHappyHoursBanner() {
   const banner = document.getElementById('happy-hours-banner');
@@ -1366,7 +1486,22 @@ function sendOrder() {
   if (faddr) lines.push(`📍 *Адрес:* ${faddr}`);
   if (ftable) lines.push(`🪑 *Стол:* ${ftable}`);
   const hhOrder = isHappyHour();
+  const hasBarPromo = cartHasBarPromo();
   if (hhOrder) lines.push('⚡ *Счастливые часы: скидка 20% на основное меню*');
+  if (hasBarPromo) lines.push('🔥 *В заказе акционный товар бара*');
+  // Доставка
+  const orderTotal = Object.entries(cart).reduce((sum, [idStr, q]) => {
+    const id = +idStr;
+    let it = null; let isMain = false;
+    for (const cat of MENU) { it = cat.items.find(i => i.id === id); if (it) { isMain = true; break; } }
+    if (!it) for (const cat of BAR_MENU) { it = cat.items.find(i => i.id === id); if (it) break; }
+    return it ? sum + getItemPrice(it, isMain) * q : sum;
+  }, 0);
+  if (hhOrder || hasBarPromo) {
+    lines.push('🚗 *Доставка:* уточнит менеджер');
+  } else if (orderTotal >= FREE_DELIVERY_MIN) {
+    lines.push('🚗 *Доставка: БЕСПЛАТНО* 🎉');
+  }
   lines.push('\n🍽️ *Состав заказа:*');
   let t = 0;
   for (const [idStr, q] of Object.entries(cart)) {
@@ -1374,15 +1509,9 @@ function sendOrder() {
     for (const cat of MENU) { it = cat.items.find(i => i.id === id); if (it) { isMain = true; break; } }
     if (!it) for (const cat of BAR_MENU) { it = cat.items.find(i => i.id === id); if (it) break; }
     if (!it) continue;
-    
-    let p;
-    if (isMain && hhOrder) {
-      p = Math.round(it.price * 0.8);
-    } else {
-      p = (it.saleDay === todayDay && it.salePrice) ? it.salePrice : it.price;
-    }
+    const p = getItemPrice(it, isMain);
     const sub = p * q; t += sub;
-    const saleMark = (isMain && hhOrder) ? ' ⚡' : ((it.saleDay === todayDay && it.salePrice) ? ' 🔥' : '');
+    const saleMark = (isMain && hhOrder) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : '');
     lines.push(`• ${it.name}${it.volume ? ' (' + it.volume + ')' : ''} × ${q} = ${sub.toLocaleString('ru-RU')} ₸${saleMark}`);
   }
   lines.push(`\n💰 *Итого: ${t.toLocaleString('ru-RU')} ₸*`);
