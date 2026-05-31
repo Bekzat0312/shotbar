@@ -13,7 +13,7 @@
 <meta name="author" content="CHECHIL Restaurant & Bar">
 <link rel="canonical" href="https://chechil-uralsk.ru/delivery">
 <link rel="stylesheet" href="style.css">
- <script src="script.js"></script>
+ <script src="script.js" defer></script>
 <!-- Open Graph / Telegram / VK -->
 <meta property="og:type" content="restaurant.menu">
 <meta property="og:title" content="CHECHIL — Ресторан & Бар в Уральске">
@@ -23,6 +23,14 @@
 <meta property="og:site_name" content="CHECHIL">
 
 <!-- Schema.org Restaurant -->
+ <script>
+  const MENU_VERSION = '2025-05-31'; // менять при каждом обновлении меню
+if (localStorage.getItem('chechil_menu_version') !== MENU_VERSION) {
+  localStorage.removeItem('chechil_menu');
+  localStorage.removeItem('chechil_bar');
+  localStorage.setItem('chechil_menu_version', MENU_VERSION);
+}
+ </script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
