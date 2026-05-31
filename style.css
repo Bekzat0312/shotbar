@@ -343,7 +343,7 @@ body { font-family:'Mabry Pro',sans-serif; background:var(--black); color:var(--
 /* Toast */
 .toast { position:fixed; bottom:88px; left:50%; transform:translateX(-50%) translateY(16px); background:var(--black); color:var(--white); padding:9px 18px; border-radius:18px; font-weight:700; font-size:12px; opacity:0; transition:all .25s; pointer-events:none; white-space:nowrap; z-index:300; border:1.5px solid #2a2a2a; }
 .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-.menu-section { scroll-margin-top:96px; }
+.menu-section { scroll-margin-top:96px; -webkit-scroll-margin-top:96px; }
 @keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.25); } }
 .pulse { animation:pulse .25s ease; }
 

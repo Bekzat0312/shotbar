@@ -612,6 +612,7 @@ function sortByPriceDesc(items) {
 }
 
 function buildMenu() {
+  _cachedSecs = null; // сбрасываем кэш секций при пересборке меню
   document.getElementById('menu-content').innerHTML = MENU.map(cat => `
     <div class="menu-section" id="sec-${cat.id}">
       <div class="sec-head"><span class="sec-title">${cat.name}</span><span class="sec-count">${cat.items.length} блюд</span></div>
@@ -1029,18 +1030,25 @@ function scrollToSec(id, btn) {
   document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('active'));
   btn.classList.add('active');
   const el=document.getElementById('sec-'+id);
-  if(el) el.scrollIntoView({block:'start'});
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
 }
 
+let _cachedSecs = null;
+let _scrollTicking = false;
 window.addEventListener('scroll',()=>{
-  const secs=document.querySelectorAll('.menu-section');
-  const pills=document.querySelectorAll('.cat-pill');
-  const y=window.scrollY+120;
-  secs.forEach((s,i)=>{
-    if(y>=s.offsetTop&&y<s.offsetTop+s.offsetHeight){
-      pills.forEach(p=>p.classList.remove('active'));
-      if(pills[i]){pills[i].classList.add('active');pills[i].scrollIntoView({block:'nearest',inline:'center'});}
-    }
+  if(_scrollTicking) return;
+  _scrollTicking = true;
+  requestAnimationFrame(()=>{
+    if(!_cachedSecs) _cachedSecs = Array.from(document.querySelectorAll('.menu-section'));
+    const pills=document.querySelectorAll('.cat-pill');
+    const y=window.scrollY+120;
+    _cachedSecs.forEach((s,i)=>{
+      if(y>=s.offsetTop&&y<s.offsetTop+s.offsetHeight){
+        pills.forEach(p=>p.classList.remove('active'));
+        if(pills[i]){pills[i].classList.add('active');pills[i].scrollIntoView({block:'nearest',inline:'center'});}
+      }
+    });
+    _scrollTicking = false;
   });
 },{passive:true});
 
