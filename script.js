@@ -365,10 +365,17 @@ if (_cms.bar) {
         if (typeof BAR_MENU !== 'undefined') BAR_MENU = filtered;
         console.log('[menu.json] Бар загружен: ' + bar.length + ' кат.');
       }
+      // Акции (счастливые часы, бесплатная доставка, акции дня) — единый источник
+      if (data.promos && typeof data.promos === 'object' && typeof applyCmsPromos === 'function') {
+        applyCmsPromos(data.promos);
+        console.log('[menu.json] Акции загружены');
+      }
       // Меню уже отрисовано — перерисовываем с новыми данными
       if (typeof buildMenu === 'function') {
         buildCats(); buildMenu();
       }
+      if (typeof initPromoStrip === 'function') initPromoStrip();
+      if (typeof initHappyHoursBanner === 'function') initHappyHoursBanner();
     })
     .catch(() => {
       console.log('[menu.json] Файл не найден — используем хардкод/localStorage');
@@ -544,12 +551,15 @@ function sortByPriceDesc(items) {
 }
 
 function buildMenu() {
-  _cachedSecs = null; // сбрасываем кэш секций при пересборке меню
+  rebuildItemCatMap(); // обновляем карту «товар → категория» для скидок на категории
   // Сбрасываем Observer — старые img[data-src] уже не нужны
   if (_menuImgObserver) { _menuImgObserver.disconnect(); _menuImgObserver = null; }
   const token = ++_menuBuildToken;
   const menuContent = document.getElementById('menu-content');
   menuContent.innerHTML = '';
+  // Кастомные баннеры — вверху, до категорий (не .menu-section, скролл-спай их игнорирует)
+  const _bannersHtml = renderCmsBanners();
+  if (_bannersHtml) menuContent.insertAdjacentHTML('afterbegin', _bannersHtml);
 
   const appendSection = (cat, renderer, countText) => {
     if (token !== _menuBuildToken) return null;
@@ -594,13 +604,24 @@ function card(it) {
   const btn = inCart > 0
     ? `<div class="qty-ctrl" id="qc-${it.id}"><button onclick="chg(${it.id},-1,event)">−</button><span id="qn-${it.id}">${inCart}</span><button onclick="chg(${it.id},1,event)">+</button></div>`
     : `<button class="add-btn" id="ab-${it.id}" onclick="add(${it.id},event)">+</button>`;
+  const deal = getActiveDeal(it.id);
   const hh = isHappyHour();
-  const salePrice = hh ? Math.round(it.price * (1 - getHappyHourDiscount())) : null;
-  const priceHtml = hh
-    ? `<div><span class="price-old">${it.price.toLocaleString('ru-RU')} ₸</span><span class="price-sale">${salePrice.toLocaleString('ru-RU')} ₸ <span class="sale-fire">⚡</span></span>${it.weight?`<div class="card-wt">${it.weight}</div>`:''}</div>`
-    : `<div><div class="card-price">${it.price.toLocaleString('ru-RU')}<span>₸</span></div>${it.weight?`<div class="card-wt">${it.weight}</div>`:''}</div>`;
+  const wt = it.weight ? `<div class="card-wt">${it.weight}</div>` : '';
+  let priceHtml, saleTag = '';
+  if (deal) {
+    const sale = dealPrice(it, deal);
+    const pct = Math.round((1 - sale / it.price) * 100);
+    saleTag = `<div class="sale-tag">${deal.label ? deal.label : '−' + pct + '%'}</div>`;
+    priceHtml = `<div><span class="price-old">${it.price.toLocaleString('ru-RU')} ₸</span><span class="price-sale">${sale.toLocaleString('ru-RU')} ₸ <span class="sale-fire">🔥</span></span>${wt}</div>`;
+  } else if (hh) {
+    const salePrice = Math.round(it.price * (1 - getHappyHourDiscount()));
+    saleTag = `<div class="sale-tag">−${Math.round(getHappyHourDiscount()*100)}%</div>`;
+    priceHtml = `<div><span class="price-old">${it.price.toLocaleString('ru-RU')} ₸</span><span class="price-sale">${salePrice.toLocaleString('ru-RU')} ₸ <span class="sale-fire">⚡</span></span>${wt}</div>`;
+  } else {
+    priceHtml = `<div><div class="card-price">${it.price.toLocaleString('ru-RU')}<span>₸</span></div>${wt}</div>`;
+  }
   return `<div class="menu-card" id="card-${it.id}" style="position:relative">
-    ${hh ? `<div class="sale-tag">−${Math.round(getHappyHourDiscount()*100)}%</div>` : ''}
+    ${saleTag}
     <div class="card-img">${imgHtml}<span class="fallback" style="display:${imgUrl?'none':'flex'}">${emoji}</span></div>
     <div class="card-body">
       <div><div class="card-name">${it.name}</div>${it.desc?`<div class="card-desc">${it.desc}</div>`:''}</div>
@@ -937,8 +958,8 @@ function renderSheet() {
     if(!it)continue;
     const itemPrice = getItemPrice(it, isMain);
     const sub=itemPrice*q; t+=sub;
-    // Метка скидки: ⚡ для кухни в HH, 🔥 для бара в день акции
-    const saleMark = (isMain && hhCart) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : '');
+    // Метка скидки: 🔥 для персональной скидки, ⚡ для кухни в HH, 🔥 для бара в день акции
+    const saleMark = getActiveDeal(it.id) ? ' 🔥' : ((isMain && hhCart) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : ''));
     const imgUrl = resolveImg((it.img && it.img.trim()) ? it.img.trim() : IMGS[id]);
     html+=`<div class="ci">
       <div class="ci-img">${imgUrl?`<img src="${imgUrl}" alt="${it.name}" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='<span style=\"font-size:24px;display:flex;align-items:center;justify-content:center;height:100%\">${it.emoji||'🍽️'}</span>'">`:'<span style="font-size:24px;display:flex;align-items:center;justify-content:center;height:100%">'+(it.emoji||'🍽️')+'</span>'}</div>
@@ -1008,28 +1029,36 @@ function scrollToSec(id, btn) {
   window.scrollTo({ top: top, behavior: 'smooth' });
 }
 
-let _cachedSecs = null;
 let _scrollTicking = false;
+// Подсветка активной категории. Используем getBoundingClientRect (как в
+// scrollToSec) — единая система координат, устойчива к подгрузке фото,
+// которое меняет высоту секций. Выбираем последнюю секцию, чей верх прошёл
+// линию-«щуп» под шапкой; на самом низу страницы — всегда последняя.
+function _updateActiveCat() {
+  const pills = document.querySelectorAll('.cat-pill');
+  const secs = document.querySelectorAll('.menu-section');
+  if (!pills.length || !secs.length) return;
+  const headerH = (document.querySelector('.app-header') || {}).offsetHeight || 0;
+  const probe = window.scrollY + headerH + 16;
+  let idx = 0;
+  for (let i = 0; i < secs.length; i++) {
+    const top = secs[i].getBoundingClientRect().top + window.scrollY;
+    if (top - 8 <= probe) idx = i; else break;
+  }
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+    idx = secs.length - 1; // докрутили до низа — последняя категория
+  }
+  idx = Math.min(idx, pills.length - 1);
+  if (idx !== _activeCatIndex) {
+    if (pills[_activeCatIndex]) pills[_activeCatIndex].classList.remove('active');
+    if (pills[idx]) { pills[idx].classList.add('active'); pills[idx].scrollIntoView({ block: 'nearest', inline: 'center' }); }
+    _activeCatIndex = idx;
+  }
+}
 window.addEventListener('scroll', () => {
   if (_scrollTicking || _isProgrammaticScroll) return;
   _scrollTicking = true;
-  requestAnimationFrame(() => {
-    if (!_cachedSecs) _cachedSecs = Array.from(document.querySelectorAll('.menu-section'));
-    const pills = document.querySelectorAll('.cat-pill');
-    const y = window.scrollY + 120;
-    for (let i = 0; i < _cachedSecs.length; i++) {
-      const s = _cachedSecs[i];
-      if (y >= s.offsetTop && y < s.offsetTop + s.offsetHeight) {
-        if (i !== _activeCatIndex) {
-          if (pills[_activeCatIndex]) pills[_activeCatIndex].classList.remove('active');
-          if (pills[i]) { pills[i].classList.add('active'); pills[i].scrollIntoView({block:'nearest',inline:'center'}); }
-          _activeCatIndex = i;
-        }
-        break;
-      }
-    }
-    _scrollTicking = false;
-  });
+  requestAnimationFrame(() => { _updateActiveCat(); _scrollTicking = false; });
 }, { passive: true });
 
 // ===== PROMO DAYS =====
@@ -1049,6 +1078,10 @@ window.addEventListener('scroll', () => {
     if (p.happyHours) window._CMS_HH = p.happyHours;
     // Сохраняем ежедневные акции
     if (Array.isArray(p.daily)) window._CMS_DAILY = p.daily;
+    // Скидки на конкретные товары
+    if (Array.isArray(p.itemDeals)) buildItemDeals(p.itemDeals);
+    // Кастомные баннеры
+    if (Array.isArray(p.banners)) window._CMS_BANNERS = p.banners;
   } catch(e) {}
 })();
 
@@ -1064,12 +1097,109 @@ const _PROMOS_DEFAULT = {
   3: { icon:'🍹', name:'Коктейльная среда',   desc:'Спеццены на коктейли' },
   4: { icon:'🍷', name:'Винный четверг',      desc:'Спеццены на вино' },
 };
-const PROMOS = (function() {
+let PROMOS = (function() {
   if (!window._CMS_DAILY || !window._CMS_DAILY.length) return _PROMOS_DEFAULT;
   const map = {};
   window._CMS_DAILY.forEach(d => { map[d.day] = { icon: d.icon, name: d.name, desc: d.desc, badge: d.badge }; });
   return map;
 })();
+
+// Применяет блок акций из menu.json (или localStorage) ко всем производным
+// настройкам: счастливые часы, бесплатная доставка, акции дня. Вызывается
+// и при загрузке menu.json — тогда настройки видят все посетители сайта.
+function applyCmsPromos(p) {
+  if (!p || typeof p !== 'object') return;
+  // Бесплатная доставка: наличие (enabled) + условие (минимальная сумма)
+  if (p.freeDelivery && typeof p.freeDelivery.minSum === 'number') {
+    window._CMS_FREE_DELIVERY_MIN = p.freeDelivery.minSum;
+    window._CMS_FREE_DELIVERY_ENABLED = p.freeDelivery.enabled !== false;
+    FREE_DELIVERY_MIN = window._CMS_FREE_DELIVERY_ENABLED ? window._CMS_FREE_DELIVERY_MIN : Infinity;
+  }
+  // Счастливые часы: наличие (enabled) + процент (discount) + условие (from/to)
+  if (p.happyHours) window._CMS_HH = p.happyHours;
+  // Акции дня: полный список (добавление/удаление/правки приходят отсюда)
+  if (Array.isArray(p.daily)) {
+    window._CMS_DAILY = p.daily;
+    const map = {};
+    p.daily.forEach(d => { if (d && d.day != null) map[d.day] = { icon: d.icon, name: d.name, desc: d.desc, badge: d.badge }; });
+    PROMOS = map;
+    if (typeof todayDay !== 'undefined') todayPromo = PROMOS[todayDay];
+  }
+  // Скидки на конкретные товары (блюдо/напиток): день -1 = каждый день
+  if (Array.isArray(p.itemDeals)) buildItemDeals(p.itemDeals);
+  // Кастомные баннеры (текст/фото) — показываются вверху меню/доставки
+  if (Array.isArray(p.banners)) window._CMS_BANNERS = p.banners;
+}
+
+// На какой странице мы сейчас — баннеры можно таргетировать отдельно
+const CURRENT_PAGE = /delivery/i.test(location.pathname) ? 'delivery' : 'menu';
+// HTML кастомных баннеров для текущей страницы (вставляется вверху меню)
+function renderCmsBanners() {
+  const list = window._CMS_BANNERS;
+  if (!Array.isArray(list) || !list.length) return '';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+  const items = list.filter(b => b && b.enabled !== false && (!Array.isArray(b.pages) || b.pages.includes(CURRENT_PAGE)));
+  if (!items.length) return '';
+  const html = items.map(b => {
+    if (b.type === 'image' && b.image) {
+      return `<div class="cms-banner image"><img src="${esc(b.image)}" alt="${esc(b.title || 'Акция')}" loading="lazy"></div>`;
+    }
+    const icon = b.icon ? `<span class="cb-icon">${esc(b.icon)}</span>` : '';
+    const sub = b.subtitle ? `<div class="cb-sub">${esc(b.subtitle)}</div>` : '';
+    const badge = b.badge ? `<div class="cb-badge">${esc(b.badge)}</div>` : '';
+    return `<div class="cms-banner text">${icon}<div class="cb-body"><div class="cb-title">${esc(b.title || '')}</div>${sub}</div>${badge}</div>`;
+  }).join('');
+  return `<div class="cms-banners">${html}</div>`;
+}
+
+// Строит индексы скидок: по id товара и по id категории.
+function buildItemDeals(deals) {
+  window._ITEM_DEALS = deals;
+  const im = {}, cm = {};
+  deals.forEach(d => {
+    if (!d || d.enabled === false) return;
+    if (d.scope === 'category' && d.catId != null) {
+      (cm[d.catId] = cm[d.catId] || []).push(d);
+    } else if (d.itemId != null) {
+      (im[d.itemId] = im[d.itemId] || []).push(d);
+    }
+  });
+  window._ITEM_DEALS_MAP = im;
+  window._CAT_DEALS_MAP = cm;
+}
+// Карта «товар → категория» — нужна, чтобы применять скидки на категорию.
+function rebuildItemCatMap() {
+  const m = {};
+  try {
+    (MENU || []).forEach(c => c.items.forEach(it => { m[it.id] = c.id; }));
+    (typeof BAR_MENU !== 'undefined' ? BAR_MENU : []).forEach(c => c.items.forEach(it => { m[it.id] = c.id; }));
+  } catch (e) {}
+  window._ITEM_CAT_MAP = m;
+}
+function _dealActiveToday(d) { return d.day === -1 || d.day == null || d.day === todayDay; }
+// Возвращает активную сегодня скидку для товара (или null).
+// Приоритет: персональная скидка на товар > скидка на его категорию.
+function getActiveDeal(itemId) {
+  const im = window._ITEM_DEALS_MAP;
+  if (im && im[itemId]) {
+    for (const d of im[itemId]) if (_dealActiveToday(d)) return d;
+  }
+  const cm = window._CAT_DEALS_MAP;
+  if (cm) {
+    if (!window._ITEM_CAT_MAP) rebuildItemCatMap();
+    const catId = window._ITEM_CAT_MAP[itemId];
+    if (catId != null && cm[catId]) {
+      for (const d of cm[catId]) if (_dealActiveToday(d)) return d;
+    }
+  }
+  return null;
+}
+// Итоговая цена товара с учётом скидки: процент или фиксированная цена.
+function dealPrice(it, deal) {
+  if (!deal) return it.price;
+  if (deal.type === 'price') return Math.max(0, Math.round(deal.value));
+  return Math.round(it.price * (1 - (deal.value || 0) / 100));
+}
 
 // ===== HAPPY HOURS =====
 function isHappyHour() {
@@ -1100,6 +1230,9 @@ function getHappyHourDiscount() {
 //    - ИЛИ в корзине есть барный товар по акции дня
 
 function getItemPrice(it, isMainMenu) {
+  // Персональная скидка на товар имеет приоритет над всем остальным
+  const deal = getActiveDeal(it.id);
+  if (deal) return dealPrice(it, deal);
   const hh = isHappyHour();
   if (isMainMenu) {
     // Кухня: HH даёт −20%
@@ -1411,13 +1544,12 @@ let todayDay = new Date().getDay(); // 0=Sun,1=Mon,2=Tue,3=Wed,4=Thu
 let todayPromo = PROMOS[todayDay];
 
 function initPromoStrip() {
-  if (!todayPromo) return;
   const strip = document.getElementById('promo-strip');
-  if (strip) {
-    strip.classList.remove('hidden');
-    document.getElementById('aps-icon').textContent = todayPromo.icon;
-    document.getElementById('aps-text').textContent = todayPromo.name + ' — ' + todayPromo.desc;
-  }
+  if (!strip) return;
+  if (!todayPromo) { strip.classList.add('hidden'); return; }
+  strip.classList.remove('hidden');
+  document.getElementById('aps-icon').textContent = todayPromo.icon || '🔥';
+  document.getElementById('aps-text').textContent = todayPromo.name + ' — ' + todayPromo.desc;
 }
 
 function scrollToBar() {
@@ -1448,31 +1580,35 @@ function scrollToBar() {
 
 // ===== BAR CARD =====
 function barCard(it) {
-  const onSale = it.saleDay === todayDay && it.salePrice;
+  const deal = getActiveDeal(it.id);
+  const dealSale = deal ? dealPrice(it, deal) : null;
+  const onSale = dealSale != null || (it.saleDay === todayDay && it.salePrice);
+  const salePrice = dealSale != null ? dealSale : it.salePrice;
+  const saleTag = dealSale != null ? (deal.label || ('−' + Math.round((1 - dealSale / it.price) * 100) + '%')) : 'СКИДКА';
   const emoji = it.emoji || '🍹';
   const imgUrl = (it.img && it.img.trim()) ? it.img.trim() : IMGS[it.id];
   const safeName = it.name.replace(/'/g, "&#39;");
   const fallbackIcon = it.volume && it.volume.includes('л') && parseFloat(it.volume) >= 0.5 ? '🍾' : emoji;
   const imgHtml = buildMenuImg(imgUrl, safeName, it.id);
-  
+
   const priceHtml = onSale
     ? `<div>
         <span class="price-old">${it.price.toLocaleString('ru-RU')} ₸</span>
-        <span class="price-sale">${it.salePrice.toLocaleString('ru-RU')} ₸ <span class="sale-fire">🔥</span></span>
+        <span class="price-sale">${salePrice.toLocaleString('ru-RU')} ₸ <span class="sale-fire">🔥</span></span>
         ${it.volume ? `<div class="card-wt">${it.volume}</div>` : ''}
       </div>`
     : `<div>
         <div class="card-price">${it.price.toLocaleString('ru-RU')}<span>₸</span></div>
         ${it.volume ? `<div class="card-wt">${it.volume}</div>` : ''}
       </div>`;
-  
+
   const inCart = cart[it.id] || 0;
   const btn = inCart > 0
     ? `<div class="qty-ctrl" id="qc-${it.id}"><button onclick="chg(${it.id},-1,event)">−</button><span id="qn-${it.id}">${inCart}</span><button onclick="chg(${it.id},1,event)">+</button></div>`
     : `<button class="add-btn" id="ab-${it.id}" onclick="add(${it.id},event)">+</button>`;
   
   return `<div class="menu-card" id="card-${it.id}" style="position:relative">
-    ${onSale ? '<div class="sale-tag">СКИДКА</div>' : ''}
+    ${onSale ? `<div class="sale-tag">${saleTag}</div>` : ''}
     <div class="card-img" style="background:#1a1a1a;font-size:38px;display:flex;align-items:center;justify-content:center;color:#fecc00">
       ${imgHtml}<span class="fallback" style="display:${imgUrl?'none':'flex'}">${fallbackIcon}</span>
     </div>
@@ -1552,7 +1688,7 @@ function sendOrder() {
     if (!it) continue;
     const p = getItemPrice(it, isMain);
     const sub = p * q; t += sub;
-    const saleMark = (isMain && hhOrder) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : '');
+    const saleMark = getActiveDeal(it.id) ? ' 🔥' : ((isMain && hhOrder) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : ''));
     lines.push(`• ${it.name}${it.volume ? ' (' + it.volume + ')' : ''} × ${q} = ${sub.toLocaleString('ru-RU')} ₸${saleMark}`);
   }
   lines.push(`\n💰 *Итого: ${t.toLocaleString('ru-RU')} ₸*`);
