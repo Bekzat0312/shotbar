@@ -27,7 +27,18 @@ function gitHubError(status, message) {
   if (status === 404) return 'GitHub не нашёл репозиторий, ветку или файл. Проверьте доступ token к репозиторию.';
   return message || `GitHub вернул ${status}`;
 }
+const ADMIN_KEY = process.env.ADMIN_KEY;
 
+if (
+  event.headers["x-admin-key"] !== ADMIN_KEY
+) {
+  return {
+    statusCode: 401,
+    body: JSON.stringify({
+      error: "Unauthorized"
+    })
+  };
+}
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
     return json(405, { error: 'Method not allowed' });

@@ -19,6 +19,30 @@ document.addEventListener('keydown', e => {
   }
 });
 </script>
+<script>
+  async function checkAuth() {
+  const user = await netlifyIdentity.currentUser();
+
+  if (!user) {
+    netlifyIdentity.open();
+    return;
+  }
+
+  const githubName =
+    user.user_metadata?.user_name ||
+    user.user_metadata?.full_name;
+
+  if (githubName !== "Bekzat0312") {
+    document.body.innerHTML = "<h1>Доступ запрещён</h1>";
+    return;
+  }
+
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('cms-app').style.display = 'block';
+}
+
+window.addEventListener('load', checkAuth);
+</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,sans-serif;background:#1a1a18;color:#1a1a18;min-height:100vh}
@@ -247,6 +271,7 @@ textarea{resize:vertical;min-height:60px}
 }
 </style>
 </head>
+<script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
 <body>
 
 <!-- LOGIN -->
@@ -305,46 +330,60 @@ textarea{resize:vertical;min-height:60px}
   </div>
 </div>
 </div>
-
+<script>
+  fetch('/.netlify/functions/export-menu', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'x-admin-key': 'Vesudbag031200.'
+  },
+  body: JSON.stringify(data)
+})
+</script>
+</script>
 <div class="mo" id="mo" onclick="closeMoOverlay(event)"><div class="md" id="md"></div></div>
 
+<script>
+const ALLOWED_USER = "Bekzat0312";
+
+async function checkAuth() {
+  const user = netlifyIdentity.currentUser();
+
+  if (!user) {
+    netlifyIdentity.open("login");
+    return;
+  }
+
+  const githubUser =
+    user.user_metadata?.user_name ||
+    user.user_metadata?.full_name ||
+    "";
+
+  if (githubUser !== ALLOWED_USER) {
+    document.body.innerHTML =
+      "<h1 style='font-family:sans-serif;padding:40px'>⛔ Доступ запрещён</h1>";
+    return;
+  }
+
+  document.getElementById("login-screen").style.display = "none";
+  document.getElementById("cms-app").style.display = "block";
+}
+
+window.addEventListener("load", () => {
+  netlifyIdentity.init();
+
+  netlifyIdentity.on("login", user => {
+    location.reload();
+  });
+
+  checkAuth();
+});
+</script>
 <script>
 // =====================
 // AUTH
 // =====================
-// Смените LOGIN и PASSWORD на свои!
-const CREDENTIALS = {
-  login: 'chechil_admin',
-  password: 'Chechil2024!'
-};
-const SESSION_KEY = 'che_cms_auth';
 
-function tryLogin() {
-  const u = document.getElementById('login-u').value.trim();
-  const p = document.getElementById('login-p').value;
-  if (u === CREDENTIALS.login && p === CREDENTIALS.password) {
-    sessionStorage.setItem(SESSION_KEY, '1');
-    document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('cms-app').style.display = 'block';
-    renderSidebar(); checkBase64Present();
-  } else {
-    const err = document.getElementById('login-err');
-    err.style.display = 'block';
-    document.getElementById('login-p').value = '';
-    setTimeout(() => { err.style.display = 'none'; }, 3000);
-  }
-}
-
-function logout() {
-  sessionStorage.removeItem(SESSION_KEY);
-  location.reload();
-}
-
-// Проверяем сессию при загрузке
-if (sessionStorage.getItem(SESSION_KEY) === '1') {
-  document.getElementById('login-screen').style.display = 'none';
-  document.getElementById('cms-app').style.display = 'block';
-}
 
 // Блокируем F12 и правую кнопку для затруднения просмотра пароля
 document.addEventListener('contextmenu', e => e.preventDefault());
