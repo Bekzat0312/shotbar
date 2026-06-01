@@ -517,13 +517,6 @@ function buildMenu() {
     divider.className = 'bar-divider';
     divider.innerHTML = '<div class="bar-divider-line"></div><div class="bar-divider-text">★ БАР ★</div><div class="bar-divider-line"></div>';
     menuContent.appendChild(divider);
-
-    if (todayPromo) {
-      const banner = document.createElement('div');
-      banner.className = 'promo-banner ' + todayPromo.cls;
-      banner.innerHTML = `<span class="promo-icon">${todayPromo.icon}</span><div class="promo-text"><div class="promo-name">${todayPromo.name}</div><div class="promo-desc">${todayPromo.desc}</div></div><div class="promo-badge">${todayPromo.badge}</div>`;
-      menuContent.appendChild(banner);
-    }
   };
 
   const sections = [
@@ -972,10 +965,10 @@ window.addEventListener('scroll', () => {
 // ===== PROMO DAYS =====
 // JS getDay(): 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu
 const PROMOS = {
-  1: { cls:'mon', icon:'🥃', name:'Крепкий понедельник', desc:'Спеццены на крепкий алкоголь' },
+  1: { cls:'mon', icon:'🥃', name:'Крепкий понедельник', desc:'Спеццены на крепкий алкоголь',  },
   2: { cls:'tue', icon:'🍺', name:'Пивной вторник',      desc:'Пиво за полцены!',                badge:'−50%' },
-  3: { cls:'wed', icon:'🍹', name:'Коктейльная среда',   desc:'Спеццены на коктейли'            },
-  4: { cls:'thu', icon:'🍷', name:'Винный четверг',      desc:'Спеццены на вино'              },
+  3: { cls:'wed', icon:'🍹', name:'Коктейльная среда',   desc:'Спеццены на коктейли',             },
+  4: { cls:'thu', icon:'🍷', name:'Винный четверг',      desc:'Спеццены на вино',               },
 };
 
 // ===== HAPPY HOURS =====
