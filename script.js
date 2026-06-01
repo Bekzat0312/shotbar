@@ -972,10 +972,10 @@ window.addEventListener('scroll', () => {
 // ===== PROMO DAYS =====
 // JS getDay(): 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu
 const PROMOS = {
-  1: { cls:'mon', icon:'🥃', name:'Крепкий понедельник', desc:'Спеццены на крепкий алкоголь',  },
+  1: { cls:'mon', icon:'🥃', name:'Крепкий понедельник', desc:'Спеццены на крепкий алкоголь' },
   2: { cls:'tue', icon:'🍺', name:'Пивной вторник',      desc:'Пиво за полцены!',                badge:'−50%' },
-  3: { cls:'wed', icon:'🍹', name:'Коктейльная среда',   desc:'Спеццены на коктейли',             },
-  4: { cls:'thu', icon:'🍷', name:'Винный четверг',      desc:'Спеццены на вино',                },
+  3: { cls:'wed', icon:'🍹', name:'Коктейльная среда',   desc:'Спеццены на коктейли'            },
+  4: { cls:'thu', icon:'🍷', name:'Винный четверг',      desc:'Спеццены на вино'              },
 };
 
 // ===== HAPPY HOURS =====
