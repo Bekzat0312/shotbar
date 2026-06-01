@@ -123,6 +123,70 @@ textarea{resize:vertical;min-height:60px}
 .exp-box{background:#f9f9f7;border-radius:var(--r);padding:10px;font-size:11.5px;font-family:monospace;color:#888;max-height:180px;overflow-y:auto;word-break:break-all}
 .settings-card{background:#fff;border:.5px solid rgba(0,0,0,.08);border-radius:var(--rl);padding:20px;margin-bottom:14px}
 .settings-card h3{font-size:14px;font-weight:600;margin-bottom:14px;padding-bottom:10px;border-bottom:.5px solid rgba(0,0,0,.06)}
+
+/* Гамбургер и подложка — только для мобильных */
+.menu-toggle{display:none}
+.sb-backdrop{display:none}
+
+/* ===== АДАПТИВ ДЛЯ ТЕЛЕФОНОВ (Android + iPhone) ===== */
+@media (max-width:760px){
+  .login-wrap{width:100%;max-width:340px}
+
+  /* Сайдбар становится выезжающим меню */
+  #cms-app{overflow-x:hidden}
+  .layout{grid-template-columns:1fr}
+  .main,.content{min-width:0}
+  .sb{position:fixed;top:0;left:0;height:100vh;height:100dvh;width:84%;max-width:290px;
+      z-index:120;transform:translateX(-100%);transition:transform .25s ease;box-shadow:0 0 30px rgba(0,0,0,.35)}
+  .layout.sb-open .sb{transform:none}
+  .sb-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:110}
+  .layout.sb-open .sb-backdrop{display:block}
+
+  /* Гамбургер в шапке */
+  .menu-toggle{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;
+      border:none;background:transparent;font-size:21px;cursor:pointer;flex-shrink:0;color:#1a1a18;border-radius:8px;padding:0}
+  .menu-toggle:active{background:#f0efe9}
+
+  /* Шапка: гамбургер + заголовок в строку, кнопки переносятся ниже */
+  .topbar{flex-wrap:wrap;padding:10px 12px;gap:8px;position:sticky;top:0}
+  .topbar h1{font-size:14px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar>div{flex-basis:100%;flex-wrap:wrap;gap:6px}
+  .topbar .btn-sm{font-size:11.5px;padding:7px 10px}
+
+  .content{padding:12px}
+  .cat-hdr{padding:12px 14px;gap:10px}
+  .cat-hdr-em{font-size:24px}
+  .cat-hdr-info h2{font-size:15px}
+  .cat-hdr-actions .btn-sm{padding:6px 9px}
+
+  /* Таблица позиций -> карточки */
+  thead{display:none}
+  table,tbody,tr,td{display:block}
+  .tbl-wrap tr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;
+      grid-template-areas:"img name acts" "img price acts" "img vol acts" "img status acts";
+      column-gap:11px;row-gap:3px;align-items:center;padding:11px 13px;border-bottom:.5px solid rgba(0,0,0,.06)}
+  .tbl-wrap tr:last-child{border-bottom:none}
+  .tbl-wrap td{padding:0;border:none;min-width:0}
+  .tbl-wrap td:nth-child(1){grid-area:img;align-self:start}
+  .tbl-wrap td:nth-child(2){grid-area:name}
+  .tbl-wrap td:nth-child(3){grid-area:price}
+  .tbl-wrap td:nth-child(4){grid-area:vol}
+  .tbl-wrap td:nth-child(5){grid-area:status;justify-self:start}
+  .tbl-wrap td:nth-child(6){grid-area:acts;align-self:start}
+  .item-img,.item-img-ph{width:44px;height:44px}
+  .iname{white-space:normal}
+  .ib{width:34px;height:34px;font-size:16px}
+
+  /* Модалки на всю ширину, крупнее тач-цели */
+  .mo{padding:10px}
+  .md{max-height:94vh}
+  .mf{position:sticky;bottom:0;background:#fff;padding-top:12px}
+  .mf .btn{flex:1;justify-content:center;padding:11px}
+
+  /* iOS Safari: шрифт >=16px чтобы не зумило при фокусе на поле */
+  input,textarea,select,.search,.btn{font-size:16px}
+  .day-btn{font-size:14px;padding:7px 13px}
+}
 </style>
 </head>
 <body>
@@ -148,6 +212,7 @@ textarea{resize:vertical;min-height:60px}
 <!-- CMS APP -->
 <div id="cms-app">
 <div class="layout">
+  <div class="sb-backdrop" onclick="closeSidebar()"></div>
   <div class="sb">
     <div class="sb-logo">
       <div>
@@ -165,10 +230,12 @@ textarea{resize:vertical;min-height:60px}
   </div>
   <div class="main">
     <div class="topbar">
+      <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Меню">☰</button>
       <h1 id="topbar-title">Выберите категорию</h1>
       <div style="display:flex;gap:7px">
         <button class="btn btn-sm" onclick="openExport()">📥 Экспорт JSON</button>
         <button class="btn btn-sm" onclick="diagPhotos()" title="Проверить сколько позиций имеют фото">📊 Фото</button>
+        <button class="btn btn-sm" onclick="openCloudinarySettings()" title="Настроить загрузку фото на Cloudinary">☁️ Cloudinary</button>
         <button class="btn btn-y btn-sm" id="add-item-btn" style="display:none" onclick="openAddItem()">+ Позиция</button>
       </div>
     </div>
@@ -394,6 +461,9 @@ function notify(msg){
   setTimeout(()=>n.remove(),2500);
 }
 
+function toggleSidebar(){ document.querySelector('.layout').classList.toggle('sb-open'); }
+function closeSidebar(){ document.querySelector('.layout').classList.remove('sb-open'); }
+
 function switchTab(tab){
   activeTab=tab; activeCatId=null; searchQ='';
   document.getElementById('tab-kitchen').classList.toggle('active',tab==='kitchen');
@@ -418,6 +488,7 @@ function selectCat(id){
   activeCatId=id; searchQ='';
   renderSidebar(); renderContent();
   document.getElementById('add-item-btn').style.display='';
+  closeSidebar();
 }
 
 function renderContent(){
@@ -491,13 +562,13 @@ function showItemModal(){
       <div class="fg"><label>Фото (URL)</label>
         <div style="display:flex;gap:6px;margin-bottom:6px">
           <input id="f-img" value="${escH(it?.img||'')}" oninput="prvImg(this.value)" placeholder="https://... или загрузите файл" style="flex:1">
-          <label style="cursor:pointer;padding:7px 10px;background:#f5f4ef;border:1px solid #e0e0e0;border-radius:var(--r);font-size:12px;color:#555;white-space:nowrap;display:flex;align-items:center;gap:4px" title="Загрузить файл">
-            📁 Файл
+          <label style="cursor:pointer;padding:7px 10px;background:#f5f4ef;border:1px solid #e0e0e0;border-radius:var(--r);font-size:12px;color:#555;white-space:nowrap;display:flex;align-items:center;gap:4px" title="Загрузить фото на Cloudinary">
+            📤 Загрузить
             <input type="file" accept="image/*" style="display:none" onchange="uploadImgFile(this)">
           </label>
         </div>
         <div id="prv-wrap">${it?.img?`<img class="img-prv" src="${escH(it.img)}" onerror="this.outerHTML='<div class=\\'img-ph\\'style=\\'border-color:red\\'>❌ битая ссылка</div>'">`:'<div class="img-ph">нет</div>'}</div>
-        <div style="font-size:11px;color:#aaa;margin-top:4px">Вставьте прямую ссылку на фото или загрузите файл (сохранится как base64)</div>
+        <div style="font-size:11px;color:#aaa;margin-top:4px">Загрузите файл — фото уйдёт на Cloudinary, в меню сохранится постоянная ссылка. Или вставьте свою прямую ссылку.</div>
       </div>
       <div class="fg"><label>Статус</label><select id="f-hid"><option value="0" ${!it||!it.hidden?'selected':''}>Активен</option><option value="1" ${it?.hidden?'selected':''}>Скрыт</option></select></div>
     </div>
@@ -507,23 +578,100 @@ function showItemModal(){
 function toggleDayBtn(btn,day){ _selDay=day||null; document.querySelectorAll('#day-sel .day-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
 function prvImg(url){ const w=document.getElementById('prv-wrap'); if(w) w.innerHTML=url?`<img class="img-prv" src="${escH(url)}" onerror="this.outerHTML='<div class=\\'img-ph\\'style=\\'border:1px solid red;color:red\\'>❌ не грузится</div>'">`:'<div class="img-ph">нет</div>'; }
 
-function uploadImgFile(input) {
+// ===== CLOUDINARY: загрузка фото на внешний CDN =====
+// Безсерверная (unsigned) загрузка прямо из браузера. Cloud name и upload
+// preset — публично-безопасные значения, хранятся в localStorage.
+const CLOUDINARY_KEY = 'chechil_cloudinary';
+function getCloudinaryCfg() {
+  try { return JSON.parse(localStorage.getItem(CLOUDINARY_KEY) || 'null'); } catch(e) { return null; }
+}
+function saveCloudinaryCfg(cfg) { localStorage.setItem(CLOUDINARY_KEY, JSON.stringify(cfg)); }
+
+function openCloudinarySettings() {
+  const c = getCloudinaryCfg() || {};
+  document.getElementById('md').innerHTML = `
+    <div class="mh"><h3>☁️ Настройки Cloudinary</h3><button class="ib" onclick="closeMo()">✕</button></div>
+    <div class="mb">
+      <p style="font-size:12.5px;color:#888;margin-bottom:12px;line-height:1.5">
+        Бесплатный аккаунт на <b>cloudinary.com</b> → раздел <b>Settings → Upload → Upload presets</b> →
+        создайте preset с режимом <b>Unsigned</b>. Затем впишите сюда:
+      </p>
+      <div class="fg"><label>Cloud name *</label><input id="cl-cloud" value="${escH(c.cloudName||'')}" placeholder="например: dxxxxxx"></div>
+      <div class="fg"><label>Upload preset *</label><input id="cl-preset" value="${escH(c.preset||'')}" placeholder="например: chechil_unsigned"></div>
+      <div class="fg"><label>Папка (необязательно)</label><input id="cl-folder" value="${escH(c.folder||'chechil')}" placeholder="chechil"></div>
+      <p style="font-size:11px;color:#bbb;margin-top:4px">Эти значения не секретные — unsigned-загрузка для того и сделана. Сохраняются в этом браузере.</p>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeMo()">Отмена</button><button class="btn btn-y" onclick="saveCloudinarySettings()">Сохранить</button></div>`;
+  openMo();
+}
+function saveCloudinarySettings() {
+  const cloudName = document.getElementById('cl-cloud').value.trim();
+  const preset = document.getElementById('cl-preset').value.trim();
+  const folder = document.getElementById('cl-folder').value.trim();
+  if (!cloudName || !preset) { alert('Заполните Cloud name и Upload preset'); return; }
+  saveCloudinaryCfg({ cloudName, preset, folder });
+  closeMo();
+  notify('☁️ Cloudinary настроен');
+}
+
+// Сжимает/уменьшает фото на устройстве перед загрузкой (фото с iPhone тяжёлые).
+function compressImage(file, maxDim, quality) {
+  return new Promise((resolve) => {
+    if (!/^image\//.test(file.type) || file.type === 'image/gif') { resolve(file); return; }
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = function() {
+      URL.revokeObjectURL(url);
+      let { width, height } = img;
+      if (Math.max(width, height) > maxDim) {
+        if (width >= height) { height = Math.round(height * maxDim / width); width = maxDim; }
+        else { width = Math.round(width * maxDim / height); height = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      canvas.toBlob((blob) => resolve(blob && blob.size < file.size ? blob : file), 'image/jpeg', quality);
+    };
+    img.onerror = function() { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+
+async function uploadImgFile(input) {
   const file = input.files[0];
   if (!file) return;
-  if (file.size > 500 * 1024) {
-    // Large file: warn user
-    if (!confirm(`Файл ${(file.size/1024).toFixed(0)}КБ — это много для localStorage. Рекомендуем сжать до <200КБ.\n\nПродолжить?`)) {
-      input.value = ''; return;
-    }
+  input.value = '';
+
+  const cfg = getCloudinaryCfg();
+  if (!cfg || !cfg.cloudName || !cfg.preset) {
+    alert('Сначала настройте Cloudinary (кнопка «☁️ Cloudinary» вверху).');
+    openCloudinarySettings();
+    return;
   }
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const b64 = e.target.result;
+
+  const prv = document.getElementById('prv-wrap');
+  if (prv) prv.innerHTML = '<div class="img-ph">⏳ Загрузка…</div>';
+
+  try {
+    const blob = await compressImage(file, 1200, 0.85);
+    const fd = new FormData();
+    fd.append('file', blob);
+    fd.append('upload_preset', cfg.preset);
+    if (cfg.folder) fd.append('folder', cfg.folder);
+
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${cfg.cloudName}/image/upload`, { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok || !data.secure_url) {
+      throw new Error((data.error && data.error.message) || 'Cloudinary вернул ошибку');
+    }
+
     const inp = document.getElementById('f-img');
-    if (inp) { inp.value = b64; prvImg(b64); }
-    notify('📸 Фото загружено!');
-  };
-  reader.readAsDataURL(file);
+    if (inp) { inp.value = data.secure_url; prvImg(data.secure_url); }
+    notify('☁️ Фото загружено на Cloudinary');
+  } catch (e) {
+    if (prv) prv.innerHTML = '<div class="img-ph" style="border-color:red;color:red">❌ ошибка загрузки</div>';
+    alert('Не удалось загрузить фото: ' + e.message + '\n\nПроверьте настройки Cloudinary (cloud name и unsigned preset).');
+  }
 }
 
 function diagPhotos() {

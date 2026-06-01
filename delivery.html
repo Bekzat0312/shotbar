@@ -3,10 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-
-<!-- ===== SEO ===== -->
 <title>CHECHIL — Ресторан & Бар в Уральске | Меню с доставкой</title>
 <link rel="shortcut icon" href="fav.png" type="image/x-icon">
+<link rel="icon" type="image/png" href="fav.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FECC00">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CHECHIL">
 <meta name="description" content="CHECHIL — ресторан и бар в Уральске. Мангал, стейки, морепродукты, пицца, паста. Доставка еды по Уральске. Смотрите полное меню онлайн.">
 <meta name="keywords" content="Чечил, CHECHIL, ресторан Уральск, бар Уральск, доставка еды Уральск, меню ресторана, мангал, стейки, шашлык, пицца, паста, морепродукты, пиво Уральск">
 <meta name="robots" content="index, follow">
@@ -24,14 +29,9 @@
 
 <!-- Schema.org Restaurant -->
  <script>
-  // Версия меню выставляется автоматически админкой при каждом сохранении (Date.now()).
-  // delivery.html больше НЕ стирает данные — он только запоминает последнюю известную версию.
-  // Если версия изменилась (админ сохранил новое меню) — браузер просто продолжит работать
-  // с новыми данными, которые уже лежат в localStorage.
   (function() {
     try {
       const storedVersion = localStorage.getItem('chechil_menu_version');
-      // Просто гарантируем что версия есть — без удаления данных
       if (!storedVersion) {
         localStorage.setItem('chechil_menu_version', '0');
       }
@@ -121,8 +121,8 @@
 <div id="closed-modal-overlay" class="closed-modal-overlay" style="display:none">
   <div class="closed-modal">
     <div class="closed-modal-icon">🔒</div>
-    <div class="closed-modal-title">Ресторан закрыт</div>
-    <div class="closed-modal-time">Работаем с 13:00 до 00:30</div>
+    <div class="closed-modal-title">Заказы не принимаются</div>
+    <div class="closed-modal-time">Кухня работает с 13:00 до 00:30</div>
     <div class="closed-modal-desc">Сейчас мы не принимаем заказы.<br>Но вы можете посмотреть меню и подготовить заказ заранее.</div>
     <button class="closed-modal-btn primary" onclick="closeClosedModal()">Посмотреть меню</button>
   </div>

@@ -2,8 +2,125 @@
 const FREE_DELIVERY_MIN = 20000;
 // ===== END CONSTANTS =====
 
-const IMGS = {"1": "https://drive.google.com/thumbnail?id=1lTNQHsQmFHG9RPuxtNKx_rdJcYZWtCCZ&sz=w400", "3": "https://drive.google.com/thumbnail?id=1ENFb5Ai4OMALvsFpJ_6ZXRAhzz2ULG5X&sz=w400", "6": "https://drive.google.com/thumbnail?id=1ph9PvatlqgkOM6MoP0qhKQClfb9-itzd&sz=w400", "9": "https://drive.google.com/thumbnail?id=1SdTy-RCkz4MWCd56A0-HipMUEXWi44px&sz=w400", "11": "https://drive.google.com/thumbnail?id=1u_JLFnJgb6CGblreueseiMwjCe-y5n2j&sz=w400", "12": "https://drive.google.com/thumbnail?id=1usZ0kl4n_bYzWZzxKMUYPyFm_E3olq_U&sz=w400", "13": "https://drive.google.com/thumbnail?id=1HDIXtFve862SzorEFiO9e4G518RjLRRm&sz=w400", "14": "https://drive.google.com/thumbnail?id=1za_UJnhR_8Wnm53qVVaVwsdM7HbptUNr&sz=w400", "15": "https://drive.google.com/thumbnail?id=1sAV8jsmGE2cmCGXB1BVwxiglATZ86gF6&sz=w400", "20": "https://drive.google.com/thumbnail?id=1mt74IkG1iLu1KgzFwHI5ZvEtQ3272caO&sz=w400", "21": "https://drive.google.com/thumbnail?id=10zFhtpqx6kSj818up9ZBYrS6G-cM-OX0&sz=w400", "22": "https://drive.google.com/thumbnail?id=1hArWwzFQ5jc8AEHUsA_HD-7GzMi3I4rL&sz=w400", "23": "https://drive.google.com/thumbnail?id=1pCCd86Tk4Se4cqhYSUHtYJL-WrCip48c&sz=w400", "24": "https://drive.google.com/thumbnail?id=14hVHKDvMBUYjhs4I5t2glV3AJejlD0Xi&sz=w400", "25": "https://drive.google.com/thumbnail?id=12_QvmrdD7j5S8iA4XRdw7cONyZGWh8dX&sz=w400", "26": "https://drive.google.com/thumbnail?id=1u49jj-pS3gWB781nwD15jXU6neyPPFa-&sz=w400", "27": "https://drive.google.com/thumbnail?id=1nlKkiQtgiVQW6WAgfEj_FV8eMWt1KO9M&sz=w400", "30": "https://drive.google.com/thumbnail?id=1Uk0PHvg8JuQU_Hbw-66HmWwkfYo_hGkd&sz=w400", "31": "https://drive.google.com/thumbnail?id=10DE2aCkfLqwNSFghtaGGk_KE48w2VzB1&sz=w400", "32": "https://drive.google.com/thumbnail?id=16cOkqtWJ6FQysfw35LvuFyFj_uPaNS7A&sz=w400", "33": "https://drive.google.com/thumbnail?id=1YoAsBM4oT9Oly9yCAYZAqJmQPx1_8kDx&sz=w400", "34": "https://drive.google.com/thumbnail?id=19avgbzc3AclnKZNr3gOvLR3q-PJyPOVz&sz=w400", "35": "https://drive.google.com/thumbnail?id=13EqL485H5O-2yQKN_RX_Fs-ExEBGJrw3&sz=w400", "36": "https://drive.google.com/thumbnail?id=1AibH0Sve-eyJRCX7Tx8syQuwkSCk2S26&sz=w400", "37": "https://drive.google.com/thumbnail?id=1u8r27miQvPIkUPaX3zN3vIySL6GcLAon&sz=w400", "38": "https://drive.google.com/thumbnail?id=1kUQNESu4RafBSrDJvZitMTPpBJYCS-r-&sz=w400", "39": "https://drive.google.com/thumbnail?id=17RdVo2sxf7V4J4IkSMArAdTzPPDsBj49&sz=w400", "40": "https://drive.google.com/thumbnail?id=1Zlx8caWezjBRYGDqugT4c5SfWipBe9LC&sz=w400", "41": "https://drive.google.com/thumbnail?id=10aEhpwNQWcfYI40J8Lhmi8mEPEDc1NaW&sz=w400", "50": "https://drive.google.com/thumbnail?id=1XUmkzirCkacTNAHFRXFjb4qtGl3azKVe&sz=w400", "51": "https://drive.google.com/thumbnail?id=1A9Z0YC6zsIENa_FvNG9QJ6WR4ElwpXWt&sz=w400", "52": "https://drive.google.com/thumbnail?id=1A9Z0YC6zsIENa_FvNG9QJ6WR4ElwpXWt&sz=w400", "53": "https://drive.google.com/thumbnail?id=1O2zdyWOT0FQpQixO6TvCuIYQ0U31IgJQ&sz=w400", "54": "https://drive.google.com/thumbnail?id=1LIKC_UaBsEBy91nRLocqIJn5Z5y0KhdC&sz=w400", "55": "https://drive.google.com/thumbnail?id=1LIKC_UaBsEBy91nRLocqIJn5Z5y0KhdC&sz=w400", "60": "https://drive.google.com/thumbnail?id=10zWVOrSuUYyu8C6eb2XYKWopgiy-ERF-&sz=w400", "61": "https://drive.google.com/thumbnail?id=1SIYIjgLaSccpAhOn4AYo7-482r3uGSUB&sz=w400", "62": "https://drive.google.com/thumbnail?id=176riS-qeFUb8lNEkAa6RURsdQ2dZhHtJ&sz=w400", "63": "https://drive.google.com/thumbnail?id=1SIYIjgLaSccpAhOn4AYo7-482r3uGSUB&sz=w400", "64": "https://drive.google.com/thumbnail?id=10zWVOrSuUYyu8C6eb2XYKWopgiy-ERF-&sz=w400", "65": "https://drive.google.com/thumbnail?id=1ifxzyubmAN8o18uGiadKRo7Ll50woYuO&sz=w400", "66": "https://drive.google.com/thumbnail?id=176riS-qeFUb8lNEkAa6RURsdQ2dZhHtJ&sz=w400", "70": "https://drive.google.com/thumbnail?id=1tqMvkwWe_pw5HroNzg0JNPyzjqmRSr1U&sz=w400", "71": "https://drive.google.com/thumbnail?id=12_9b7IhaLdx6YctaWhlY_GdGboyvD7-6&sz=w400", "72": "https://drive.google.com/thumbnail?id=13irH0EJAO5RqhtiHjJLF4-b3XKi6k8rD&sz=w400", "73": "https://drive.google.com/thumbnail?id=1tqMvkwWe_pw5HroNzg0JNPyzjqmRSr1U&sz=w400", "74": "https://drive.google.com/thumbnail?id=1tqMvkwWe_pw5HroNzg0JNPyzjqmRSr1U&sz=w400", "75": "https://drive.google.com/thumbnail?id=1O35SIWNRHg5H1C8Ut8MRxQRFS8hDdZv0&sz=w400", "76": "https://drive.google.com/thumbnail?id=1j0QZFpOyYcGsabbiq2i4WSGiHqiAo3qn&sz=w400", "77": "https://drive.google.com/thumbnail?id=1FqQZXZu3Q27zCmf81UjiWrn_WyiNi3mj&sz=w400", "78": "https://drive.google.com/thumbnail?id=1O35SIWNRHg5H1C8Ut8MRxQRFS8hDdZv0&sz=w400", "79": "https://drive.google.com/thumbnail?id=1Yb4aRLhWLYRNoVhqXlnGeJ1iNDjQ4Hjp&sz=w400", "80": "https://drive.google.com/thumbnail?id=1Yb4aRLhWLYRNoVhqXlnGeJ1iNDjQ4Hjp&sz=w400", "81": "https://drive.google.com/thumbnail?id=1Yb4aRLhWLYRNoVhqXlnGeJ1iNDjQ4Hjp&sz=w400", "82": "https://drive.google.com/thumbnail?id=1wUXGwSCsj4m7Kiulxfp3PcuMHGPrZKTz&sz=w400", "90": "https://drive.google.com/thumbnail?id=16LlLTgpZsAq0DqPMyDhgUC5q25hzVPy3&sz=w400", "91": "https://drive.google.com/thumbnail?id=1MX4dEmB6gED2gd5ffmCmaVreCuiIR7up&sz=w400", "92": "https://drive.google.com/thumbnail?id=1G-Q8AXraQGcHhVy9xh0Edrbk9G2jCfwy&sz=w400", "93": "https://drive.google.com/thumbnail?id=1NGZg_ZFcNXBf1w0Ts44bhZW3kRFKArFQ&sz=w400", "94": "https://drive.google.com/thumbnail?id=1Rkd5QiFnhd6DA2ay5e8q1AfrBWSHIUks&sz=w400", "95": "https://drive.google.com/thumbnail?id=1Ns7mEmlRmqFAItT0bXuD2oX9x2xhBx8L&sz=w400", "96": "https://drive.google.com/thumbnail?id=1ECTv3JyLM3Sf-AZNrPPEYeEvmnDoUg5o&sz=w400", "97": "https://drive.google.com/thumbnail?id=1m7BHWJR8EkLN-HVqPg14JzJXicuP6qhM&sz=w400", "98": "https://drive.google.com/thumbnail?id=16LlLTgpZsAq0DqPMyDhgUC5q25hzVPy3&sz=w400", "99": "https://drive.google.com/thumbnail?id=1OcIcud0tCI2Bo3FaW5h7KC2stc6PKS7e&sz=w400", "100": "https://drive.google.com/thumbnail?id=18LQB37k3ou1EZwCar4YGD52Fs2WlKXbk&sz=w400", "101": "https://drive.google.com/thumbnail?id=1hGtln_75kEJuPEX4usCWkHE91ugMHbhr&sz=w400", "102": "https://drive.google.com/thumbnail?id=1zPR9JcxtYLdEzOLw-7D41xbzajL_YPBt&sz=w400", "103": "https://drive.google.com/thumbnail?id=1GwRk5jzxEVlZC5fXRayhbmaH-o-pdYBm&sz=w400", "104": "https://drive.google.com/thumbnail?id=1YY5JEpCl5SaiLR2gMcKQsXRmVBRlsdyV&sz=w400", "110": "https://drive.google.com/thumbnail?id=1TxQ-24hO5W99WELibbxTWwSjq5Bw094Z&sz=w400", "111": "https://drive.google.com/thumbnail?id=1jU8mb0h0GZmjBeG4roVw8bMhTPPg0AAH&sz=w400", "112": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "113": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "114": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "115": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "116": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "117": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "118": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "119": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "120": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "121": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "122": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "123": "https://drive.google.com/thumbnail?id=1D1Edo1VGkAvfCNl4ZMvW5LpEKRlFyvQE&sz=w400", "130": "https://drive.google.com/thumbnail?id=1GXIRxsStm6IgKxcKXk0U1nE3v8I36EAF&sz=w400", "131": "https://drive.google.com/thumbnail?id=1Xlb7sOQorQcGbEXaRM98LoPN7uHiOeQM&sz=w400", "132": "https://drive.google.com/thumbnail?id=1YDk--j6I9WzDpBHo-AhACjmPSIkxJhA0&sz=w400", "133": "https://drive.google.com/thumbnail?id=1GXIRxsStm6IgKxcKXk0U1nE3v8I36EAF&sz=w400", "134": "https://drive.google.com/thumbnail?id=1SBIhFqqw542FuZUyyIzOqieCIIWgKvov&sz=w400", "135": "https://drive.google.com/thumbnail?id=1YDk--j6I9WzDpBHo-AhACjmPSIkxJhA0&sz=w400", "136": "https://drive.google.com/thumbnail?id=1obvH-sZONRuIAipJtNJDHTY7wy9MKqti&sz=w400", "137": "https://drive.google.com/thumbnail?id=1wEGeop_R3uVE1GFvt5-o0JZgngp05nm4&sz=w400", "138": "https://drive.google.com/thumbnail?id=1pZQ2J1zZHmxEZl0Cwi2-HPfXAuyxLG45&sz=w400", "139": "https://drive.google.com/thumbnail?id=1RTKiyNrs9AtH21s2N4EE0YgC-T94KigV&sz=w400", "140": "https://drive.google.com/thumbnail?id=1RTKiyNrs9AtH21s2N4EE0YgC-T94KigV&sz=w400", "141": "https://drive.google.com/thumbnail?id=15zh_B8tgnNCeRy10TmZEqSFkevDdNxA2&sz=w400", "150": "https://drive.google.com/thumbnail?id=1aBWyjbDN27DewmRhR1c2sJHIIaPi2_9H&sz=w400", "151": "https://drive.google.com/thumbnail?id=1EzarA45r0Lx6Mglztjzns6Sx1CqlzlOr&sz=w400", "152": "https://drive.google.com/thumbnail?id=1X8DE6tgKe5WvnK-yee9IH6Quy4g_ZEHf&sz=w400", "153": "https://drive.google.com/thumbnail?id=1aZPLDqrBRgiZlBmKVCj_kmBiRfhpHfW2&sz=w400", "154": "https://drive.google.com/thumbnail?id=1wkNW5WkQv6cKmVER3eCNiR-wwti2xYfo&sz=w400", "160": "https://drive.google.com/thumbnail?id=1JSLApT6RLCJ6rkUzeMxgB3cHgaQkkONi&sz=w400", "161": "https://drive.google.com/thumbnail?id=1ZHlU-3EMMYnSwQffUbBYghy951w4zAff&sz=w400", "162": "https://drive.google.com/thumbnail?id=1naoOOAfwFNsHiwDyqrfCP4ZkfK4rwcxv&sz=w400", "163": "https://drive.google.com/thumbnail?id=1kOKbkQAbVR6Cr6xgvHu43AlMXAlxnjXd&sz=w400", "164": "https://drive.google.com/thumbnail?id=1N2BSZl-Z6sssEVCi-HOC8qGjX-Jyv9FE&sz=w400", "165": "https://drive.google.com/thumbnail?id=1M41Ns8Ya_C4e73AH3VzlBpq-cFyoIonj&sz=w400", "166": "https://drive.google.com/thumbnail?id=1bI5KX54-b8ofbYy3VrsgRHHaUPlX_VfP&sz=w400", "167": "https://drive.google.com/thumbnail?id=1naoOOAfwFNsHiwDyqrfCP4ZkfK4rwcxv&sz=w400", "168": "https://drive.google.com/thumbnail?id=1naoOOAfwFNsHiwDyqrfCP4ZkfK4rwcxv&sz=w400", "169": "https://drive.google.com/thumbnail?id=1ZHlU-3EMMYnSwQffUbBYghy951w4zAff&sz=w400", "170": "https://drive.google.com/thumbnail?id=1JSLApT6RLCJ6rkUzeMxgB3cHgaQkkONi&sz=w400", "180": "https://drive.google.com/thumbnail?id=1DwSKhvYCFJW65yfvet0dqqJEcrGAgHHm&sz=w400", "181": "https://drive.google.com/thumbnail?id=1DwSKhvYCFJW65yfvet0dqqJEcrGAgHHm&sz=w400", "182": "https://drive.google.com/thumbnail?id=1Sd5uVXFRYNe0ouzjTmKZKoFJiyUw3B6m&sz=w400", "183": "https://drive.google.com/thumbnail?id=1DwSKhvYCFJW65yfvet0dqqJEcrGAgHHm&sz=w400", "184": "https://drive.google.com/thumbnail?id=1fSEEnCwP2WwUhgJD4fyoRSFWJX1SpAZW&sz=w400", "185": "https://drive.google.com/thumbnail?id=1ai4w-wrr5n93BnGV30N_C5ZzYc2xzAoo&sz=w400",
-
+const IMGS = {
+  "1":   "meat-prisoners.jpeg",
+  "3":   "4-minced-meat.jpeg",
+  "6":   "spice-birds.jpeg",
+  "9":   "golden-mckennys.jpeg",
+  "11":  "cheguli.jpeg",
+  "12":  "shrimp-on-chile.jpeg",
+  "13":  "many-fried.jpeg",
+  "14":  "recamore.jpeg",
+  "15":  "meat.jpeg",
+  "20":  "krasnitsa.jpeg",
+  "21":  "kaz-meat.jpeg",
+  "22":  "4-cheese.jpeg",
+  "23":  "pickles-and-marinades.jpeg",
+  "24":  "vegetable-rolls.jpeg",
+  "25":  "homemade-herring.jpeg",
+  "26":  "horse-stroganina.jpeg",
+  "27":  "garden.jpeg",
+  "30":  "salad-grilliatta.jpeg",
+  "31":  "detox.jpeg",
+  "32":  "stroganoff.jpeg",
+  "33":  "chicken-fillet-nut-pan.jpeg",
+  "34":  "nicoise-with-tuna.jpeg",
+  "35":  "sedan-eggplant.jpeg",
+  "36":  "chef-salad.jpeg",
+  "37":  "caesario-crispy-shrimp.jpeg",
+  "38":  "caesario-crispy-chicken.jpeg",
+  "39":  "balinese-chicken-mango.jpeg",
+  "40":  "tomatoes-provencal.jpeg",
+  "41":  "bowl-with-salmon.jpeg",
+  "50":  "ribs-kz.jpeg",
+  "51":  "tom-yam.jpeg",
+  "52":  "tom-yam.jpeg",
+  "53":  "pumpkin-cream-soup.jpeg",
+  "54":  "ramen.jpeg",
+  "55":  "ramen.jpeg",
+  "60":  "ribeye.jpeg",
+  "61":  "cowboy.jpeg",
+  "62":  "pepper-steak.jpeg",
+  "63":  "cowboy.jpeg",
+  "64":  "ribeye.jpeg",
+  "65":  "burger.jpeg",
+  "66":  "pepper-steak.jpeg",
+  "70":  "bowl-chicken-teriyaki.jpeg",
+  "71":  "tongue.jpeg",
+  "72":  "chicken.jpeg",
+  "73":  "lyaru.jpeg",
+  "74":  "lyaru.jpeg",
+  "75":  "stroganoff.jpeg",
+  "76":  "meat.jpeg",
+  "77":  "imgl0223.jpeg",
+  "78":  "stroganoff.jpeg",
+  "79":  "sausage.jpeg",
+  "80":  "sausage.jpeg",
+  "81":  "sausage.jpeg",
+  "82":  "portobello.jpeg",
+  "90":  "wings-1.jpeg",
+  "91":  "wings-2.jpeg",
+  "92":  "wings-3.jpeg",
+  "93":  "wings-4.jpeg",
+  "94":  "chebureki.jpeg",
+  "95":  "cheese-nuggets.jpeg",
+  "96":  "potato-wedges.jpeg",
+  "97":  "fries.jpeg",
+  "98":  "wings-1.jpeg",
+  "99":  "chechil.jpeg",
+  "100": "garlic-toast.jpeg",
+  "101": "onion-rings.jpeg",
+  "102": "fried-chechil.jpeg",
+  "103": "beer-trio.jpeg",
+  "104": "bravas-potatoes.jpeg",
+  "110": "large-bbq-set.jpeg",
+  "111": "bbq-set.jpeg",
+  "112": "bbq-set.jpeg",
+  "113": "bbq-set.jpeg",
+  "114": "bbq-set.jpeg",
+  "115": "bbq-set.jpeg",
+  "116": "bbq-set.jpeg",
+  "117": "bbq-set.jpeg",
+  "118": "bbq-set.jpeg",
+  "119": "bbq-set.jpeg",
+  "120": "napoleon.jpeg",
+  "121": "bbq-set.jpeg",
+  "122": "bbq-set.jpeg",
+  "123": "bbq-set.jpeg",
+  "130": "salmon-with-dried-tomatoes.jpeg",
+  "131": "my-fish.jpeg",
+  "132": "shrimp-smak.jpeg",
+  "133": "salmon-with-dried-tomatoes.jpeg",
+  "134": "mussels-blue-cheese.jpeg",
+  "135": "shrimp-smak.jpeg",
+  "136": "finger-fish-with-potato.jpeg",
+  "137": "asian-shrimp-mango-chili.jpeg",
+  "138": "fried-shrimp.jpeg",
+  "139": "local-fish-and-chips.jpeg",
+  "140": "local-fish-and-chips.jpeg",
+  "141": "smelt-sfs.jpeg",
+  "150": "pasta-with-salmon.jpeg",
+  "151": "pasta-with-tuna.jpeg",
+  "152": "alfredo.jpeg",
+  "153": "gambero.jpeg",
+  "154": "carbonara.jpeg",
+  "160": "philadelphia.jpeg",
+  "161": "red-hot-chili.jpeg",
+  "162": "salami-mushrooms.jpeg",
+  "163": "tataki-with-tuna.jpeg",
+  "164": "chicken-bbq.jpeg",
+  "165": "formaggi.jpeg",
+  "166": "garlic-salami-cheese.jpeg",
+  "167": "garlic-mushrooms-cheese.jpeg",
+  "168": "salami-mushrooms.jpeg",
+  "169": "red-hot-chili.jpeg",
+  "170": "garlic-bread.jpeg",
+  "180": "chocolate.jpeg",
+  "181": "chocolate.jpeg",
+  "182": "belgian.jpeg",
+  "183": "chocolate.jpeg",
+  "184": "fruit-plate.jpeg",
+  "185": "ice-cream.jpeg",
 };
 
 
@@ -222,13 +339,42 @@ if (USE_LIGHT_IOS_MODE) {
   document.documentElement.classList.add('ios-safari');
 }
 
-function gdriveUrl(id) { return `https://drive.google.com/thumbnail?id=${id}&sz=w400`; }
 
 function transparentImgSrc() {
   return 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="108" height="115" viewBox="0 0 108 115"%3E%3C/svg%3E';
 }
 
+// Встроенные фото блюд лежат в cooks/, разбитой на 3 подпапки (1/2/3) —
+// чтобы влезать в лимит GitHub в 100 файлов на одну веб-загрузку.
+// COOKS_SETS задаёт, в какой подпапке какой файл.
+const COOKS_SETS = {
+  "1": ["0-copy.jpeg","10-bbq-1.jpeg","10-bbq-10.jpeg","10-bbq-11.jpeg","10-bbq-2.jpeg","10-bbq-3.jpeg","10-bbq-4.jpeg","10-bbq-5.jpeg","10-bbq-6.jpeg","10-bbq-7.jpeg","10-bbq-8.jpeg","10-bbq-9.jpeg","11-pasta-noodles-1.jpeg","11-pasta-noodles-2.jpeg","11-pasta-noodles-3.jpeg","11-pasta-noodles-4.jpeg","11-pasta-noodles-5.jpeg","11-pasta-noodles-6.jpeg","11-pasta-noodles-7.jpeg","12-pizza-1.jpeg","12-pizza-10.jpeg","12-pizza-11.jpeg","12-pizza-2.jpeg","12-pizza-3.jpeg","12-pizza-4.jpeg","12-pizza-5.jpeg","12-pizza-6.jpeg","12-pizza-7.jpeg","12-pizza-8.jpeg","12-pizza-9.jpeg","13-sweets-1.jpeg","13-sweets-2.jpeg","13-sweets-3.jpeg","13-sweets-4.jpeg","13-sweets-5.jpeg","13-sweets-6.jpeg","2-table-set-1.jpeg","2-table-set-3.jpeg","2-table-set-4-2.jpeg","2-table-set-4.jpeg","2-table-set-5.jpeg","2-table-set-6.jpeg","2-table-set-7.jpeg","2-table-set-8.jpeg","2-table-set-9.jpeg","3-starters-1.jpeg","3-starters-10.jpeg","3-starters-2.jpeg","3-starters-3.jpeg","3-starters-4.jpeg","3-starters-5.jpeg","3-starters-6.jpeg","3-starters-7.jpeg","3-starters-8.jpeg","3-starters-9.jpeg","4-cheese.jpeg","4-minced-meat.jpeg","4-salads-1.jpeg","4-salads-10.jpeg","4-salads-11.jpeg","4-salads-12.jpeg","4-salads-2.jpeg","4-salads-3.jpeg","4-salads-4.jpeg","4-salads-5.jpeg","4-salads-6.jpeg","4-salads-7.jpeg","4-salads-8.jpeg","4-salads-9.jpeg","5-finger-food-1.jpeg","5-finger-food-10.jpeg","5-finger-food-11.jpeg","5-finger-food-12.jpeg","5-finger-food-13.jpeg","5-finger-food-14.jpeg","5-finger-food-15.jpeg","5-finger-food-16.jpeg","5-finger-food-17.jpeg","5-finger-food-18.jpeg","5-finger-food-19.jpeg","5-finger-food-2.jpeg","5-finger-food-3.jpeg","5-finger-food-4.jpeg","5-finger-food-5.jpeg","5-finger-food-6.jpeg","5-finger-food-7.jpeg","5-finger-food-8.jpeg","5-finger-food-9.jpeg","6-soups-skillet-1.jpeg","6-soups-skillet-10.jpeg","6-soups-skillet-2.jpeg","6-soups-skillet-3.jpeg","6-soups-skillet-4.jpeg","6-soups-skillet-5.jpeg","6-soups-skillet-6.jpeg","6-soups-skillet-7.jpeg","6-soups-skillet-8.jpeg","6-soups-skillet-9.jpeg"],
+  "2": ["7-canadian-potato-sauces-1.jpeg","7-canadian-potato-sauces-2.jpeg","7-canadian-potato-sauces-3.jpeg","7-canadian-potato-sauces-4.jpeg","7-canadian-potato-sauces-5.jpeg","7-canadian-potato-sauces-6.jpeg","7-canadian-potato-sauces-7.jpeg","8-the-grill-1.jpeg","8-the-grill-2.jpeg","8-the-grill-3.jpeg","8-the-grill-4.jpeg","8-the-grill-5.jpeg","8-the-grill-6.jpeg","8-the-grill-7.jpeg","8-the-grill-8.jpeg","9-fish-and-co-1.jpeg","9-fish-and-co-10.jpeg","9-fish-and-co-2.jpeg","9-fish-and-co-3.jpeg","9-fish-and-co-4.jpeg","9-fish-and-co-5.jpeg","9-fish-and-co-6.jpeg","9-fish-and-co-7.jpeg","9-fish-and-co-8.jpeg","9-fish-and-co-9.jpeg","alfredo.jpeg","almonds.jpeg","asian-shrimp-mango-chili.jpeg","balinese-chicken-mango.jpeg","bavarian-with-tongue.jpeg","bbq-chicken-roll.jpeg","bbq-set.jpeg","beer-trio.jpeg","belgian.jpeg","bon-fillet-blue-cheese.jpeg","bowl-chicken-teriyaki.jpeg","bowl-tutti-frutti-1.jpeg","bowl-tutti-frutti.jpeg","bowl-with-salmon.jpeg","bowl-with-shrimp.jpeg","bowl-with-tuna.jpeg","bravas-potatoes.jpeg","bread-basket.jpeg","broccoli-wasabi-nuts.jpeg","burger-copy.jpeg","burger.jpeg","caesario-crispy-chicken.jpeg","caesario-crispy-shrimp.jpeg","carbonara.jpeg","chebureki.jpeg","chechil.jpeg","cheese-donuts-2.jpeg","cheese-donuts.jpeg","cheese-nuggets.jpeg","chef-salad.jpeg","cheguli.jpeg","chicken-alfredo.jpeg","chicken-bbq.jpeg","chicken-fillet-nut-pan.jpeg","chicken.jpeg","chocolate.jpeg","cowboy.jpeg","detox.jpeg","extra.jpeg","finger-fish-with-potato.jpeg","for-three-2.jpeg","for-three.jpeg","formaggi.jpeg","fried-chechil.jpeg","fried-shrimp.jpeg","fries.jpeg","fruit-plate.jpeg","gambero.jpeg","garden.jpeg","garlic-bread.jpeg","garlic-mushrooms-cheese.jpeg","garlic-salami-cheese.jpeg","garlic-toast.jpeg","golden-mckennys.jpeg","gourmet.jpeg","grilled-tongue.jpeg","hashbrown-mushroom.jpeg","homemade-herring.jpeg","horse-stroganina.jpeg","horse-sweet-sour.jpeg","ice-cream-copy.jpeg","ice-cream.jpeg","imgl0125.jpeg","imgl0126.jpeg","imgl0152.jpeg","imgl0197.jpeg","imgl01977.jpeg","imgl0214.jpeg","imgl0216.jpeg","imgl0223.jpeg","imgl0235.jpeg","imgl0290.jpeg","imgl0363.jpeg"],
+  "3": ["imgl0384.jpeg","imgl0451.jpeg","imgl0458.jpeg","imgl0477.jpeg","imgl8842.jpeg","imgl8850.jpeg","imgl9135-2.jpeg","imgl9138-2.jpeg","imgl9141-2.jpeg","imgl9150-2.jpeg","imgl9153-2.jpeg","imgl9183-2.jpeg","imgl9185-2.jpeg","imgl9211-2.jpeg","imgl9228.jpeg","imgl9701.jpeg","imgl9935.jpeg","irimshik-with-mango.jpeg","kaz-meat.jpeg","kazy-grill.jpeg","kozhe.jpeg","krasnitsa.jpeg","kuksi.jpeg","kurt.jpeg","large-bbq-set.jpeg","local-fish-and-chips.jpeg","lyaru.jpeg","many-fried.jpeg","meat-chips.jpeg","meat-prisoners.jpeg","meat.jpeg","mussels-blue-cheese.jpeg","mussels-in-tomato.jpeg","mussels-tom-yam.jpeg","my-fish.jpeg","napoleon.jpeg","nicoise-with-tuna-2.jpeg","nicoise-with-tuna.jpeg","okroshka.jpeg","onion-rings.jpeg","pasta-with-salmon.jpeg","pasta-with-tuna.jpeg","peanuts.jpeg","pepper-steak.jpeg","pepperoni-mix.jpeg","philadelphia.jpeg","pickles-and-marinades.jpeg","pistachio.jpeg","plombir.jpeg","portobello.jpeg","potato-wedges.jpeg","pumpkin-cream-soup.jpeg","ramen-with-horse-meat.jpeg","ramen-with-turkey.jpeg","ramen.jpeg","recamore.jpeg","red-hot-chili.jpeg","ribeye.jpeg","ribs-kz.jpeg","salad-grilliatta.jpeg","salad-magre.jpeg","salad-red-and-blue.jpeg","salami-mushrooms.jpeg","salmon-steak.jpeg","salmon-with-dried-tomatoes.jpeg","salted-caramel.jpeg","sausage.jpeg","section-0.jpeg","section-00.jpeg","section-1.jpeg","section-2.jpeg","section-3.jpeg","section-4.jpeg","section-5.jpeg","section-6.jpeg","section-7.jpeg","section-8.jpeg","sedan-eggplant.jpeg","shrimp-on-chile.jpeg","shrimp-smak-2.jpeg","shrimp-smak-3.jpeg","shrimp-smak-honey.jpeg","shrimp-smak.jpeg","smelt-sfs.jpeg","spice-birds.jpeg","stroganoff.jpeg","tataki-with-tuna.jpeg","tom-yam.jpeg","tomatoes-provencal.jpeg","tongue.jpeg","ugolok.jpeg","vegetable-rolls.jpeg","wings-1.jpeg","wings-2.jpeg","wings-3.jpeg","wings-4.jpeg","with-baked-pumpkin.jpeg","with-horse-meat.jpeg"],
+};
+// filename -> "cooks/<N>/" — строим один раз при загрузке
+const COOKS_INDEX = (function() {
+  const idx = {};
+  for (const set in COOKS_SETS) {
+    for (const name of COOKS_SETS[set]) idx[name] = 'cooks/' + set + '/';
+  }
+  return idx;
+})();
+
+// Встроенные фото (IMGS) хранятся как голые имена файлов ("meat.jpeg") — их
+// ищем в нужной подпапке cooks/ по COOKS_INDEX. Фото из CMS приходят как полный
+// URL (https://…) или base64 (data:…) — их оставляем как есть.
+function resolveImg(url) {
+  if (!url) return url;
+  url = String(url).trim();
+  if (!url) return url;
+  // Абсолютный/корневой URL, data/blob, либо уже содержит путь — не трогаем
+  if (/^(https?:|data:|blob:|\/\/|\/)/i.test(url) || url.indexOf('/') !== -1) return url;
+  return (COOKS_INDEX[url] || 'cooks/') + url;
+}
+
 function buildMenuImg(imgUrl, safeName, itemId) {
+  imgUrl = resolveImg(imgUrl);
   if (!imgUrl) return '';
   const srcAttrs = USE_LIGHT_IOS_MODE
     ? `src="${transparentImgSrc()}" data-src="${imgUrl}"`
@@ -250,10 +396,46 @@ function loadDeferredImage(img) {
 }
 
 let _menuImgObserver = null;
+
+// Подгружает все отложенные фото, попавшие в зону видимости (+запас).
+// Работает НЕ завися от IntersectionObserver — это страховка для
+// in-app браузера Instagram и iOS Safari, где Observer иногда молчит.
+function _flushNearViewportImages(margin) {
+  const remaining = document.querySelectorAll('img[data-src]');
+  if (!remaining.length) return;
+  const limit = window.innerHeight + (margin || 600);
+  remaining.forEach(img => {
+    const rect = img.getBoundingClientRect();
+    if (rect.top < limit && rect.bottom > -limit) {
+      loadDeferredImage(img);
+      if (_menuImgObserver) _menuImgObserver.unobserve(img);
+    }
+  });
+}
+
+// Глобальная страховка на скролл/тач — вешается один раз.
+let _scrollFlushBound = false;
+function _bindScrollFlush() {
+  if (_scrollFlushBound) return;
+  _scrollFlushBound = true;
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { _flushNearViewportImages(800); ticking = false; });
+  };
+  // passive — чтобы не тормозить скролл в Safari/Instagram
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('touchmove', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+}
+
 function initDeferredMenuImages(root) {
   const scope = root || document;
   const imgs = Array.from(scope.querySelectorAll('img[data-src]'));
   if (!imgs.length) return;
+
+  _bindScrollFlush();
 
   if ('IntersectionObserver' in window) {
     if (!_menuImgObserver) {
@@ -267,18 +449,11 @@ function initDeferredMenuImages(root) {
     }
     imgs.forEach(img => _menuImgObserver.observe(img));
 
-    // Fallback: через 800мс принудительно грузим всё что уже в viewport
-    // (Safari иногда не стреляет Observer при первом рендере)
-    setTimeout(() => {
-      const remaining = document.querySelectorAll('img[data-src]');
-      remaining.forEach(img => {
-        const rect = img.getBoundingClientRect();
-        if (rect.top < window.innerHeight + 600) {
-          loadDeferredImage(img);
-          if (_menuImgObserver) _menuImgObserver.unobserve(img);
-        }
-      });
-    }, 800);
+    // Fallback: Safari/Instagram иногда не стреляют Observer при первом рендере.
+    // Прогоняем страховку несколько раз — сразу, через 300мс и через 1с.
+    requestAnimationFrame(() => _flushNearViewportImages(600));
+    setTimeout(() => _flushNearViewportImages(600), 300);
+    setTimeout(() => _flushNearViewportImages(600), 1000);
     return;
   }
 
@@ -692,7 +867,7 @@ function renderSheet() {
     const sub=itemPrice*q; t+=sub;
     // Метка скидки: ⚡ для кухни в HH, 🔥 для бара в день акции
     const saleMark = (isMain && hhCart) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : '');
-    const imgUrl = (it.img && it.img.trim()) ? it.img.trim() : IMGS[id];
+    const imgUrl = resolveImg((it.img && it.img.trim()) ? it.img.trim() : IMGS[id]);
     html+=`<div class="ci">
       <div class="ci-img">${imgUrl?`<img src="${imgUrl}" alt="${it.name}" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='<span style=\"font-size:24px;display:flex;align-items:center;justify-content:center;height:100%\">${it.emoji||'🍽️'}</span>'">`:'<span style="font-size:24px;display:flex;align-items:center;justify-content:center;height:100%">'+(it.emoji||'🍽️')+'</span>'}</div>
       <div class="ci-info"><div class="ci-name">${it.name}</div><div class="ci-price">${itemPrice.toLocaleString('ru-RU')} ₸ × ${q} = ${sub.toLocaleString('ru-RU')} ₸${saleMark}</div></div>
