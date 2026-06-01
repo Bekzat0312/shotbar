@@ -342,7 +342,36 @@ textarea{resize:vertical;min-height:60px}
 </script>
 </script>
 <div class="mo" id="mo" onclick="closeMoOverlay(event)"><div class="md" id="md"></div></div>
+<script>
+  async function login() {
+  const loginValue =
+    document.getElementById("login").value;
 
+  const passwordValue =
+    document.getElementById("password").value;
+
+  const response = await fetch(
+    "/.netlify/functions/login",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        login: loginValue,
+        password: passwordValue
+      })
+    }
+  );
+
+  if (response.ok) {
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("cms-app").style.display = "block";
+  } else {
+    alert("Неверный логин или пароль");
+  }
+}
+</script>
 <script>
 const ALLOWED_USER = "Bekzat0312";
 
