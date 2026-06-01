@@ -5,6 +5,11 @@
 @font-face{font-family:'Gilroy';src:url('gilroy/Gilroy-Extrabold.woff2') format('woff2'),url('gilroy/Gilroy-Extrabold.woff') format('woff');font-weight:800;font-style:normal;font-display:swap}
 @font-face{font-family:'Gilroy';src:url('gilroy/Gilroy-Black.woff2') format('woff2'),url('gilroy/Gilroy-Black.woff') format('woff');font-weight:900;font-style:normal;font-display:swap}
 
+img {
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
 :root {
   --yellow: #fecc00;
   --black: #111111;

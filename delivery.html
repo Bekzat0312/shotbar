@@ -63,6 +63,21 @@ body.night .app-header{background:#0a0a0a}
   })();
 </script>
 <script src="script.js?v=20260601" defer></script>
+<script>
+document.addEventListener('contextmenu', e => {
+  e.preventDefault();
+});
+
+document.addEventListener('keydown', e => {
+  if (
+    e.key === 'F12' ||
+    (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase())) ||
+    (e.ctrlKey && e.key.toUpperCase() === 'U')
+  ) {
+    e.preventDefault();
+  }
+});
+</script>
 <!-- Open Graph / Telegram / VK -->
 <meta property="og:type" content="restaurant.menu">
 <meta property="og:title" content="CHECHIL — Ресторан & Бар в Уральске">
