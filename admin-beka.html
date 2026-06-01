@@ -270,30 +270,42 @@ textarea{resize:vertical;min-height:60px}
   .day-btn{font-size:14px;padding:7px 13px}
 }
 </style>
+<script>
+const ALLOWED_USER = "Bekzat0312";
+
+window.addEventListener("load", () => {
+  netlifyIdentity.init();
+
+  const user = netlifyIdentity.currentUser();
+
+  if (!user) {
+    netlifyIdentity.open();
+    return;
+  }
+
+  const githubUser =
+    user.user_metadata?.user_name ||
+    user.user_metadata?.full_name ||
+    "";
+
+  if (githubUser !== ALLOWED_USER) {
+    document.body.innerHTML =
+      "<h1 style='padding:40px'>⛔ Доступ запрещён</h1>";
+    return;
+  }
+
+  document.getElementById("cms-app").style.display = "block";
+});
+
+netlifyIdentity.on("login", () => {
+  location.reload();
+});
+</script>
 </head>
-<script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
 <body>
 
-<!-- LOGIN -->
-<div id="login-screen">
-  <div class="login-wrap">
-    <div class="login-logo">
-      <div class="login-logo-text">CHECHIL <span>CMS</span></div>
-      <div class="login-logo-sub">Панель управления</div>
-    </div>
-    <div class="login-card">
-      <h2>Вход в систему</h2>
-      <div class="fg"><label>Логин</label><input type="text" id="login-u" placeholder="Введите логин" autocomplete="username"></div>
-      <div class="fg"><label>Пароль</label><input type="password" id="login-p" placeholder="Введите пароль" autocomplete="current-password" onkeydown="if(event.key==='Enter')tryLogin()"></div>
-      <button class="btn-login" onclick="tryLogin()">Войти →</button>
-      <div class="login-err" id="login-err">Неверный логин или пароль</div>
-      <div class="login-hint">Доступ только для сотрудников CHECHIL</div>
-    </div>
-  </div>
-</div>
-
 <!-- CMS APP -->
-<div id="cms-app">
+<div id="cms-app" style="display:none">
 <div class="layout">
   <div class="sb-backdrop" onclick="closeSidebar()"></div>
   <div class="sb">
@@ -342,36 +354,7 @@ textarea{resize:vertical;min-height:60px}
 </script>
 </script>
 <div class="mo" id="mo" onclick="closeMoOverlay(event)"><div class="md" id="md"></div></div>
-<script>
-  async function login() {
-  const loginValue =
-    document.getElementById("login").value;
 
-  const passwordValue =
-    document.getElementById("password").value;
-
-  const response = await fetch(
-    "/.netlify/functions/login",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        login: loginValue,
-        password: passwordValue
-      })
-    }
-  );
-
-  if (response.ok) {
-    document.getElementById("login-screen").style.display = "none";
-    document.getElementById("cms-app").style.display = "block";
-  } else {
-    alert("Неверный логин или пароль");
-  }
-}
-</script>
 <script>
 const ALLOWED_USER = "Bekzat0312";
 
