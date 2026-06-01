@@ -47,6 +47,21 @@ body.night .app-header{background:#0a0a0a}
 </style>
 <link rel="stylesheet" href="style.css" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="style.css"></noscript>
+<script>
+  window._menuV = '3';
+  (function() {
+    try {
+      const versionKey = 'chechil_menu_version';
+      const storedVersion = localStorage.getItem(versionKey);
+      if (storedVersion !== window._menuV) {
+        localStorage.removeItem('chechil_menu');
+        localStorage.removeItem('chechil_bar');
+        localStorage.setItem(versionKey, window._menuV);
+        console.log('[delivery] Меню обновлено до версии ' + window._menuV);
+      }
+    } catch(e) {}
+  })();
+</script>
 <script src="script.js" defer></script>
 <!-- Open Graph / Telegram / VK -->
 <meta property="og:type" content="restaurant.menu">
@@ -57,16 +72,6 @@ body.night .app-header{background:#0a0a0a}
 <meta property="og:site_name" content="CHECHIL">
 
 <!-- Schema.org Restaurant -->
- <script>
-  (function() {
-    try {
-      const storedVersion = localStorage.getItem('chechil_menu_version');
-      if (!storedVersion) {
-        localStorage.setItem('chechil_menu_version', '0');
-      }
-    } catch(e) {}
-  })();
- </script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
