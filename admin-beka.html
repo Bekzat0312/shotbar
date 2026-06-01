@@ -130,6 +130,43 @@ textarea{resize:vertical;min-height:60px}
 .settings-card{background:#fff;border:.5px solid rgba(0,0,0,.08);border-radius:var(--rl);padding:20px;margin-bottom:14px}
 .settings-card h3{font-size:14px;font-weight:600;margin-bottom:14px;padding-bottom:10px;border-bottom:.5px solid rgba(0,0,0,.06)}
 
+/* ===== АКЦИИ ===== */
+.promo-section{padding:20px}
+.promo-page-title{font-size:18px;font-weight:700;margin-bottom:4px}
+.promo-page-sub{font-size:12px;color:#888;margin-bottom:20px}
+.promo-card{background:#fff;border:.5px solid rgba(0,0,0,.08);border-radius:var(--rl);padding:18px 20px;margin-bottom:12px}
+.promo-card-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.promo-card-icon{font-size:24px;flex-shrink:0;width:40px;height:40px;background:#f5f4ef;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.promo-card-info{flex:1}
+.promo-card-title{font-size:14px;font-weight:700}
+.promo-card-sub{font-size:11.5px;color:#888;margin-top:2px}
+.promo-toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+.promo-toggle input{opacity:0;width:0;height:0;position:absolute}
+.promo-toggle-slider{position:absolute;inset:0;background:#ddd;border-radius:22px;cursor:pointer;transition:.2s}
+.promo-toggle-slider:before{content:'';position:absolute;width:16px;height:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
+.promo-toggle input:checked+.promo-toggle-slider{background:var(--y)}
+.promo-toggle input:checked+.promo-toggle-slider:before{transform:translateX(18px)}
+.promo-fields{display:grid;gap:10px}
+.promo-fields .fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.promo-fields label{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:4px}
+.promo-fields input,.promo-fields select{width:100%;padding:8px 11px;border:.5px solid rgba(0,0,0,.12);border-radius:var(--r);font-size:14px;font-family:inherit;background:#fff;color:#1a1a18;outline:none}
+.promo-fields input:focus,.promo-fields select:focus{border-color:var(--y)}
+.promo-save-btn{margin-top:14px;width:100%;padding:9px;background:var(--y);border:none;border-radius:var(--r);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--dk)}
+.promo-save-btn:active{background:#f0c200}
+.daily-promos-list{display:grid;gap:8px}
+.daily-promo-item{background:#f9f9f7;border:.5px solid rgba(0,0,0,.06);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;gap:10px}
+.daily-promo-day{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px;min-width:28px}
+.daily-promo-body{flex:1;min-width:0}
+.daily-promo-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.daily-promo-desc{font-size:11.5px;color:#888;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.daily-promo-badge{font-size:11px;font-weight:700;background:#faeeda;color:#633806;padding:2px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.daily-promo-acts{display:flex;gap:4px;flex-shrink:0}
+.add-promo-btn{width:100%;padding:10px;background:rgba(254,204,0,.08);border:1px dashed rgba(254,204,0,.35);border-radius:var(--r);color:#b8960a;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;text-align:center;margin-top:8px;transition:background .15s}
+.add-promo-btn:hover{background:rgba(254,204,0,.15)}
+.promo-status{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.promo-status.on{background:#eaf3de;color:#3b6d11}
+.promo-status.off{background:#f5f4ef;color:#888}
+
 /* Гамбургер и подложка — только для мобильных */
 .menu-toggle{display:none}
 .sb-backdrop{display:none}
@@ -230,9 +267,10 @@ textarea{resize:vertical;min-height:60px}
     <div class="tab-toggle">
       <button id="tab-kitchen" class="active" onclick="switchTab('kitchen')">🍽 Кухня</button>
       <button id="tab-bar" onclick="switchTab('bar')">🍺 Бар</button>
+      <button id="tab-promos" onclick="switchTab('promos')">🔥 Акции</button>
     </div>
     <div id="cat-list"></div>
-    <div class="add-cat-btn" onclick="openAddCat()">+ Добавить категорию</div>
+    <div class="add-cat-btn" id="add-cat-btn" onclick="openAddCat()">+ Добавить категорию</div>
   </div>
   <div class="main">
     <div class="topbar">
@@ -484,11 +522,47 @@ function notify(msg){
 function toggleSidebar(){ document.querySelector('.layout').classList.toggle('sb-open'); }
 function closeSidebar(){ document.querySelector('.layout').classList.remove('sb-open'); }
 
+// =====================
+// АКЦИИ (localStorage: chechil_promos)
+// =====================
+const PROMO_DAYS_NAMES = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const PROMO_DAYS_FULL  = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+
+const DEFAULT_PROMOS = {
+  happyHours: { enabled: true,  from: '13:00', to: '18:00', discount: 20, label: 'Счастливые часы' },
+  freeDelivery: { enabled: true, minSum: 20000 },
+  daily: [
+    { id: 1, day: 1, icon: '🥃', name: 'Крепкий понедельник', desc: 'Спеццены на крепкий алкоголь', badge: '' },
+    { id: 2, day: 2, icon: '🍺', name: 'Пивной вторник',      desc: 'Пиво за полцены!',             badge: '−50%' },
+    { id: 3, day: 3, icon: '🍹', name: 'Коктейльная среда',   desc: 'Спеццены на коктейли',         badge: '' },
+    { id: 4, day: 4, icon: '🍷', name: 'Винный четверг',      desc: 'Спеццены на вино',             badge: '' },
+  ]
+};
+
+function loadPromos() {
+  try { return JSON.parse(localStorage.getItem('chechil_promos') || 'null') || DEFAULT_PROMOS; }
+  catch(e) { return DEFAULT_PROMOS; }
+}
+function savePromos(p) {
+  localStorage.setItem('chechil_promos', JSON.stringify(p));
+  notify('✅ Акции сохранены');
+}
+let promosData = loadPromos();
+
 function switchTab(tab){
   activeTab=tab; activeCatId=null; searchQ='';
   document.getElementById('tab-kitchen').classList.toggle('active',tab==='kitchen');
   document.getElementById('tab-bar').classList.toggle('active',tab==='bar');
+  document.getElementById('tab-promos').classList.toggle('active',tab==='promos');
   document.getElementById('add-item-btn').style.display='none';
+  document.getElementById('add-cat-btn').style.display = tab==='promos' ? 'none' : '';
+  if (tab === 'promos') {
+    document.getElementById('cat-list').innerHTML = '';
+    document.getElementById('topbar-title').textContent = 'Акции & скидки';
+    renderPromosPage();
+    closeSidebar();
+    return;
+  }
   document.getElementById('topbar-title').textContent='Выберите категорию';
   document.getElementById('content').innerHTML='<div class="empty"><div class="eem">📋</div><h3>Выберите категорию</h3></div>';
   renderSidebar();
@@ -502,6 +576,168 @@ function renderSidebar(){
       <span class="ci-cnt">${c.items.length}</span>
       <span class="ci-dot${c.hidden?' off':''}" title="${c.hidden?'Скрыта':'Видима'}"></span>
     </div>`).join('');
+}
+
+// ─── Рендер страницы акций ───
+function renderPromosPage() {
+  const p = promosData;
+  const hh = p.happyHours;
+  const fd = p.freeDelivery;
+
+  const dailyHtml = p.daily.map(d => `
+    <div class="daily-promo-item">
+      <div class="daily-promo-day">${PROMO_DAYS_NAMES[d.day]}</div>
+      <div class="daily-promo-body">
+        <div class="daily-promo-name">${d.icon} ${escH(d.name)}</div>
+        <div class="daily-promo-desc">${escH(d.desc)}</div>
+      </div>
+      ${d.badge ? `<div class="daily-promo-badge">${escH(d.badge)}</div>` : ''}
+      <div class="daily-promo-acts">
+        <button class="ib" onclick="openEditDailyPromo(${d.id})" title="Редактировать">✏️</button>
+        <button class="ib danger" onclick="deleteDailyPromo(${d.id})" title="Удалить">🗑</button>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('content').innerHTML = `
+  <div class="promo-section">
+    <div class="promo-page-title">Акции & скидки</div>
+    <div class="promo-page-sub">Изменения применяются на сайте сразу после сохранения</div>
+
+    <!-- Счастливые часы -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">⚡</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Счастливые часы</div>
+          <div class="promo-card-sub">Скидка на кухню в определённое время</div>
+        </div>
+        <label class="promo-toggle" title="${hh.enabled?'Выключить':'Включить'}">
+          <input type="checkbox" id="hh-enabled" ${hh.enabled?'checked':''} onchange="toggleHappyHours(this.checked)">
+          <span class="promo-toggle-slider"></span>
+        </label>
+      </div>
+      <div class="promo-fields">
+        <div class="fr">
+          <div><label>Начало</label><input type="time" id="hh-from" value="${hh.from}"></div>
+          <div><label>Конец</label><input type="time" id="hh-to" value="${hh.to}"></div>
+        </div>
+        <div><label>Скидка (%)</label><input type="number" id="hh-discount" value="${hh.discount}" min="1" max="99" placeholder="20"></div>
+      </div>
+      <button class="promo-save-btn" onclick="saveHappyHours()">Сохранить</button>
+    </div>
+
+    <!-- Бесплатная доставка -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">🚚</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Бесплатная доставка</div>
+          <div class="promo-card-sub">Минимальная сумма для бесплатной доставки</div>
+        </div>
+        <label class="promo-toggle" title="${fd.enabled?'Выключить':'Включить'}">
+          <input type="checkbox" id="fd-enabled" ${fd.enabled?'checked':''} onchange="toggleFreeDelivery(this.checked)">
+          <span class="promo-toggle-slider"></span>
+        </label>
+      </div>
+      <div class="promo-fields">
+        <div><label>Сумма от (₸)</label><input type="number" id="fd-min" value="${fd.minSum}" min="0" placeholder="20000"></div>
+      </div>
+      <button class="promo-save-btn" onclick="saveFreeDelivery()">Сохранить</button>
+    </div>
+
+    <!-- Ежедневные акции -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">🔥</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Ежедневные акции</div>
+          <div class="promo-card-sub">Промо-полоска и акционные категории бара</div>
+        </div>
+      </div>
+      <div class="daily-promos-list">${dailyHtml || '<div style="color:#aaa;font-size:13px;text-align:center;padding:12px">Нет ежедневных акций</div>'}</div>
+      <button class="add-promo-btn" onclick="openAddDailyPromo()">+ Добавить акцию дня</button>
+    </div>
+  </div>`;
+}
+
+// ─── Счастливые часы ───
+function toggleHappyHours(enabled) {
+  promosData.happyHours.enabled = enabled;
+  savePromos(promosData);
+}
+function saveHappyHours() {
+  const from = document.getElementById('hh-from').value;
+  const to   = document.getElementById('hh-to').value;
+  const disc = parseInt(document.getElementById('hh-discount').value) || 20;
+  if (!from || !to) { alert('Укажите время начала и конца'); return; }
+  promosData.happyHours = { ...promosData.happyHours, from, to, discount: disc };
+  savePromos(promosData);
+}
+
+// ─── Бесплатная доставка ───
+function toggleFreeDelivery(enabled) {
+  promosData.freeDelivery.enabled = enabled;
+  savePromos(promosData);
+}
+function saveFreeDelivery() {
+  const minSum = parseInt(document.getElementById('fd-min').value) || 0;
+  promosData.freeDelivery = { ...promosData.freeDelivery, minSum };
+  savePromos(promosData);
+}
+
+// ─── Ежедневные акции: модалка ───
+function openAddDailyPromo()    { _editDailyId = null; showDailyPromoModal(null); }
+function openEditDailyPromo(id) { _editDailyId = id;   showDailyPromoModal(promosData.daily.find(d=>d.id===id)); }
+let _editDailyId = null;
+
+function showDailyPromoModal(d) {
+  document.getElementById('md').innerHTML = `
+    <div class="mh"><h3>${d ? 'Редактировать акцию' : 'Новая акция дня'}</h3><button class="ib" onclick="closeMo()">✕</button></div>
+    <div class="mb">
+      <div class="fg"><label>День недели</label>
+        <select id="dp-day">
+          ${[1,2,3,4,5,6,0].map(i=>`<option value="${i}" ${d&&d.day===i?'selected':''}>${PROMO_DAYS_FULL[i]}</option>`).join('')}
+        </select>
+      </div>
+      <div class="fr">
+        <div class="fg"><label>Иконка (emoji)</label><input id="dp-icon" value="${escH(d?.icon||'🔥')}" maxlength="4" placeholder="🔥"></div>
+        <div class="fg"><label>Бейдж (напр. −50%)</label><input id="dp-badge" value="${escH(d?.badge||'')}" placeholder="−50%"></div>
+      </div>
+      <div class="fg"><label>Название *</label><input id="dp-name" value="${escH(d?.name||'')}" placeholder="Пивной вторник"></div>
+      <div class="fg"><label>Описание</label><input id="dp-desc" value="${escH(d?.desc||'')}" placeholder="Пиво за полцены!"></div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeMo()">Отмена</button><button class="btn btn-y" onclick="saveDailyPromo()">Сохранить</button></div>`;
+  openMo();
+}
+
+function saveDailyPromo() {
+  const name = document.getElementById('dp-name').value.trim();
+  if (!name) { alert('Введите название'); return; }
+  const item = {
+    id:    _editDailyId || Date.now(),
+    day:   parseInt(document.getElementById('dp-day').value),
+    icon:  document.getElementById('dp-icon').value.trim() || '🔥',
+    name,
+    desc:  document.getElementById('dp-desc').value.trim(),
+    badge: document.getElementById('dp-badge').value.trim(),
+  };
+  if (_editDailyId) {
+    const idx = promosData.daily.findIndex(d=>d.id===_editDailyId);
+    promosData.daily[idx] = item;
+  } else {
+    promosData.daily.push(item);
+  }
+  savePromos(promosData);
+  closeMo();
+  renderPromosPage();
+}
+
+function deleteDailyPromo(id) {
+  const d = promosData.daily.find(x=>x.id===id);
+  if (!confirm(`Удалить «${d?.name}»?`)) return;
+  promosData.daily = promosData.daily.filter(x=>x.id!==id);
+  savePromos(promosData);
+  renderPromosPage();
 }
 
 function selectCat(id){

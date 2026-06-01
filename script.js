@@ -1,5 +1,5 @@
 // ===== CONSTANTS =====
-const FREE_DELIVERY_MIN = 20000;
+let FREE_DELIVERY_MIN = 20000;
 // ===== END CONSTANTS =====
 
 const IMGS = {
@@ -542,12 +542,12 @@ function card(it) {
     ? `<div class="qty-ctrl" id="qc-${it.id}"><button onclick="chg(${it.id},-1,event)">−</button><span id="qn-${it.id}">${inCart}</span><button onclick="chg(${it.id},1,event)">+</button></div>`
     : `<button class="add-btn" id="ab-${it.id}" onclick="add(${it.id},event)">+</button>`;
   const hh = isHappyHour();
-  const salePrice = hh ? Math.round(it.price * 0.8) : null;
+  const salePrice = hh ? Math.round(it.price * (1 - getHappyHourDiscount())) : null;
   const priceHtml = hh
     ? `<div><span class="price-old">${it.price.toLocaleString('ru-RU')} ₸</span><span class="price-sale">${salePrice.toLocaleString('ru-RU')} ₸ <span class="sale-fire">⚡</span></span>${it.weight?`<div class="card-wt">${it.weight}</div>`:''}</div>`
     : `<div><div class="card-price">${it.price.toLocaleString('ru-RU')}<span>₸</span></div>${it.weight?`<div class="card-wt">${it.weight}</div>`:''}</div>`;
   return `<div class="menu-card" id="card-${it.id}" style="position:relative">
-    ${hh ? '<div class="sale-tag">−20%</div>' : ''}
+    ${hh ? `<div class="sale-tag">−${Math.round(getHappyHourDiscount()*100)}%</div>` : ''}
     <div class="card-img">${imgHtml}<span class="fallback" style="display:${imgUrl?'none':'flex'}">${emoji}</span></div>
     <div class="card-body">
       <div><div class="card-name">${it.name}</div>${it.desc?`<div class="card-desc">${it.desc}</div>`:''}</div>
@@ -865,7 +865,7 @@ function buildFreeDeliveryBar(t) {
     </div>
     <div class="fdb-text-wrap">
       <div class="fdb-title">До бесплатной доставки</div>
-      <div class="fdb-subtitle">Ещё <strong>${remain.toLocaleString('ru-RU')} ₸</strong> до бесплатной доставки от 20 000 ₸</div>
+      <div class="fdb-subtitle">Ещё <strong>${remain.toLocaleString('ru-RU')} ₸</strong> до бесплатной доставки от 25 000 ₸</div>
     </div>
   </div>`;
 }
@@ -981,18 +981,60 @@ window.addEventListener('scroll', () => {
 
 // ===== PROMO DAYS =====
 // JS getDay(): 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu
-const PROMOS = {
-  1: { cls:'mon', icon:'🥃', name:'Крепкий понедельник', desc:'Спеццены на крепкий алкоголь',  },
-  2: { cls:'tue', icon:'🍺', name:'Пивной вторник',      desc:'Пиво за полцены!',                badge:'−50%' },
-  3: { cls:'wed', icon:'🍹', name:'Коктейльная среда',   desc:'Спеццены на коктейли',             },
-  4: { cls:'thu', icon:'🍷', name:'Винный четверг',      desc:'Спеццены на вино',               },
+// ===== CMS PROMOS (читаем из localStorage, сохранённого CMS-админкой) =====
+(function() {
+  try {
+    const raw = localStorage.getItem('chechil_promos');
+    if (!raw) return;
+    const p = JSON.parse(raw);
+    // Перезаписываем FREE_DELIVERY_MIN из CMS
+    if (p.freeDelivery && typeof p.freeDelivery.minSum === 'number') {
+      window._CMS_FREE_DELIVERY_MIN = p.freeDelivery.minSum;
+      window._CMS_FREE_DELIVERY_ENABLED = p.freeDelivery.enabled !== false;
+    }
+    // Сохраняем настройки happy hours
+    if (p.happyHours) window._CMS_HH = p.happyHours;
+    // Сохраняем ежедневные акции
+    if (Array.isArray(p.daily)) window._CMS_DAILY = p.daily;
+  } catch(e) {}
+})();
+
+// Применяем FREE_DELIVERY_MIN из CMS если есть
+if (typeof window._CMS_FREE_DELIVERY_MIN === 'number') {
+  FREE_DELIVERY_MIN = window._CMS_FREE_DELIVERY_ENABLED ? window._CMS_FREE_DELIVERY_MIN : Infinity;
+}
+
+// PROMOS для промо-полоски: сначала из CMS, затем хардкод
+const _PROMOS_DEFAULT = {
+  1: { icon:'🥃', name:'Крепкий понедельник', desc:'Спеццены на крепкий алкоголь' },
+  2: { icon:'🍺', name:'Пивной вторник',      desc:'Пиво за полцены!',             badge:'−50%' },
+  3: { icon:'🍹', name:'Коктейльная среда',   desc:'Спеццены на коктейли' },
+  4: { icon:'🍷', name:'Винный четверг',      desc:'Спеццены на вино' },
 };
+const PROMOS = (function() {
+  if (!window._CMS_DAILY || !window._CMS_DAILY.length) return _PROMOS_DEFAULT;
+  const map = {};
+  window._CMS_DAILY.forEach(d => { map[d.day] = { icon: d.icon, name: d.name, desc: d.desc, badge: d.badge }; });
+  return map;
+})();
 
 // ===== HAPPY HOURS =====
 function isHappyHour() {
+  const cfg = window._CMS_HH;
+  if (cfg && cfg.enabled === false) return false;
   const now = new Date();
-  const h = now.getHours();
-  return h >= 13 && h < 18;
+  const cur = now.getHours() * 60 + now.getMinutes();
+  if (cfg && cfg.from && cfg.to) {
+    const [fh, fm] = cfg.from.split(':').map(Number);
+    const [th, tm] = cfg.to.split(':').map(Number);
+    return cur >= fh * 60 + fm && cur < th * 60 + tm;
+  }
+  // Дефолт: 13:00–18:00
+  return now.getHours() >= 13 && now.getHours() < 18;
+}
+
+function getHappyHourDiscount() {
+  return (window._CMS_HH && window._CMS_HH.discount) ? window._CMS_HH.discount / 100 : 0.20;
 }
 
 // ===== CENTRAL PRICE LOGIC =====
@@ -1008,7 +1050,7 @@ function getItemPrice(it, isMainMenu) {
   const hh = isHappyHour();
   if (isMainMenu) {
     // Кухня: HH даёт −20%
-    return hh ? Math.round(it.price * 0.8) : it.price;
+    return hh ? Math.round(it.price * (1 - getHappyHourDiscount())) : it.price;
   } else {
     // Бар: только акция дня, HH не влияет
     return (it.saleDay === todayDay && it.salePrice) ? it.salePrice : it.price;
@@ -1424,7 +1466,7 @@ function sendOrder() {
   if (ftable) lines.push(`🪑 *Стол:* ${ftable}`);
   const hhOrder = isHappyHour();
   const hasBarPromo = cartHasBarPromo();
-  if (hhOrder) lines.push('⚡ *Счастливые часы: скидка 20% на основное меню*');
+  if (hhOrder) lines.push(`⚡ *Счастливые часы: скидка ${Math.round(getHappyHourDiscount()*100)}% на основное меню*`);
   if (hasBarPromo) lines.push('🔥 *В заказе акционный товар бара*');
   // Доставка
   const orderTotal = Object.entries(cart).reduce((sum, [idStr, q]) => {
