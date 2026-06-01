@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>CHECHIL — Ресторан & Бар в Уральске | Меню с доставкой</title>
+<!-- Preconnect: CDN шрифтов и Cloudinary — уменьшает TTFB на iOS/Instagram -->
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+<link rel="dns-prefetch" href="https://res.cloudinary.com">
+<link rel="dns-prefetch" href="https://api.cloudinary.com">
+<!-- Preload: только 2 шрифта которые видны на первом экране -->
+<link rel="preload" href="fonts/MabryPro-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="gilroy/Gilroy-Extrabold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="shortcut icon" href="fav.png" type="image/x-icon">
 <link rel="icon" type="image/png" href="fav.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -17,8 +24,30 @@
 <meta name="robots" content="index, follow">
 <meta name="author" content="CHECHIL Restaurant & Bar">
 <link rel="canonical" href="https://chechil-uralsk.ru/delivery">
-<link rel="stylesheet" href="style.css">
- <script src="script.js" defer></script>
+<!-- Critical CSS: стили первого экрана инлайн — рендер без блокировки -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--yellow:#fecc00;--black:#111;--white:#fff;--gray:#f4f4f4;--gray2:#e8e8e8;--text-muted:#888;--radius:16px}
+body{font-family:'Mabry Pro',system-ui,sans-serif;background:var(--black);color:var(--white);min-height:100vh;overflow-x:hidden}
+body.night{--white:#161616;--gray:#1a1a1a;--gray2:#252525;--black:#e8e8e8;background:#0a0a0a}
+body.night #app{background:#0d0d0d}
+body.night .app-header{background:#0a0a0a}
+#app{display:block;min-height:100vh;background:var(--gray);padding-bottom:100px}
+.app-header{background:var(--black);padding:14px 16px 10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(0,0,0,.4)}
+.header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
+.header-logo{height:30px;object-fit:contain}
+.cart-btn{background:var(--yellow);border:none;border-radius:12px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;position:relative;flex-shrink:0}
+.cart-count{position:absolute;top:-5px;right:-5px;background:#e23b3b;color:#fff;font-size:10px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+.cats{display:flex;gap:7px;padding-top:2%;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat-pill{flex-shrink:0;padding:6px 14px;border-radius:20px;border:1.5px solid #2a2a2a;background:transparent;color:#777;font-family:'Mabry Pro',sans-serif;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
+.cat-pill.active{background:var(--yellow);color:var(--black);border-color:var(--yellow)}
+.app-promo-strip{display:none}
+.happy-hours-banner{display:none}
+</style>
+<link rel="stylesheet" href="style.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="style.css"></noscript>
+<script src="script.js" defer></script>
 <!-- Open Graph / Telegram / VK -->
 <meta property="og:type" content="restaurant.menu">
 <meta property="og:title" content="CHECHIL — Ресторан & Бар в Уральске">
