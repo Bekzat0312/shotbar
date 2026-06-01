@@ -3128,7 +3128,6 @@
         "enabled": true,
         "type": "text",
         "pages": [
-          "menu",
           "delivery"
         ],
         "icon": "🍕",
