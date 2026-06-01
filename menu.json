@@ -3018,10 +3018,9 @@
         {
           "id": 950,
           "name": "Coca Cola / Sprite / Fanta",
-          "price": 1194,
-          "hidden": false,
           "volume": "1 л",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/v1780325629/chechil/eqdijxnptshsgkqnjtyb.jpg"
+          "price": 1194,
+          "hidden": false
         },
         {
           "id": 951,
@@ -3075,5 +3074,68 @@
         }
       ]
     }
-  ]
+  ],
+  "promos": {
+    "happyHours": {
+      "enabled": true,
+      "from": "13:00",
+      "to": "18:00",
+      "discount": 20,
+      "label": "Счастливые часы"
+    },
+    "freeDelivery": {
+      "enabled": true,
+      "minSum": 25000
+    },
+    "daily": [
+      {
+        "id": 1,
+        "day": 1,
+        "icon": "🥃",
+        "name": "Крепкий понедельник",
+        "desc": "Спеццены на крепкий алкоголь",
+        "badge": ""
+      },
+      {
+        "id": 2,
+        "day": 2,
+        "icon": "🍺",
+        "name": "Пивной вторник",
+        "desc": "Пиво за полцены!",
+        "badge": "−50%"
+      },
+      {
+        "id": 3,
+        "day": 3,
+        "icon": "🍹",
+        "name": "Коктейльная среда",
+        "desc": "Спеццены на коктейли",
+        "badge": ""
+      },
+      {
+        "id": 4,
+        "day": 4,
+        "icon": "🍷",
+        "name": "Винный четверг",
+        "desc": "Спеццены на вино",
+        "badge": ""
+      }
+    ],
+    "itemDeals": [],
+    "banners": [
+      {
+        "id": 1780328600277,
+        "enabled": true,
+        "type": "text",
+        "pages": [
+          "menu",
+          "delivery"
+        ],
+        "icon": "🍕",
+        "title": "ПИЦЦА НА ПЕРВЫЙ ЗАКАЗ!",
+        "subtitle": "подробности у менеджера",
+        "badge": ""
+      }
+    ]
+  }
 }
