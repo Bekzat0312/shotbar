@@ -382,8 +382,11 @@ function buildMenuImg(imgUrl, safeName, itemId) {
   return `<img ${srcAttrs} alt="${safeName}" loading="lazy" decoding="async" fetchpriority="low" width="108" height="115" onclick="openLightbox(this.dataset.src || this.src, this.alt); event.stopPropagation();" onerror="handleMenuImageError(this, ${itemId})">`;
 }
 
-// Показываем эмодзи-заглушку если фото не загрузилось
+// Показываем эмодзи-заглушку если фото не загрузилось.
+// Если у img ещё есть data-src — это ошибка на SVG-заглушке при отложенной
+// загрузке (iOS Safari / Instagram), а не на реальном фото. Игнорируем.
 function handleMenuImageError(img, itemId) {
+  if (img.dataset && img.dataset.src) return;
   img.style.display = 'none';
   const fallback = img.nextElementSibling;
   if (fallback) fallback.style.display = 'flex';
@@ -391,6 +394,12 @@ function handleMenuImageError(img, itemId) {
 
 function loadDeferredImage(img) {
   if (!img || !img.dataset || !img.dataset.src) return;
+  // Восстанавливаем видимость — onerror мог сработать на SVG-заглушке
+  img.style.display = '';
+  const fallback = img.nextElementSibling;
+  if (fallback && fallback.classList.contains('fallback')) {
+    fallback.style.display = 'none';
+  }
   img.src = img.dataset.src;
   img.removeAttribute('data-src');
 }
