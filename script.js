@@ -317,21 +317,59 @@ function loadCMS() {
   } catch(e) { console.warn('CMS load error', e); return { kitchen: null, bar: null }; }
 }
 const _cms = loadCMS();
-const MENU = _cms.kitchen || MENU_DEFAULT;
+let MENU = _cms.kitchen || MENU_DEFAULT;
 if (_cms.kitchen) {
   mergeCMSImages(_cms.kitchen);
-  console.log('[CMS] Применены фото кухни в IMGS');
+  console.log('[CMS] Применены фото кухни из localStorage');
 }
 if (_cms.bar) {
   mergeCMSImages(_cms.bar);
-  console.log('[CMS] Применены фото бара в IMGS');
+  console.log('[CMS] Применены фото бара из localStorage');
 }
 // === END CMS INTEGRATION (part 1 of 2) ===
+
+// === FETCH menu.json — единый источник для всех устройств ===
+// Если в репозитории есть menu.json (экспорт из CMS-админки), он
+// имеет приоритет над localStorage: все посетители видят одно меню.
+(function() {
+  const MENU_JSON_URL = 'menu.json';
+  fetch(MENU_JSON_URL + '?v=' + (window._menuV || Date.now()), { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : Promise.reject('no file'))
+    .then(data => {
+      const kit = data.kitchen;
+      const bar = data.bar;
+      if (kit && Array.isArray(kit) && kit.length) {
+        const filtered = filterHidden(kit);
+        MENU = filtered;
+        mergeCMSImages(filtered);
+        console.log('[menu.json] Кухня загружена: ' + kit.length + ' кат.');
+      }
+      if (bar && Array.isArray(bar) && bar.length) {
+        const filtered = filterHidden(bar);
+        window._menuJsonBar = filtered;
+        mergeCMSImages(filtered);
+        // BAR_MENU объявлен ниже — если уже выполнен, обновляем
+        if (typeof BAR_MENU !== 'undefined') BAR_MENU = filtered;
+        console.log('[menu.json] Бар загружен: ' + bar.length + ' кат.');
+      }
+      // Меню уже отрисовано — перерисовываем с новыми данными
+      if (typeof buildMenu === 'function') {
+        buildCats(); buildMenu();
+      }
+    })
+    .catch(() => {
+      console.log('[menu.json] Файл не найден — используем хардкод/localStorage');
+    });
+})();
 
 let mode='delivery', cart={}, isCartOpen=false;
 const IS_IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const IS_MOBILE_SAFARI = IS_IOS && /Safari/i.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent);
-const USE_LIGHT_IOS_MODE = IS_MOBILE_SAFARI || (IS_IOS && window.innerWidth < 768);
+// Instagram in-app browser — отдельная UA-строка, не детектируется как Safari
+const IS_INSTAGRAM = /Instagram/.test(navigator.userAgent);
+// USE_LIGHT_IOS_MODE: отложенная загрузка фото для iOS Safari и Instagram
+// (оба не любят одновременную загрузку большого кол-ва картинок)
+const USE_LIGHT_IOS_MODE = IS_MOBILE_SAFARI || IS_INSTAGRAM || (IS_IOS && window.innerWidth < 768);
 let _menuBuildToken = 0;
 let _activeCatIndex = 0;
 
@@ -459,10 +497,12 @@ function initDeferredMenuImages(root) {
     imgs.forEach(img => _menuImgObserver.observe(img));
 
     // Fallback: Safari/Instagram иногда не стреляют Observer при первом рендере.
-    // Прогоняем страховку несколько раз — сразу, через 300мс и через 1с.
-    requestAnimationFrame(() => _flushNearViewportImages(600));
-    setTimeout(() => _flushNearViewportImages(600), 300);
-    setTimeout(() => _flushNearViewportImages(600), 1000);
+    // Instagram особенно ненадёжен — прогоняем несколько раз с нарастающим интервалом.
+    const margin = IS_INSTAGRAM ? 1200 : 600;
+    requestAnimationFrame(() => _flushNearViewportImages(margin));
+    setTimeout(() => _flushNearViewportImages(margin), 300);
+    setTimeout(() => _flushNearViewportImages(margin), 1000);
+    if (IS_INSTAGRAM) setTimeout(() => _flushNearViewportImages(margin), 2500);
     return;
   }
 
@@ -825,9 +865,9 @@ function buildFreeDeliveryBar(t) {
   // Правило: при HappyHour или барной акции в корзине — доставка платная, не показываем
   if (!shouldShowFreeDeliveryProgress()) {
     // Показываем объяснение почему доставки нет
-    const reason = isHappyHour()
-      ? '⚡ Акция 20% действует — стоимость доставки уточните у менеджера'
-      : '🔥 Акционный товар в корзине — стоимость доставки уточните у менеджера';
+    const reason = (isHappyHour() && cartHasKitchenItems())
+      ? `⚡ Счастливые часы −${Math.round(getHappyHourDiscount()*100)}% — доставку уточните у менеджера`
+      : '🔥 Акционный товар в корзине — доставку уточните у менеджера';
     return `<div class="free-delivery-bar fdb-notice">
       <div class="fdb-text-wrap">
         <div class="fdb-title" style="color:#888">${reason}</div>
@@ -1069,18 +1109,27 @@ function cartHasBarPromo() {
   return false;
 }
 
+function cartHasKitchenItems() {
+  for (const idStr of Object.keys(cart)) {
+    const id = +idStr;
+    for (const cat of MENU) {
+      if (cat.items.find(i => i.id === id)) return true;
+    }
+  }
+  return false;
+}
+
 function isFreeDeliveryAvailable(cartTotal) {
-  // Бесплатная доставка недоступна если:
-  // - идёт HappyHour (скидка 20% на кухню)
-  // - ИЛИ в корзине акционный барный товар
-  if (isHappyHour()) return false;
+  // HappyHour блокирует доставку только если в корзине есть блюда кухни
+  // (они идут со скидкой — совмещать с бесплатной доставкой нельзя)
+  if (isHappyHour() && cartHasKitchenItems()) return false;
+  // Акционный барный товар в корзине — доставка платная
   if (cartHasBarPromo()) return false;
   return cartTotal >= FREE_DELIVERY_MIN;
 }
 
 function shouldShowFreeDeliveryProgress() {
-  // Показывать прогресс только когда доставка потенциально возможна
-  if (isHappyHour()) return false;
+  if (isHappyHour() && cartHasKitchenItems()) return false;
   if (cartHasBarPromo()) return false;
   return true;
 }
@@ -1341,7 +1390,7 @@ const BAR_MENU_DEFAULT = [
 
 // === CMS INTEGRATION (part 2 of 2) ===
 // Применяем барное меню из CMS, если оно есть
-const BAR_MENU = _cms.bar || BAR_MENU_DEFAULT;
+let BAR_MENU = window._menuJsonBar || _cms.bar || BAR_MENU_DEFAULT;
 // === END CMS INTEGRATION ===
 
 // ===== TODAY'S PROMO =====
