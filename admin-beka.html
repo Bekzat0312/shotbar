@@ -8,12 +8,18 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,sans-serif;background:#1a1a18;color:#1a1a18;min-height:100vh}
 :root{--y:#fecc00;--dk:#1a1a18;--r:8px;--rl:12px}
+@font-face{font-family:'Mabry Pro';src:url('fonts/MabryPro-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Mabry Pro';src:url('fonts/MabryPro-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Gilroy';src:url('gilroy/Gilroy-Semibold.woff') format('woff');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Gilroy';src:url('gilroy/Gilroy-Bold.woff') format('woff');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Gilroy';src:url('gilroy/Gilroy-Extrabold.woff') format('woff');font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:'Gilroy';src:url('gilroy/Gilroy-Black.woff') format('woff');font-weight:900;font-style:normal;font-display:swap}
 
 /* LOGIN */
 #login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .login-wrap{width:340px}
 .login-logo{text-align:center;margin-bottom:32px}
-.login-logo-text{font-size:26px;font-weight:700;letter-spacing:3px;color:var(--y)}
+.login-logo-text{ font-family: mabry pro; font-size:26px;font-weight:700;letter-spacing:3px;color:var(--y)}
 .login-logo-text span{color:#fff;font-weight:300}
 .login-logo-sub{font-size:11px;color:rgba(255,255,255,.3);margin-top:4px;letter-spacing:1.5px;text-transform:uppercase}
 .login-card{background:#fff;border-radius:var(--rl);padding:28px 24px}
@@ -235,6 +241,7 @@ textarea{resize:vertical;min-height:60px}
       <div style="display:flex;gap:7px">
         <button class="btn btn-sm" onclick="openExport()">📥 Экспорт JSON</button>
         <button class="btn btn-sm" onclick="diagPhotos()" title="Проверить сколько позиций имеют фото">📊 Фото</button>
+        <button class="btn btn-sm" id="migrate-btn" onclick="migrateBase64()" style="display:none" title="Загрузить все base64-фото на Cloudinary">⚠️ base64 → ☁️</button>
         <button class="btn btn-sm" onclick="openCloudinarySettings()" title="Настроить загрузку фото на Cloudinary">☁️ Cloudinary</button>
         <button class="btn btn-y btn-sm" id="add-item-btn" style="display:none" onclick="openAddItem()">+ Позиция</button>
       </div>
@@ -266,7 +273,7 @@ function tryLogin() {
     sessionStorage.setItem(SESSION_KEY, '1');
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('cms-app').style.display = 'block';
-    renderSidebar();
+    renderSidebar(); checkBase64Present();
   } else {
     const err = document.getElementById('login-err');
     err.style.display = 'block';
@@ -448,7 +455,20 @@ let kitchenData = JSON.parse(localStorage.getItem('chechil_menu')||'null') || KI
 let barData     = JSON.parse(localStorage.getItem('chechil_bar')||'null')  || BAR_DEFAULT;
 let activeTab = 'kitchen', activeCatId = null, editCtx = null, searchQ = '', _selDay = null;
 
-function save(){ const v = Date.now().toString(); localStorage.setItem('chechil_menu',JSON.stringify(kitchenData)); localStorage.setItem('chechil_bar',JSON.stringify(barData)); localStorage.setItem('chechil_menu_version', v); }
+function save(){
+  try {
+    const v = Date.now().toString();
+    localStorage.setItem('chechil_menu', JSON.stringify(kitchenData));
+    localStorage.setItem('chechil_bar', JSON.stringify(barData));
+    localStorage.setItem('chechil_menu_version', v);
+  } catch(e) {
+    if (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED') {
+      alert('⚠️ localStorage переполнен!\n\nСкорее всего, сохранено старое фото в формате base64 — оно занимает много места.\n\nЧто сделать:\n1. Найдите позицию с base64 в поле фото (начинается с data:image)\n2. Удалите base64 и загрузите фото через Cloudinary (кнопка 📤 Загрузить)\n3. Сохраните снова.');
+    } else {
+      alert('Ошибка сохранения: ' + e.message);
+    }
+  }
+}
 function getData(){ return activeTab==='kitchen' ? kitchenData : barData; }
 function setData(d){ if(activeTab==='kitchen') kitchenData=d; else barData=d; }
 function isBar(){ return activeTab==='bar'; }
@@ -523,8 +543,8 @@ function renderContent(){
       </tr></thead>
       <tbody>${filtered.map(it=>`
         <tr>
-          <td>${it.img?`<img class="item-img" src="${escH(it.img)}" onerror="this.style.display='none'">`:`<div class="item-img-ph">нет</div>`}</td>
-          <td><div class="iname">${escH(it.name)}</div>${it.desc?`<div class="idesc">${escH(it.desc)}</div>`:''}</td>
+          <td>${it.img?(it.img.startsWith('data:')?`<div class="item-img-ph" title="base64 — тяжёлое, нажмите ✏️ и загрузите через ☁️" style="font-size:15px;cursor:default">⚠️</div>`:`<img class="item-img" src="${escH(it.img)}" onerror="this.style.display='none'">`):`<div class="item-img-ph">нет</div>`}</td>
+          <td><div class="iname">${escH(it.name)}${it.img&&it.img.startsWith('data:')?` <span style="font-size:10px;color:#e08000;background:#fef3dc;padding:1px 5px;border-radius:8px;vertical-align:middle">base64</span>`:''}</div>${it.desc?`<div class="idesc">${escH(it.desc)}</div>`:''}</td>
           <td><div class="price-main">${it.price.toLocaleString('ru')} ₸</div>${bar&&it.salePrice?`<div class="price-sale">акция: ${it.salePrice.toLocaleString('ru')} ₸</div>`:''}</td>
           <td class="vol">${bar?(it.volume||'—'):(it.weight||'—')}</td>
           <td><span class="st ${it.hidden?'st-off':'st-on'}">${it.hidden?'Скрыт':'Акт.'}</span></td>
@@ -637,6 +657,30 @@ function compressImage(file, maxDim, quality) {
   });
 }
 
+// Загружает blob/File на Cloudinary и возвращает secure_url
+async function uploadBlobToCloudinary(blob) {
+  const cfg = getCloudinaryCfg();
+  if (!cfg || !cfg.cloudName || !cfg.preset) throw new Error('Cloudinary не настроен');
+  const fd = new FormData();
+  fd.append('file', blob);
+  fd.append('upload_preset', cfg.preset);
+  if (cfg.folder) fd.append('folder', cfg.folder);
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${cfg.cloudName}/image/upload`, { method: 'POST', body: fd });
+  const data = await res.json();
+  if (!res.ok || !data.secure_url) throw new Error((data.error && data.error.message) || 'Cloudinary error');
+  return data.secure_url;
+}
+
+// Конвертирует base64 data-URL в Blob
+function dataURLtoBlob(dataUrl) {
+  const [header, b64] = dataUrl.split(',');
+  const mime = header.match(/:(.*?);/)[1];
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
+
 async function uploadImgFile(input) {
   const file = input.files[0];
   if (!file) return;
@@ -654,46 +698,97 @@ async function uploadImgFile(input) {
 
   try {
     const blob = await compressImage(file, 1200, 0.85);
-    const fd = new FormData();
-    fd.append('file', blob);
-    fd.append('upload_preset', cfg.preset);
-    if (cfg.folder) fd.append('folder', cfg.folder);
-
-    const res = await fetch(`https://api.cloudinary.com/v1_1/${cfg.cloudName}/image/upload`, { method: 'POST', body: fd });
-    const data = await res.json();
-    if (!res.ok || !data.secure_url) {
-      throw new Error((data.error && data.error.message) || 'Cloudinary вернул ошибку');
-    }
-
+    const url = await uploadBlobToCloudinary(blob);
     const inp = document.getElementById('f-img');
-    if (inp) { inp.value = data.secure_url; prvImg(data.secure_url); }
+    if (inp) { inp.value = url; prvImg(url); }
     notify('☁️ Фото загружено на Cloudinary');
   } catch (e) {
     if (prv) prv.innerHTML = '<div class="img-ph" style="border-color:red;color:red">❌ ошибка загрузки</div>';
-    alert('Не удалось загрузить фото: ' + e.message + '\n\nПроверьте настройки Cloudinary (cloud name и unsigned preset).');
+    alert('Не удалось загрузить фото: ' + e.message);
   }
 }
 
 function diagPhotos() {
   const kitchen = JSON.parse(localStorage.getItem('chechil_menu')||'[]');
   const bar = JSON.parse(localStorage.getItem('chechil_bar')||'[]');
-  let total = 0, withImg = 0;
+  let total = 0, cloud = 0, b64 = 0, noImg = 0;
   [...kitchen, ...bar].forEach(cat => {
     cat.items.forEach(it => {
       total++;
-      if (it.img && it.img.trim()) withImg++;
+      if (!it.img || !it.img.trim()) { noImg++; }
+      else if (it.img.startsWith('data:')) { b64++; }
+      else { cloud++; }
     });
   });
-  const lsSize = (JSON.stringify(localStorage).length / 1024).toFixed(1);
-  alert(`📊 Диагностика фото\n\nВсего позиций: ${total}\nС фото: ${withImg}\nБез фото: ${total - withImg}\n\nРазмер localStorage: ~${lsSize} КБ`);
+  const lsKB = (JSON.stringify(localStorage).length / 1024).toFixed(0);
+  alert(`📊 Диагностика фото\n\nВсего позиций: ${total}\n☁️ Cloudinary URL: ${cloud}\n⚠️ base64 (тяжёлые): ${b64}\n❌ Без фото: ${noImg}\n\nРазмер localStorage: ~${lsKB} КБ\n\n${b64 > 0 ? '⚠️ Есть ' + b64 + ' base64-фото — нажмите кнопку «⚠️ base64 → ☁️» чтобы перенести их на Cloudinary.' : '✅ Все фото — ссылки, всё хорошо!'}`);
 }
-function saveItem(){
+
+// Переносит все base64 во всём меню на Cloudinary
+async function migrateBase64() {
+  const cfg = getCloudinaryCfg();
+  if (!cfg || !cfg.cloudName || !cfg.preset) {
+    alert('Сначала настройте Cloudinary'); openCloudinarySettings(); return;
+  }
+  const allData = [...kitchenData, ...barData];
+  const items = [];
+  allData.forEach(cat => cat.items.forEach(it => { if (it.img && it.img.startsWith('data:')) items.push(it); }));
+  if (!items.length) { notify('✅ base64 не найдено — всё уже на Cloudinary'); return; }
+  if (!confirm(`Найдено ${items.length} фото в формате base64.\nЗагрузить их на Cloudinary?\n\nЭто может занять ${Math.ceil(items.length * 3)} секунд.`)) return;
+
+  let ok = 0, fail = 0;
+  const btn = document.getElementById('migrate-btn');
+  for (const it of items) {
+    if (btn) btn.textContent = `⏳ ${ok+fail+1}/${items.length}`;
+    try {
+      const blob = dataURLtoBlob(it.img);
+      const url = await uploadBlobToCloudinary(blob);
+      it.img = url;
+      ok++;
+    } catch(e) {
+      fail++;
+      console.warn('migrate fail for', it.name, e.message);
+    }
+  }
+  save();
+  renderContent();
+  checkBase64Present();
+  alert(`✅ Перенесено на Cloudinary: ${ok}\n❌ Ошибок: ${fail}${fail ? '\n\nОшибочные позиции остались с base64 — попробуйте позже.' : ''}`);
+}
+
+// Показывает/скрывает кнопку миграции в зависимости от наличия base64
+function checkBase64Present() {
+  const allData = [...kitchenData, ...barData];
+  const hasB64 = allData.some(cat => cat.items.some(it => it.img && it.img.startsWith('data:')));
+  const btn = document.getElementById('migrate-btn');
+  if (btn) btn.style.display = hasB64 ? '' : 'none';
+}
+
+async function saveItem(){
   const name=document.getElementById('f-name').value.trim();
   const price=parseInt(document.getElementById('f-price').value)||0;
   if(!name){alert('Введите название');return;} if(!price){alert('Введите цену');return;}
   const bar=isBar(); const cat=getData().find(c=>c.id===editCtx.catId);
   const saleDay=_selDay; const salePrice=bar?(parseInt(document.getElementById('f-saleprice')?.value)||undefined):undefined;
-  const imgVal=document.getElementById('f-img').value.trim();
+  let imgVal=document.getElementById('f-img').value.trim();
+
+  // Если в поле base64 — автоматически загружаем на Cloudinary
+  if (imgVal && imgVal.startsWith('data:') && getCloudinaryCfg()) {
+    const saveBtn = document.querySelector('.mf .btn-y');
+    if (saveBtn) saveBtn.textContent = '⏳ Загрузка фото…';
+    try {
+      const blob = dataURLtoBlob(imgVal);
+      imgVal = await uploadBlobToCloudinary(blob);
+      const inp = document.getElementById('f-img');
+      if (inp) { inp.value = imgVal; prvImg(imgVal); }
+    } catch(e) {
+      if (!confirm(`Не удалось загрузить на Cloudinary: ${e.message}\n\nСохранить всё равно? (фото останется как base64)`)) {
+        if (saveBtn) saveBtn.textContent = 'Сохранить';
+        return;
+      }
+    }
+  }
+
   const d={
     id: editCtx.item ? editCtx.item.id : nextId(),
     name,
@@ -710,12 +805,12 @@ function saveItem(){
   if(editCtx.item){
     const idx=cat.items.findIndex(i=>i.id===editCtx.item.id);
     cat.items[idx]=d;
-    notify(`«${name}» обновлён${imgVal?' 🖼️ фото сохранено':''}`);
+    notify(`«${name}» обновлён${imgVal && !imgVal.startsWith('data:') ? ' ☁️ фото на Cloudinary' : imgVal ? ' 🖼️ фото сохранено' : ''}`);
   } else {
     cat.items.push(d);
-    notify(`«${name}» добавлен${imgVal?' 🖼️ с фото':''}`);
+    notify(`«${name}» добавлен${imgVal && !imgVal.startsWith('data:') ? ' ☁️ фото на Cloudinary' : imgVal ? ' 🖼️ с фото' : ''}`);
   }
-  save(); closeMo(); renderContent(); renderSidebar();
+  save(); closeMo(); renderContent(); renderSidebar(); checkBase64Present();
 }
 
 function openAddCat(){ editCtx=null; showCatModal(null); }
@@ -763,7 +858,7 @@ function closeMo(){ document.getElementById('mo').classList.remove('open'); }
 function closeMoOverlay(e){ if(e.target.id==='mo') closeMo(); }
 
 // Init sidebar if already logged in
-if(sessionStorage.getItem(SESSION_KEY)==='1') renderSidebar();
+if(sessionStorage.getItem(SESSION_KEY)==='1'){ renderSidebar(); checkBase64Present(); }
 </script>
 </body>
 </html>
