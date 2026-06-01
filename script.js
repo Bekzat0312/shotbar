@@ -802,6 +802,23 @@ function closeCart() {
 })();
 // ===== END KEYBOARD HANDLING =====
 
+const BONUS_PERCENT = 10; // кэшбэк %
+
+function buildBonusBar(t) {
+  if (!t || t <= 0) return '';
+  const bonus = Math.floor(t * BONUS_PERCENT / 100);
+  if (bonus <= 0) return '';
+  return `<div class="bonus-bar">
+    <div class="bonus-icon">⭐</div>
+    <div class="bonus-text">
+      <div class="bonus-label">Бонусы за заказ</div>
+      <div class="bonus-amount"><span class="bonus-prefix">до </span>${bonus.toLocaleString('ru-RU')}<span>бонусов</span></div>
+      <div class="bonus-hint">Точное количество уточните у менеджера</div>
+    </div>
+    <div class="bonus-badge">до ${BONUS_PERCENT}%</div>
+  </div>`;
+}
+
 function buildFreeDeliveryBar(t) {
   if (mode !== 'delivery') return '';
 
@@ -880,7 +897,7 @@ function renderSheet() {
     document.getElementById('sheet-body').innerHTML=`<div class="empty-cart"><div class="ei">🛒</div><p>Корзина пуста. Добавьте что-нибудь!</p></div>`;
     return;
   }
-  const totalHtml=`<div class="total-row"><span class="total-label">Итого</span><span class="total-sum">${t.toLocaleString('ru-RU')} ₸</span></div><button class="clear-cart-btn" onclick="clearCart()">🗑️ Очистить корзину</button>${buildFreeDeliveryBar(t)}`;
+  const totalHtml=`<div class="total-row"><span class="total-label">Итого</span><span class="total-sum">${t.toLocaleString('ru-RU')} ₸</span></div>${buildBonusBar(t)}<button class="clear-cart-btn" onclick="clearCart()">🗑️ Очистить корзину</button>${buildFreeDeliveryBar(t)}`;
   const formHtml = `<div class="order-form">
     <div class="form-section">Оформить заказ</div>
       <div class="field"><label>Имя *</label><input type="text" id="fname" placeholder="Ваше имя"></div>

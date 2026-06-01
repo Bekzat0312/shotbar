@@ -843,6 +843,75 @@ body.night .fdb-title { color: #e8e8e8; }
 body.night .fdb-done .fdb-title { color: #4cff91; }
 /* ===== END FREE DELIVERY ===== */
 
+/* ===== BONUS BAR ===== */
+.bonus-bar {
+  margin: 10px 0 4px;
+  padding: 11px 14px;
+  background: linear-gradient(135deg, #1a1a18 0%, #2a2a20 100%);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid rgba(254,204,0,.18);
+}
+body.night .bonus-bar {
+  background: linear-gradient(135deg, #111 0%, #1e1e14 100%);
+  border-color: rgba(254,204,0,.22);
+}
+.bonus-icon {
+  font-size: 22px;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.bonus-text { flex: 1; }
+.bonus-label {
+  font-size: 11px;
+  color: rgba(255,255,255,.55);
+  font-weight: 600;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.bonus-amount {
+  font-family: 'Gilroy', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fecc00;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+.bonus-amount span {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(254,204,0,.7);
+  margin-left: 2px;
+}
+.bonus-prefix {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(254,204,0,.6);
+  margin-left: 0;
+  letter-spacing: .2px;
+}
+.bonus-hint {
+  font-size: 10px;
+  color: rgba(255,255,255,.35);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+.bonus-badge {
+  background: rgba(254,204,0,.15);
+  border: 1px solid rgba(254,204,0,.3);
+  border-radius: 20px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fecc00;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+/* ===== END BONUS BAR ===== */
+
 /* ===== DESKTOP / TABLET GRID ===== */
 @media (min-width: 600px) {
   #app { max-width: 1200px; margin: 0 auto; }
