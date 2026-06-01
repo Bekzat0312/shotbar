@@ -3018,9 +3018,10 @@
         {
           "id": 950,
           "name": "Coca Cola / Sprite / Fanta",
-          "volume": "1 л",
           "price": 1194,
-          "hidden": false
+          "hidden": false,
+          "volume": "1 л",
+          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/v1780325629/chechil/eqdijxnptshsgkqnjtyb.jpg"
         },
         {
           "id": 951,
