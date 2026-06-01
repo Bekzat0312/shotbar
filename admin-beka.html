@@ -1249,6 +1249,8 @@ function saveCat(isNew){
 }
 
 const GITHUB_EXPORT_KEY = 'chechil_github_export';
+const DEFAULT_GITHUB_REPO = 'Bekzat0312/chechil-full';
+const DEFAULT_GITHUB_BRANCH = 'main';
 function getGitHubCfg() {
   try { return JSON.parse(localStorage.getItem(GITHUB_EXPORT_KEY) || 'null') || {}; } catch(e) { return {}; }
 }
@@ -1273,8 +1275,21 @@ function stripBase64Data(data) {
     items: cat.items.map(it => it.img && it.img.startsWith('data:') ? {...it, img: undefined} : it)
   }));
 }
+function buildMenuPayload() {
+  return { kitchen: stripBase64Data(kitchenData), bar: stripBase64Data(barData) };
+}
 function buildMenuJson() {
-  return JSON.stringify({kitchen: stripBase64Data(kitchenData), bar: stripBase64Data(barData)}, null, 2);
+  return JSON.stringify(buildMenuPayload(), null, 2);
+}
+async function readGitHubJson(res) {
+  const data = await res.json().catch(() => ({}));
+  return data && typeof data === 'object' ? data : {};
+}
+function gitHubErrorMessage(status, message, details) {
+  if (status === 401) return 'GitHub не принял token. Проверьте, что token скопирован полностью и не истёк.';
+  if (status === 403) return 'У token нет прав на запись. Нужен доступ к этому репозиторию и permission Contents: Read and write.';
+  if (status === 404) return 'GitHub не нашёл репозиторий, ветку или файл. Чаще всего token не имеет доступа к выбранному репозиторию, либо указана неверная ветка.';
+  return message || details || `GitHub вернул ${status}`;
 }
 
 function openExport(){
@@ -1307,14 +1322,13 @@ function openExport(){
       ${b64>0?`<div style="background:#faeeda;border-radius:8px;padding:10px;font-size:12px;color:#633806;margin-bottom:10px">⚠️ <b>${b64} фото в формате base64</b> — они тяжёлые и не сохранятся в menu.json. Сначала запустите «⚠️ base64 → ☁️» чтобы перенести их на Cloudinary.</div>`:''}
       <div style="border:1px solid #eceae2;border-radius:10px;padding:12px;margin-top:10px">
         <div style="font-weight:700;font-size:13px;margin-bottom:8px">GitHub</div>
-        <div class="fg"><label>Репозиторий *</label><input id="gh-repo" value="${escH(gh.repo||'')}" placeholder="owner/repo или ссылка GitHub"></div>
+        <div class="fg"><label>Репозиторий *</label><input id="gh-repo" value="${escH(gh.repo||DEFAULT_GITHUB_REPO)}" placeholder="owner/repo или ссылка GitHub"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <div class="fg"><label>Ветка</label><input id="gh-branch" value="${escH(gh.branch||'main')}" placeholder="main"></div>
+          <div class="fg"><label>Ветка</label><input id="gh-branch" value="${escH(gh.branch||DEFAULT_GITHUB_BRANCH)}" placeholder="main"></div>
           <div class="fg"><label>Путь</label><input id="gh-path" value="${escH(gh.path||'menu.json')}" placeholder="menu.json"></div>
         </div>
-        <div class="fg"><label>GitHub token *</label><input id="gh-token" type="password" value="${escH(gh.token||'')}" placeholder="fine-grained token с Contents: Read and write"></div>
         <div style="font-size:11px;color:#aaa;margin-top:4px;line-height:1.45">
-          Токен хранится только в этом браузере. Для fine-grained token дайте доступ к этому репозиторию и permission <b>Contents: Read and write</b>.
+          GitHub token хранится в Netlify env <b>GITHUB_TOKEN</b>, в браузер он не попадает.
         </div>
       </div>
     </div>
@@ -1336,49 +1350,32 @@ async function exportJsonToGitHub() {
   const btn = document.getElementById('gh-export-btn');
   const repoValue = document.getElementById('gh-repo').value.trim();
   const parsed = parseGitHubRepo(repoValue);
-  const branch = document.getElementById('gh-branch').value.trim() || 'main';
+  let branch = document.getElementById('gh-branch').value.trim();
   const path = (document.getElementById('gh-path').value.trim() || 'menu.json').replace(/^\/+/, '');
-  const token = document.getElementById('gh-token').value.trim();
   if (!parsed) { alert('Укажите репозиторий в формате owner/repo или ссылку GitHub'); return; }
-  if (!token) { alert('Вставьте GitHub token с доступом Contents: Read and write'); return; }
 
-  const cfg = { repo: `${parsed.owner}/${parsed.repo}`, branch, path, token };
+  const cfg = { repo: `${parsed.owner}/${parsed.repo}`, branch, path };
   saveGitHubCfg(cfg);
-
-  const api = `https://api.github.com/repos/${encodeURIComponent(parsed.owner)}/${encodeURIComponent(parsed.repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
-  const headers = {
-    'Accept': 'application/vnd.github+json',
-    'Authorization': `Bearer ${token}`,
-    'X-GitHub-Api-Version': '2022-11-28'
-  };
 
   const oldText = btn.textContent;
   btn.disabled = true;
   btn.textContent = 'Отправляю...';
   try {
-    let sha = null;
-    const current = await fetch(api + '?ref=' + encodeURIComponent(branch), { headers });
-    if (current.ok) {
-      const data = await current.json();
-      sha = data.sha || null;
-    } else if (current.status !== 404) {
-      const err = await current.json().catch(() => ({}));
-      throw new Error(err.message || `GitHub вернул ${current.status}`);
-    }
-
-    const body = {
-      message: `Update menu.json from CHECHIL admin ${new Date().toISOString()}`,
-      content: toBase64Utf8(buildMenuJson()),
-      branch
-    };
-    if (sha) body.sha = sha;
-
-    const res = await fetch(api, { method:'PUT', headers, body: JSON.stringify(body) });
+    const res = await fetch('/.netlify/functions/export-menu', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        repo: `${parsed.owner}/${parsed.repo}`,
+        branch,
+        path,
+        content: buildMenuPayload()
+      })
+    });
     const out = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(out.message || `GitHub вернул ${res.status}`);
+    if (!res.ok || !out.ok) throw new Error(out.error || `Сервер вернул ${res.status}`);
 
     notify('✅ menu.json отправлен в GitHub');
-    alert('✅ menu.json отправлен в GitHub.\n\nNetlify должен автоматически обновить сайт примерно за минуту.');
+    alert(`✅ menu.json отправлен в GitHub.\n\nРепозиторий: ${out.repo || `${parsed.owner}/${parsed.repo}`}\nВетка: ${out.branch || branch}\nПуть: ${out.path || path}\n\nNetlify должен автоматически обновить сайт примерно за минуту.`);
     closeMo();
   } catch(e) {
     alert('Не удалось отправить в GitHub:\n' + e.message);
