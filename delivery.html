@@ -121,6 +121,8 @@ document.addEventListener('keydown', e => {
 </script>
 </head>
 <body>
+<div id="preloader"><div class="preloader-star">⭐</div></div>
+<script>window.addEventListener('load',function(){var p=document.getElementById('preloader');if(p){p.classList.add('done');setTimeout(function(){p.remove()},400);}});</script>
 <div id="app">
   <div class="app-header">
     <div class="header-row">
@@ -145,6 +147,7 @@ document.addEventListener('keydown', e => {
     <div class="cats" id="cats"></div>
   </div>
   <div class="menu-content" id="menu-content"></div>
+  <div class="footer-credit">Сайт создан <a href="https://www.instagram.com/bekzatoffi/" target="_blank" rel="noopener">Бекзат Габдушев</a></div>
 </div>
 
 <div class="sticky-bar" id="sticky-bar">
@@ -157,7 +160,17 @@ document.addEventListener('keydown', e => {
 <div class="overlay" id="overlay" onclick="closeCart()"></div>
 <div class="sheet" id="sheet">
   <div class="sheet-handle"></div>
-  <div class="sheet-hdr" style="position:relative;"><div class="sheet-title" id="sheet-title">🛒 Корзина</div><button class="cart-close-btn" onclick="closeCart()">Закрыть</button></div>
+  <div class="sheet-hdr" style="position:relative;display:flex;align-items:center;gap:8px">
+    <div class="sheet-title" id="sheet-title" style="flex:1">🛒 Корзина</div>
+    <div class="sheet-hdr-actions">
+      <a class="kaspi-badge" href="https://kaspi.kz/pay/chechil" target="_blank" rel="noopener" title="Оплата Kaspi Red">
+        <span class="kaspi-badge-text">Kaspi</span>
+        <span class="kaspi-badge-red">RED</span>
+      </a>
+      <button class="cart-action-btn trash" onclick="clearCart()" title="Очистить корзину">🗑️</button>
+      <button class="cart-action-btn" onclick="closeCart()" title="Закрыть">✕</button>
+    </div>
+  </div>
   <div class="sheet-body" id="sheet-body"></div>
 </div>
 <div class="toast" id="toast"></div>

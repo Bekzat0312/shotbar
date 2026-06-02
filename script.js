@@ -971,7 +971,7 @@ function renderSheet() {
     document.getElementById('sheet-body').innerHTML=`<div class="empty-cart"><div class="ei">🛒</div><p>Корзина пуста. Добавьте что-нибудь!</p></div>`;
     return;
   }
-  const totalHtml=`<div class="total-row"><span class="total-label">Итого</span><span class="total-sum">${t.toLocaleString('ru-RU')} ₸</span></div>${buildBonusBar(t)}<button class="clear-cart-btn" onclick="clearCart()">🗑️ Очистить корзину</button>${buildFreeDeliveryBar(t)}`;
+  const totalHtml=`<div class="total-row"><span class="total-label">Итого</span><span class="total-sum">${t.toLocaleString('ru-RU')} ₸</span></div>${buildBonusBar(t)}${buildFreeDeliveryBar(t)}`;
   const formHtml = `<div class="order-form">
     <div class="form-section">Оформить заказ</div>
       <div class="field"><label>Имя *</label><input type="text" id="fname" placeholder="Ваше имя"></div>
