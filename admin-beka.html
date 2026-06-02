@@ -2229,13 +2229,20 @@ async function fetchCurrentMenuJson(){
 
 // ── Сводка меню для промпта ──────────────────────────────────────────────────
 function buildMenuSummary(){
-  const cats = [...kitchenData, ...barData];
-  return cats.map(c => {
-    const items = c.items.slice(0,30).map(i =>
-      `    id=${i.id} "${i.name}" ₸${i.price}${i.salePrice?` (акц.₸${i.salePrice} день ${i.saleDay})`:''}${i.hidden?' [скрыт]':''}`
-    ).join('\n');
-    return `  [${c.id}] "${c.name}"${c.hidden?' [СКРЫТА]':''}\n${items}`;
+  // Только кухня + первые 5 категорий бара для экономии токенов
+  const kitchSummary = kitchenData.map(c => {
+    const items = c.items.map(i =>
+      `id=${i.id}:"${i.name}" ₸${i.price}${i.hidden?' [скрыт]':''}`
+    ).join(', ');
+    return `[${c.id}]${c.hidden?'[скрыта]':''}: ${items}`;
   }).join('\n');
+  const barSummary = barData.slice(0,3).map(c => {
+    const items = c.items.slice(0,5).map(i =>
+      `id=${i.id}:"${i.name}" ₸${i.price}${i.salePrice?`(акц₸${i.salePrice}д${i.saleDay})`:''}`
+    ).join(', ');
+    return `[${c.id}]: ${items}...`;
+  }).join('\n');
+  return 'КУХНЯ:\n' + kitchSummary + '\nБАР (сокращённо):\n' + barSummary;
 }
 
 function buildPromosSummary(){
@@ -2350,7 +2357,7 @@ async function sendAiMsg(){
         'content-type': 'application/json'
       },
       body: JSON.stringify({
-        model: 'llama-3.1-8b-instant',
+        model: 'llama-3.3-70b-versatile',
         max_tokens: 2048,
         messages: [
           { role: 'system', content: buildSystemPrompt() },
@@ -2528,7 +2535,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 <div id="ai-panel">
   <div id="ai-panel-head">
     <h3>🤖 ИИ Агент</h3>
-    <span id="ai-model-label">llama-3.1</span>
+    <span id="ai-model-label">llama-3.3-70b</span>
     <div class="ai-head-btns">
       <button class="ai-head-btn" onclick="openAiKeyModal()" title="Настроить API ключ">⚙️</button>
       <button class="ai-head-btn" onclick="openBackupList()" title="История бэкапов">📦</button>
