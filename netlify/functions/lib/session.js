@@ -54,6 +54,17 @@ function getCookieHeader(event) {
   return h.cookie || h.Cookie || '';
 }
 
+// Origin того домена, на котором реально открыта админка (Host из запроса),
+// с откатом на Netlify-переменную URL. Нужно, чтобы redirect_uri совпадал
+// и на кастомном домене, и на *.netlify.app.
+function getSiteUrl(event) {
+  const h = (event && event.headers) || {};
+  const proto = h['x-forwarded-proto'] || 'https';
+  const host = h['x-forwarded-host'] || h.host || h.Host;
+  if (host) return `${proto}://${host}`;
+  return process.env.URL || '';
+}
+
 function sessionCookie(token) {
   return `cms_session=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${MAX_AGE}`;
 }
@@ -68,6 +79,7 @@ module.exports = {
   verifySession,
   parseCookies,
   getCookieHeader,
+  getSiteUrl,
   sessionCookie,
   clearCookie,
 };

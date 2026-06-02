@@ -3,6 +3,7 @@
 const {
   parseCookies,
   getCookieHeader,
+  getSiteUrl,
   createSession,
   sessionCookie,
   clearCookie,
@@ -13,7 +14,7 @@ exports.handler = async (event) => {
   const code = params.code;
   const state = params.state;
   const cookies = parseCookies(getCookieHeader(event));
-  const siteUrl = process.env.URL || '';
+  const siteUrl = getSiteUrl(event);
 
   const fail = (reason) => ({
     statusCode: 302,

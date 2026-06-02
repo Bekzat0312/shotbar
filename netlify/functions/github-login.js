@@ -1,14 +1,15 @@
 // Шаг 1 OAuth: перенаправляем пользователя на страницу авторизации GitHub.
 const crypto = require('crypto');
+const { getSiteUrl } = require('./lib/session');
 
-exports.handler = async () => {
+exports.handler = async (event) => {
   const clientId = process.env.GITHUB_CLIENT_ID;
-  const siteUrl = process.env.URL;
+  const siteUrl = getSiteUrl(event);
 
   if (!clientId || !siteUrl) {
     return {
       statusCode: 500,
-      body: 'OAuth не настроен: задайте в Netlify переменные GITHUB_CLIENT_ID (URL Netlify выставляет сам).',
+      body: 'OAuth не настроен: задайте в Netlify переменную GITHUB_CLIENT_ID.',
     };
   }
 
