@@ -316,6 +316,23 @@ body{
   *{ animation-duration:.01ms!important; transition-duration:.01ms!important; }
 }
 
+/* ===== PRELOADER ===== */
+#preloader{position:fixed;inset:0;z-index:9999;background:#111;display:flex;align-items:center;justify-content:center;transition:opacity .35s}
+#preloader.done{opacity:0;pointer-events:none}
+.preloader-star{font-size:52px;animation:starSpin 1s linear infinite;filter:drop-shadow(0 0 16px rgba(254,204,0,.8))}
+@keyframes starSpin{to{transform:rotate(360deg)}}
+
+/* ===== FOOTER CREDIT ===== */
+.footer-credit{padding:20px 20px 36px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.fc-divider{width:48px;height:1.5px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);border-radius:2px}
+.fc-link{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;cursor:pointer}
+.fc-label{font-family:'Mabry Pro',system-ui,sans-serif;font-size:9px;font-weight:500;letter-spacing:2.5px;color:rgba(255,255,255,.25);text-transform:uppercase;transition:color .2s}
+.fc-name{font-family:'Bebas Neue','Mabry Pro',sans-serif;font-size:16px;font-weight:800;letter-spacing:.5px;color:rgba(255,255,255,.42);text-shadow:0 1px 6px rgba(0,0,0,.5);transition:color .25s,text-shadow .25s;display:flex;align-items:center;gap:6px}
+.fc-insta{width:14px;height:14px;opacity:.45;transition:opacity .2s;flex-shrink:0}
+.fc-link:hover .fc-label{color:rgba(255,255,255,.5)}
+.fc-link:hover .fc-name{color:#fecc00;text-shadow:0 0 16px rgba(254,204,0,.35)}
+.fc-link:hover .fc-insta{opacity:1}
+
   </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-FGCRZ8RFVY"></script>
