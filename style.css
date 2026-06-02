@@ -76,7 +76,7 @@ body.night .qty-ctrl span { color: #e8e8e8; }
 
 /* ===== NIGHT MODE: ci-qty (корзина) — тёмный фон + светлый текст ===== */
 /* var(--black)=#e8e8e8 в ночи → был бы светлый фон; фиксируем явно */
-body.night .ci-qty { background: #1e1e1e; }
+body.night .ci-qty { background: #1e1e1e;!important }
 body.night .ci-qty span { color: #e8e8e8; }
 
 /* ===== NIGHT MODE: toast «Добавлено» видно ===== */
