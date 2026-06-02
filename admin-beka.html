@@ -2343,19 +2343,19 @@ async function sendAiMsg(){
   _aiHistory.push({ role:'user', content:text });
 
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'x-api-key': getAiKey(),
-        'anthropic-version': '2023-06-01',
-        'content-type': 'application/json',
-        'anthropic-dangerous-direct-browser-access': 'true'
+        'Authorization': 'Bearer ' + getAiKey(),
+        'content-type': 'application/json'
       },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
+        model: 'llama-3.1-8b-instant',
         max_tokens: 2048,
-        system: buildSystemPrompt(),
-        messages: _aiHistory.slice(-10)
+        messages: [
+          { role: 'system', content: buildSystemPrompt() },
+          ..._aiHistory.slice(-10)
+        ]
       })
     });
 
@@ -2365,7 +2365,7 @@ async function sendAiMsg(){
     }
 
     const data = await res.json();
-    const raw  = data.content[0].text.trim();
+    const raw  = data.choices[0].message.content.trim();
     _aiHistory.push({ role:'assistant', content:raw });
 
     let parsed;
@@ -2528,7 +2528,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 <div id="ai-panel">
   <div id="ai-panel-head">
     <h3>🤖 ИИ Агент</h3>
-    <span id="ai-model-label">claude-haiku</span>
+    <span id="ai-model-label">llama-3.1</span>
     <div class="ai-head-btns">
       <button class="ai-head-btn" onclick="openAiKeyModal()" title="Настроить API ключ">⚙️</button>
       <button class="ai-head-btn" onclick="openBackupList()" title="История бэкапов">📦</button>
@@ -2558,7 +2558,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   <div id="ai-key-box">
     <h3>🔑 API ключ Anthropic</h3>
     <p>Получи на <b>console.anthropic.com</b> → API Keys. Ключ хранится только в этом браузере.</p>
-    <div class="fg"><label>Anthropic API Key</label><input id="ai-key-inp" type="password" placeholder="sk-ant-api03-…"></div>
+    <div class="fg"><label>Anthropic API Key</label><input id="ai-key-inp" type="password" placeholder="gsk_..."></div>
     <div style="display:flex;gap:8px;margin-top:14px">
       <button class="btn" onclick="closeAiKeyModal()">Отмена</button>
       <button class="btn btn-y" onclick="saveAiKey()">Сохранить</button>
