@@ -245,6 +245,59 @@ textarea{resize:vertical;min-height:60px}
   input,textarea,select,.search,.btn{font-size:16px}
   .day-btn{font-size:14px;padding:7px 13px}
 }
+/* ===== CLOUDINARY PICKER ===== */
+#cl-picker-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}
+#cl-picker-overlay.open{display:flex}
+#cl-picker-box{background:#fff;border-radius:14px;width:min(860px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+#cl-picker-head{padding:14px 16px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;gap:10px}
+#cl-picker-head h3{flex:1;font-size:15px;font-weight:600;margin:0}
+#cl-picker-search{padding:6px 11px;border:1px solid #e0e0e0;border-radius:8px;font-size:13px;outline:none;width:180px}
+#cl-picker-search:focus{border-color:var(--y)}
+#cl-picker-close{background:none;border:none;font-size:22px;cursor:pointer;color:#aaa;line-height:1;padding:0}
+#cl-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;padding:14px;overflow-y:auto;flex:1;min-height:300px}
+.cl-thumb{cursor:pointer;border-radius:8px;overflow:hidden;border:2.5px solid transparent;transition:border-color .15s;position:relative;aspect-ratio:1;background:#f5f4ef}
+.cl-thumb:hover{border-color:var(--y)}
+.cl-thumb.cl-sel{border-color:#fecc00;box-shadow:0 0 0 2px #fecc0066}
+.cl-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.cl-thumb-name{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.55);color:#fff;font-size:9px;padding:3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cl-picker-foot{padding:10px 16px;border-top:1px solid #f0f0f0;display:flex;justify-content:flex-end;gap:8px;align-items:center}
+#cl-picker-sel-info{flex:1;font-size:12px;color:#888}
+
+
+/* ===== AI AGENT ===== */
+#ai-fab{position:fixed;bottom:24px;right:24px;width:52px;height:52px;border-radius:50%;background:var(--y);border:none;font-size:22px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25);z-index:8000;transition:transform .2s;display:none}
+#ai-fab:hover{transform:scale(1.08)}
+#ai-panel{position:fixed;bottom:0;right:0;width:380px;height:100vh;background:#fff;box-shadow:-4px 0 24px rgba(0,0,0,.12);z-index:8100;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+#ai-panel.open{transform:translateX(0)}
+#ai-panel-head{background:var(--dk);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+#ai-panel-head h3{flex:1;font-size:14px;font-weight:600;margin:0;color:var(--y)}
+#ai-panel-head span{font-size:11px;color:rgba(255,255,255,.4)}
+.ai-head-btns{display:flex;gap:6px}
+.ai-head-btn{background:rgba(255,255,255,.1);border:none;color:rgba(255,255,255,.7);border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px}
+.ai-head-btn:hover{background:rgba(255,255,255,.2);color:#fff}
+#ai-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ai-msg{max-width:90%;border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.5}
+.ai-msg.user{align-self:flex-end;background:var(--y);color:var(--dk);border-bottom-right-radius:3px}
+.ai-msg.bot{align-self:flex-start;background:#f5f4ef;color:#1a1a18;border-bottom-left-radius:3px}
+.ai-msg.bot.err{background:#fff0f0;color:#c0392b}
+.ai-actions-done{font-size:11px;color:#888;margin-top:5px;border-top:1px solid rgba(0,0,0,.08);padding-top:5px}
+.ai-action-tag{display:inline-block;background:#e8f5e9;color:#2e7d32;border-radius:4px;padding:1px 6px;margin:2px 2px 0 0;font-size:10.5px}
+#ai-typing{align-self:flex-start;background:#f5f4ef;border-radius:12px;padding:10px 14px;font-size:20px;color:#aaa;letter-spacing:3px;display:none}
+#ai-input-row{padding:10px 12px;border-top:1px solid #eee;display:flex;gap:8px;flex-shrink:0}
+#ai-input{flex:1;border:1px solid #e0e0e0;border-radius:10px;padding:9px 13px;font-size:13px;font-family:inherit;resize:none;outline:none;max-height:100px;min-height:38px;overflow-y:auto}
+#ai-input:focus{border-color:var(--y)}
+#ai-send{background:var(--y);border:none;border-radius:10px;width:38px;height:38px;cursor:pointer;font-size:18px;flex-shrink:0;align-self:flex-end}
+#ai-send:hover{background:#f0c200}
+#ai-key-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;display:none;align-items:center;justify-content:center}
+#ai-key-modal.open{display:flex}
+#ai-key-box{background:#fff;border-radius:14px;padding:24px;width:min(380px,90%)}
+#ai-key-box h3{font-size:15px;font-weight:600;margin-bottom:4px}
+#ai-key-box p{font-size:12px;color:#888;margin-bottom:14px;line-height:1.5}
+.ai-examples{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-top:1px solid #f0f0f0;flex-shrink:0}
+.ai-example{font-size:11.5px;color:#888;cursor:pointer;padding:4px 8px;border-radius:6px;transition:background .15s}
+.ai-example:hover{background:#f5f4ef;color:var(--dk)}
+.ai-example::before{content:'→ ';color:#bbb}
+
 </style>
 </head>
 <body>
@@ -1524,6 +1577,7 @@ function showItemModal(){
             📤 Загрузить
             <input type="file" accept="image/*" style="display:none" onchange="uploadImgFile(this)">
           </label>
+          <button type="button" onclick="openClPicker()" style="padding:7px 10px;background:#f5f4ef;border:1px solid #e0e0e0;border-radius:var(--r);font-size:12px;color:#555;cursor:pointer;white-space:nowrap;font-family:inherit" title="Выбрать из Cloudinary">☁️ Выбрать</button>
         </div>
         <div id="prv-wrap">${it?.img?`<img class="img-prv" src="${escH(it.img)}" onerror="this.outerHTML='<div class=\\'img-ph\\'style=\\'border-color:red\\'>❌ битая ссылка</div>'">`:'<div class="img-ph">нет</div>'}</div>
         <div style="font-size:11px;color:#aaa;margin-top:4px">Загрузите файл — фото уйдёт на Cloudinary, в меню сохранится постоянная ссылка. Или вставьте свою прямую ссылку.</div>
@@ -1955,6 +2009,549 @@ async function bootCMS() {
   renderSidebar();
   checkBase64Present();
 }
+
+// ===== CLOUDINARY PICKER =====
+const CL_BASE = 'https://res.cloudinary.com/dggq4pjq2/image/upload/';
+const CL_THUMB = 'https://res.cloudinary.com/dggq4pjq2/image/upload/f_auto,q_auto,w_120,h_120,c_fill/';
+const CL_FILES = ["0-copy_sotgmx.webp", "10-bbq-10_tiecze.webp", "10-bbq-11_fmahas.webp", "10-bbq-1_cttw7d.webp", "10-bbq-2_n4qy9d.webp", "10-bbq-3_pfpbt9.webp", "10-bbq-4_a0vouz.webp", "10-bbq-5_tzreem.webp", "10-bbq-6_tyxwjm.webp", "10-bbq-7_d1hbjh.webp", "10-bbq-8_e9t3ys.webp", "10-bbq-9_c0imou.webp", "11-pasta-noodles-1_ohrmw6.webp", "11-pasta-noodles-2_nioxyj.webp", "11-pasta-noodles-3_k1zsdn.webp", "11-pasta-noodles-4_kuqoyb.webp", "11-pasta-noodles-5_kj7m8x.webp", "11-pasta-noodles-6_yczjfu.webp", "11-pasta-noodles-7_ztdvib.webp", "12-pizza-10_cq6nm9.webp", "12-pizza-11_h8tfrk.webp", "12-pizza-1_hxmio6.webp", "12-pizza-2_ikwlfr.webp", "12-pizza-3_fvqsqh.webp", "12-pizza-4_agvkap.webp", "12-pizza-5_u0lypa.webp", "12-pizza-6_kmldrz.webp", "12-pizza-7_qbs9vm.webp", "12-pizza-8_wtb3s1.webp", "12-pizza-9_j3l0bc.webp", "13-sweets-1_o4zood.webp", "13-sweets-2_nfmucw.webp", "13-sweets-3_z1oqsg.webp", "13-sweets-4_hciyaa.webp", "13-sweets-5_dvnetk.webp", "13-sweets-6_hhgaie.webp", "2-table-set-1_qpkzi3.webp", "2-table-set-3_kpwsk3.webp", "2-table-set-4-2_ttxqud.webp", "2-table-set-4_dqjvwl.webp", "2-table-set-5_ndwqev.webp", "2-table-set-6_qcj9yp.webp", "2-table-set-7_vompvz.webp", "2-table-set-8_id7iez.webp", "2-table-set-9_pptorf.webp", "3-starters-10_htln7f.webp", "3-starters-1_omblnh.webp", "3-starters-2_mb0qvj.webp", "3-starters-3_jibjaj.webp", "3-starters-4_hp1lu3.webp", "3-starters-5_ctem11.webp", "3-starters-6_uhfh56.webp", "3-starters-7_nciazh.webp", "3-starters-8_fvydxu.webp", "3-starters-9_ah7agm.webp", "4-cheese_rfv92v.webp", "4-minced-meat_mlk2h9.webp", "4-salads-10_txthll.webp", "4-salads-11_z983k8.webp", "4-salads-12_q6uaxk.webp", "4-salads-1_izrzad.webp", "4-salads-2_jfrpry.webp", "4-salads-3_gpcdsv.webp", "4-salads-4_wfgucq.webp", "4-salads-5_vz6aid.webp", "4-salads-6_cxshdl.webp", "4-salads-7_m4rmip.webp", "4-salads-8_siphh5.webp", "4-salads-9_mlk7hb.webp", "5-finger-food-10_gwad3m.webp", "5-finger-food-11_zygljm.webp", "5-finger-food-12_v5myhj.webp", "5-finger-food-13_rludq9.webp", "5-finger-food-14_nxm9f6.webp", "5-finger-food-15_s3zida.webp", "5-finger-food-16_ddrdwk.webp", "5-finger-food-17_ysm77o.webp", "5-finger-food-18_seojtr.webp", "5-finger-food-19_cl3lo4.webp", "5-finger-food-1_ietynk.webp", "5-finger-food-2_owtgkp.webp", "5-finger-food-3_ovcbx1.webp", "5-finger-food-4_z2pwlo.webp", "5-finger-food-5_wbpz0r.webp", "5-finger-food-6_fi07lo.webp", "5-finger-food-7_oo5wwi.webp", "5-finger-food-8_bierdp.webp", "5-finger-food-9_moxytz.webp", "6-soups-skillet-10_pusixz.webp", "6-soups-skillet-1_wve3fq.webp", "6-soups-skillet-2_f3eefa.webp", "6-soups-skillet-3_gtywui.webp", "6-soups-skillet-4_clrddc.webp", "6-soups-skillet-5_t07nib.webp", "6-soups-skillet-6_e5pp13.webp", "6-soups-skillet-7_y4ot3r.webp", "6-soups-skillet-8_pqhtaa.webp", "6-soups-skillet-9_t5ucgp.webp", "7-canadian-potato-sauces-1_rr7hms.webp", "7-canadian-potato-sauces-2_wyxdxu.webp", "7-canadian-potato-sauces-3_zszglq.webp", "7-canadian-potato-sauces-4_hvhgvk.webp", "7-canadian-potato-sauces-5_mrpbsv.webp", "7-canadian-potato-sauces-6_xhzpfo.webp", "7-canadian-potato-sauces-7_usphie.webp", "8-the-grill-1_oar8da.webp", "8-the-grill-2_xl1uft.webp", "8-the-grill-3_nagpzf.webp", "8-the-grill-4_kvt4mp.webp", "8-the-grill-5_v1axh5.webp", "8-the-grill-6_aeorca.webp", "8-the-grill-7_zgpm34.webp", "8-the-grill-8_kcsvwb.webp", "9-fish-and-co-10_zurawd.webp", "9-fish-and-co-1_juhlxq.webp", "9-fish-and-co-2_igospi.webp", "9-fish-and-co-3_ryzvrx.webp", "9-fish-and-co-4_mfwnpu.webp", "9-fish-and-co-5_kq0mn9.webp", "9-fish-and-co-6_x6czjy.webp", "9-fish-and-co-7_nltfsc.webp", "9-fish-and-co-8_s5cyi6.webp", "9-fish-and-co-9_brkg8j.webp", "alfredo_o9yoev.webp", "almonds_g3cx3j.webp", "asian-shrimp-mango-chili_sjrriu.webp", "balinese-chicken-mango_wnvm7v.webp", "bavarian-with-tongue_lfhb2u.webp", "bbq-chicken-roll_s5mye5.webp", "bbq-set_oypzje.webp", "beer-trio_rdldrk.webp", "belgian_vcoa6h.webp", "bon-fillet-blue-cheese_e4zflm.webp", "bowl-chicken-teriyaki_lvylca.webp", "bowl-tutti-frutti-1_g3tz5r.webp", "bowl-tutti-frutti_ipfdrn.webp", "bowl-with-salmon_brd6zf.webp", "bowl-with-shrimp_yvweu3.webp", "bowl-with-tuna_jj21ga.webp", "bravas-potatoes_lmjocd.webp", "bread-basket_zfw34j.webp", "broccoli-wasabi-nuts_qpllfv.webp", "burger-copy_pw76lm.webp", "burger_c3nhe1.webp", "caesario-crispy-chicken_cwljvz.webp", "caesario-crispy-shrimp_l9v8pl.webp", "carbonara_rikfoh.webp", "chebureki_wf3fqi.webp", "chechil_gkfuur.webp", "cheese-donuts-2_jrn9wy.webp", "cheese-donuts_zdpq8s.webp", "cheese-nuggets_j0j0wa.webp", "chef-salad_q2uknm.webp", "cheguli_f6qv46.webp", "chicken-alfredo_lqd0yb.webp", "chicken-bbq_qfeb66.webp", "chicken-fillet-nut-pan_nnxmaz.webp", "chicken_t2cdt4.webp", "chocolate_jzcjmm.webp", "cowboy_s8tbhi.webp", "detox_peobx5.webp", "extra_oiohws.webp", "finger-fish-with-potato_dcj9nk.webp", "for-three-2_aodswr.webp", "for-three_avsjd0.webp", "formaggi_ri3jft.webp", "fried-chechil_lexype.webp", "fried-shrimp_kngrzg.webp", "fries_udcyai.webp", "fruit-plate_igyniy.webp", "gambero_agkkl3.webp", "garden_j47xbb.webp", "garlic-bread_pzxy9j.webp", "garlic-mushrooms-cheese_xyz0n8.webp", "garlic-salami-cheese_ncqweq.webp", "garlic-toast_gyvwje.webp", "golden-mckennys_xi285g.webp", "gourmet_tpypsn.webp", "grilled-tongue_scuyj4.webp", "hashbrown-mushroom_uhih6i.webp", "homemade-herring_gsymru.webp", "horse-stroganina_i1eib1.webp", "horse-sweet-sour_n4ofrw.webp", "ice-cream-copy_o7x6uf.webp", "ice-cream_xz2vo8.webp", "imgl0125_b0apil.webp", "imgl0126_vxt4ba.webp", "imgl0152_rkmrno.webp", "imgl01977_civa9c.webp", "imgl0197_rqazqg.webp", "imgl0214_xyyo9f.webp", "imgl0216_bpr05o.webp", "imgl0223_hx2lw4.webp", "imgl0235_rapoom.webp", "imgl0290_dnbiic.webp", "imgl0363_utomry.webp", "imgl0384_v1tvjd.webp", "imgl0451_s4yqcz.webp", "imgl0458_g2jago.webp", "imgl0477_avgfqc.webp", "imgl8842_hl0bog.webp", "imgl8850_hhevuy.webp", "imgl9135-2_lml1qo.webp", "imgl9138-2_qutxpu.webp", "imgl9141-2_ccxndf.webp", "imgl9150-2_rfvaxa.webp", "imgl9153-2_rofg9c.webp", "imgl9183-2_bxcboo.webp", "imgl9185-2_c3rpzk.webp", "imgl9211-2_bonzpo.webp", "imgl9228_cjvyjc.webp", "imgl9701_grz9gc.webp", "imgl9935_e3b1nj.webp", "irimshik-with-mango_bnkelg.webp", "kaz-meat_u86rpk.webp", "kazy-grill_jkqkiq.webp", "kozhe_efizvm.webp", "krasnitsa_qnusf6.webp", "kuksi_kzs5g3.webp", "kurt_sc41z5.webp", "large-bbq-set_szr3he.webp", "local-fish-and-chips_e8snte.webp", "lyaru_oqqwsb.webp", "main-sample.png", "many-fried_lderyu.webp", "meat-chips_p0tdaz.webp", "meat-prisoners_ss2fwe.webp", "meat_uykbun.webp", "mussels-blue-cheese_vloz6u.webp", "mussels-in-tomato_ngdkno.webp", "mussels-tom-yam_bilcei.webp", "my-fish_f9036f.webp", "napoleon_zapgkx.webp", "nicoise-with-tuna-2_qbxgdl.webp", "nicoise-with-tuna_pmp2ie.webp", "okroshka_shsn0o.webp", "onion-rings_wohxfo.webp", "pasta-with-salmon_rlumtr.webp", "pasta-with-tuna_zqhcxb.webp", "peanuts_o2wk8n.webp", "pepper-steak_dmgj9j.webp", "pepperoni-mix_yhqpkp.webp", "philadelphia_jvwzv4.webp", "pickles-and-marinades_oaey0s.webp", "pistachio_yyp3xg.webp", "plombir_fnni4s.webp", "portobello_rqscp9.webp", "potato-wedges_rg0apz.webp", "pumpkin-cream-soup_wavuhq.webp", "ramen-with-horse-meat_e1mfcl.webp", "ramen-with-turkey_s7xnzi.webp", "ramen_dk7zcr.webp", "recamore_pqxcct.webp", "red-hot-chili_vr6bmy.webp", "ribeye_ya7oo7.webp", "ribs-kz_mksi9q.webp", "salad-grilliatta_gtz4nd.webp", "salad-magre_gktckw.webp", "salad-red-and-blue_uxve53.webp", "salami-mushrooms_jwr1q0.webp", "salmon-steak_knuxkt.webp", "salmon-with-dried-tomatoes_kjg6xz.webp", "salted-caramel_p8dbwx.webp", "sausage_ifu3xy.webp", "section-00_rkwoqt.webp", "section-0_af9gtr.webp", "section-1_unbnqz.webp", "section-2_kyykak.webp", "section-3_mmivss.webp", "section-4_ksl3j8.webp", "section-5_ejyxzj.webp", "section-6_zbg7q3.webp", "section-7_ut13al.webp", "section-8_yshgeo.webp", "sedan-eggplant_kgdsnn.webp", "shrimp-on-chile_ll8i7a.webp", "shrimp-smak-2_gnod6z.webp", "shrimp-smak-3_axpwfp.webp", "shrimp-smak-honey_un3aqm.webp", "shrimp-smak_x2sszm.webp", "smelt-sfs_a9unjx.webp", "spice-birds_e6ivfp.webp", "stroganoff_uknibu.webp", "tataki-with-tuna_drki1s.webp", "tom-yam_kyqmjk.webp", "tomatoes-provencal_u34mav.webp", "tongue_emrgd8.webp", "ugolok_mpyrbd.webp", "vegetable-rolls_eohrzm.webp", "wings-1_n48lne.webp", "wings-2_xeaxjk.webp", "wings-3_ctnpib.webp", "wings-4_pl7u6b.webp", "with-baked-pumpkin_gxsujp.webp", "with-horse-meat_o8zrqt.webp"];
+
+let _clPickerResolve = null;
+
+function openClPicker() {
+  const overlay = document.getElementById('cl-picker-overlay');
+  if (!overlay) { buildClPickerDOM(); }
+  document.getElementById('cl-picker-overlay').classList.add('open');
+  document.getElementById('cl-picker-search').value = '';
+  renderClGrid('');
+  // highlight current
+  const cur = (document.getElementById('f-img')||{}).value || '';
+  document.querySelectorAll('.cl-thumb').forEach(t => {
+    t.classList.toggle('cl-sel', cur && cur.includes(t.dataset.id));
+  });
+}
+
+function buildClPickerDOM() {
+  const el = document.createElement('div');
+  el.id = 'cl-picker-overlay';
+  el.innerHTML = ;
+  el.addEventListener('click', e => { if (e.target === el) closeClPicker(); });
+  document.body.appendChild(el);
+}
+
+function renderClGrid(q) {
+  const grid = document.getElementById('cl-picker-grid');
+  if (!grid) return;
+  const search = (q || '').toLowerCase();
+  const filtered = search ? CL_FILES.filter(f => f.toLowerCase().includes(search)) : CL_FILES;
+  const cur = (document.getElementById('f-img')||{}).value || '';
+  grid.innerHTML = filtered.map(f => {
+    const id = f.replace(/\.[^.]+$/, '');
+    const sel = cur && cur.includes(id) ? ' cl-sel' : '';
+    return ;
+  }).join('');
+  const info = document.getElementById('cl-picker-sel-info');
+  if (info) info.textContent = filtered.length + ' фото';
+}
+
+function selectClThumb(el) {
+  document.querySelectorAll('.cl-thumb').forEach(t => t.classList.remove('cl-sel'));
+  el.classList.add('cl-sel');
+  const info = document.getElementById('cl-picker-sel-info');
+  if (info) info.textContent = '✓ ' + el.dataset.id.replace(/_[a-z0-9]+$/, '');
+}
+
+function confirmClPicker() {
+  const sel = document.querySelector('.cl-thumb.cl-sel');
+  if (!sel) { alert('Выберите фото'); return; }
+  const url = sel.dataset.url;
+  const inp = document.getElementById('f-img');
+  if (inp) { inp.value = url; prvImg(url); }
+  closeClPicker();
+  notify('☁️ Фото выбрано');
+}
+
+function closeClPicker() {
+  const overlay = document.getElementById('cl-picker-overlay');
+  if (overlay) overlay.classList.remove('open');
+}
+
+
+// ===== AI AGENT v2 (с бэкапами, файловым доступом, произвольными акциями) =====
+const AI_KEY_STORE    = 'chechil_ai_key';
+const AI_BACKUP_KEY   = 'chechil_ai_backups';
+const AI_MAX_BACKUPS  = 15;
+let _aiOpen = false;
+let _aiHistory = [];
+let _lastBackupTs = null;
+
+// ── Ключ ─────────────────────────────────────────────────────────────────────
+function getAiKey(){ return localStorage.getItem(AI_KEY_STORE) || ''; }
+function saveAiKey(){
+  const v = (document.getElementById('ai-key-inp')||{}).value?.trim();
+  if (!v){ alert('Введи API ключ'); return; }
+  localStorage.setItem(AI_KEY_STORE, v);
+  closeAiKeyModal(); notify('🔑 API ключ сохранён');
+}
+function openAiKeyModal(){
+  const inp = document.getElementById('ai-key-inp');
+  if (inp) inp.value = getAiKey();
+  document.getElementById('ai-key-modal').classList.add('open');
+}
+function closeAiKeyModal(){ document.getElementById('ai-key-modal').classList.remove('open'); }
+
+// ── Панель ───────────────────────────────────────────────────────────────────
+function toggleAiPanel(){
+  _aiOpen = !_aiOpen;
+  document.getElementById('ai-panel').classList.toggle('open', _aiOpen);
+  if (_aiOpen && !getAiKey()) setTimeout(openAiKeyModal, 400);
+}
+function clearAiChat(){
+  _aiHistory = [];
+  document.getElementById('ai-msgs').innerHTML =
+    '<div class="ai-msg bot">Чат очищен. Готов к командам!</div>';
+}
+function aiQuickSend(el){
+  document.getElementById('ai-input').value = el.textContent.replace(/^→\s*/,'');
+  sendAiMsg();
+}
+function aiInputKey(e){
+  if (e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendAiMsg(); }
+}
+function aiAddMsg(role, html, actions, backupTs){
+  const msgs = document.getElementById('ai-msgs');
+  const div  = document.createElement('div');
+  div.className = 'ai-msg ' + role;
+  div.innerHTML  = html;
+  if (actions && actions.length){
+    const tags = actions.map(a=>`<span class="ai-action-tag">${a}</span>`).join('');
+    div.innerHTML += `<div class="ai-actions-done">Выполнено: ${tags}</div>`;
+  }
+  if (backupTs){
+    div.innerHTML += `<div class="ai-actions-done" style="margin-top:4px">
+      <span style="cursor:pointer;color:#e67e22;text-decoration:underline"
+        onclick="restoreBackup('${backupTs}')">↩ Отменить</span>
+    </div>`;
+  }
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ── Бэкапы ───────────────────────────────────────────────────────────────────
+function createBackup(label){
+  const ts = Date.now().toString();
+  const snap = {
+    ts, label,
+    kitchen:  JSON.parse(JSON.stringify(kitchenData)),
+    bar:      JSON.parse(JSON.stringify(barData)),
+    promos:   JSON.parse(JSON.stringify(promosData))
+  };
+  let backups = [];
+  try { backups = JSON.parse(localStorage.getItem(AI_BACKUP_KEY)||'[]'); } catch(e){}
+  backups.unshift(snap);
+  if (backups.length > AI_MAX_BACKUPS) backups = backups.slice(0, AI_MAX_BACKUPS);
+  try { localStorage.setItem(AI_BACKUP_KEY, JSON.stringify(backups)); } catch(e){}
+  return ts;
+}
+
+function restoreBackup(ts){
+  let backups = [];
+  try { backups = JSON.parse(localStorage.getItem(AI_BACKUP_KEY)||'[]'); } catch(e){}
+  const snap = backups.find(b=>b.ts===ts);
+  if (!snap){ aiAddMsg('bot err','❌ Бэкап не найден'); return; }
+  if (!confirm(`Восстановить состояние: «${snap.label}»?\nВсе текущие изменения будут отменены.`)) return;
+  kitchenData = snap.kitchen;
+  barData     = snap.bar;
+  promosData  = snap.promos;
+  save(); savePromos(promosData);
+  renderSidebar(); renderContent();
+  aiAddMsg('bot','✅ Восстановлено из бэкапа: «' + escH(snap.label) + '»');
+}
+
+function openBackupList(){
+  let backups = [];
+  try { backups = JSON.parse(localStorage.getItem(AI_BACKUP_KEY)||'[]'); } catch(e){}
+  if (!backups.length){ alert('Бэкапов пока нет'); return; }
+  const list = backups.map(b=>{
+    const d = new Date(+b.ts);
+    const t = d.toLocaleString('ru',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f0f0f0">
+      <div style="flex:1;font-size:12.5px"><b>${t}</b><br><span style="color:#888">${escH(b.label)}</span></div>
+      <button class="btn btn-sm" onclick="restoreBackup('${b.ts}');closeMo()">Восстановить</button>
+    </div>`;
+  }).join('');
+  document.getElementById('md').innerHTML = `
+    <div class="mh"><h3>📦 Бэкапы ИИ агента</h3><button class="ib" onclick="closeMo()">✕</button></div>
+    <div class="mb" style="max-height:400px;overflow-y:auto">${list}</div>
+    <div class="mf"><button class="btn btn-y" onclick="closeMo()">Закрыть</button></div>`;
+  openMo();
+}
+
+// ── Автоэкспорт в GitHub после изменений агента ───────────────────────────────
+async function aiAutoExport(label){
+  const gh = getGitHubCfg();
+  if (!gh.repo || !gh.path) return; // GitHub не настроен — пропускаем
+  try {
+    await fetch('/.netlify/functions/export-menu', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        repo: gh.repo,
+        branch: gh.branch || 'main',
+        path: gh.path,
+        content: buildMenuPayload(),
+        message: `[ИИ агент] ${label}`
+      })
+    });
+  } catch(e){ /* тихая ошибка — не мешать пользователю */ }
+}
+
+// ── Чтение актуального menu.json с сервера ────────────────────────────────────
+async function fetchCurrentMenuJson(){
+  try {
+    const r = await fetch('/menu.json?_=' + Date.now());
+    if (!r.ok) return null;
+    return await r.json();
+  } catch(e){ return null; }
+}
+
+// ── Сводка меню для промпта ──────────────────────────────────────────────────
+function buildMenuSummary(){
+  const cats = [...kitchenData, ...barData];
+  return cats.map(c => {
+    const items = c.items.slice(0,30).map(i =>
+      `    id=${i.id} "${i.name}" ₸${i.price}${i.salePrice?` (акц.₸${i.salePrice} день ${i.saleDay})`:''}${i.hidden?' [скрыт]':''}`
+    ).join('\n');
+    return `  [${c.id}] "${c.name}"${c.hidden?' [СКРЫТА]':''}\n${items}`;
+  }).join('\n');
+}
+
+function buildPromosSummary(){
+  const p = promosData;
+  const hh = p.happyHours;
+  const fd = p.freeDelivery;
+  const daily = (p.daily||[]).map(d=>`  день ${d.day}: ${d.icon} "${d.name}" — ${d.desc} [badge:${d.badge||'-'}]`).join('\n');
+  const deals = (p.itemDeals||[]).map(d=>`  item_id=${d.itemId} скидка ${d.discount}% до ${d.validTo||'∞'}`).join('\n');
+  const banners = (p.banners||[]).map((b,i)=>`  [${i}] type=${b.type} "${b.title||b.image||''}" ${b.text||''}`).join('\n');
+  const custom = (p.custom||[]).map((c,i)=>`  [${i}] "${c.title}" active=${c.active} days=${(c.days||[]).join(',')||'все'}`).join('\n');
+  return `HappyHours: ${hh.enabled?`${hh.from}–${hh.to} −${hh.discount}%`:'выкл'}
+FreeDelivery: ${fd.enabled?`от ₸${fd.minSum}`:'выкл'}
+Ежедневные акции:\n${daily||'  нет'}
+Скидки на позиции:\n${deals||'  нет'}
+Баннеры:\n${banners||'  нет'}
+Кастомные акции:\n${custom||'  нет'}`;
+}
+
+// ── Системный промпт ─────────────────────────────────────────────────────────
+function buildSystemPrompt(){
+  return `Ты ИИ-агент управления рестораном CHECHIL (Алматы). Принимаешь команды от администратора и возвращаешь JSON с действиями.
+
+МЕНЮ (сокращённо):
+${buildMenuSummary()}
+
+АКЦИИ И НАСТРОЙКИ:
+${buildPromosSummary()}
+
+ДОСТУПНЫЕ ДЕЙСТВИЯ (массив "actions"):
+Меню:
+- {"type":"hide_all"} / {"type":"show_all"} — закрыть/открыть ресторан
+- {"type":"hide_category","id":"grill"} / {"type":"show_category","id":"grill"}
+- {"type":"hide_all_in_category","id":"grill"} / {"type":"show_all_in_category","id":"grill"}
+- {"type":"hide_item","id":60} / {"type":"show_item","id":60}
+- {"type":"update_price","id":60,"price":6500}
+- {"type":"update_item","id":60,"fields":{"name":"...","desc":"...","price":6500,"weight":"300г"}}
+- {"type":"set_sale_price","id":60,"saleDay":4,"salePrice":4500} — скидка в конкретный день (1=Пн…7=Вс)
+- {"type":"remove_sale_price","id":60} — убрать акционную цену с позиции
+- {"type":"add_item","catId":"grill","item":{"name":"Новое блюдо","desc":"...","price":5000,"weight":"300г"}}
+- {"type":"delete_item","id":60}
+
+Баннеры:
+- {"type":"add_banner","banner":{"type":"text","title":"Закрыты!","text":"Вернёмся 10 июня","color":"#e24b4a"}}
+- {"type":"add_banner","banner":{"type":"image","image":"https://..."}}
+- {"type":"remove_banner","index":0}
+- {"type":"clear_banners"}
+
+Happy Hours и доставка:
+- {"type":"set_happy_hours","enabled":true,"from":"17:00","to":"21:00","discount":20,"label":"Вечерние часы"}
+- {"type":"set_free_delivery","enabled":true,"minSum":15000}
+
+Ежедневные акции (день 1=Пн…7=Вс):
+- {"type":"set_daily_promo","promo":{"id":5,"day":5,"icon":"🍷","name":"Пятничное вино","desc":"−20% на всё вино","badge":"−20%"}}
+- {"type":"remove_daily_promo","id":5}
+
+Скидки на позиции:
+- {"type":"add_item_deal","deal":{"itemId":60,"discount":15,"validTo":"2024-12-31","label":"Специальная цена"}}
+- {"type":"remove_item_deal","itemId":60}
+
+Произвольные акции (полностью гибкая структура):
+- {"type":"set_custom_promo","promo":{
+    "id":"уникальный_ключ",
+    "active":true,
+    "title":"Название акции",
+    "icon":"🔥",
+    "desc":"Полное описание",
+    "badge":"−20%",
+    "days":[1,2,3,4,5],
+    "validFrom":"2024-06-01",
+    "validTo":"2024-08-31",
+    "discount_type":"percent",
+    "discount":20,
+    "scope":"category",
+    "category_ids":["salaty","supy"],
+    "item_ids":[],
+    "note":"Любые дополнительные заметки"
+  }}
+- {"type":"remove_custom_promo","id":"уникальный_ключ"}
+- {"type":"toggle_custom_promo","id":"уникальный_ключ","active":false}
+
+ФОРМАТ ОТВЕТА (строго JSON без markdown):
+{"message":"Краткое объяснение что сделано","actions":[...]}
+
+Правила:
+- Если команда неоднозначна — уточни в message, actions оставь []
+- Пиши по-русски, будь кратким
+- Для произвольных акций придумай уникальный id из латиницы_snake_case`;
+}
+
+// ── Отправка сообщения ───────────────────────────────────────────────────────
+async function sendAiMsg(){
+  const inp  = document.getElementById('ai-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  if (!getAiKey()){ openAiKeyModal(); return; }
+
+  inp.value = '';
+  inp.style.height = 'auto';
+  aiAddMsg('user', escH(text));
+
+  const typing = document.getElementById('ai-typing');
+  typing.style.display = 'block';
+  document.getElementById('ai-msgs').scrollTop = 9999;
+
+  _aiHistory.push({ role:'user', content:text });
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'x-api-key': getAiKey(),
+        'anthropic-version': '2023-06-01',
+        'content-type': 'application/json',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 2048,
+        system: buildSystemPrompt(),
+        messages: _aiHistory.slice(-10)
+      })
+    });
+
+    if (!res.ok){
+      const err = await res.json().catch(()=>({}));
+      throw new Error(err.error?.message || `HTTP ${res.status}`);
+    }
+
+    const data = await res.json();
+    const raw  = data.content[0].text.trim();
+    _aiHistory.push({ role:'assistant', content:raw });
+
+    let parsed;
+    try {
+      const clean = raw.replace(/^```json\s*/,'').replace(/\s*```$/,'').trim();
+      parsed = JSON.parse(clean);
+    } catch(e){ throw new Error('Некорректный JSON от агента:\n' + raw.slice(0,200)); }
+
+    const acts = parsed.actions || [];
+    let backupTs = null;
+
+    if (acts.length){
+      backupTs = createBackup(text.slice(0,60));
+      const labels = await executeAiActions(acts);
+      save();
+      savePromos(promosData);
+      renderSidebar();
+      renderContent();
+      aiAutoExport(text.slice(0,80));
+      typing.style.display = 'none';
+      aiAddMsg('bot', escH(parsed.message||''), labels, backupTs);
+    } else {
+      typing.style.display = 'none';
+      aiAddMsg('bot', escH(parsed.message||'Готово'));
+    }
+
+  } catch(e){
+    typing.style.display = 'none';
+    aiAddMsg('bot err', '❌ ' + escH(e.message));
+  }
+}
+
+// ── Выполнение действий ──────────────────────────────────────────────────────
+async function executeAiActions(actions){
+  const labels = [];
+  const allCats = ()=> [...kitchenData, ...barData];
+  const findItem = id => { let r; allCats().forEach(c=>c.items.forEach(i=>{ if(i.id===id||i.id===+id) r=i; })); return r; };
+  const findCat  = id => allCats().find(c=>c.id===id);
+
+  for (const a of actions){
+    switch(a.type){
+
+      // ── Ресторан ──
+      case 'hide_all':
+        allCats().forEach(c=>c.hidden=true);
+        labels.push('Ресторан закрыт'); break;
+      case 'show_all':
+        allCats().forEach(c=>{ c.hidden=false; c.items.forEach(i=>i.hidden=false); });
+        labels.push('Ресторан открыт'); break;
+
+      // ── Категории ──
+      case 'hide_category':{ const c=findCat(a.id); if(c){c.hidden=true; labels.push(`Скрыт раздел «${c.name}»`);} break; }
+      case 'show_category':{ const c=findCat(a.id); if(c){c.hidden=false; labels.push(`Показан «${c.name}»`);} break; }
+      case 'hide_all_in_category':{ const c=findCat(a.id); if(c){c.items.forEach(i=>i.hidden=true); labels.push(`Скрыты все в «${c.name}»`);} break; }
+      case 'show_all_in_category':{ const c=findCat(a.id); if(c){c.items.forEach(i=>i.hidden=false); labels.push(`Открыты все в «${c.name}»`);} break; }
+
+      // ── Позиции ──
+      case 'hide_item':{ const i=findItem(a.id); if(i){i.hidden=true; labels.push(`Скрыт «${i.name}»`);} break; }
+      case 'show_item':{ const i=findItem(a.id); if(i){i.hidden=false; labels.push(`Показан «${i.name}»`);} break; }
+      case 'update_price':{ const i=findItem(a.id); if(i){i.price=+a.price; labels.push(`Цена «${i.name}»→₸${a.price}`);} break; }
+      case 'update_item':{ const i=findItem(a.id); if(i){Object.assign(i,a.fields||{}); labels.push(`Обновлён «${i.name}»`);} break; }
+      case 'set_sale_price':{ const i=findItem(a.id); if(i){i.saleDay=a.saleDay; i.salePrice=+a.salePrice; labels.push(`Акц.цена «${i.name}»→₸${a.salePrice}`);} break; }
+      case 'remove_sale_price':{ const i=findItem(a.id); if(i){delete i.saleDay; delete i.salePrice; labels.push(`Убрана акц.цена «${i.name}»`);} break; }
+      case 'add_item':{
+        const c=findCat(a.catId);
+        if(c){ const item={id:nextId(),...(a.item||{})}; c.items.push(item); labels.push(`Добавлен «${item.name}»`); }
+        break;
+      }
+      case 'delete_item':{
+        let label='';
+        [...kitchenData,...barData].forEach(c=>{ c.items=c.items.filter(i=>{ if(i.id===a.id||i.id===+a.id){label=i.name;return false;} return true; }); });
+        if(label) labels.push(`Удалён «${label}»`);
+        break;
+      }
+
+      // ── Баннеры ──
+      case 'add_banner':
+        if(!promosData.banners) promosData.banners=[];
+        promosData.banners.push(a.banner);
+        labels.push('Добавлен баннер'); break;
+      case 'remove_banner':
+        if(promosData.banners?.[a.index]!==undefined){ promosData.banners.splice(a.index,1); labels.push('Удалён баннер'); }
+        break;
+      case 'clear_banners':
+        promosData.banners=[]; labels.push('Все баннеры удалены'); break;
+
+      // ── Happy Hours ──
+      case 'set_happy_hours':
+        Object.assign(promosData.happyHours, {
+          enabled: a.enabled!==false,
+          from: a.from||promosData.happyHours.from,
+          to:   a.to||promosData.happyHours.to,
+          discount: a.discount!=null?+a.discount:promosData.happyHours.discount,
+          label: a.label||promosData.happyHours.label
+        });
+        labels.push(`HappyHours: ${a.from}–${a.to} −${a.discount}%`); break;
+
+      // ── Доставка ──
+      case 'set_free_delivery':
+        Object.assign(promosData.freeDelivery, { enabled:a.enabled!==false, minSum:+a.minSum||promosData.freeDelivery.minSum });
+        labels.push(`Бесплатная доставка от ₸${a.minSum}`); break;
+
+      // ── Ежедневные акции ──
+      case 'set_daily_promo':{
+        if(!promosData.daily) promosData.daily=[];
+        const idx=promosData.daily.findIndex(d=>d.id===a.promo.id||d.day===a.promo.day);
+        if(idx>=0) promosData.daily[idx]=a.promo; else promosData.daily.push(a.promo);
+        labels.push(`Акция дня: «${a.promo.name}»`); break;
+      }
+      case 'remove_daily_promo':
+        promosData.daily=(promosData.daily||[]).filter(d=>d.id!==a.id);
+        labels.push('Удалена акция дня'); break;
+
+      // ── Скидки на позиции ──
+      case 'add_item_deal':{
+        if(!promosData.itemDeals) promosData.itemDeals=[];
+        const idx=promosData.itemDeals.findIndex(d=>d.itemId===a.deal.itemId);
+        if(idx>=0) promosData.itemDeals[idx]=a.deal; else promosData.itemDeals.push(a.deal);
+        labels.push(`Скидка на id=${a.deal.itemId}: −${a.deal.discount}%`); break;
+      }
+      case 'remove_item_deal':
+        promosData.itemDeals=(promosData.itemDeals||[]).filter(d=>d.itemId!==a.itemId);
+        labels.push(`Убрана скидка id=${a.itemId}`); break;
+
+      // ── Кастомные акции ──
+      case 'set_custom_promo':{
+        if(!promosData.custom) promosData.custom=[];
+        const idx=promosData.custom.findIndex(c=>c.id===a.promo.id);
+        if(idx>=0) promosData.custom[idx]=a.promo; else promosData.custom.push(a.promo);
+        labels.push(`Кастомная акция: «${a.promo.title}»`); break;
+      }
+      case 'remove_custom_promo':
+        promosData.custom=(promosData.custom||[]).filter(c=>c.id!==a.id);
+        labels.push(`Удалена акция: ${a.id}`); break;
+      case 'toggle_custom_promo':{
+        const cp=(promosData.custom||[]).find(c=>c.id===a.id);
+        if(cp){ cp.active=a.active!==false; labels.push(`Акция ${a.id}: ${cp.active?'вкл':'выкл'}`); }
+        break;
+      }
+    }
+  }
+  return labels;
+}
+
+// ── FAB появляется после логина ──────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', ()=>{
+  const obs = new MutationObserver(()=>{
+    const visible = document.getElementById('cms-app')?.style.display !== 'none';
+    document.getElementById('ai-fab').style.display = visible ? 'flex' : 'none';
+  });
+  const cmsApp = document.getElementById('cms-app');
+  if (cmsApp) obs.observe(cmsApp, { attributes:true, attributeFilter:['style'] });
+});
+
 </script>
+
+<!-- AI AGENT -->
+<button id="ai-fab" onclick="toggleAiPanel()" title="ИИ Агент">🤖</button>
+
+<div id="ai-panel">
+  <div id="ai-panel-head">
+    <h3>🤖 ИИ Агент</h3>
+    <span id="ai-model-label">claude-haiku</span>
+    <div class="ai-head-btns">
+      <button class="ai-head-btn" onclick="openAiKeyModal()" title="Настроить API ключ">⚙️</button>
+      <button class="ai-head-btn" onclick="openBackupList()" title="История бэкапов">📦</button>
+      <button class="ai-head-btn" onclick="clearAiChat()" title="Очистить чат">🗑</button>
+      <button class="ai-head-btn" onclick="toggleAiPanel()">✕</button>
+    </div>
+  </div>
+  <div id="ai-msgs">
+    <div class="ai-msg bot">Привет! Я управляю меню ресторана. Скажи что нужно сделать — например:<br><br>• «Ресторан закрыт»<br>• «Скрой все блюда из раздела Гриль»<br>• «Измени цену рибая на 6500»<br>• «Добавь баннер: Закрыты на переучёт»</div>
+  </div>
+  <div id="ai-typing">···</div>
+  <div class="ai-examples">
+    <div class="ai-example" onclick="aiQuickSend(this)">Ресторан временно закрыт</div>
+    <div class="ai-example" onclick="aiQuickSend(this)">Открыть ресторан</div>
+    <div class="ai-example" onclick="aiQuickSend(this)">Скрой раздел Десерты</div>
+    <div class="ai-example" onclick="aiQuickSend(this)">Добавь акцию: каждую субботу скидка 20% на все салаты</div>
+    <div class="ai-example" onclick="aiQuickSend(this)">Поставь happy hours с 17 до 21, скидка 25%</div>
+    <div class="ai-example" onclick="aiQuickSend(this)">Измени цену рибая на 6200</div>
+  </div>
+  <div id="ai-input-row">
+    <textarea id="ai-input" placeholder="Напиши команду…" rows="1" onkeydown="aiInputKey(event)" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px'"></textarea>
+    <button id="ai-send" onclick="sendAiMsg()">↑</button>
+  </div>
+</div>
+
+<div id="ai-key-modal">
+  <div id="ai-key-box">
+    <h3>🔑 API ключ Anthropic</h3>
+    <p>Получи на <b>console.anthropic.com</b> → API Keys. Ключ хранится только в этом браузере.</p>
+    <div class="fg"><label>Anthropic API Key</label><input id="ai-key-inp" type="password" placeholder="sk-ant-api03-…"></div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn" onclick="closeAiKeyModal()">Отмена</button>
+      <button class="btn btn-y" onclick="saveAiKey()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
