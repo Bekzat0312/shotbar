@@ -2033,7 +2033,20 @@ function openClPicker() {
 function buildClPickerDOM() {
   const el = document.createElement('div');
   el.id = 'cl-picker-overlay';
-  el.innerHTML = ;
+  el.innerHTML = `
+    <div id="cl-picker-box">
+      <div id="cl-picker-head">
+        <h3>☁️ Cloudinary — папка chechil</h3>
+        <input id="cl-picker-search" placeholder="Поиск…" oninput="renderClGrid(this.value)">
+        <button id="cl-picker-close" onclick="closeClPicker()">✕</button>
+      </div>
+      <div id="cl-picker-grid"></div>
+      <div id="cl-picker-foot">
+        <span id="cl-picker-sel-info"></span>
+        <button class="btn" onclick="closeClPicker()">Отмена</button>
+        <button class="btn btn-y" onclick="confirmClPicker()">Выбрать</button>
+      </div>
+    </div>`;
   el.addEventListener('click', e => { if (e.target === el) closeClPicker(); });
   document.body.appendChild(el);
 }
