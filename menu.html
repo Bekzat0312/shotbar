@@ -91,6 +91,10 @@ body.night .app-header{background:#0a0a0a}
 #closed-modal-overlay{display:none!important}
 .app-promo-strip{display:none!important}
 .happy-hours-banner{display:none!important}
+#preloader{position:fixed;inset:0;z-index:9999;background:#111;display:flex;align-items:center;justify-content:center;transition:opacity .35s}
+#preloader.done{opacity:0;pointer-events:none}
+.preloader-star{font-size:52px;animation:starSpin 1s linear infinite;filter:drop-shadow(0 0 16px rgba(254,204,0,.8))}
+@keyframes starSpin{to{transform:rotate(360deg)}}
 </style>
 <link rel="stylesheet" href="style.css?v=20260602" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="style.css?v=20260602"></noscript>
@@ -124,7 +128,7 @@ body.night .app-header{background:#0a0a0a}
 <div id="app">
   <div class="app-header">
     <div class="header-row">
-      <img class="header-logo" onclick="location.href='index.html'" src="CHECHIL_Logo_Ч.png" alt="CHECHIL">
+      <img class="header-logo" onclick="location.href='/'" src="CHECHIL_Logo_Ч.png" alt="CHECHIL">
       <div style="flex:1;text-align:center;color:#fff;font-size:13px;font-weight:700;opacity:.9;">🍽️ Меню</div>
       <button class="mode-badge" id="mode-badge"><span id="mode-icon">🍽️</span><span id="mode-label">Меню</span></button>
       <button class="night-toggle" id="night-toggle" onclick="toggleNight()" title="Ночной режим">🌙</button>
