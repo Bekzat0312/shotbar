@@ -178,7 +178,7 @@ document.addEventListener('keydown', e => {
   <div class="sheet-hdr" style="position:relative;display:flex;align-items:center;gap:8px">
     <div class="sheet-title" id="sheet-title" style="flex:1">🛒 Корзина</div>
     <div class="sheet-hdr-actions">
-      <a class="kaspi-badge" href="https://kaspi.kz/pay/chechil" target="_blank" rel="noopener" title="Оплата Kaspi Red">
+      <div class="kaspi-badge" title="Оплата Kaspi Red">
         <svg class="kaspi-badge-icon" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
           <circle cx="11" cy="11" r="10" fill="rgba(255,255,255,0.18)"/>
           <circle cx="8.5" cy="6" r="2" fill="white"/>
@@ -191,7 +191,7 @@ document.addEventListener('keydown', e => {
           <span class="kaspi-badge-top">Kaspi</span>
           <span class="kaspi-badge-bottom">RED</span>
         </div>
-      </a>
+      </div>
       <button class="cart-action-btn trash" onclick="clearCart()" title="Очистить корзину">🗑</button>
       <button class="cart-action-btn" onclick="closeCart()" title="Закрыть">✕</button>
     </div>

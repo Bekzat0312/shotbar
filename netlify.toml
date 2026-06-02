@@ -34,16 +34,17 @@
   [headers.values]
     Cache-Control = "public, max-age=604800"
 
-# JS и CSS — кэш на 1 день (могут меняться при деплое)
+# JS и CSS — no-cache: браузер всегда проверяет свежесть через ETag/304
+# Ручной сброс кэша больше не нужен
 [[headers]]
   for = "/script.js"
   [headers.values]
-    Cache-Control = "public, max-age=86400"
+    Cache-Control = "no-cache, must-revalidate"
 
 [[headers]]
   for = "/style.css"
   [headers.values]
-    Cache-Control = "public, max-age=86400"
+    Cache-Control = "no-cache, must-revalidate"
 
 # menu.json — не кэшируем, всегда свежий
 [[headers]]
