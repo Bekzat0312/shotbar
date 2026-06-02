@@ -1925,7 +1925,36 @@ function closeMo(){ document.getElementById('mo').classList.remove('open'); }
 function closeMoOverlay(e){ if(e.target.id==='mo') closeMo(); }
 
 // Вызывается из блока AUTH после успешной проверки сессии.
-function bootCMS(){ renderSidebar(); checkBase64Present(); }
+// Грузим menu.json с сервера — он всегда актуален. localStorage
+// обновляется следом и используется только как кэш.
+async function bootCMS() {
+  try {
+    const res = await fetch('/menu.json?_=' + Date.now());
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.kitchen) && data.kitchen.length) {
+        kitchenData = data.kitchen;
+        localStorage.setItem('chechil_menu', JSON.stringify(kitchenData));
+      }
+      if (Array.isArray(data.bar) && data.bar.length) {
+        barData = data.bar;
+        localStorage.setItem('chechil_bar', JSON.stringify(barData));
+      }
+      if (data.promos && typeof data.promos === 'object') {
+        promosData = data.promos;
+        if (!Array.isArray(promosData.daily))     promosData.daily = [];
+        if (!Array.isArray(promosData.itemDeals)) promosData.itemDeals = [];
+        if (!Array.isArray(promosData.banners))   promosData.banners = [];
+        localStorage.setItem('chechil_promos', JSON.stringify(promosData));
+      }
+    }
+  } catch(e) {
+    // Сеть недоступна — работаем с localStorage как раньше
+    console.warn('[CMS] Не удалось загрузить menu.json, используется кэш:', e.message);
+  }
+  renderSidebar();
+  checkBase64Present();
+}
 </script>
 </body>
 </html>
