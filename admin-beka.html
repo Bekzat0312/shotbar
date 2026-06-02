@@ -19,30 +19,6 @@ document.addEventListener('keydown', e => {
   }
 });
 </script>
-<script>
-  async function checkAuth() {
-  const user = await netlifyIdentity.currentUser();
-
-  if (!user) {
-    netlifyIdentity.open();
-    return;
-  }
-
-  const githubName =
-    user.user_metadata?.user_name ||
-    user.user_metadata?.full_name;
-
-  if (githubName !== "Bekzat0312") {
-    document.body.innerHTML = "<h1>Доступ запрещён</h1>";
-    return;
-  }
-
-  document.getElementById('login-screen').style.display = 'none';
-  document.getElementById('cms-app').style.display = 'block';
-}
-
-window.addEventListener('load', checkAuth);
-</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,sans-serif;background:#1a1a18;color:#1a1a18;min-height:100vh}
@@ -270,39 +246,27 @@ textarea{resize:vertical;min-height:60px}
   .day-btn{font-size:14px;padding:7px 13px}
 }
 </style>
-<script>
-const ALLOWED_USER = "Bekzat0312";
-
-window.addEventListener("load", () => {
-  netlifyIdentity.init();
-
-  const user = netlifyIdentity.currentUser();
-
-  if (!user) {
-    netlifyIdentity.open();
-    return;
-  }
-
-  const githubUser =
-    user.user_metadata?.user_name ||
-    user.user_metadata?.full_name ||
-    "";
-
-  if (githubUser !== ALLOWED_USER) {
-    document.body.innerHTML =
-      "<h1 style='padding:40px'>⛔ Доступ запрещён</h1>";
-    return;
-  }
-
-  document.getElementById("cms-app").style.display = "block";
-});
-
-netlifyIdentity.on("login", () => {
-  location.reload();
-});
-</script>
 </head>
 <body>
+
+<!-- LOGIN -->
+<div id="login-screen" style="display:none">
+  <div class="login-wrap">
+    <div class="login-logo">
+      <div class="login-logo-text">CHECHIL <span>CMS</span></div>
+      <div class="login-logo-sub">Панель управления</div>
+    </div>
+    <div class="login-card">
+      <h2>Вход для администратора</h2>
+      <a class="btn-login" href="/.netlify/functions/github-login" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none">
+        <svg height="18" width="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        Войти через GitHub
+      </a>
+      <div class="login-err" id="login-err"></div>
+      <div class="login-hint">Доступ только для аккаунта владельца</div>
+    </div>
+  </div>
+</div>
 
 <!-- CMS APP -->
 <div id="cms-app" style="display:none">
@@ -342,54 +306,57 @@ netlifyIdentity.on("login", () => {
   </div>
 </div>
 </div>
-<script>
-  fetch('/.netlify/functions/export-menu', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    'x-admin-key': 'Vesudbag031200.'
-  },
-  body: JSON.stringify(data)
-})
-</script>
-</script>
 <div class="mo" id="mo" onclick="closeMoOverlay(event)"><div class="md" id="md"></div></div>
 
 <script>
-const ALLOWED_USER = "Bekzat0312";
+// =====================
+// AUTH (GitHub OAuth через serverless-функции)
+// =====================
+(function () {
+  const loginScreen = () => document.getElementById('login-screen');
+  const cmsApp = () => document.getElementById('cms-app');
 
-async function checkAuth() {
-  const user = netlifyIdentity.currentUser();
+  const deniedMsg = {
+    forbidden: 'Этот GitHub-аккаунт не имеет доступа к админке.',
+    state: 'Сессия входа устарела. Попробуйте войти ещё раз.',
+    token: 'Не удалось получить доступ от GitHub. Попробуйте снова.',
+    nocode: 'GitHub не вернул код авторизации.',
+    config: 'OAuth не настроен на сервере (проверьте переменные Netlify).',
+    error: 'Ошибка авторизации. Попробуйте ещё раз.'
+  };
 
-  if (!user) {
-    netlifyIdentity.open("login");
-    return;
+  function showLogin(msg) {
+    loginScreen().style.display = 'flex';
+    cmsApp().style.display = 'none';
+    const e = document.getElementById('login-err');
+    if (e && msg) { e.textContent = msg; e.style.display = 'block'; }
   }
 
-  const githubUser =
-    user.user_metadata?.user_name ||
-    user.user_metadata?.full_name ||
-    "";
-
-  if (githubUser !== ALLOWED_USER) {
-    document.body.innerHTML =
-      "<h1 style='font-family:sans-serif;padding:40px'>⛔ Доступ запрещён</h1>";
-    return;
+  function showApp() {
+    loginScreen().style.display = 'none';
+    cmsApp().style.display = 'block';
+    if (typeof bootCMS === 'function') bootCMS();
   }
 
-  document.getElementById("login-screen").style.display = "none";
-  document.getElementById("cms-app").style.display = "block";
-}
+  window.logout = function () {
+    window.location.href = '/.netlify/functions/logout';
+  };
 
-window.addEventListener("load", () => {
-  netlifyIdentity.init();
+  async function init() {
+    const denied = new URLSearchParams(location.search).get('denied');
+    let authed = false;
+    try {
+      const res = await fetch('/.netlify/functions/me', { credentials: 'same-origin' });
+      authed = res.ok;
+    } catch (e) {}
+    // Чистим ?denied / служебные параметры из адресной строки.
+    if (location.search) history.replaceState(null, '', location.pathname);
+    if (authed) showApp();
+    else showLogin(denied ? (deniedMsg[denied] || 'Не удалось войти.') : '');
+  }
 
-  netlifyIdentity.on("login", user => {
-    location.reload();
-  });
-
-  checkAuth();
-});
+  window.addEventListener('load', init);
+})();
 </script>
 <script>
 // =====================
@@ -1957,8 +1924,8 @@ function openMo(){ _selDay=null; document.getElementById('mo').classList.add('op
 function closeMo(){ document.getElementById('mo').classList.remove('open'); }
 function closeMoOverlay(e){ if(e.target.id==='mo') closeMo(); }
 
-// Init sidebar if already logged in
-if(sessionStorage.getItem(SESSION_KEY)==='1'){ renderSidebar(); checkBase64Present(); }
+// Вызывается из блока AUTH после успешной проверки сессии.
+function bootCMS(){ renderSidebar(); checkBase64Present(); }
 </script>
 </body>
 </html>

@@ -1,3 +1,5 @@
+const { parseCookies, getCookieHeader, verifySession } = require('./lib/session');
+
 const DEFAULT_REPO = 'Bekzat0312/chechil-full';
 const DEFAULT_BRANCH = 'main';
 const DEFAULT_PATH = 'menu.json';
@@ -27,21 +29,16 @@ function gitHubError(status, message) {
   if (status === 404) return 'GitHub не нашёл репозиторий, ветку или файл. Проверьте доступ token к репозиторию.';
   return message || `GitHub вернул ${status}`;
 }
-const ADMIN_KEY = process.env.ADMIN_KEY;
-
-if (
-  event.headers["x-admin-key"] !== ADMIN_KEY
-) {
-  return {
-    statusCode: 401,
-    body: JSON.stringify({
-      error: "Unauthorized"
-    })
-  };
-}
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
     return json(405, { error: 'Method not allowed' });
+  }
+
+  // Доступ только при действующей сессии (вход через GitHub OAuth).
+  const cookies = parseCookies(getCookieHeader(event));
+  const session = verifySession(cookies.cms_session);
+  if (!session) {
+    return json(401, { error: 'Не авторизованы. Войдите через GitHub и попробуйте снова.' });
   }
 
   const token = process.env.GITHUB_TOKEN;

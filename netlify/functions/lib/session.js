@@ -1,0 +1,73 @@
+// Подписанная сессия для админки CHECHIL.
+// Используется функциями github-callback, me, logout и export-menu.
+const crypto = require('crypto');
+
+const SECRET = process.env.SESSION_SECRET || process.env.GITHUB_CLIENT_SECRET || '';
+const MAX_AGE = 7 * 24 * 60 * 60; // 7 дней, в секундах
+
+function sign(data) {
+  return crypto.createHmac('sha256', SECRET).update(data).digest('base64url');
+}
+
+function createSession(login) {
+  const payload = Buffer
+    .from(JSON.stringify({ login, exp: Date.now() + MAX_AGE * 1000 }))
+    .toString('base64url');
+  return `${payload}.${sign(payload)}`;
+}
+
+function verifySession(token) {
+  if (!token || !SECRET) return null;
+  const idx = token.lastIndexOf('.');
+  if (idx < 0) return null;
+  const payload = token.slice(0, idx);
+  const sig = token.slice(idx + 1);
+  const expected = sign(payload);
+  if (sig.length !== expected.length) return null;
+  try {
+    if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+  } catch (e) {
+    return null;
+  }
+  let data;
+  try {
+    data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+  } catch (e) {
+    return null;
+  }
+  if (!data || !data.exp || Date.now() > data.exp) return null;
+  return data;
+}
+
+function parseCookies(header) {
+  const out = {};
+  if (!header) return out;
+  header.split(';').forEach((part) => {
+    const i = part.indexOf('=');
+    if (i > -1) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  });
+  return out;
+}
+
+function getCookieHeader(event) {
+  const h = event.headers || {};
+  return h.cookie || h.Cookie || '';
+}
+
+function sessionCookie(token) {
+  return `cms_session=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${MAX_AGE}`;
+}
+
+function clearCookie(name) {
+  return `${name}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`;
+}
+
+module.exports = {
+  MAX_AGE,
+  createSession,
+  verifySession,
+  parseCookies,
+  getCookieHeader,
+  sessionCookie,
+  clearCookie,
+};
