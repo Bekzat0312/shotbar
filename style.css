@@ -71,26 +71,31 @@ body.night .cart-close-btn { color: #e8e8e8; }
 body.night .clear-cart-btn { background: #1e1e1e; border-color: #333; color: #888; }
 
 /* ===== NIGHT MODE: qty-ctrl (карточки) — числа видны ===== */
-/* qty-ctrl всегда тёмный (premium CSS) → нужен светлый текст */
 body.night .qty-ctrl span { color: #e8e8e8; }
 
 /* ===== NIGHT MODE: ci-qty (корзина) — тёмный фон + светлый текст ===== */
-/* var(--black)=#e8e8e8 в ночи → был бы светлый фон; фиксируем явно */
-body.night .ci-qty { background: #1e1e1e;!important }
+body.night .ci-qty { background: #1e1e1e; }
 body.night .ci-qty span { color: #e8e8e8; }
 
 /* ===== NIGHT MODE: toast «Добавлено» видно ===== */
 body.night .toast { color: #e8e8e8; }
 
-/* ===== NIGHT MODE: тени/свечение на баннерах и акциях ===== */
+/* ===== NIGHT MODE: промо-полоса (жёлтый фон) — текст тёмный ===== */
+/* В ночи --black=#e8e8e8 → светлый текст на жёлтом = плохо читается */
+body.night .aps-text,
+body.night .aps-arrow { color: #111; }
+/* ===== NIGHT MODE: баннеры «счастливые часы» — усиленные тени ===== */
+body.night .hh-title {
+  text-shadow: 0 0 16px rgba(254,204,0,.65), 0 1px 8px rgba(0,0,0,.9);
+}
+body.night .hh-subtitle { text-shadow: 0 1px 6px rgba(0,0,0,.85); }
+/* ===== NIGHT MODE: CMS-баннеры из админки ===== */
 body.night .cb-title {
-  text-shadow: 0 0 18px rgba(254,204,0,.45), 0 2px 8px rgba(0,0,0,.9);
+  text-shadow: 0 0 18px rgba(254,204,0,.5), 0 2px 8px rgba(0,0,0,.9);
 }
 body.night .cb-sub { text-shadow: 0 1px 6px rgba(0,0,0,.9); }
-body.night .hh-title { text-shadow: 0 1px 6px rgba(0,0,0,.6); }
-body.night .hh-subtitle { text-shadow: 0 1px 5px rgba(0,0,0,.6); }
 body.night .sec-title { text-shadow: 0 1px 4px rgba(0,0,0,.7); }
-/* Оформить доставку — тень на тексте */
+/* Оформить доставку */
 body.night .order-btn span { text-shadow: 0 1px 8px rgba(0,0,0,.55); }
 
 /* ===== PRELOADER — жёлтая звезда ===== */
@@ -112,9 +117,10 @@ body.night .order-btn span { text-shadow: 0 1px 8px rgba(0,0,0,.55); }
   padding: 28px 20px 40px;
   display: flex; flex-direction: column; align-items: center; gap: 10px;
 }
+/* Дневной режим: фон #app светлый (#f6f6f4) → тёмный текст */
 .fc-divider {
   width: 48px; height: 1.5px;
-  background: linear-gradient(90deg, transparent, rgba(254,204,0,.45), transparent);
+  background: linear-gradient(90deg, transparent, rgba(0,0,0,.18), transparent);
   border-radius: 2px;
 }
 .fc-link {
@@ -124,24 +130,38 @@ body.night .order-btn span { text-shadow: 0 1px 8px rgba(0,0,0,.55); }
 .fc-label {
   font-family: 'Mabry Pro', system-ui, sans-serif;
   font-size: 9px; font-weight: 500; letter-spacing: 2.5px;
-  color: rgba(255,255,255,.22); text-transform: uppercase;
+  color: rgba(0,0,0,.28); text-transform: uppercase;
   transition: color .2s;
 }
 .fc-name {
   font-family: 'Gilroy', 'Mabry Pro', sans-serif;
   font-size: 15px; font-weight: 800; letter-spacing: .4px;
-  color: rgba(255,255,255,.38);
-  text-shadow: 0 1px 8px rgba(0,0,0,.5);
+  color: rgba(0,0,0,.4);
+  text-shadow: 0 1px 4px rgba(255,255,255,.4);
   transition: color .25s, text-shadow .25s;
   display: flex; align-items: center; gap: 6px;
 }
-.fc-link:hover .fc-name { text-shadow: 0 0 16px rgba(254,204,0,.35), 0 1px 6px rgba(0,0,0,.5); }
+.fc-link:hover .fc-name { color: #c8930a; text-shadow: none; }
+.fc-link:hover .fc-label { color: rgba(0,0,0,.45); }
+
+/* Ночной режим: фон тёмный → светлый текст */
+body.night .fc-divider {
+  background: linear-gradient(90deg, transparent, rgba(254,204,0,.45), transparent);
+}
+body.night .fc-label { color: rgba(255,255,255,.22); }
+body.night .fc-name {
+  color: rgba(255,255,255,.38);
+  text-shadow: 0 1px 8px rgba(0,0,0,.5);
+}
+body.night .fc-link:hover .fc-name {
+  color: #fecc00;
+  text-shadow: 0 0 16px rgba(254,204,0,.35), 0 1px 6px rgba(0,0,0,.5);
+}
+body.night .fc-link:hover .fc-label { color: rgba(255,255,255,.45); }
 .fc-insta {
-  width: 14px; height: 14px; opacity: .5; transition: opacity .2s;
+  width: 14px; height: 14px; opacity: .45; transition: opacity .2s;
   flex-shrink: 0;
 }
-.fc-link:hover .fc-label { color: rgba(255,255,255,.45); }
-.fc-link:hover .fc-name { color: #fecc00; }
 .fc-link:hover .fc-insta { opacity: 1; }
 
 /* ===== CART HEADER ACTIONS ===== */
