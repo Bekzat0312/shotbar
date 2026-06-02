@@ -147,7 +147,22 @@ document.addEventListener('keydown', e => {
     <div class="cats" id="cats"></div>
   </div>
   <div class="menu-content" id="menu-content"></div>
-  <div class="footer-credit">Сайт создан <a href="https://www.instagram.com/bekzatoffi/" target="_blank" rel="noopener">Бекзат Габдушев</a></div>
+  <div class="footer-credit">
+    <div class="fc-divider"></div>
+    <a href="https://www.instagram.com/bekzatoffi/" target="_blank" rel="noopener" class="fc-link">
+      <span class="fc-label">Сайт создан</span>
+      <span class="fc-name">Бекзат Габдушев
+        <svg class="fc-insta" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs><radialGradient id="igG" cx="30%" cy="107%" r="130%"><stop offset="0%" stop-color="#ffd600"/><stop offset="50%" stop-color="#ff0069"/><stop offset="100%" stop-color="#7638fa"/></radialGradient></defs>
+          <rect width="24" height="24" rx="6" fill="url(#igG)"/>
+          <rect x="3" y="3" width="18" height="18" rx="5" stroke="white" stroke-width="1.8" fill="none"/>
+          <circle cx="12" cy="12" r="4" stroke="white" stroke-width="1.8"/>
+          <circle cx="17.2" cy="6.8" r="1.2" fill="white"/>
+        </svg>
+      </span>
+    </a>
+    <div class="fc-divider"></div>
+  </div>
 </div>
 
 <div class="sticky-bar" id="sticky-bar">
@@ -164,10 +179,20 @@ document.addEventListener('keydown', e => {
     <div class="sheet-title" id="sheet-title" style="flex:1">🛒 Корзина</div>
     <div class="sheet-hdr-actions">
       <a class="kaspi-badge" href="https://kaspi.kz/pay/chechil" target="_blank" rel="noopener" title="Оплата Kaspi Red">
-        <span class="kaspi-badge-text">Kaspi</span>
-        <span class="kaspi-badge-red">RED</span>
+        <svg class="kaspi-badge-icon" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="11" cy="11" r="10" fill="rgba(255,255,255,0.18)"/>
+          <circle cx="8.5" cy="6" r="2" fill="white"/>
+          <path d="M5 13C6 10 7.5 9 8.5 11L8 16H9.5L10.5 11C11.5 9 13 9.5 14 12" stroke="white" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+          <path d="M5 13L3.5 10.5" stroke="white" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M14 12L16.5 9.5" stroke="white" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="15.5" cy="8.5" r="1.5" fill="white" opacity="0.85"/>
+        </svg>
+        <div class="kaspi-badge-words">
+          <span class="kaspi-badge-top">Kaspi</span>
+          <span class="kaspi-badge-bottom">RED</span>
+        </div>
       </a>
-      <button class="cart-action-btn trash" onclick="clearCart()" title="Очистить корзину">🗑️</button>
+      <button class="cart-action-btn trash" onclick="clearCart()" title="Очистить корзину">🗑</button>
       <button class="cart-action-btn" onclick="closeCart()" title="Закрыть">✕</button>
     </div>
   </div>

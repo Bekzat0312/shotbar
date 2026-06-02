@@ -70,20 +70,20 @@ body.night .ci { border-bottom-color: #252525; }
 body.night .cart-close-btn { color: #e8e8e8; }
 body.night .clear-cart-btn { background: #1e1e1e; border-color: #333; color: #888; }
 
-/* ===== NIGHT MODE: qty controls — числа видны ===== */
+/* ===== NIGHT MODE: числа в qty-ctrl видны ===== */
 body.night .qty-ctrl span,
 body.night .ci-qty span { color: #e8e8e8; }
 
-/* ===== NIGHT MODE: тени на текстах баннеров и акций ===== */
-body.night .cb-title,
-body.night .cb-sub { text-shadow: 0 1px 6px rgba(0,0,0,.9); }
-body.night .hh-title,
-body.night .hh-subtitle { text-shadow: 0 1px 6px rgba(0,0,0,.9); }
-body.night .sec-title { text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+/* ===== NIGHT MODE: toast «Добавлено» видно ===== */
+body.night .toast { color: #e8e8e8; }
 
-/* ===== NIGHT MODE: кнопка «Оформить доставку» ===== */
-body.night .order-btn span:first-child { text-shadow: 0 1px 4px rgba(0,0,0,.5); }
-body.night .order-btn { box-shadow: 0 10px 28px -8px rgba(254,204,0,.4); }
+/* ===== NIGHT MODE: тени на текстах баннеров/акций/кнопки ===== */
+body.night .cb-title,
+body.night .cb-sub { text-shadow: 0 1px 8px rgba(0,0,0,.95); }
+body.night .hh-title,
+body.night .hh-subtitle { text-shadow: 0 1px 8px rgba(0,0,0,.95); }
+body.night .sec-title { text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+body.night .order-btn span { text-shadow: 0 1px 6px rgba(0,0,0,.6); }
 
 /* ===== PRELOADER — жёлтая звезда ===== */
 #preloader {
@@ -95,55 +95,104 @@ body.night .order-btn { box-shadow: 0 10px 28px -8px rgba(254,204,0,.4); }
 .preloader-star {
   font-size: 52px; line-height: 1;
   animation: starSpin 1s linear infinite;
-  filter: drop-shadow(0 0 14px rgba(254,204,0,.7));
+  filter: drop-shadow(0 0 16px rgba(254,204,0,.8));
 }
 @keyframes starSpin { to { transform: rotate(360deg); } }
 
-/* ===== FOOTER CREDIT ===== */
+/* ===== FOOTER CREDIT — красивая подпись ===== */
 .footer-credit {
-  text-align: center;
-  padding: 18px 20px 28px;
-  font-family: 'Mabry Pro', system-ui, sans-serif;
-  font-size: 12px;
-  color: rgba(255,255,255,.25);
+  padding: 28px 20px 40px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
 }
-.footer-credit a {
-  color: rgba(255,255,255,.45);
-  text-decoration: none;
-  font-weight: 700;
+.fc-divider {
+  width: 48px; height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(254,204,0,.45), transparent);
+  border-radius: 2px;
+}
+.fc-link {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  text-decoration: none; cursor: pointer;
+}
+.fc-label {
+  font-family: 'Mabry Pro', system-ui, sans-serif;
+  font-size: 9px; font-weight: 500; letter-spacing: 2.5px;
+  color: rgba(255,255,255,.22); text-transform: uppercase;
   transition: color .2s;
 }
-.footer-credit a:hover { color: #fecc00; }
-body.night .footer-credit { color: rgba(255,255,255,.2); }
-body.night .footer-credit a { color: rgba(255,255,255,.35); }
-
-/* ===== CART HEADER ACTIONS (trash + kaspi) ===== */
-.sheet-hdr-actions {
+.fc-name {
+  font-family: 'Gilroy', 'Mabry Pro', sans-serif;
+  font-size: 15px; font-weight: 800; letter-spacing: .4px;
+  color: rgba(255,255,255,.38);
+  transition: color .25s;
   display: flex; align-items: center; gap: 6px;
 }
-.cart-action-btn {
-  width: 34px; height: 34px; border-radius: 10px;
-  border: none; background: rgba(255,255,255,.07);
-  color: rgba(255,255,255,.5); font-size: 16px;
-  display: flex; align-items: center; justify-content: center;
-  cursor: pointer; flex-shrink: 0; transition: background .15s, color .15s;
+.fc-insta {
+  width: 14px; height: 14px; opacity: .5; transition: opacity .2s;
+  flex-shrink: 0;
 }
-.cart-action-btn:hover { background: rgba(255,255,255,.14); color: #fff; }
-.cart-action-btn.trash:hover { background: rgba(226,59,59,.18); color: #e23b3b; }
-body.night .cart-action-btn { background: rgba(255,255,255,.08); }
+.fc-link:hover .fc-label { color: rgba(255,255,255,.45); }
+.fc-link:hover .fc-name { color: #fecc00; }
+.fc-link:hover .fc-insta { opacity: 1; }
+
+/* ===== CART HEADER ACTIONS ===== */
+.sheet-hdr-actions {
+  display: flex; align-items: center; gap: 7px; flex-shrink: 0;
+}
+
+/* Kaspi Red badge */
 .kaspi-badge {
-  height: 22px; border-radius: 7px; overflow: hidden;
-  display: flex; align-items: center; cursor: pointer;
-  background: #ef0032; padding: 0 8px; gap: 4px; flex-shrink: 0;
-  text-decoration: none;
+  height: 32px; border-radius: 10px;
+  display: flex; align-items: center; gap: 5px;
+  padding: 0 9px 0 6px;
+  background: #ef0032;
+  text-decoration: none; flex-shrink: 0;
+  transition: opacity .2s, transform .15s;
+  box-shadow: 0 3px 10px rgba(239,0,50,.4);
 }
-.kaspi-badge-text {
-  font-family: 'Mabry Pro', system-ui, sans-serif;
-  font-weight: 900; font-size: 10px; color: #fff; letter-spacing: .5px;
+.kaspi-badge:hover { opacity: .9; transform: translateY(-1px); }
+.kaspi-badge:active { transform: scale(.95); }
+.kaspi-badge-icon { width: 22px; height: 22px; flex-shrink: 0; }
+.kaspi-badge-words {
+  display: flex; flex-direction: column; line-height: 1; gap: 0;
 }
-.kaspi-badge-red {
+.kaspi-badge-top {
   font-family: 'Mabry Pro', system-ui, sans-serif;
-  font-size: 9px; font-weight: 700; color: rgba(255,255,255,.7); letter-spacing: .3px;
+  font-size: 7.5px; font-weight: 600; letter-spacing: 1.2px;
+  color: rgba(255,255,255,.8); text-transform: uppercase;
+}
+.kaspi-badge-bottom {
+  font-family: 'Gilroy', 'Mabry Pro', sans-serif;
+  font-size: 13px; font-weight: 900; letter-spacing: .3px;
+  color: #fff; text-transform: uppercase; line-height: 1.15;
+}
+
+/* Trash button */
+.cart-action-btn {
+  width: 36px; height: 36px; border-radius: 10px;
+  border: 1.5px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.06);
+  font-size: 15px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0;
+  transition: all .2s; color: rgba(255,255,255,.5);
+}
+.cart-action-btn.trash:hover {
+  background: rgba(226,59,59,.18);
+  border-color: rgba(226,59,59,.35);
+  color: #ff5a5a;
+}
+
+/* Close ✕ button — жёлтый акцент */
+.cart-action-btn:not(.trash) {
+  border-color: rgba(254,204,0,.3);
+  color: rgba(254,204,0,.75);
+  font-size: 14px; font-weight: 700;
+}
+.cart-action-btn:not(.trash):hover {
+  background: rgba(254,204,0,.14);
+  border-color: rgba(254,204,0,.6);
+  color: #fecc00;
+  box-shadow: 0 0 12px rgba(254,204,0,.2);
 }
 
 /* Night toggle button */
