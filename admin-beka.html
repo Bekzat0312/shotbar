@@ -2072,7 +2072,13 @@ function renderClGrid(q) {
   grid.innerHTML = filtered.map(f => {
     const id = f.replace(/\.[^.]+$/, '');
     const sel = cur && cur.includes(id) ? ' cl-sel' : '';
-    return ;
+    const BASE = 'https://res.cloudinary.com/dggq4pjq2/image/upload/';
+    const THUMB = 'https://res.cloudinary.com/dggq4pjq2/image/upload/f_auto,q_auto,w_120,h_120,c_fill/';
+    const label = id.replace(/_[a-z0-9]+$/, '');
+    return '<div class="cl-thumb' + sel + '" data-id="' + id + '" data-url="' + BASE + f + '" onclick="selectClThumb(this)" ondblclick="selectClThumb(this);confirmClPicker()">'
+      + '<img loading="lazy" src="' + THUMB + f + '" alt="' + label + '">'
+      + '<div class="cl-thumb-name">' + label + '</div>'
+      + '</div>';
   }).join('');
   const info = document.getElementById('cl-picker-sel-info');
   if (info) info.textContent = filtered.length + ' фото';
