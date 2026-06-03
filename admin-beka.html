@@ -255,10 +255,11 @@ textarea{resize:vertical;min-height:60px}
 #cl-picker-search:focus{border-color:var(--y)}
 #cl-picker-close{background:none;border:none;font-size:22px;cursor:pointer;color:#aaa;line-height:1;padding:0}
 #cl-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;padding:14px;overflow-y:auto;flex:1;min-height:300px}
-.cl-thumb{cursor:pointer;border-radius:8px;overflow:hidden;border:2.5px solid transparent;transition:border-color .15s;position:relative;aspect-ratio:1;background:#f5f4ef}
+.cl-thumb{cursor:pointer;border-radius:8px;overflow:hidden;border:2.5px solid transparent;transition:border-color .15s;position:relative;width:100%;padding-bottom:100%;background:#f5f4ef}
 .cl-thumb:hover{border-color:var(--y)}
 .cl-thumb.cl-sel{border-color:#fecc00;box-shadow:0 0 0 2px #fecc0066}
-.cl-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.cl-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cl-thumb-name{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.55);color:#fff;font-size:9px;padding:3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cl-thumb-name{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.55);color:#fff;font-size:9px;padding:3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cl-picker-foot{padding:10px 16px;border-top:1px solid #f0f0f0;display:flex;justify-content:flex-end;gap:8px;align-items:center}
 #cl-picker-sel-info{flex:1;font-size:12px;color:#888}
