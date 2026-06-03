@@ -681,25 +681,30 @@ function removeStickyDeliveryRing() {
 function updateDeliveryRing() {}
 function removeDeliveryRing() {}
 
+let _scrollY = 0;
 function openCart() {
   isCartOpen = true;
+  // Instagram Android: используем position:fixed вместо overflow:hidden
+  // чтобы избежать полного relayout при открытии/закрытии
+  _scrollY = window.scrollY || window.pageYOffset;
+  document.body.style.top = -_scrollY + 'px';
+  document.body.classList.add('scroll-locked');
   document.getElementById('overlay').classList.add('open');
-  const sheet = document.getElementById('sheet');
-  sheet.classList.add('open');
-  // Lock body scroll but allow sheet to scroll
-  document.body.style.overflow = 'hidden';
+  document.getElementById('sheet').classList.add('open');
   renderSheet();
 }
 
 function closeCart() {
   isCartOpen = false;
   document.getElementById('overlay').classList.remove('open');
-  document.getElementById('sheet').classList.remove('open');
-  document.body.style.overflow = '';
-  // Reset sheet position in case keyboard moved it
   const sheet = document.getElementById('sheet');
+  sheet.classList.remove('open');
   sheet.style.bottom = '';
   sheet.style.height = '';
+  // Восстанавливаем скролл без relayout
+  document.body.classList.remove('scroll-locked');
+  document.body.style.top = '';
+  window.scrollTo(0, _scrollY);
 }
 
 // ===== KEYBOARD HANDLING FOR SHEET (Instagram, Safari, Chrome) =====
@@ -716,6 +721,7 @@ function closeCart() {
   function applyViewportResize() {
     var s = getSheet();
     if (!s || !s.classList.contains('open')) return;
+    if (!isCartOpen) return; // Instagram Android: игнорируем если корзина закрыта
 
     var vvh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
     var vvOffsetTop = window.visualViewport ? window.visualViewport.offsetTop : 0;
