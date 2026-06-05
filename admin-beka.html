@@ -1466,7 +1466,7 @@ async function uploadBannerImg(input) {
   }
   const box = document.getElementById('bnr-prv'); if (box) box.innerHTML = '<div style="color:#888;font-size:12px">⏳ Загрузка…</div>';
   try {
-    const blob = await compressImage(file, 1280, 0.85);
+    const blob = await compressImage(file, 900, 200);
     const url = await uploadBlobToCloudinary(blob);
     const inp = document.getElementById('bnr-image'); if (inp) inp.value = url;
     prvBanner();
@@ -1655,28 +1655,50 @@ function supportsWebP() {
   return c.toDataURL('image/webp').startsWith('data:image/webp');
 }
 
-function compressImage(file, maxDim, quality) {
+// Рисует изображение на canvas нужного размера и возвращает blob
+function _renderToBlob(img, maxDim, fmt, quality) {
   return new Promise((resolve) => {
-    if (!/^image\//.test(file.type) || file.type === 'image/gif') { resolve(file); return; }
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = function() {
-      URL.revokeObjectURL(url);
-      let { width, height } = img;
-      if (Math.max(width, height) > maxDim) {
-        if (width >= height) { height = Math.round(height * maxDim / width); width = maxDim; }
-        else { width = Math.round(width * maxDim / height); height = maxDim; }
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = width; canvas.height = height;
-      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-      // Конвертируем в WebP если браузер поддерживает, иначе JPEG
-      const fmt = supportsWebP() ? 'image/webp' : 'image/jpeg';
-      canvas.toBlob((blob) => resolve(blob && blob.size < file.size ? blob : file), fmt, quality);
-    };
-    img.onerror = function() { URL.revokeObjectURL(url); resolve(file); };
-    img.src = url;
+    let { width, height } = img;
+    if (Math.max(width, height) > maxDim) {
+      if (width >= height) { height = Math.round(height * maxDim / width); width = maxDim; }
+      else { width = Math.round(width * maxDim / height); height = maxDim; }
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = width; canvas.height = height;
+    canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+    canvas.toBlob(resolve, fmt, quality);
   });
+}
+
+// Адаптивная компрессия: снижает качество пока файл > targetKB
+// maxDim — максимальная сторона px, targetKB — целевой размер в КБ
+async function compressImage(file, maxDim, targetKB) {
+  if (!/^image\//.test(file.type) || file.type === 'image/gif') return file;
+
+  const fmt = supportsWebP() ? 'image/webp' : 'image/jpeg';
+  const url = URL.createObjectURL(file);
+  const img = await new Promise((res, rej) => {
+    const i = new Image();
+    i.onload = () => { URL.revokeObjectURL(url); res(i); };
+    i.onerror = () => { URL.revokeObjectURL(url); rej(); };
+    i.src = url;
+  }).catch(() => null);
+  if (!img) return file;
+
+  // Пробуем качество от высокого к низкому пока не влезем в targetKB
+  const qualities = [0.88, 0.80, 0.72, 0.64, 0.55, 0.45];
+  let best = null;
+  for (const q of qualities) {
+    const blob = await _renderToBlob(img, maxDim, fmt, q);
+    if (!blob) continue;
+    if (!best) best = blob;
+    if (blob.size <= targetKB * 1024) { best = blob; break; }
+    best = blob; // запоминаем последний даже если не вошли
+  }
+
+  const result = (best && best.size < file.size) ? best : file;
+  console.log(\`[compress] \${file.name}: \${Math.round(file.size/1024)}КБ → \${Math.round(result.size/1024)}КБ (\${fmt})\`);
+  return result;
 }
 
 // Загружает blob/File на Cloudinary и возвращает secure_url
@@ -1719,7 +1741,7 @@ async function uploadImgFile(input) {
   if (prv) prv.innerHTML = '<div class="img-ph">⏳ Загрузка…</div>';
 
   try {
-    const blob = await compressImage(file, 1200, 0.85);
+    const blob = await compressImage(file, 800, 250);
     const url = await uploadBlobToCloudinary(blob);
     const inp = document.getElementById('f-img');
     if (inp) { inp.value = url; prvImg(url); }
@@ -2152,7 +2174,7 @@ async function uploadIndexBannerImg(input, i) {
   const img = row ? row.querySelector('img') : null;
   if (img) img.style.opacity = '0.4';
   try {
-    const blob = await compressImage(file, 1280, 0.85);
+    const blob = await compressImage(file, 780, 150);
     const url  = await uploadBlobToCloudinary(blob);
     const inp  = document.getElementById('is-banner-url-' + i);
     if (inp) inp.value = url;
