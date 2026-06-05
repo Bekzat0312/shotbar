@@ -2072,6 +2072,7 @@ function renderIndexPage() {
             <input value="${escH(b.url)}" style="width:100%;padding:6px 10px;border:.5px solid rgba(0,0,0,.12);border-radius:6px;font-size:12px;font-family:inherit" 
               id="is-banner-url-${i}" placeholder="URL или путь к файлу" oninput="updateBannerPreview(${i})">
           </div>
+          <label class="ib" title="Загрузить фото" style="cursor:pointer">📤<input type="file" accept="image/*" style="display:none" onchange="uploadIndexBannerImg(this,${i})"></label>
           <button class="ib" onclick="pickBannerImg(${i})" title="Выбрать из Cloudinary">☁️</button>
           <button class="ib danger" onclick="removeBannerRow(${i})" title="Удалить">🗑</button>
         </div>`).join('')}
@@ -2104,6 +2105,7 @@ function addBannerRow() {
       <input value="" style="width:100%;padding:6px 10px;border:.5px solid rgba(0,0,0,.12);border-radius:6px;font-size:12px;font-family:inherit"
         id="is-banner-url-${i}" placeholder="URL или путь к файлу" oninput="updateBannerPreview(${i})">
     </div>
+    <label class="ib" title="Загрузить фото" style="cursor:pointer">📤<input type="file" accept="image/*" style="display:none" onchange="uploadIndexBannerImg(this,${i})"></label>
     <button class="ib" onclick="pickBannerImg(${i})" title="Выбрать из Cloudinary">☁️</button>
     <button class="ib danger" onclick="removeBannerRow(${i})" title="Удалить">🗑</button>`;
   list.appendChild(row);
@@ -2129,6 +2131,29 @@ function pickBannerImg(i) {
     const input = document.getElementById('is-banner-url-' + i);
     if (input) { input.value = url; updateBannerPreview(i); }
   });
+}
+
+async function uploadIndexBannerImg(input, i) {
+  const file = input.files[0]; if (!file) return; input.value = '';
+  const cfg = getCloudinaryCfg();
+  if (!cfg || !cfg.cloudName || !cfg.preset) {
+    alert('Сначала настройте Cloudinary (кнопка «☁️ Cloudinary» вверху).');
+    openCloudinarySettings(); return;
+  }
+  const row = document.getElementById('is-banner-row-' + i);
+  const img = row ? row.querySelector('img') : null;
+  if (img) img.style.opacity = '0.4';
+  try {
+    const blob = await compressImage(file, 1280, 0.85);
+    const url  = await uploadBlobToCloudinary(blob);
+    const inp  = document.getElementById('is-banner-url-' + i);
+    if (inp) inp.value = url;
+    if (img) { img.src = url; img.style.opacity = '1'; }
+    notify('☁️ Баннер загружен');
+  } catch(e) {
+    if (img) img.style.opacity = '1';
+    alert('Не удалось загрузить: ' + e.message);
+  }
 }
 
 function getBanners() {
