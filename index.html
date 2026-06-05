@@ -189,15 +189,50 @@ body{
 /* tinted / accent variants */
 .btn.green  { box-shadow:var(--shadow), inset 0 1px 0 var(--stroke-top), inset 0 0 0 1px rgba(37,211,102,.18); }
 .btn.menu,
-.btn.loyalty,
-.btn.delivery{
+.btn.loyalty{
   background:var(--gold-glass);
   border-color:rgba(255,204,1,.32);
   box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.5), 0 0 26px rgba(255,204,1,.10);
 }
 .btn.menu .btn-title,
-.btn.loyalty .btn-title,
-.btn.delivery .btn-title{ color:#fff; }
+.btn.loyalty .btn-title{ color:#fff; }
+
+/* Кнопка доставки — тёмная, некликабельная (дефолт) */
+.btn.delivery{
+  background:rgba(255,255,255,.04);
+  border-color:rgba(255,255,255,.09);
+  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.08);
+  opacity:.55;
+  pointer-events:none;
+  cursor:default;
+  position:relative;
+}
+.btn.delivery:hover{ transform:none; box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.08); }
+.btn.delivery .btn-title{ color:rgba(245,242,234,.7); }
+.btn.delivery .btn-desc{ color:rgba(245,242,234,.38); }
+/* Активная доставка (включена в админке) */
+.btn.delivery.active{
+  background:var(--gold-glass);
+  border-color:rgba(255,204,1,.32);
+  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.5), 0 0 26px rgba(255,204,1,.10);
+  opacity:1;
+  pointer-events:auto;
+  cursor:pointer;
+}
+.btn.delivery.active:hover{ transform:translateY(-2px); box-shadow:0 18px 40px rgba(0,0,0,.5), inset 0 1px 0 var(--stroke-top); }
+.btn.delivery.active .btn-title{ color:#fff; }
+.btn.delivery.active .btn-desc{ color:var(--muted); }
+.btn.delivery.active .btn-icon{ background:rgba(255,204,1,.22); border-color:rgba(255,204,1,.45); box-shadow:0 0 18px rgba(255,204,1,.3), inset 0 1px 0 rgba(255,255,255,.3); }
+.btn.delivery.active .soon-badge{ display:none; }
+.soon-badge{
+  position:absolute; top:10px; right:14px;
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.2);
+  color:rgba(255,255,255,.65);
+  font-size:9px; font-weight:800; letter-spacing:2px;
+  padding:2px 7px; border-radius:20px;
+  text-transform:uppercase;
+}
 .btn.gift{ border-color:rgba(255,204,1,.42); }
 .btn.gift::after{
   content:''; position:absolute; inset:0; pointer-events:none;
@@ -214,8 +249,8 @@ body{
 }
 .btn.green  .btn-icon{ background:rgba(37,211,102,.20); border-color:rgba(37,211,102,.4); box-shadow:0 0 18px rgba(37,211,102,.3), inset 0 1px 0 rgba(255,255,255,.3); }
 .btn.menu   .btn-icon,
-.btn.loyalty .btn-icon,
-.btn.delivery .btn-icon{ background:rgba(255,204,1,.22); border-color:rgba(255,204,1,.45); box-shadow:0 0 18px rgba(255,204,1,.3), inset 0 1px 0 rgba(255,255,255,.3); }
+.btn.loyalty .btn-icon{ background:rgba(255,204,1,.22); border-color:rgba(255,204,1,.45); box-shadow:0 0 18px rgba(255,204,1,.3), inset 0 1px 0 rgba(255,255,255,.3); }
+.btn.delivery .btn-icon{ background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.12); box-shadow:none; }
 .btn.gift   .btn-icon{ background:rgba(255,204,1,.18); position:relative; z-index:1; }
 
 .btn-label{ flex:1; position:relative; z-index:1; }
@@ -392,14 +427,14 @@ body{
   <div class="btn-arrow">›</div>
 </a>
 
-    <a class="btn delivery" id="btn-delivery" href="delivery.html">
+    <div class="btn delivery" id="btn-delivery">
       <div class="btn-icon">🛵</div>
       <div class="btn-label">
         <div class="btn-title">Доставка</div>
-        <div class="btn-desc">Заказ на дом</div>
+        <div class="btn-desc">Скоро запустим</div>
       </div>
-      <div class="btn-arrow">›</div>
-    </a>
+      <span class="soon-badge">СКОРО</span>
+    </div>
 
     <a class="btn gift" id="btn-quiz" href="quiz.html">
       <div class="btn-icon">🎁</div>
@@ -671,8 +706,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Доставка
     if (s.deliveryEnabled === false) { hide('btn-delivery'); }
-    else {
-      applyLink('btn-delivery', s.deliveryUrl);
+    else if (s.deliveryEnabled === true) {
+      // Активируем: превращаем div в ссылку, снимаем «СКОРО»
+      const delEl = document.getElementById('btn-delivery');
+      if (delEl && delEl.tagName === 'DIV') {
+        const a = document.createElement('a');
+        a.className = delEl.className + ' active';
+        a.id = delEl.id;
+        a.href = s.deliveryUrl || 'delivery.html';
+        a.innerHTML = delEl.innerHTML;
+        delEl.parentNode.replaceChild(a, delEl);
+      } else if (delEl) {
+        delEl.classList.add('active');
+        delEl.href = s.deliveryUrl || delEl.href;
+      }
       applyText('btn-delivery', s.deliveryTitle, s.deliveryDesc);
     }
 
