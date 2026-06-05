@@ -570,53 +570,61 @@ body{
 document.addEventListener('DOMContentLoaded', function () {
 
   /* ── БАННЕР 3D FLIP ── */
-  var slides     = Array.from(document.querySelectorAll('.banner-slide'));
-  var slideCount = slides.length;
-  var current    = 0;
-  var animating  = false;
+  var _bannerInterval = null;
 
-  slides.forEach(function(s, i) {
-    s.style.transformOrigin = 'center bottom';
-    s.style.transition      = 'none';
-    s.style.transform       = i === 0 ? 'rotateX(0deg)' : 'rotateX(90deg)';
-    s.style.opacity         = i === 0 ? '1' : '0';
-    s.style.zIndex          = i === 0 ? '2' : '1';
-  });
+  function initBannerSlider() {
+    if (_bannerInterval) clearInterval(_bannerInterval);
+    var slides    = Array.from(document.querySelectorAll('.banner-slide'));
+    var slideCount = slides.length;
+    if (!slideCount) return;
+    var current   = 0;
+    var animating = false;
 
-  function nextBanner() {
-    if (animating) return;
-    animating = true;
-    var cur  = slides[current];
-    var next = slides[(current + 1) % slideCount];
+    slides.forEach(function(s, i) {
+      s.style.transformOrigin = 'center bottom';
+      s.style.transition      = 'none';
+      s.style.transform       = i === 0 ? 'rotateX(0deg)' : 'rotateX(90deg)';
+      s.style.opacity         = i === 0 ? '1' : '0';
+      s.style.zIndex          = i === 0 ? '2' : '1';
+    });
 
-    next.style.transition      = 'none';
-    next.style.transformOrigin = 'center bottom';
-    next.style.transform       = 'rotateX(90deg)';
-    next.style.opacity         = '1';
-    next.style.zIndex          = '3';
-    cur.style.zIndex           = '2';
-    next.getBoundingClientRect();
+    function nextBanner() {
+      if (animating) return;
+      animating = true;
+      var cur  = slides[current];
+      var next = slides[(current + 1) % slideCount];
 
-    cur.style.transition      = 'transform 0.55s cubic-bezier(0.4,0,1,1)';
-    cur.style.transformOrigin = 'center top';
-    cur.style.transform       = 'rotateX(-90deg)';
+      next.style.transition      = 'none';
+      next.style.transformOrigin = 'center bottom';
+      next.style.transform       = 'rotateX(90deg)';
+      next.style.opacity         = '1';
+      next.style.zIndex          = '3';
+      cur.style.zIndex           = '2';
+      next.getBoundingClientRect();
 
-    setTimeout(function() {
-      next.style.transition = 'transform 0.55s cubic-bezier(0,0,0.2,1)';
-      next.style.transform  = 'rotateX(0deg)';
-    }, 480);
+      cur.style.transition      = 'transform 0.55s cubic-bezier(0.4,0,1,1)';
+      cur.style.transformOrigin = 'center top';
+      cur.style.transform       = 'rotateX(-90deg)';
 
-    setTimeout(function() {
-      cur.style.transition = 'none';
-      cur.style.transform  = 'rotateX(90deg)';
-      cur.style.opacity    = '0';
-      cur.style.zIndex     = '1';
-      current = (current + 1) % slideCount;
-      animating = false;
-    }, 1050);
+      setTimeout(function() {
+        next.style.transition = 'transform 0.55s cubic-bezier(0,0,0.2,1)';
+        next.style.transform  = 'rotateX(0deg)';
+      }, 480);
+
+      setTimeout(function() {
+        cur.style.transition = 'none';
+        cur.style.transform  = 'rotateX(90deg)';
+        cur.style.opacity    = '0';
+        cur.style.zIndex     = '1';
+        current = (current + 1) % slideCount;
+        animating = false;
+      }, 1050);
+    }
+
+    _bannerInterval = setInterval(nextBanner, 3500);
   }
 
-  setInterval(nextBanner, 3500);
+  initBannerSlider();
 
   /* ── КАРУСЕЛЬ АКЦИЙ ── */
   var carousel    = document.getElementById('promoCarousel');
@@ -736,6 +744,17 @@ document.addEventListener('DOMContentLoaded', function () {
     applyLink('social-tiktok', s.tiktok);
     applyLink('social-youtube', s.youtube);
     applyLink('social-threads', s.threads);
+
+    // Баннеры главной
+    if (Array.isArray(s.indexBanners) && s.indexBanners.length > 0) {
+      const track = document.getElementById('bannerTrack');
+      if (track) {
+        track.innerHTML = s.indexBanners.map(function(b) {
+          return '<div class="banner-slide"><img src="' + b.url + '" alt="" loading="lazy"></div>';
+        }).join('');
+        if (typeof initBannerSlider === 'function') initBannerSlider();
+      }
+    }
 
   } catch(e) { /* молча игнорируем — дефолты в HTML */ }
 })();

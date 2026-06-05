@@ -1905,6 +1905,9 @@ const DEFAULT_INDEX_SETTINGS = {
   threads: 'https://www.threads.com/@chechil_uralsk?xmt=AQF0AIazac1nlgXQJZDvjbRxj3igDTQ6LjAUtpLyTp12YDQ',
   quizMinAge: 18,
   quizMaxAge: 99,
+  indexBanners: [
+    {url:'1.png'},{url:'2.png'},{url:'3.png'}
+  ],
 };
 let indexSettings = (()=>{ try { return JSON.parse(localStorage.getItem(INDEX_SETTINGS_KEY)||'null') || DEFAULT_INDEX_SETTINGS; } catch(e){ return DEFAULT_INDEX_SETTINGS; } })();
 
@@ -2052,6 +2055,30 @@ function renderIndexPage() {
       </div>
     </div>
 
+    <!-- Баннеры главной -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">🖼️</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Баннеры слайдера</div>
+          <div class="promo-card-sub">Изображения в шапке главной страницы</div>
+        </div>
+      </div>
+      <div id="is-banners-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+        ${(s.indexBanners||[{url:'1.png'},{url:'2.png'},{url:'3.png'}]).map((b,i)=>`
+        <div class="daily-promo-item" id="is-banner-row-${i}" style="gap:10px">
+          <img src="${escH(b.url)}" style="width:60px;height:36px;object-fit:cover;border-radius:6px;border:.5px solid rgba(0,0,0,.1);flex-shrink:0" onerror="this.style.background='#f5f4ef'">
+          <div style="flex:1;min-width:0">
+            <input value="${escH(b.url)}" style="width:100%;padding:6px 10px;border:.5px solid rgba(0,0,0,.12);border-radius:6px;font-size:12px;font-family:inherit" 
+              id="is-banner-url-${i}" placeholder="URL или путь к файлу" oninput="updateBannerPreview(${i})">
+          </div>
+          <button class="ib" onclick="pickBannerImg(${i})" title="Выбрать из Cloudinary">☁️</button>
+          <button class="ib danger" onclick="removeBannerRow(${i})" title="Удалить">🗑</button>
+        </div>`).join('')}
+      </div>
+      <button class="add-promo-btn" onclick="addBannerRow()">+ Добавить баннер</button>
+    </div>
+
     <button class="promo-save-btn" onclick="saveIndexPage()">💾 Сохранить настройки главной</button>
   </div>`;
 }
@@ -2062,6 +2089,53 @@ function setDeliveryMode(mode){
   document.getElementById('is-mode-active').style.cssText = 'flex:1;padding:9px;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px;border:1.5px solid '+(mode==='active'?'#3b6d11':'rgba(0,0,0,.12)')+';background:'+(mode==='active'?'#eaf3de':'#fff')+';color:'+(mode==='active'?'#3b6d11':'#888');
   document.getElementById('is-deliveryFields').style.display = mode==='active' ? '' : 'none';
   document.getElementById('is-mode-soon').dataset.mode = mode;
+}
+
+function addBannerRow() {
+  const list = document.getElementById('is-banners-list');
+  const i = list.children.length;
+  const row = document.createElement('div');
+  row.className = 'daily-promo-item';
+  row.id = 'is-banner-row-' + i;
+  row.style.cssText = 'gap:10px';
+  row.innerHTML = `
+    <img src="" style="width:60px;height:36px;object-fit:cover;border-radius:6px;border:.5px solid rgba(0,0,0,.1);flex-shrink:0;background:#f5f4ef">
+    <div style="flex:1;min-width:0">
+      <input value="" style="width:100%;padding:6px 10px;border:.5px solid rgba(0,0,0,.12);border-radius:6px;font-size:12px;font-family:inherit"
+        id="is-banner-url-${i}" placeholder="URL или путь к файлу" oninput="updateBannerPreview(${i})">
+    </div>
+    <button class="ib" onclick="pickBannerImg(${i})" title="Выбрать из Cloudinary">☁️</button>
+    <button class="ib danger" onclick="removeBannerRow(${i})" title="Удалить">🗑</button>`;
+  list.appendChild(row);
+}
+
+function removeBannerRow(i) {
+  const row = document.getElementById('is-banner-row-' + i);
+  if (row) row.remove();
+  notify('Баннер удалён — нажмите 💾 Сохранить');
+}
+
+function updateBannerPreview(i) {
+  const input = document.getElementById('is-banner-url-' + i);
+  const row   = document.getElementById('is-banner-row-' + i);
+  if (row && input) {
+    const img = row.querySelector('img');
+    if (img) img.src = input.value;
+  }
+}
+
+function pickBannerImg(i) {
+  openCloudinaryPicker(function(url) {
+    const input = document.getElementById('is-banner-url-' + i);
+    if (input) { input.value = url; updateBannerPreview(i); }
+  });
+}
+
+function getBanners() {
+  const list = document.getElementById('is-banners-list');
+  if (!list) return indexSettings.indexBanners || [];
+  return Array.from(list.querySelectorAll('[id^="is-banner-url-"]'))
+    .map(inp => inp.value.trim()).filter(Boolean).map(url => ({url}));
 }
 
 function saveIndexPage() {
@@ -2088,6 +2162,7 @@ function saveIndexPage() {
     tiktok:         g('is-tiktok').value.trim(),
     youtube:        g('is-youtube').value.trim(),
     threads:        g('is-threads').value.trim(),
+    indexBanners:   getBanners(),
   };
   saveIndexSettings();
   notify('✅ Настройки главной сохранены');
@@ -2318,12 +2393,24 @@ function selectClThumb(el) {
   if (info) info.textContent = '✓ ' + el.dataset.id.replace(/_[a-z0-9]+$/, '');
 }
 
+let _clPickerCb = null;
+
+function openCloudinaryPicker(cb) {
+  _clPickerCb = cb || null;
+  openClPicker();
+}
+
 function confirmClPicker() {
   const sel = document.querySelector('.cl-thumb.cl-sel');
   if (!sel) { alert('Выберите фото'); return; }
   const url = sel.dataset.url;
-  const inp = document.getElementById('f-img');
-  if (inp) { inp.value = url; prvImg(url); }
+  if (_clPickerCb) {
+    _clPickerCb(url);
+    _clPickerCb = null;
+  } else {
+    const inp = document.getElementById('f-img');
+    if (inp) { inp.value = url; prvImg(url); }
+  }
   closeClPicker();
   notify('☁️ Фото выбрано');
 }
