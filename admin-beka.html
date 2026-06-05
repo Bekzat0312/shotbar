@@ -1697,7 +1697,7 @@ async function compressImage(file, maxDim, targetKB) {
   }
 
   const result = (best && best.size < file.size) ? best : file;
-  console.log(\`[compress] \${file.name}: \${Math.round(file.size/1024)}КБ → \${Math.round(result.size/1024)}КБ (\${fmt})\`);
+  console.log(`[compress] ${file.name}: ${Math.round(file.size/1024)}КБ → ${Math.round(result.size/1024)}КБ (${fmt})`);
   return result;
 }
 
