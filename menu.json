@@ -3261,7 +3261,7 @@
     "whatsappTitle": "Забронировать стол",
     "whatsappDesc": "Ответим в WhatsApp",
     "deliveryEnabled": true,
-    "deliveryMode": "active",
+    "deliveryMode": "soon",
     "deliveryUrl": "delivery.html",
     "deliveryTitle": "Доставка",
     "deliveryDesc": "Заказ на дом",
