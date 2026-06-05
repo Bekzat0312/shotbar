@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin-beka.html
 
-Sitemap: https://menu.chechil-uralsk.ru/sitemap.xml
+Sitemap: https://chechil-uralsk.ru/sitemap.xml
