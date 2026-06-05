@@ -350,6 +350,7 @@ textarea{resize:vertical;min-height:60px}
       <button id="tab-kitchen" class="active" onclick="switchTab('kitchen')">🍽 Кухня</button>
       <button id="tab-bar" onclick="switchTab('bar')">🍺 Бар</button>
       <button id="tab-promos" onclick="switchTab('promos')">🔥 Акции</button>
+      <button id="tab-index" onclick="switchTab('index')">🏠 Сайт</button>
     </div>
     <div id="cat-list"></div>
     <div class="add-cat-btn" id="add-cat-btn" onclick="openAddCat()">+ Добавить категорию</div>
@@ -934,12 +935,20 @@ function switchTab(tab){
   document.getElementById('tab-kitchen').classList.toggle('active',tab==='kitchen');
   document.getElementById('tab-bar').classList.toggle('active',tab==='bar');
   document.getElementById('tab-promos').classList.toggle('active',tab==='promos');
+  document.getElementById('tab-index').classList.toggle('active',tab==='index');
   document.getElementById('add-item-btn').style.display='none';
-  document.getElementById('add-cat-btn').style.display = tab==='promos' ? 'none' : '';
+  document.getElementById('add-cat-btn').style.display = (tab==='promos'||tab==='index') ? 'none' : '';
   if (tab === 'promos') {
     document.getElementById('cat-list').innerHTML = '';
     document.getElementById('topbar-title').textContent = 'Акции & скидки';
     renderPromosPage();
+    closeSidebar();
+    return;
+  }
+  if (tab === 'index') {
+    document.getElementById('cat-list').innerHTML = '';
+    document.getElementById('topbar-title').textContent = 'Управление главной страницей';
+    renderIndexPage();
     closeSidebar();
     return;
   }
@@ -1871,8 +1880,194 @@ function stripBase64Data(data) {
     items: cat.items.map(it => it.img && it.img.startsWith('data:') ? {...it, img: undefined} : it)
   }));
 }
+
+// ─── Настройки главной страницы ───
+const INDEX_SETTINGS_KEY = 'chechil_index_settings';
+const DEFAULT_INDEX_SETTINGS = {
+  whatsapp: 'https://wa.me/77774757744',
+  whatsappTitle: 'Забронировать стол',
+  whatsappDesc: 'Ответим в WhatsApp',
+  deliveryEnabled: true,
+  deliveryUrl: 'delivery.html',
+  deliveryTitle: 'Доставка',
+  deliveryDesc: 'Заказ на дом',
+  menuUrl: 'menu.html',
+  menuTitle: 'Меню',
+  menuDesc: 'Книга удовольствий',
+  quizEnabled: true,
+  quizUrl: 'quiz.html',
+  loyaltyUrl: 'https://irc.org.kz/app_stores/2',
+  gisUrl: 'https://2gis.kz/uralsk/search/%D1%87%D0%B5%D1%87%D0%B8%D0%BB%20%D1%83%D1%80%D0%B0%D0%BB%D1%8C%D1%81%D0%BA/firm/70000001066441458/51.397679%2C51.238834?m=51.397714%2C51.23881%2F17.61',
+  instagram: 'https://www.instagram.com/chechil_uralsk/',
+  tiktok: 'https://www.tiktok.com/@chechil_oral?_r=1&_t=ZS-966jaGxMZT2',
+  youtube: 'https://youtube.com/@chechil_uralsk',
+  threads: 'https://www.threads.com/@chechil_uralsk?xmt=AQF0AIazac1nlgXQJZDvjbRxj3igDTQ6LjAUtpLyTp12YDQ',
+  quizMinAge: 18,
+  quizMaxAge: 99,
+};
+let indexSettings = (()=>{ try { return JSON.parse(localStorage.getItem(INDEX_SETTINGS_KEY)||'null') || DEFAULT_INDEX_SETTINGS; } catch(e){ return DEFAULT_INDEX_SETTINGS; } })();
+
+function saveIndexSettings() {
+  localStorage.setItem(INDEX_SETTINGS_KEY, JSON.stringify(indexSettings));
+}
+
+function renderIndexPage() {
+  const s = indexSettings;
+  document.getElementById('content').innerHTML = `
+  <div class="promo-section">
+    <div class="promo-page-title">🏠 Главная страница</div>
+    <div class="promo-page-sub">Управление ссылками и кнопками. После сохранения нажмите «Экспорт JSON → 🚀 Экспорт в GitHub»</div>
+
+    <!-- WhatsApp -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">💬</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Кнопка WhatsApp (бронь)</div>
+          <div class="promo-card-sub">Зелёная кнопка «Забронировать стол»</div>
+        </div>
+      </div>
+      <div class="promo-fields">
+        <div><label>Ссылка WhatsApp</label><input id="is-whatsapp" value="${escH(s.whatsapp)}" placeholder="https://wa.me/7..."></div>
+        <div class="fr">
+          <div><label>Заголовок</label><input id="is-waTitle" value="${escH(s.whatsappTitle)}"></div>
+          <div><label>Описание</label><input id="is-waDesc" value="${escH(s.whatsappDesc)}"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Доставка -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">🛵</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Кнопка «Доставка»</div>
+          <div class="promo-card-sub">Жёлтая кнопка доставки</div>
+        </div>
+        <label class="promo-toggle" title="Показывать кнопку">
+          <input type="checkbox" id="is-deliveryEnabled" ${s.deliveryEnabled!==false?'checked':''} onchange="document.getElementById('is-deliveryFields').style.display=this.checked?'':'none'">
+          <span class="promo-toggle-slider"></span>
+        </label>
+      </div>
+      <div class="promo-fields" id="is-deliveryFields" style="display:${s.deliveryEnabled!==false?'':'none'}">
+        <div><label>Ссылка</label><input id="is-deliveryUrl" value="${escH(s.deliveryUrl)}" placeholder="delivery.html"></div>
+        <div class="fr">
+          <div><label>Заголовок</label><input id="is-deliveryTitle" value="${escH(s.deliveryTitle)}"></div>
+          <div><label>Описание</label><input id="is-deliveryDesc" value="${escH(s.deliveryDesc)}"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Меню -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">🍽️</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Кнопка «Меню»</div>
+          <div class="promo-card-sub">Жёлтая кнопка меню</div>
+        </div>
+      </div>
+      <div class="promo-fields">
+        <div><label>Ссылка</label><input id="is-menuUrl" value="${escH(s.menuUrl)}" placeholder="menu.html"></div>
+        <div class="fr">
+          <div><label>Заголовок</label><input id="is-menuTitle" value="${escH(s.menuTitle)}"></div>
+          <div><label>Описание</label><input id="is-menuDesc" value="${escH(s.menuDesc)}"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Именинник -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">🎁</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Кнопка «Именинник»</div>
+          <div class="promo-card-sub">Кнопка квиза именинника</div>
+        </div>
+        <label class="promo-toggle" title="Показывать кнопку">
+          <input type="checkbox" id="is-quizEnabled" ${s.quizEnabled!==false?'checked':''} onchange="document.getElementById('is-quizUrl').closest('.promo-fields').style.display=this.checked?'':'none'">
+          <span class="promo-toggle-slider"></span>
+        </label>
+      </div>
+      <div class="promo-fields" style="display:${s.quizEnabled!==false?'':'none'}">
+        <div><label>Ссылка</label><input id="is-quizUrl" value="${escH(s.quizUrl)}" placeholder="quiz.html"></div>
+        <div class="fr">
+          <div><label>Минимальный возраст</label><input id="is-quizMinAge" type="number" min="1" max="99" value="${+s.quizMinAge||18}"></div>
+          <div><label>Максимальный возраст</label><input id="is-quizMaxAge" type="number" min="1" max="150" value="${+s.quizMaxAge||99}"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Лояльность и 2GIS -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">📍</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Лояльность и 2GIS</div>
+          <div class="promo-card-sub">Ссылки на приложение и карту</div>
+        </div>
+      </div>
+      <div class="promo-fields">
+        <div><label>Приложение лояльности (URL)</label><input id="is-loyaltyUrl" value="${escH(s.loyaltyUrl)}"></div>
+        <div><label>2GIS (URL)</label><input id="is-gisUrl" value="${escH(s.gisUrl)}"></div>
+      </div>
+    </div>
+
+    <!-- Соцсети -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">📱</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Социальные сети</div>
+          <div class="promo-card-sub">Ссылки на иконки соцсетей</div>
+        </div>
+      </div>
+      <div class="promo-fields">
+        <div class="fr">
+          <div><label>Instagram</label><input id="is-instagram" value="${escH(s.instagram)}"></div>
+          <div><label>TikTok</label><input id="is-tiktok" value="${escH(s.tiktok)}"></div>
+        </div>
+        <div class="fr">
+          <div><label>YouTube</label><input id="is-youtube" value="${escH(s.youtube)}"></div>
+          <div><label>Threads</label><input id="is-threads" value="${escH(s.threads)}"></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="promo-save-btn" onclick="saveIndexPage()">💾 Сохранить настройки главной</button>
+  </div>`;
+}
+
+function saveIndexPage() {
+  const g = id => document.getElementById(id);
+  indexSettings = {
+    whatsapp:       g('is-whatsapp').value.trim(),
+    whatsappTitle:  g('is-waTitle').value.trim(),
+    whatsappDesc:   g('is-waDesc').value.trim(),
+    deliveryEnabled: g('is-deliveryEnabled').checked,
+    deliveryUrl:    g('is-deliveryUrl')?.value.trim() || 'delivery.html',
+    deliveryTitle:  g('is-deliveryTitle')?.value.trim() || 'Доставка',
+    deliveryDesc:   g('is-deliveryDesc')?.value.trim() || 'Заказ на дом',
+    menuUrl:        g('is-menuUrl').value.trim(),
+    menuTitle:      g('is-menuTitle').value.trim(),
+    menuDesc:       g('is-menuDesc').value.trim(),
+    quizEnabled:    g('is-quizEnabled').checked,
+    quizUrl:        g('is-quizUrl')?.value.trim() || 'quiz.html',
+    quizMinAge:     parseInt(g('is-quizMinAge')?.value) || 18,
+    quizMaxAge:     parseInt(g('is-quizMaxAge')?.value) || 99,
+    loyaltyUrl:     g('is-loyaltyUrl').value.trim(),
+    gisUrl:         g('is-gisUrl').value.trim(),
+    instagram:      g('is-instagram').value.trim(),
+    tiktok:         g('is-tiktok').value.trim(),
+    youtube:        g('is-youtube').value.trim(),
+    threads:        g('is-threads').value.trim(),
+  };
+  saveIndexSettings();
+  notify('✅ Настройки главной сохранены');
+}
+
 function buildMenuPayload() {
-  return { kitchen: stripBase64Data(kitchenData), bar: stripBase64Data(barData), promos: promosData };
+  return { kitchen: stripBase64Data(kitchenData), bar: stripBase64Data(barData), promos: promosData, indexSettings };
 }
 function buildMenuJson() {
   return JSON.stringify(buildMenuPayload(), null, 2);
@@ -2013,6 +2208,10 @@ async function bootCMS() {
         if (!Array.isArray(promosData.itemDeals)) promosData.itemDeals = [];
         if (!Array.isArray(promosData.banners))   promosData.banners = [];
         localStorage.setItem('chechil_promos', JSON.stringify(promosData));
+      }
+      if (data.indexSettings && typeof data.indexSettings === 'object') {
+        indexSettings = { ...DEFAULT_INDEX_SETTINGS, ...data.indexSettings };
+        localStorage.setItem(INDEX_SETTINGS_KEY, JSON.stringify(indexSettings));
       }
     }
   } catch(e) {
@@ -2280,6 +2479,22 @@ FreeDelivery: ${fd.enabled?`от ₸${fd.minSum}`:'выкл'}
 Кастомные акции:\n${custom||'  нет'}`;
 }
 
+
+function buildIndexSummary(){
+  const s = indexSettings;
+  return `Кнопки главной страницы:
+  WhatsApp: "${s.whatsappTitle}" → ${s.whatsapp} (описание: "${s.whatsappDesc}")
+  Доставка: ${s.deliveryEnabled!==false?'показана':'СКРЫТА'} | "${s.deliveryTitle}" → ${s.deliveryUrl} (описание: "${s.deliveryDesc}")
+  Меню: "${s.menuTitle}" → ${s.menuUrl} (описание: "${s.menuDesc}")
+  Именинник: ${s.quizEnabled!==false?'показан':'СКРЫТ'} | → ${s.quizUrl} | возраст: ${s.quizMinAge||18}–${s.quizMaxAge||99} лет
+  Лояльность: ${s.loyaltyUrl}
+  2GIS: ${s.gisUrl}
+Соцсети:
+  Instagram: ${s.instagram}
+  TikTok: ${s.tiktok}
+  YouTube: ${s.youtube}
+  Threads: ${s.threads}`;
+}
 // ── Системный промпт ─────────────────────────────────────────────────────────
 function buildSystemPrompt(){
   return `Ты ИИ-агент управления рестораном CHECHIL (Алматы). Принимаешь команды от администратора и возвращаешь JSON с действиями.
@@ -2289,6 +2504,9 @@ ${buildMenuSummary()}
 
 АКЦИИ И НАСТРОЙКИ:
 ${buildPromosSummary()}
+
+НАСТРОЙКИ ГЛАВНОЙ СТРАНИЦЫ (index.html):
+${buildIndexSummary()}
 
 ДОСТУПНЫЕ ДЕЙСТВИЯ (массив "actions"):
 Меню:
@@ -2320,6 +2538,17 @@ Happy Hours и доставка:
 Скидки на позиции:
 - {"type":"add_item_deal","deal":{"itemId":60,"discount":15,"validTo":"2024-12-31","label":"Специальная цена"}}
 - {"type":"remove_item_deal","itemId":60}
+
+Главная страница (index.html):
+- {"type":"set_index_whatsapp","url":"https://wa.me/7...","title":"Забронировать","desc":"Ответим в WhatsApp"}
+- {"type":"show_delivery_btn"} / {"type":"hide_delivery_btn"}
+- {"type":"set_index_delivery","url":"delivery.html","title":"Доставка","desc":"Заказ на дом"}
+- {"type":"show_quiz_btn"} / {"type":"hide_quiz_btn"}
+- {"type":"set_quiz_age","minAge":21,"maxAge":60} — ограничение возраста именинника
+- {"type":"set_index_social","platform":"instagram","url":"https://instagram.com/..."}  — platform: instagram|tiktok|youtube|threads
+- {"type":"set_index_loyalty","url":"https://..."} 
+- {"type":"set_index_gis","url":"https://2gis.kz/..."}
+- {"type":"set_index_menu","url":"menu.html","title":"Меню","desc":"Книга удовольствий"}
 
 Произвольные акции (полностью гибкая структура):
 - {"type":"set_custom_promo","promo":{
@@ -2531,6 +2760,56 @@ async function executeAiActions(actions){
         if(cp){ cp.active=a.active!==false; labels.push(`Акция ${a.id}: ${cp.active?'вкл':'выкл'}`); }
         break;
       }
+
+      // ── Главная страница ──
+      case 'set_index_whatsapp':
+        if(a.url) indexSettings.whatsapp = a.url;
+        if(a.title) indexSettings.whatsappTitle = a.title;
+        if(a.desc) indexSettings.whatsappDesc = a.desc;
+        saveIndexSettings(); labels.push(`WhatsApp → ${a.url||indexSettings.whatsapp}`); break;
+
+      case 'show_delivery_btn':
+        indexSettings.deliveryEnabled = true;
+        saveIndexSettings(); labels.push('Кнопка доставки показана'); break;
+      case 'hide_delivery_btn':
+        indexSettings.deliveryEnabled = false;
+        saveIndexSettings(); labels.push('Кнопка доставки скрыта'); break;
+
+      case 'set_index_delivery':
+        if(a.url) indexSettings.deliveryUrl = a.url;
+        if(a.title) indexSettings.deliveryTitle = a.title;
+        if(a.desc) indexSettings.deliveryDesc = a.desc;
+        saveIndexSettings(); labels.push(`Доставка: "${a.title||indexSettings.deliveryTitle}"`); break;
+
+      case 'set_index_menu':
+        if(a.url) indexSettings.menuUrl = a.url;
+        if(a.title) indexSettings.menuTitle = a.title;
+        if(a.desc) indexSettings.menuDesc = a.desc;
+        saveIndexSettings(); labels.push(`Меню: "${a.title||indexSettings.menuTitle}"`); break;
+
+      case 'show_quiz_btn':
+        indexSettings.quizEnabled = true;
+        saveIndexSettings(); labels.push('Кнопка именинника показана'); break;
+      case 'hide_quiz_btn':
+        indexSettings.quizEnabled = false;
+        saveIndexSettings(); labels.push('Кнопка именинника скрыта'); break;
+
+      case 'set_quiz_age':
+        if(a.minAge!=null) indexSettings.quizMinAge = +a.minAge;
+        if(a.maxAge!=null) indexSettings.quizMaxAge = +a.maxAge;
+        saveIndexSettings();
+        labels.push(`Возраст именинника: ${indexSettings.quizMinAge}–${indexSettings.quizMaxAge} лет`); break;
+
+      case 'set_index_social':
+        if(a.platform && a.url) {
+          const map = {instagram:'instagram',tiktok:'tiktok',youtube:'youtube',threads:'threads'};
+          if(map[a.platform]) { indexSettings[map[a.platform]] = a.url; saveIndexSettings(); labels.push(`${a.platform}: ${a.url}`); }
+        } break;
+
+      case 'set_index_loyalty':
+        if(a.url) { indexSettings.loyaltyUrl = a.url; saveIndexSettings(); labels.push(`Лояльность: ${a.url}`); } break;
+      case 'set_index_gis':
+        if(a.url) { indexSettings.gisUrl = a.url; saveIndexSettings(); labels.push(`2GIS: ${a.url}`); } break;
     }
   }
   return labels;

@@ -244,6 +244,29 @@ document.addEventListener('keydown', e => {
         }
     }
     </style>
+
+<script>
+/* Загрузка ограничений возраста из menu.json */
+(async () => {
+  try {
+    const res = await fetch('/menu.json?_=' + Date.now());
+    if (!res.ok) return;
+    const data = await res.json();
+    const s = data.indexSettings;
+    if (!s) return;
+    const minAge = parseInt(s.quizMinAge) || 18;
+    const maxAge = parseInt(s.quizMaxAge) || 99;
+    const inp = document.getElementById('ageInput');
+    const err = document.getElementById('errorMsg');
+    if (inp) { inp.min = minAge; inp.max = maxAge; }
+    if (err) err.textContent = `⚠️ Укажите возраст от ${minAge} до ${maxAge} лет (акция для именинников).`;
+    // Патчим валидацию
+    window.__quizMinAge = minAge;
+    window.__quizMaxAge = maxAge;
+  } catch(e) {}
+})();
+</script>
+
 </head>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-5B0Z67KBB7"></script>
@@ -400,7 +423,9 @@ src="https://www.facebook.com/tr?id=2143626936474556&ev=PageView&noscript=1"
             }
 
             let age = Number(rawAge);
-            if (isNaN(age) || !Number.isInteger(age) || age < 18 || age > 99) {
+            const _min = window.__quizMinAge || 18;
+            const _max = window.__quizMaxAge || 99;
+            if (isNaN(age) || !Number.isInteger(age) || age < _min || age > _max) {
                 errorMsg.style.display = 'block';
                 return;
             }

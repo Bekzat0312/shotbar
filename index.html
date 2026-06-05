@@ -371,7 +371,7 @@ body{
 
     <div class="section-label">Связаться с нами</div>
 
-    <a class="btn green" href="https://wa.me/77774757744">
+    <a class="btn green" id="btn-whatsapp" href="https://wa.me/77774757744">
       <div class="btn-icon">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
       </div>
@@ -381,7 +381,7 @@ body{
       </div>
       <div class="btn-arrow">›</div>
     </a>
-   <a class="btn menu" href="menu.html">
+   <a class="btn menu" id="btn-menu" href="menu.html">
   <div class="btn-icon">
     🍽️
   </div>
@@ -390,9 +390,18 @@ body{
     <div class="btn-desc">Книга удовольствий</div>
   </div>
   <div class="btn-arrow">›</div>
-</a> 
+</a>
 
-    <a class="btn gift" href="quiz.html">
+    <a class="btn delivery" id="btn-delivery" href="delivery.html">
+      <div class="btn-icon">🛵</div>
+      <div class="btn-label">
+        <div class="btn-title">Доставка</div>
+        <div class="btn-desc">Заказ на дом</div>
+      </div>
+      <div class="btn-arrow">›</div>
+    </a>
+
+    <a class="btn gift" id="btn-quiz" href="quiz.html">
       <div class="btn-icon">🎁</div>
       <div class="btn-label">
         <div class="btn-title">Ты именинник? Получи подарок!</div>
@@ -401,7 +410,7 @@ body{
       <div class="btn-arrow">›</div>
     </a>
 
-    <a class="btn loyalty" href="https://irc.org.kz/app_stores/2">
+    <a class="btn loyalty" id="btn-loyalty" href="https://irc.org.kz/app_stores/2">
       <div class="btn-icon">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="#1a1a1a"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
       </div>
@@ -412,7 +421,7 @@ body{
       </div>
       <div class="btn-arrow">›</div>
     </a>
-    <a class="btn" href="https://2gis.kz/uralsk/search/%D1%87%D0%B5%D1%87%D0%B8%D0%BB%20%D1%83%D1%80%D0%B0%D0%BB%D1%8C%D1%81%D0%BA/firm/70000001066441458/51.397679%2C51.238834?m=51.397714%2C51.23881%2F17.61">
+    <a class="btn" id="btn-2gis" href="https://2gis.kz/uralsk/search/%D1%87%D0%B5%D1%87%D0%B8%D0%BB%20%D1%83%D1%80%D0%B0%D0%BB%D1%8C%D1%81%D0%BA/firm/70000001066441458/51.397679%2C51.238834?m=51.397714%2C51.23881%2F17.61">
       <div class="btn-icon">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffcc01"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
       </div>
@@ -426,16 +435,16 @@ body{
     <div class="section-label">Мы в соцсетях</div>
 
     <div class="social-icons">
-      <a class="social-icon" style="background:#833AB4" href="https://www.instagram.com/chechil_uralsk/">
+      <a class="social-icon" id="social-instagram" style="background:#833AB4" href="https://www.instagram.com/chechil_uralsk/">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
       </a>
-      <a class="social-icon" style="background:#010101" href="https://www.tiktok.com/@chechil_oral?_r=1&_t=ZS-966jaGxMZT2">
+      <a class="social-icon" id="social-tiktok" style="background:#010101" href="https://www.tiktok.com/@chechil_oral?_r=1&_t=ZS-966jaGxMZT2">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.73a4.85 4.85 0 01-1.01-.04z"/></svg>
       </a>
-      <a class="social-icon" style="background:#FF0000" href="https://youtube.com/@chechil_uralsk">
+      <a class="social-icon" id="social-youtube" style="background:#FF0000" href="https://youtube.com/@chechil_uralsk">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
       </a>
-      <a class="social-icon" style="background:#000" href="https://www.threads.com/@chechil_uralsk?xmt=AQF0AIazac1nlgXQJZDvjbRxj3igDTQ6LjAUtpLyTp12YDQ">
+      <a class="social-icon" id="social-threads" style="background:#000" href="https://www.threads.com/@chechil_uralsk?xmt=AQF0AIazac1nlgXQJZDvjbRxj3igDTQ6LjAUtpLyTp12YDQ">
         <svg width="22" height="22" viewBox="0 0 192 192" fill="white"><path d="M141.537 88.988a66.667 66.667 0 00-2.518-1.143c-1.482-27.307-16.403-42.94-41.457-43.1h-.34c-14.986 0-27.449 6.396-35.12 18.035l13.779 9.452c5.73-8.695 14.724-10.548 21.348-10.548h.23c8.249.053 14.474 2.452 18.503 7.129 2.932 3.405 4.893 8.111 5.864 14.05-7.314-1.243-15.224-1.626-23.68-1.141-23.82 1.371-39.134 15.264-38.105 34.568.522 9.792 5.4 18.216 13.735 23.719 7.047 4.652 16.124 6.927 25.557 6.412 12.458-.683 22.231-5.436 29.049-14.127 5.178-6.6 8.453-15.153 9.898-25.93 5.937 3.583 10.337 8.298 12.767 13.966 4.132 9.635 4.373 25.468-8.546 38.376-11.319 11.308-24.925 16.2-45.488 16.351-22.809-.169-40.06-7.484-51.275-21.742C35.236 139.966 29.808 120.682 29.605 96c.203-24.682 5.63-43.966 16.133-57.317C56.954 24.425 74.204 17.11 97.013 16.94c22.975.17 40.526 7.52 52.171 21.847 5.71 7.026 10.015 15.86 12.853 26.162l16.147-4.308c-3.44-12.68-8.853-23.606-16.219-32.668C147.036 9.607 125.202.195 97.08 0h-.113C68.884.195 47.294 9.643 32.79 28.08 19.882 44.485 13.224 67.315 13.001 96v.065c.223 28.685 6.88 51.515 19.789 67.92 14.504 18.437 36.094 27.885 64.186 28.08h.113c24.923-.173 42.536-6.708 57.027-21.189 18.963-18.953 18.392-42.702 12.157-57.223-4.388-10.221-12.783-18.498-24.736-23.665zM96.45 129.02c-10.437.578-21.286-4.098-21.82-14.135-.397-7.442 5.296-15.746 22.461-16.735 1.966-.113 3.895-.169 5.79-.169 6.235 0 12.068.606 17.37 1.765-1.978 24.702-13.754 28.713-23.8 29.274z"/></svg>
       </a>
     </div>
@@ -632,5 +641,60 @@ document.addEventListener('DOMContentLoaded', function () {
   setTimeout(startAutoplay, 600);
 });
 </script>
+
+<script>
+/* ── Загрузка настроек главной страницы из menu.json ── */
+(async () => {
+  try {
+    const res = await fetch('/menu.json?_=' + Date.now());
+    if (!res.ok) return;
+    const data = await res.json();
+    const s = data.indexSettings;
+    if (!s) return;
+
+    const applyLink = (id, url) => { const el = document.getElementById(id); if (el && url) el.href = url; };
+    const applyText = (id, title, desc) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (title) { const t = el.querySelector('.btn-title'); if (t) t.textContent = title; }
+      if (desc)  { const d = el.querySelector('.btn-desc');  if (d) d.textContent = desc; }
+    };
+    const hide = (id) => { const el = document.getElementById(id); if (el) el.style.display = 'none'; };
+
+    // WhatsApp (бронь)
+    applyLink('btn-whatsapp', s.whatsapp);
+    applyText('btn-whatsapp', s.whatsappTitle, s.whatsappDesc);
+
+    // Меню
+    applyLink('btn-menu', s.menuUrl);
+    applyText('btn-menu', s.menuTitle, s.menuDesc);
+
+    // Доставка
+    if (s.deliveryEnabled === false) { hide('btn-delivery'); }
+    else {
+      applyLink('btn-delivery', s.deliveryUrl);
+      applyText('btn-delivery', s.deliveryTitle, s.deliveryDesc);
+    }
+
+    // Именинник
+    if (s.quizEnabled === false) hide('btn-quiz');
+    else applyLink('btn-quiz', s.quizUrl);
+
+    // Лояльность
+    applyLink('btn-loyalty', s.loyaltyUrl);
+
+    // 2GIS
+    applyLink('btn-2gis', s.gisUrl);
+
+    // Соцсети
+    applyLink('social-instagram', s.instagram);
+    applyLink('social-tiktok', s.tiktok);
+    applyLink('social-youtube', s.youtube);
+    applyLink('social-threads', s.threads);
+
+  } catch(e) { /* молча игнорируем — дефолты в HTML */ }
+})();
+</script>
+
 </body>
 </html>
