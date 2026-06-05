@@ -1888,6 +1888,7 @@ const DEFAULT_INDEX_SETTINGS = {
   whatsappTitle: 'Забронировать стол',
   whatsappDesc: 'Ответим в WhatsApp',
   deliveryEnabled: true,
+  deliveryMode: 'soon',
   deliveryUrl: 'delivery.html',
   deliveryTitle: 'Доставка',
   deliveryDesc: 'Заказ на дом',
@@ -1942,18 +1943,35 @@ function renderIndexPage() {
         <div class="promo-card-icon">🛵</div>
         <div class="promo-card-info">
           <div class="promo-card-title">Кнопка «Доставка»</div>
-          <div class="promo-card-sub">Жёлтая кнопка доставки</div>
+          <div class="promo-card-sub">Тумблер — показать/скрыть. Режим — вид кнопки.</div>
         </div>
-        <label class="promo-toggle" title="Показывать кнопку">
-          <input type="checkbox" id="is-deliveryEnabled" ${s.deliveryEnabled!==false?'checked':''} onchange="document.getElementById('is-deliveryFields').style.display=this.checked?'':'none'">
+        <label class="promo-toggle" title="Показать / скрыть кнопку доставки">
+          <input type="checkbox" id="is-deliveryEnabled" ${s.deliveryEnabled!==false?'checked':''}
+            onchange="document.getElementById('is-deliveryBody').style.display=this.checked?'':'none'">
           <span class="promo-toggle-slider"></span>
         </label>
       </div>
-      <div class="promo-fields" id="is-deliveryFields" style="display:${s.deliveryEnabled!==false?'':'none'}">
-        <div><label>Ссылка</label><input id="is-deliveryUrl" value="${escH(s.deliveryUrl)}" placeholder="delivery.html"></div>
-        <div class="fr">
-          <div><label>Заголовок</label><input id="is-deliveryTitle" value="${escH(s.deliveryTitle)}"></div>
-          <div><label>Описание</label><input id="is-deliveryDesc" value="${escH(s.deliveryDesc)}"></div>
+      <div id="is-deliveryBody" style="display:${s.deliveryEnabled!==false?'':'none'}">
+        <div class="promo-fields" style="margin-bottom:10px">
+          <label>Режим кнопки</label>
+          <input type="hidden" id="is-deliveryMode" value="${s.deliveryMode||'soon'}">
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <button id="is-mode-soon" onclick="setDeliveryMode('soon')"
+              style="flex:1;padding:9px;border-radius:8px;border:1.5px solid ${(s.deliveryMode||'soon')==='soon'?'#e24b4a':'rgba(0,0,0,.12)'};background:${(s.deliveryMode||'soon')==='soon'?'#fcebeb':'#fff'};color:${(s.deliveryMode||'soon')==='soon'?'#e24b4a':'#888'};font-weight:700;cursor:pointer;font-family:inherit;font-size:13px">
+              🔴 СКОРО
+            </button>
+            <button id="is-mode-active" onclick="setDeliveryMode('active')"
+              style="flex:1;padding:9px;border-radius:8px;border:1.5px solid ${(s.deliveryMode||'soon')==='active'?'#3b6d11':'rgba(0,0,0,.12)'};background:${(s.deliveryMode||'soon')==='active'?'#eaf3de':'#fff'};color:${(s.deliveryMode||'soon')==='active'?'#3b6d11':'#888'};font-weight:700;cursor:pointer;font-family:inherit;font-size:13px">
+              🟢 Активна
+            </button>
+          </div>
+        </div>
+        <div class="promo-fields" id="is-deliveryFields" style="display:${(s.deliveryMode||'soon')==='active'?'':'none'}">
+          <div><label>Ссылка</label><input id="is-deliveryUrl" value="${escH(s.deliveryUrl)}" placeholder="delivery.html"></div>
+          <div class="fr">
+            <div><label>Заголовок</label><input id="is-deliveryTitle" value="${escH(s.deliveryTitle)}"></div>
+            <div><label>Описание</label><input id="is-deliveryDesc" value="${escH(s.deliveryDesc)}"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -2038,6 +2056,14 @@ function renderIndexPage() {
   </div>`;
 }
 
+function setDeliveryMode(mode){
+  document.getElementById('is-deliveryMode').value = mode;
+  document.getElementById('is-mode-soon').style.cssText = 'flex:1;padding:9px;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px;border:1.5px solid '+(mode==='soon'?'#e24b4a':'rgba(0,0,0,.12)')+';background:'+(mode==='soon'?'#fcebeb':'#fff')+';color:'+(mode==='soon'?'#e24b4a':'#888');
+  document.getElementById('is-mode-active').style.cssText = 'flex:1;padding:9px;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px;border:1.5px solid '+(mode==='active'?'#3b6d11':'rgba(0,0,0,.12)')+';background:'+(mode==='active'?'#eaf3de':'#fff')+';color:'+(mode==='active'?'#3b6d11':'#888');
+  document.getElementById('is-deliveryFields').style.display = mode==='active' ? '' : 'none';
+  document.getElementById('is-mode-soon').dataset.mode = mode;
+}
+
 function saveIndexPage() {
   const g = id => document.getElementById(id);
   indexSettings = {
@@ -2045,6 +2071,7 @@ function saveIndexPage() {
     whatsappTitle:  g('is-waTitle').value.trim(),
     whatsappDesc:   g('is-waDesc').value.trim(),
     deliveryEnabled: g('is-deliveryEnabled').checked,
+    deliveryMode:    g('is-deliveryMode')?.value || 'soon',
     deliveryUrl:    g('is-deliveryUrl')?.value.trim() || 'delivery.html',
     deliveryTitle:  g('is-deliveryTitle')?.value.trim() || 'Доставка',
     deliveryDesc:   g('is-deliveryDesc')?.value.trim() || 'Заказ на дом',

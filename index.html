@@ -704,23 +704,21 @@ document.addEventListener('DOMContentLoaded', function () {
     applyLink('btn-menu', s.menuUrl);
     applyText('btn-menu', s.menuTitle, s.menuDesc);
 
-    // Доставка
-    if (s.deliveryEnabled === false) { hide('btn-delivery'); }
-    else if (s.deliveryEnabled === true) {
-      // Активируем: превращаем div в ссылку, снимаем «СКОРО»
-      const delEl = document.getElementById('btn-delivery');
-      if (delEl && delEl.tagName === 'DIV') {
+    // Доставка: enabled=false → скрыть; mode='active' → жёлтая; mode='soon'/undefined → тёмная СКОРО
+    const delEl = document.getElementById('btn-delivery');
+    if (delEl) {
+      if (s.deliveryEnabled === false) {
+        delEl.style.display = 'none';
+      } else if (s.deliveryMode === 'active') {
         const a = document.createElement('a');
         a.className = delEl.className + ' active';
         a.id = delEl.id;
         a.href = s.deliveryUrl || 'delivery.html';
         a.innerHTML = delEl.innerHTML;
         delEl.parentNode.replaceChild(a, delEl);
-      } else if (delEl) {
-        delEl.classList.add('active');
-        delEl.href = s.deliveryUrl || delEl.href;
+        applyText('btn-delivery', s.deliveryTitle || 'Доставка', s.deliveryDesc || 'Заказ на дом');
       }
-      applyText('btn-delivery', s.deliveryTitle, s.deliveryDesc);
+      // mode='soon' или не задан → оставляем тёмной с СКОРО (дефолтный HTML)
     }
 
     // Именинник
