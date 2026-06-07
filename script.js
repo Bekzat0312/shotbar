@@ -321,7 +321,7 @@ function buildMenuImg(imgUrl, safeName, itemId) {
   const srcAttrs = USE_LIGHT_IOS_MODE
     ? `src="${transparentImgSrc()}" data-src="${imgUrl}"`
     : `src="${imgUrl}"`;
-  return `<img ${srcAttrs} alt="${safeName}" loading="lazy" decoding="async" fetchpriority="low" width="108" height="115" onclick="openLightbox(this.dataset.src || this.src, this.alt); event.stopPropagation();" onerror="handleMenuImageError(this, ${itemId})">`;
+  return `<img ${srcAttrs} alt="${safeName}" loading="lazy" decoding="async" fetchpriority="low" width="108" height="115" onerror="handleMenuImageError(this, ${itemId})">`;
 }
 
 // Показываем эмодзи-заглушку если фото не загрузилось.
@@ -506,7 +506,7 @@ function card(it) {
   }
   return `<div class="menu-card" id="card-${it.id}" style="position:relative">
     ${saleTag}
-    <div class="card-img">${imgHtml}<span class="fallback" style="display:${imgUrl?'none':'flex'}">${emoji}</span></div>
+    <div class="card-img" onclick="(function(d){var i=d.querySelector('img');if(i)openLightbox(i.dataset.src||i.src,i.alt);})(this);event.stopPropagation();">${imgHtml}<span class="fallback" style="display:${imgUrl?'none':'flex'}">${emoji}</span></div>
     <div class="card-body">
       <div><div class="card-name">${it.name}</div>${it.desc?`<div class="card-desc">${it.desc}</div>`:''}</div>
       <div class="card-bottom">
