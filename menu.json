@@ -41,7 +41,9 @@
           "id": 5,
           "name": "Южане",
           "desc": "Баранья рулька, колбаска из конины, стейк из говядины, чикен-стейки, луковые кольца, картофельные дольки",
-          "price": 22294
+          "price": 22294,
+          "hidden": false,
+          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/v1780847682/chechil/hjiquarrcztukrgbxndx.webp"
         },
         {
           "id": 6,
