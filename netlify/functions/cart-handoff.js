@@ -1,0 +1,52 @@
+// Передача корзины с сайта (delivery.html) в Telegram-бота.
+// Публичная: сайт шлёт состав корзины и (опц.) данные клиента, получает ссылку
+// вида https://t.me/<bot>?start=h_<token>. Бот по токену подхватывает заказ.
+const crypto = require('crypto');
+const menu = require('./lib/menu');
+const store = require('./lib/store');
+const settings = require('./lib/settings');
+
+function json(code, body) {
+  return {
+    statusCode: code,
+    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+    body: JSON.stringify(body),
+  };
+}
+
+exports.handler = async (event) => {
+  if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
+  await settings.refresh();
+
+  const botUsername = String(settings.get('BOT_USERNAME') || '').replace(/^@/, '');
+  if (!botUsername) return json(400, { error: 'BOT_USERNAME не задан в настройках бота' });
+
+  let payload;
+  try { payload = JSON.parse(event.body || '{}'); }
+  catch (e) { return json(400, { error: 'Некорректный JSON' }); }
+
+  const items = Array.isArray(payload.items) ? payload.items : [];
+  if (!items.length) return json(400, { error: 'Пустая корзина' });
+
+  // Сверяем позиции с актуальным меню (цены/названия берём с сервера, не с клиента).
+  const cart = [];
+  for (const it of items) {
+    const found = await menu.findBySku(String(it.sku || ''));
+    const qty = Math.max(1, parseInt(it.qty, 10) || 1);
+    if (found) cart.push({ sku: found.sku, name: found.name, price: found.price, qty });
+  }
+  if (!cart.length) return json(400, { error: 'Позиции не найдены в меню' });
+
+  const c = payload.customer || {};
+  const customer = {
+    name: (c.name || '').toString().slice(0, 100),
+    phone: (c.phone || '').toString().slice(0, 30),
+    address: (c.address || '').toString().slice(0, 300),
+    comment: (c.comment || '').toString().slice(0, 300),
+  };
+
+  const token = crypto.randomBytes(5).toString('hex');
+  await store.saveHandoff(token, { cart, customer, createdAt: Date.now() });
+
+  return json(200, { ok: true, url: `https://t.me/${botUsername}?start=h_${token}` });
+};

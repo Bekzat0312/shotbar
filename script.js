@@ -877,7 +877,7 @@ function renderSheet() {
 <button type="button" class="geo-btn" onclick="getLocation()">📍 Гео</button>
 </div></div>
       <div class="field"><label>Комментарий</label><textarea id="fcomment" placeholder="Пожелания к заказу..."></textarea></div>
-    <button class="order-btn" onclick="sendOrder()"><span>Оформить доставку</span><span style="font-size:22px">💬</span></button>
+    <button class="order-btn" onclick="sendOrderViaBot(this)"><span>Оформить доставку</span><span style="font-size:22px">💬</span></button>
   </div>`;
   document.getElementById('sheet-body').innerHTML = html + totalHtml + formHtml;
   setTimeout(()=>{
@@ -1537,15 +1537,13 @@ async function getLocation(){
 }
 
 
-function sendOrder() {
+// Сводка заказа (для уведомления в отслеживающий бот)
+function buildOrderLines() {
   const fname = document.getElementById('fname')?.value?.trim();
   const fphone = document.getElementById('fphone')?.value?.trim();
   const faddr = document.getElementById('faddr')?.value?.trim();
   const ftable = document.getElementById('ftable')?.value?.trim();
   const fcomment = document.getElementById('fcomment')?.value?.trim();
-  if (!fname || !fphone) { toast('Укажите имя и телефон'); return; }
-  const phoneDigits=(fphone||'').replace(/\D/g,'');
-  if(!/^\d{10,11}$/.test(phoneDigits)){ toast('Введите корректный номер телефона'); return; }
   let lines = ['🌟 *ЗАКАЗ CHECHIL*\n'];
   lines.push('📋 *Тип:* Доставка');
   if (fname) lines.push(`👤 *Имя:* ${fname}`);
@@ -1583,25 +1581,63 @@ function sendOrder() {
   }
   lines.push(`\n💰 *Итого: ${t.toLocaleString('ru-RU')} ₸*`);
   if (fcomment) lines.push(`\n💬 *Комментарий:* ${fcomment}`);
-  const text = lines.join('\n');
+  return lines;
+}
 
-  // ===== TELEGRAM УВЕДОМЛЕНИЕ =====
+// Уведомление в отслеживающий бот — чтобы владелец видел все заказы с сайта
+function notifyTrackingBot(lines) {
   const TG_TOKEN = '8881119666:AAHOLdxrJ5lnggZvepSrGb2_6wYk4hOqNyM';
   const TG_CHAT  = '845239408';
-  const tgText   = lines.join('\n').replace(/\*/g, ''); // убираем markdown для TG
-  fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+  const tgText   = lines.join('\n').replace(/\*/g, ''); // убираем markdown
+  return fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      chat_id: TG_CHAT,
-      text: tgText,
-      parse_mode: 'HTML'
-    })
-  }).catch(() => {}); // тихая ошибка — WhatsApp всё равно откроется
-  // ===== END TELEGRAM =====
+    body: JSON.stringify({ chat_id: TG_CHAT, text: tgText, parse_mode: 'HTML' })
+  }).catch(() => {}); // тихая ошибка — заказ всё равно уйдёт в ИИ-бота
+}
 
-  const waNumber = '77774757744';
-  window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(text.replace(/\\n/g, '\n'))}`, '_blank');
+// sku позиции для бота: k:<id> — кухня, b:<id> — бар
+function cartSkuFor(id) {
+  for (const cat of MENU) if (cat.items.find(i => i.id === id)) return 'k:' + id;
+  for (const cat of BAR_MENU) if (cat.items.find(i => i.id === id)) return 'b:' + id;
+  return null;
+}
+
+// Оформление заказа: уведомление в отслеживающий бот + передача в ИИ-бота
+async function sendOrderViaBot(btn) {
+  const items = [];
+  for (const [idStr, q] of Object.entries(cart)) {
+    const sku = cartSkuFor(+idStr);
+    if (sku) items.push({ sku, qty: q });
+  }
+  if (!items.length) { toast('Корзина пуста'); return; }
+  const fname = document.getElementById('fname')?.value?.trim() || '';
+  const fphone = document.getElementById('fphone')?.value?.trim() || '';
+  const digits = fphone.replace(/\D/g, '');
+  if (!fname || !fphone) { toast('Укажите имя и телефон'); return; }
+  if (!/^\d{10,11}$/.test(digits)) { toast('Введите корректный номер телефона'); return; }
+  const faddr = document.getElementById('faddr')?.value?.trim() || '';
+  const fcomment = document.getElementById('fcomment')?.value?.trim() || '';
+  const customer = { name: fname, phone: '+7' + digits, address: faddr, comment: fcomment };
+
+  // 1) Отслеживающий бот — учёт всех заказов с сайта
+  notifyTrackingBot(buildOrderLines());
+
+  // 2) ИИ-бот — открыть Telegram с уже собранной корзиной
+  if (btn) { btn.disabled = true; btn.style.opacity = .6; }
+  try {
+    const res = await fetch('/.netlify/functions/cart-handoff', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items, customer }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.url) throw new Error(data.error || 'сервис недоступен');
+    window.location.href = data.url; // открыть Telegram-бота с заказом
+  } catch (e) {
+    toast('Не удалось открыть бота: ' + e.message);
+    if (btn) { btn.disabled = false; btn.style.opacity = 1; }
+  }
 }
 
 

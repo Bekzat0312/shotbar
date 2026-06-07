@@ -1,0 +1,323 @@
+// Инструменты (function-calling) для LLM: отдельные наборы для клиента и для шефа.
+const crypto = require('crypto');
+const menu = require('./menu');
+const store = require('./store');
+const kaspi = require('./kaspi');
+const settings = require('./settings');
+
+function freeDeliveryMin() {
+  return settings.getInt('FREE_DELIVERY_MIN') || 15000; // ₸
+}
+
+// ---------- Спецификации инструментов (OpenAI tool format) ----------
+
+const customerTools = [
+  {
+    type: 'function',
+    function: {
+      name: 'search_menu',
+      description: 'Найти блюда/напитки в меню по названию или категории. Используй перед добавлением в корзину, чтобы получить точный sku и узнать, не на стопе ли позиция.',
+      parameters: {
+        type: 'object',
+        properties: { query: { type: 'string', description: 'Что искать, напр. "рибай", "пиво", "паста"' } },
+        required: ['query'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'list_categories',
+      description: 'Получить список категорий меню (кухня и бар).',
+      parameters: { type: 'object', properties: {} },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'add_to_cart',
+      description: 'Добавить позицию в корзину по sku (из search_menu). Нельзя добавлять позиции, которые на стопе.',
+      parameters: {
+        type: 'object',
+        properties: {
+          sku: { type: 'string', description: 'sku позиции, напр. "k:12"' },
+          qty: { type: 'integer', description: 'Количество', minimum: 1 },
+        },
+        required: ['sku', 'qty'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'remove_from_cart',
+      description: 'Убрать позицию из корзины по sku.',
+      parameters: { type: 'object', properties: { sku: { type: 'string' } }, required: ['sku'] },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'view_cart',
+      description: 'Показать текущую корзину и сумму.',
+      parameters: { type: 'object', properties: {} },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'set_customer',
+      description: 'Сохранить контактные данные клиента для доставки. Вызывай по мере получения данных.',
+      parameters: {
+        type: 'object',
+        properties: {
+          name: { type: 'string' },
+          phone: { type: 'string' },
+          address: { type: 'string' },
+          comment: { type: 'string' },
+        },
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'create_payment',
+      description: 'Выставить счёт на оплату Kaspi. Вызывай ТОЛЬКО когда корзина не пуста и есть имя, телефон и адрес доставки. Вернёт ссылку/QR для оплаты.',
+      parameters: { type: 'object', properties: {} },
+    },
+  },
+];
+
+const chefTools = [
+  {
+    type: 'function',
+    function: {
+      name: 'add_stop',
+      description: 'Поставить позицию на стоп (закончилась). Можно по названию — найдём в меню.',
+      parameters: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: 'Название блюда, напр. "рибай"' },
+          note: { type: 'string', description: 'Заметка, напр. "до вечера"' },
+        },
+        required: ['query'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'remove_stop',
+      description: 'Снять позицию со стопа (снова доступна).',
+      parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'list_stops',
+      description: 'Показать текущий стоп-лист.',
+      parameters: { type: 'object', properties: {} },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'clear_all_stops',
+      description: 'Очистить весь стоп-лист (начало новой смены — всё снова доступно).',
+      parameters: { type: 'object', properties: {} },
+    },
+  },
+];
+
+// ---------- Утилиты ----------
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function cartTotal(cart) {
+  return cart.reduce((s, it) => s + it.price * it.qty, 0);
+}
+
+function formatCart(cart) {
+  if (!cart.length) return 'Корзина пуста.';
+  const lines = cart.map((it) => `• ${it.name} × ${it.qty} = ${(it.price * it.qty).toLocaleString('ru-RU')} ₸`);
+  const total = cartTotal(cart);
+  lines.push(`Итого: ${total.toLocaleString('ru-RU')} ₸`);
+  if (total >= freeDeliveryMin()) lines.push('Доставка: бесплатно 🎉');
+  return lines.join('\n');
+}
+
+async function isOnStop(sku) {
+  const stops = await store.getStops();
+  if (stops.date && stops.date !== today()) return false; // стоп-лист прошлой смены не действует
+  return !!(stops.items && stops.items[sku]);
+}
+
+// ---------- Диспетчер ----------
+// Возвращает строку-результат инструмента. Мутирует ctx.conv при необходимости.
+async function execute(name, args, ctx) {
+  args = args || {};
+  switch (name) {
+    case 'search_menu': {
+      const items = await menu.search(args.query);
+      if (!items.length) return JSON.stringify({ found: 0, items: [] });
+      const stops = await store.getStops();
+      const stopActive = stops.date === today() || !stops.date;
+      const list = items.map((it) => ({
+        sku: it.sku,
+        name: it.name,
+        price: it.price,
+        unit: it.unit,
+        category: it.cat,
+        on_stop: stopActive && !!(stops.items && stops.items[it.sku]),
+      }));
+      return JSON.stringify({ found: list.length, items: list });
+    }
+
+    case 'list_categories': {
+      const cats = await menu.categories();
+      return JSON.stringify(cats.map((c) => ({ name: c.name, section: c.source === 'bar' ? 'бар' : 'кухня' })));
+    }
+
+    case 'add_to_cart': {
+      const it = await menu.findBySku(args.sku);
+      if (!it) return `Позиция ${args.sku} не найдена. Сначала вызови search_menu.`;
+      if (await isOnStop(args.sku)) return `❌ «${it.name}» сейчас на стопе — нельзя заказать. Предложи замену из той же категории.`;
+      const qty = Math.max(1, parseInt(args.qty, 10) || 1);
+      const existing = ctx.conv.cart.find((c) => c.sku === args.sku);
+      if (existing) existing.qty += qty;
+      else ctx.conv.cart.push({ sku: it.sku, name: it.name, price: it.price, qty });
+      return `Добавлено: ${it.name} × ${qty}.\n${formatCart(ctx.conv.cart)}`;
+    }
+
+    case 'remove_from_cart': {
+      const before = ctx.conv.cart.length;
+      ctx.conv.cart = ctx.conv.cart.filter((c) => c.sku !== args.sku);
+      if (ctx.conv.cart.length === before) return 'Такой позиции в корзине нет.';
+      return `Убрано.\n${formatCart(ctx.conv.cart)}`;
+    }
+
+    case 'view_cart':
+      return formatCart(ctx.conv.cart);
+
+    case 'set_customer': {
+      const c = ctx.conv.customer;
+      if (args.name) c.name = args.name;
+      if (args.phone) c.phone = args.phone;
+      if (args.address) c.address = args.address;
+      if (args.comment) c.comment = args.comment;
+      return `Данные сохранены: ${JSON.stringify(c)}`;
+    }
+
+    case 'create_payment': {
+      const cart = ctx.conv.cart;
+      const c = ctx.conv.customer;
+      if (!cart.length) return 'Корзина пуста — нечего оплачивать.';
+      if (!c.name || !c.phone || !c.address) {
+        return `Не хватает данных для доставки. Нужно: ${[!c.name && 'имя', !c.phone && 'телефон', !c.address && 'адрес'].filter(Boolean).join(', ')}.`;
+      }
+      const total = cartTotal(cart);
+      const order = {
+        id: crypto.randomUUID().slice(0, 8),
+        chatId: ctx.chatId,
+        items: cart.map((it) => ({ sku: it.sku, name: it.name, qty: it.qty, price: it.price })),
+        customer: { ...c },
+        total,
+        status: 'pending_payment',
+        createdAt: Date.now(),
+      };
+
+      try {
+        const pay = await kaspi.createPayment({
+          orderId: order.id,
+          amount: total,
+          description: `Заказ CHECHIL #${order.id}`,
+          phone: (c.phone || '').replace(/\D/g, ''),
+        });
+        order.paymentId = pay.paymentId;
+        order.paymentUrl = pay.url;
+        await store.saveOrder(order);
+        let msg = `Счёт #${order.id} на ${total.toLocaleString('ru-RU')} ₸ создан. `;
+        if (pay.url) {
+          // QR-режим: есть кликабельная ссылка/QR Kaspi.
+          msg += `Сообщи клиенту ссылку на оплату Kaspi: ${pay.url}`;
+          if (pay.qr) msg += ` (или QR: ${pay.qr})`;
+        } else {
+          // Phone-режим: счёт-пуш ушёл в приложение Kaspi на номер клиента.
+          msg += `Счёт отправлен в приложение Kaspi на номер ${c.phone}. `
+            + `Скажи клиенту открыть Kaspi.kz и подтвердить оплату (счёт активен 24 часа).`;
+        }
+        msg += ` После оплаты заказ автоматически уйдёт на кухню.`;
+        return msg;
+      } catch (e) {
+        // Kaspi не настроен/ошибка — фоллбэк на менеджера, но заказ сохраняем.
+        order.status = 'awaiting_manual_payment';
+        await store.saveOrder(order);
+        return `Заказ #${order.id} на ${total.toLocaleString('ru-RU')} ₸ оформлен. `
+          + `Автосчёт Kaspi сейчас недоступен — менеджер выставит удалённый счёт на номер ${c.phone}. `
+          + `Сообщи клиенту, что с ним свяжутся для оплаты.`;
+      }
+    }
+
+    // ----- Шеф -----
+    case 'add_stop': {
+      const found = await menu.search(args.query, 5);
+      if (!found.length) {
+        // нет точного совпадения — сохраняем как свободную заметку
+        const stops = await store.getStops();
+        stops.date = today();
+        stops.notes = (stops.notes ? stops.notes + '; ' : '') + args.query + (args.note ? ` (${args.note})` : '');
+        stops.updatedBy = ctx.chatId;
+        await store.saveStops(stops);
+        return `В меню точного совпадения нет — записал в заметки стопа: «${args.query}».`;
+      }
+      const it = found[0];
+      const stops = await store.getStops();
+      stops.date = today();
+      stops.items = stops.items || {};
+      stops.items[it.sku] = args.note || 'на стопе';
+      stops.updatedBy = ctx.chatId;
+      await store.saveStops(stops);
+      return `На стоп: «${it.name}»${args.note ? ` (${args.note})` : ''}.`;
+    }
+
+    case 'remove_stop': {
+      const found = await menu.search(args.query, 5);
+      const stops = await store.getStops();
+      stops.items = stops.items || {};
+      if (found.length && stops.items[found[0].sku]) {
+        delete stops.items[found[0].sku];
+        await store.saveStops(stops);
+        return `Снято со стопа: «${found[0].name}».`;
+      }
+      return `«${args.query}» не найдено в стоп-листе.`;
+    }
+
+    case 'list_stops': {
+      const stops = await store.getStops();
+      const active = !stops.date || stops.date === today();
+      const items = active ? Object.entries(stops.items || {}) : [];
+      if (!items.length && !(active && stops.notes)) return 'Стоп-лист пуст — всё доступно.';
+      const lines = [];
+      for (const [sku, note] of items) {
+        const it = await menu.findBySku(sku);
+        lines.push(`• ${it ? it.name : sku}${note && note !== 'на стопе' ? ` — ${note}` : ''}`);
+      }
+      if (active && stops.notes) lines.push(`Заметки: ${stops.notes}`);
+      return 'Сейчас на стопе:\n' + lines.join('\n');
+    }
+
+    case 'clear_all_stops': {
+      await store.saveStops({ date: today(), items: {}, notes: '', updatedBy: ctx.chatId });
+      return 'Стоп-лист очищен — всё снова доступно.';
+    }
+
+    default:
+      return `Неизвестный инструмент: ${name}`;
+  }
+}
+
+module.exports = { customerTools, chefTools, execute, cartTotal, formatCart };

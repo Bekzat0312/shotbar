@@ -1,0 +1,123 @@
+// Единый слой настроек бота. Все ключи и параметры хранятся серверно в
+// Netlify Blobs и редактируются из админки. Приоритет значения:
+//   Blobs (админка)  >  process.env  >  DEFAULTS
+// Секреты тоже в Blobs, но наружу (в админку) их значения не отдаются —
+// только статус «задано/нет». В браузер секреты никогда не попадают.
+const { getStore } = require('@netlify/blobs');
+
+const STORE = 'tg-settings';
+const KEY = 'config';
+
+const DEFAULTS = {
+  // --- секреты ---
+  TG_BOT_TOKEN: '',
+  TG_WEBHOOK_SECRET: '',
+  LLM_API_KEY: '',
+  KASPI_API_KEY: '',
+  KASPI_WEBHOOK_SECRET: '',
+  RKEEPER_SID: '',
+  // --- операционные ---
+  BOT_USERNAME: '',
+  CHEF_IDS: '',
+  KITCHEN_CHAT_ID: '',
+  LLM_BASE_URL: 'https://api.deepseek.com',
+  LLM_MODEL: 'deepseek-chat',
+  KASPI_API_URL: 'https://bpapi.bazarbay.site/api/v1',
+  KASPI_PAYMENT_MODE: 'phone',
+  RKEEPER_API_URL: 'https://dlv.ucs.ru/api/v1',
+  RKEEPER_OBJECT_ID: '',
+  RKEEPER_ITEM_MAP: '{}',
+  RKEEPER_PAY_TYPE: '0',
+  RKEEPER_ORDER_TYPE: '1',
+  RKEEPER_CITY: 'Уральск',
+  RKEEPER_COUNTRY: 'Казахстан',
+  RKEEPER_TZ_OFFSET: '5',
+  RKEEPER_DELIVERY_MIN: '60',
+  FREE_DELIVERY_MIN: '15000',
+  MENU_URL: 'https://chechil-uralsk.ru/menu.json',
+};
+
+const SECRET_KEYS = [
+  'TG_BOT_TOKEN', 'TG_WEBHOOK_SECRET', 'LLM_API_KEY',
+  'KASPI_API_KEY', 'KASPI_WEBHOOK_SECRET', 'RKEEPER_SID',
+];
+
+const ALL_KEYS = Object.keys(DEFAULTS);
+const OPERATIONAL_KEYS = ALL_KEYS.filter((k) => !SECRET_KEYS.includes(k));
+
+let _cache = null;
+let _at = 0;
+const TTL = 15000; // 15с кэш на инстанс функции
+
+function blobStore() {
+  return getStore({ name: STORE, consistency: 'strong' });
+}
+
+// Загружает настройки из Blobs в кэш. Вызывать в начале обработчика функции.
+async function refresh(force) {
+  const now = Date.now();
+  if (!force && _cache && now - _at < TTL) return _cache;
+  let blob = {};
+  try { blob = (await blobStore().get(KEY, { type: 'json' })) || {}; }
+  catch (e) { /* вне Netlify или нет доступа — работаем на env/defaults */ }
+  _cache = blob;
+  _at = now;
+  return _cache;
+}
+
+function get(key) {
+  if (_cache && _cache[key] !== undefined && _cache[key] !== null && _cache[key] !== '') return _cache[key];
+  const e = process.env[key];
+  if (e !== undefined && e !== '') return e;
+  return DEFAULTS[key];
+}
+
+function getInt(key) {
+  const n = parseInt(get(key), 10);
+  return Number.isFinite(n) ? n : parseInt(DEFAULTS[key], 10) || 0;
+}
+
+function isSet(key) {
+  const v = get(key);
+  return v !== undefined && v !== null && v !== '';
+}
+
+// Для админки: операционные значения + статус секретов (без значений).
+async function getForAdmin() {
+  await refresh(true);
+  const operational = {};
+  for (const k of OPERATIONAL_KEYS) operational[k] = get(k);
+  const secrets = {};
+  for (const k of SECRET_KEYS) secrets[k] = isSet(k);
+  return { operational, secrets };
+}
+
+// Сохранение из админки. Операционные — пишем как есть (пусто = сброс к дефолту).
+// Секреты — обновляем только если пришло непустое значение (пустое не затирает).
+async function save(partial) {
+  await refresh(true);
+  const next = { ...(_cache || {}) };
+  for (const [k, vRaw] of Object.entries(partial || {})) {
+    if (!ALL_KEYS.includes(k)) continue; // белый список
+    const v = vRaw == null ? '' : String(vRaw);
+    if (SECRET_KEYS.includes(k)) {
+      if (v.trim() !== '') next[k] = v.trim();
+    } else {
+      next[k] = v;
+    }
+  }
+  // Валидация карты блюд r_keeper.
+  if (next.RKEEPER_ITEM_MAP) {
+    try { JSON.parse(next.RKEEPER_ITEM_MAP); }
+    catch (e) { throw new Error('RKEEPER_ITEM_MAP: невалидный JSON'); }
+  }
+  await blobStore().setJSON(KEY, next);
+  _cache = next;
+  _at = Date.now();
+  return true;
+}
+
+module.exports = {
+  refresh, get, getInt, isSet, getForAdmin, save,
+  ALL_KEYS, SECRET_KEYS, OPERATIONAL_KEYS, DEFAULTS,
+};

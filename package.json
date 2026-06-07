@@ -1,0 +1,13 @@
+{
+  "name": "chechil-full",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CHECHIL site + AI Telegram order bot (Netlify Functions)",
+  "scripts": {
+    "tg:set-webhook": "node scripts/set-webhook.js",
+    "tg:delete-webhook": "node scripts/set-webhook.js delete"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
