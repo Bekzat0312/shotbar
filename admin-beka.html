@@ -1651,8 +1651,11 @@ function saveCloudinarySettings() {
 
 // Сжимает/уменьшает фото на устройстве перед загрузкой (фото с iPhone тяжёлые).
 function supportsWebP() {
-  const c = document.createElement('canvas');
-  return c.toDataURL('image/webp').startsWith('data:image/webp');
+  try {
+    const c = document.createElement('canvas');
+    c.width = 1; c.height = 1;
+    return c.toDataURL('image/webp').startsWith('data:image/webp');
+  } catch(e) { return false; }
 }
 
 // Рисует изображение на canvas нужного размера и возвращает blob
@@ -1706,7 +1709,9 @@ async function uploadBlobToCloudinary(blob) {
   const cfg = getCloudinaryCfg();
   if (!cfg || !cfg.cloudName || !cfg.preset) throw new Error('Cloudinary не настроен');
   const fd = new FormData();
-  fd.append('file', blob);
+  // Передаём расширение файла чтобы Cloudinary правильно сохранил формат
+  const ext = blob.type === 'image/webp' ? 'webp' : blob.type === 'image/png' ? 'png' : 'jpg';
+  fd.append('file', blob, `upload.${ext}`);
   fd.append('upload_preset', cfg.preset);
   if (cfg.folder) fd.append('folder', cfg.folder);
   const res = await fetch(`https://api.cloudinary.com/v1_1/${cfg.cloudName}/image/upload`, { method: 'POST', body: fd });
