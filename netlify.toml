@@ -53,6 +53,7 @@
     Cache-Control = "no-store"
 
 [build]
+  command = "node scripts/inject-version.js"
   publish = "."
 
 [functions]

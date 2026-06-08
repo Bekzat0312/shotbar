@@ -5,6 +5,7 @@ const store = require('./lib/store');
 const llm = require('./lib/llm');
 const tools = require('./lib/tools');
 const settings = require('./lib/settings');
+const customers = require('./lib/customers');
 
 const MAX_TOOL_ITERS = 6;
 
@@ -125,6 +126,114 @@ async function startFromHandoff(chatId, token) {
   return true;
 }
 
+// ── Inline-клавиатура для клиентов ──────────────────────────────────────────
+function clientMenu() {
+  return {
+    inline_keyboard: [
+      [
+        { text: '🛒 Сделать заказ', callback_data: 'new_order' },
+      ],
+      [
+        { text: '📋 История заказов', callback_data: 'history' },
+        { text: '⭐ Мои бонусы', callback_data: 'bonuses' },
+      ],
+      [
+        { text: '📞 Связаться с нами', callback_data: 'contact' },
+      ],
+    ],
+  };
+}
+
+// ── История заказов ──────────────────────────────────────────────────────────
+async function showHistory(chatId) {
+  const profile = await customers.get(chatId);
+  if (!profile || !profile.orderIds || !profile.orderIds.length) {
+    await tg.sendMessage(chatId,
+      '📋 <b>История заказов</b>\n\nУ вас пока нет заказов. Самое время сделать первый! 🛒',
+      { reply_markup: clientMenu() });
+    return;
+  }
+  const lastIds = profile.orderIds.slice(-5).reverse(); // последние 5, сначала новые
+  const lines = [`📋 <b>Ваши заказы</b> (последние ${lastIds.length}):\n`];
+  for (let i = 0; i < lastIds.length; i++) {
+    const o = await store.getOrder(lastIds[i]);
+    if (!o) continue;
+    const statusIcon = ['paid', 'sent_to_kitchen', 'sent_to_kitchen_test'].includes(o.status) ? '✅'
+      : o.status === 'payment_failed' ? '❌' : '🕐';
+    const date = customers.fmtDate(o.paidAt || o.createdAt);
+    const itemsShort = (o.items || []).slice(0, 2).map((it) => it.name).join(', ');
+    const more = (o.items || []).length > 2 ? ` +${o.items.length - 2}` : '';
+    lines.push(`${statusIcon} <b>#${tg.esc(o.id)}</b> · ${tg.esc(date)}`);
+    lines.push(`   ${tg.esc(itemsShort + more)}`);
+    lines.push(`   💰 ${customers.fmtSum(o.total)}`);
+    lines.push('');
+  }
+  lines.push(`📦 Всего заказов: <b>${profile.totalOrders}</b>`);
+  lines.push(`💳 Потрачено: <b>${customers.fmtSum(profile.totalSpent)}</b>`);
+  await tg.sendMessage(chatId, lines.join('\n'), { reply_markup: clientMenu() });
+}
+
+// ── Профиль и бонусы ─────────────────────────────────────────────────────────
+async function showProfile(chatId) {
+  const profile = await customers.get(chatId);
+  if (!profile) {
+    await tg.sendMessage(chatId,
+      '⭐ <b>Мои бонусы</b>\n\nВы ещё не делали заказов.\nСделайте первый заказ и получите 🍕 <b>пиццу в подарок!</b>',
+      { reply_markup: clientMenu() });
+    return;
+  }
+  const promoStatus = profile.firstPromoGiven
+    ? `✅ Использован (заказ <b>#${tg.esc(profile.firstOrderId || '—')}</b> · ${customers.fmtDate(profile.firstOrderAt)})`
+    : profile.totalOrders === 0
+      ? '🎁 Доступен — сделайте первый заказ!'
+      : '🎁 Будет применён при следующем заказе';
+  const lines = [
+    `⭐ <b>Мои бонусы и статистика</b>`,
+    '',
+    `🍕 <b>Пицца на первый заказ:</b>`,
+    `   ${promoStatus}`,
+    '',
+    `📊 <b>Статистика:</b>`,
+    `   🛒 Заказов: <b>${profile.totalOrders}</b>`,
+    `   💰 Потрачено: <b>${customers.fmtSum(profile.totalSpent)}</b>`,
+    profile.createdAt ? `   📅 С нами с: <b>${customers.fmtDate(profile.createdAt)}</b>` : '',
+    profile.name ? `   👤 Имя: <b>${tg.esc(profile.name)}</b>` : '',
+    profile.phone ? `   📱 Телефон: <b>${tg.esc(profile.phone)}</b>` : '',
+  ].filter(Boolean);
+  await tg.sendMessage(chatId, lines.join('\n'), { reply_markup: clientMenu() });
+}
+
+// ── Обработка нажатий inline-кнопок ─────────────────────────────────────────
+async function handleCallbackQuery(chatId, data) {
+  switch (data) {
+    case 'history':
+      await showHistory(chatId);
+      break;
+    case 'bonuses':
+      await showProfile(chatId);
+      break;
+    case 'new_order':
+      await tg.sendMessage(chatId,
+        '🛒 Напишите, что хотите заказать — я помогу собрать корзину!\n\nНапример: «хочу рибай и пиво» или откройте сайт и нажмите «Оформить доставку».',
+        { reply_markup: { remove_keyboard: true } });
+      break;
+    case 'contact':
+      await tg.sendMessage(chatId, 'Пишите прямо здесь — сейчас свяжу вас с нашим менеджером 👨‍💼');
+      // Уведомить администратора
+      const adminChat = settings.get('ADMIN_CHAT_ID') || settings.get('KITCHEN_CHAT_ID');
+      if (adminChat) {
+        const p = await customers.get(chatId);
+        await tg.sendMessage(adminChat,
+          `📞 <b>Клиент хочет связаться с менеджером</b>\n` +
+          `👤 ${tg.esc(p?.name || '—')} · ${tg.esc(p?.phone || '—')}\n` +
+          `💬 Chat ID: <code>${chatId}</code>`);
+      }
+      break;
+    default:
+      break;
+  }
+}
+
 exports.handler = async (event) => {
   await settings.refresh();
 
@@ -137,6 +246,18 @@ exports.handler = async (event) => {
 
   let update;
   try { update = JSON.parse(event.body || '{}'); } catch (e) { return { statusCode: 200, body: 'ok' }; }
+
+  // ── Обработка нажатий inline-кнопок ────────────────────────────────────
+  if (update.callback_query) {
+    const cb = update.callback_query;
+    const cbChatId = cb.message && cb.message.chat && cb.message.chat.id;
+    await tg.answerCallbackQuery(cb.id);
+    if (cbChatId) {
+      try { await handleCallbackQuery(cbChatId, cb.data); }
+      catch (e) { console.error('[callback]', e.message); }
+    }
+    return { statusCode: 200, body: 'ok' };
+  }
 
   const msg = update.message || update.edited_message;
   if (!msg || !msg.chat) return { statusCode: 200, body: 'ok' };
@@ -196,17 +317,35 @@ exports.handler = async (event) => {
         `\n\nЧат кухни → впишите ID чата. Шефы → впишите свой Telegram ID.`);
       return { statusCode: 200, body: 'ok' };
     }
+    if (text === '/history' || text === '/история') {
+      await showHistory(chatId);
+      return { statusCode: 200, body: 'ok' };
+    }
+    if (text === '/profile' || text === '/профиль' || text === '/menu' || text === '/меню') {
+      await showProfile(chatId);
+      return { statusCode: 200, body: 'ok' };
+    }
     if (text.startsWith('/start')) {
       const payload = text.slice(6).trim();
       // Переход с сайта по кнопке «Заказать в боте» — payload = h_<token>.
       if (payload.startsWith('h_')) {
+        await customers.ensure(chatId); // зарегистрировать в базе
         const handled = await startFromHandoff(chatId, payload.slice(2));
         if (handled) return { statusCode: 200, body: 'ok' };
       }
-      const hello = isChef
-        ? 'Привет, шеф! 👨‍🍳 Пиши, что сегодня на стопе. Например: «на стопе рибай и том-ям». Команды: «что на стопе», «очисти стоп».'
-        : 'Здравствуйте! 🌟 Это CHECHIL. Помогу собрать заказ на доставку — что хотите заказать?';
-      await tg.sendMessage(chatId, hello);
+      if (isChef) {
+        await tg.sendMessage(chatId,
+          'Привет, шеф! 👨‍🍳 Пиши, что сегодня на стопе. Например: «на стопе рибай и том-ям».\nКоманды: «что на стопе», «очисти стоп».');
+        return { statusCode: 200, body: 'ok' };
+      }
+      // Для клиента — регистрируем и показываем меню с кнопками
+      await customers.ensure(chatId);
+      const profile = await customers.get(chatId);
+      const isReturning = profile && profile.totalOrders > 0;
+      const hello = isReturning
+        ? `👋 С возвращением, <b>${tg.esc(profile.name || 'гость')}</b>!\nВы у нас уже ${profile.totalOrders} раз — рады видеть снова 🔥`
+        : '🌟 Добро пожаловать в <b>CHECHIL</b>!\nЗдравствуйте! Помогу собрать заказ на доставку — что хотите заказать?';
+      await tg.sendMessage(chatId, hello, { reply_markup: clientMenu() });
       return { statusCode: 200, body: 'ok' };
     }
     if (text === '/reset') {

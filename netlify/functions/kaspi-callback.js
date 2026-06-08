@@ -1,13 +1,12 @@
 // Вебхук Kaspi об оплате. При успехе — помечаем заказ оплаченным,
-// отправляем в r_keeper и уведомляем клиента и кухню.
-//
-// URL колбэка укажите в настройках мерчанта Kaspi:
-//   https://<ваш-сайт>/.netlify/functions/kaspi-callback
+// отправляем в r_keeper, уведомляем клиента и кухню,
+// записываем в базу клиентов и проверяем акцию первого заказа.
 const kaspi = require('./lib/kaspi');
 const rkeeper = require('./lib/rkeeper');
 const store = require('./lib/store');
 const tg = require('./lib/tg');
 const settings = require('./lib/settings');
+const customers = require('./lib/customers');
 
 function ok(body) {
   return { statusCode: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || { ok: true }) };
@@ -16,7 +15,6 @@ function ok(body) {
 exports.handler = async (event) => {
   await settings.refresh();
 
-  // Сырое тело нужно для проверки HMAC-подписи до парсинга.
   const raw = event.isBase64Encoded
     ? Buffer.from(event.body || '', 'base64').toString('utf8')
     : (event.body || '');
@@ -45,7 +43,7 @@ exports.handler = async (event) => {
     return ok({ ok: true, status: parsed.status });
   }
 
-  if (order.status === 'paid' || order.status === 'sent_to_kitchen') {
+  if (order.status === 'paid' || order.status === 'sent_to_kitchen' || order.status === 'sent_to_kitchen_test') {
     return ok({ ok: true, status: 'already_processed' });
   }
 
@@ -53,12 +51,28 @@ exports.handler = async (event) => {
   order.paidAt = Date.now();
   await store.saveOrder(order);
 
-  // Уведомляем клиента сразу.
+  // ── 1. Уведомляем клиента об оплате ──────────────────────────────────────
   if (order.chatId) {
-    await tg.sendMessage(order.chatId, `✅ Оплата заказа #${order.id} получена! Передаём на кухню, скоро будет готово 🔥`);
+    await tg.sendMessage(order.chatId,
+      `✅ Оплата заказа <b>#${tg.esc(order.id)}</b> получена!\nПередаём на кухню, скоро будет готово 🔥`);
   }
 
-  // Отправляем в r_keeper.
+  // ── 2. База клиентов + акция первого заказа ───────────────────────────────
+  let firstOrderNote = '';
+  if (order.chatId) {
+    const { isFirst, customer } = await customers.recordOrder(order.chatId, order);
+    if (isFirst) {
+      // Помечаем промо как использованное
+      customer.firstPromoGiven = true;
+      await customers.save(customer);
+      // Уведомляем клиента
+      await tg.sendMessage(order.chatId,
+        `🎉 Это ваш <b>первый заказ</b> в CHECHIL!\n🍕 Мы добавим вам <b>пиццу в подарок</b> — уже передали на кухню!`);
+      firstOrderNote = `🍕 ПЕРВЫЙ ЗАКАЗ — добавить пиццу в подарок!`;
+    }
+  }
+
+  // ── 3. Отправляем в r_keeper ──────────────────────────────────────────────
   let kitchenNote = '';
   try {
     const r = await rkeeper.pushOrder(order);
@@ -66,21 +80,22 @@ exports.handler = async (event) => {
     order.rkeeperId = r.rkeeperId;
     await store.saveOrder(order);
     kitchenNote = r.simulated
-      ? `🧪 ТЕСТ: заказ #${order.id} имитирован (r_keeper НЕ вызывался, id ${r.rkeeperId}).`
-      : `✅ Заказ #${order.id} ушёл в r_keeper${r.rkeeperId ? ` (id ${r.rkeeperId})` : ''}.`;
+      ? `🧪 ТЕСТ: заказ #${order.id} имитирован (id ${r.rkeeperId}).`
+      : `✅ Заказ #${order.id} → r_keeper${r.rkeeperId ? ` (${r.rkeeperId})` : ''}.`;
   } catch (e) {
     order.status = 'rkeeper_failed';
     await store.saveOrder(order);
     kitchenNote = `⚠️ Заказ #${order.id} ОПЛАЧЕН, но не ушёл в r_keeper (${e.message}). Заведите вручную!`;
   }
 
-  // Дублируем кухне/менеджеру в Telegram (если задан чат).
+  // ── 4. Дублируем на кухню ────────────────────────────────────────────────
   const kitchenChat = settings.get('KITCHEN_CHAT_ID');
   if (kitchenChat) {
     const lines = [
-      `🧾 ОПЛАЧЕННЫЙ ЗАКАЗ #${order.id}`,
+      firstOrderNote,                               // пусто если не первый
+      `🧾 ЗАКАЗ #${order.id}`,
       `👤 ${order.customer.name} · ${order.customer.phone}`,
-      `📍 ${order.customer.address || '-'}`,
+      `📍 ${order.customer.address || '—'}`,
       order.customer.comment ? `💬 ${order.customer.comment}` : '',
       '',
       ...order.items.map((it) => `• ${it.name} × ${it.qty} = ${(it.price * it.qty).toLocaleString('ru-RU')} ₸`),
