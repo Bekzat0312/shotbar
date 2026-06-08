@@ -1039,7 +1039,8 @@ async function renderBotPage() {
       sec('KASPI_WEBHOOK_SECRET','Секрет вебхука','для проверки подписи оплаты') +
       fld('KASPI_API_URL','API URL','') +
       selField('KASPI_PAYMENT_MODE','Способ оплаты',[{v:'phone',t:'Счёт по номеру (push в Kaspi, 24ч)'},{v:'qr',t:'QR/ссылка Kaspi (5 мин)'}],'') +
-      selField('KASPI_SIMULATE','Имитация оплаты (тест)',[{v:'',t:'Выкл (реальная оплата)'},{v:'paid',t:'🧪 Сразу «оплачено» (sandbox ApiPay)'}],'только для тестового API ApiPay — счёт сразу станет оплаченным'))}
+      selField('KASPI_SIMULATE','Имитация оплаты (тест)',[{v:'',t:'Выкл (реальная оплата)'},{v:'paid',t:'🧪 Сразу «оплачено» (sandbox ApiPay)'}],'только для тестового API ApiPay — счёт сразу станет оплаченным') +
+      fld('KASPI_CATALOG_ITEM_ID','ID позиции каталога ApiPay','если аккаунт требует cart_items: создай 1 позицию в ApiPay → Каталог, впиши её id. Заказ уйдёт одной строкой с ценой = сумме'))}
     ${card('🍳 r_keeper (КИПЕР)',
       selField('RKEEPER_TEST_MODE','Режим',[{v:'',t:'Боевой (реальный r_keeper)'},{v:'on',t:'🧪 Тест (имитация, без отправки в кассу)'}],'в тесте заказ НЕ уходит в КИПЕР — проверка всего потока без реального r_keeper') +
       sec('RKEEPER_SID','Ключ авторизации (sid)','из кабинета dlv.ucs.ru') +
@@ -1062,7 +1063,7 @@ async function renderBotPage() {
   </div>`;
 }
 
-const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','KASPI_API_URL','KASPI_PAYMENT_MODE','KASPI_SIMULATE','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL'];
+const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','KASPI_API_URL','KASPI_PAYMENT_MODE','KASPI_SIMULATE','KASPI_CATALOG_ITEM_ID','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL'];
 const BOT_SECRET_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','RKEEPER_SID'];
 
 async function saveBotSettings() {

@@ -50,9 +50,16 @@ async function createPayment({ orderId, amount, description, phone }) {
   const mode = String(settings.get('KASPI_PAYMENT_MODE') || 'phone').toLowerCase();
   // Тестовая имитация оплаты (sandbox ApiPay): счёт сразу станет paid.
   const simulate = String(settings.get('KASPI_SIMULATE') || '').trim();
+  // Если аккаунт ApiPay требует каталог — шлём одну универсальную позицию
+  // с переопределённой ценой = сумме заказа (id позиции из настроек).
+  const catalogId = String(settings.get('KASPI_CATALOG_ITEM_ID') || '').trim();
+  // Поля суммы: либо amount, либо cart_items (нельзя оба).
+  const amountFields = catalogId
+    ? { cart_items: [{ catalog_item_id: Number(catalogId), count: 1, price: amount }] }
+    : { amount };
 
   if (mode === 'qr') {
-    const payload = { amount, description, external_order_id: String(orderId) };
+    const payload = { description, external_order_id: String(orderId), ...amountFields };
     if (simulate) payload.simulate = simulate;
     const res = await fetch(`${base()}/invoices/qr`, {
       method: 'POST',
@@ -77,9 +84,9 @@ async function createPayment({ orderId, amount, description, phone }) {
   // mode === 'phone' — счёт-пуш в приложение Kaspi по номеру (TTL 24ч).
   const payload = {
     phone_number: normalizePhone(phone),
-    amount,
     description,
     external_order_id: String(orderId),
+    ...amountFields,
   };
   if (simulate) payload.simulate = simulate;
   const res = await fetch(`${base()}/invoices`, {

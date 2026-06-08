@@ -25,6 +25,7 @@ const DEFAULTS = {
   KASPI_API_URL: 'https://bpapi.bazarbay.site/api/v1',
   KASPI_PAYMENT_MODE: 'phone',
   KASPI_SIMULATE: '',
+  KASPI_CATALOG_ITEM_ID: '',
   RKEEPER_API_URL: 'https://dlv.ucs.ru/api/v1',
   RKEEPER_TEST_MODE: '',
   RKEEPER_OBJECT_ID: '',
