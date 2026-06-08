@@ -150,6 +150,21 @@ exports.handler = async (event) => {
   }
 
   try {
+    // /kaspitest — прямая проверка ApiPay: создаёт тестовый счёт и показывает ответ/ошибку
+    if (text.startsWith('/kaspitest')) {
+      const kaspi = require('./lib/kaspi');
+      if (!kaspi.configured()) {
+        await tg.sendMessage(chatId, '⚠️ KASPI_API_KEY не задан (админка → Бот → Kaspi).');
+        return { statusCode: 200, body: 'ok' };
+      }
+      try {
+        const r = await kaspi.createPayment({ orderId: 'test' + Date.now(), amount: 100, description: 'CHECHIL тест', phone: '87001234567' });
+        await tg.sendMessage(chatId, `✅ Kaspi OK\n<code>${tg.esc(JSON.stringify(r).slice(0, 800))}</code>`);
+      } catch (e) {
+        await tg.sendMessage(chatId, `⚠️ Kaspi error: ${tg.esc(e.message)}`);
+      }
+      return { statusCode: 200, body: 'ok' };
+    }
     // /id — показать ID этого чата и отправителя (для настройки CHEF_IDS и KITCHEN_CHAT_ID)
     if (text.startsWith('/id') || text.startsWith('/chatid')) {
       const title = (msg.chat.title || msg.chat.username || msg.chat.first_name || '').toString();

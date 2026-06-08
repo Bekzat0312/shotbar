@@ -61,8 +61,9 @@ async function createPayment({ orderId, amount, description, phone }) {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
+      const detail = (data && (data.message || data.error || JSON.stringify(data))) || '';
       console.error('[kaspi] qr error:', res.status, JSON.stringify(data).slice(0, 400));
-      throw new Error(`KASPI_${res.status}`);
+      throw new Error(`KASPI_${res.status}: ${String(detail).slice(0, 250)}`);
     }
     return {
       paymentId: data.id,
@@ -88,8 +89,9 @@ async function createPayment({ orderId, amount, description, phone }) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
+    const detail = (data && (data.message || data.error || JSON.stringify(data))) || '';
     console.error('[kaspi] invoice error:', res.status, JSON.stringify(data).slice(0, 400));
-    throw new Error(`KASPI_${res.status}`);
+    throw new Error(`KASPI_${res.status}: ${String(detail).slice(0, 250)}`);
   }
   return {
     paymentId: data.id,
