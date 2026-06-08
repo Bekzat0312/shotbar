@@ -12,14 +12,16 @@
           "price": 27994,
           "hidden": false,
           "weight": "1800/450/140г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/meat-prisoners_ss2fwe.webp"
+          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/v1780924056/chechil/lqnyvssaaq89d3rvrboo.webp"
         },
         {
           "id": 2,
           "name": "На троих",
           "desc": "Рибай, стейк Тамагавк, Тибон, мозговая косточка, овощи гриль, картофельные дольки, соусы",
           "price": 22994,
-          "weight": "700/700/140г"
+          "hidden": false,
+          "weight": "700/700/140г",
+          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/v1780924156/chechil/wl8q7dnscjz4wxht5gxb.webp"
         },
         {
           "id": 3,
