@@ -57,6 +57,8 @@
 
 [functions]
   directory = "netlify/functions"
+  # Бот читает меню из бандла (сайт за Cloudflare 403-ит серверные запросы)
+  included_files = ["menu.json"]
 
 [build.environment]
   NODE_VERSION = "18"
