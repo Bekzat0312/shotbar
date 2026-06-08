@@ -41,6 +41,7 @@ async function runDialog(chatId, isChef, userText) {
   const sys = { role: 'system', content: isChef ? CHEF_PROMPT : CUSTOMER_PROMPT };
 
   let finalText = '';
+  let lastToolResult = ''; // на случай, если модель вернёт пустой ответ
   for (let i = 0; i < MAX_TOOL_ITERS; i++) {
     const msg = await llm.chat([sys, ...conv.messages], toolSpecs);
     if (!msg) { finalText = 'Секунду, не расслышал — повтори, пожалуйста.'; break; }
@@ -59,6 +60,7 @@ async function runDialog(chatId, isChef, userText) {
           console.error('[tool] error', tc.function.name, e.message);
           result = `Ошибка инструмента ${tc.function.name}: ${e.message}`;
         }
+        lastToolResult = String(result);
         conv.messages.push({ role: 'tool', tool_call_id: tc.id, content: String(result) });
       }
       continue; // даём модели увидеть результаты инструментов
@@ -68,7 +70,8 @@ async function runDialog(chatId, isChef, userText) {
     break;
   }
 
-  if (!finalText) finalText = 'Готово.';
+  // Если модель промолчала после инструмента — покажем его результат (а не «Готово»).
+  if (!finalText) finalText = lastToolResult || 'Готово.';
   await store.saveConversation(chatId, conv);
   return finalText;
 }
