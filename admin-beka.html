@@ -1028,8 +1028,9 @@ async function renderBotPage() {
       sec('TG_BOT_TOKEN','Токен бота','от @BotFather') +
       sec('TG_WEBHOOK_SECRET','Секрет вебхука','любая случайная строка — защита') +
       fld('BOT_USERNAME','Username бота','без @, напр. chechil_order_bot — для кнопки на сайте') +
-      fld('CHEF_IDS','Telegram-id шефов','через запятую — они ставят стопы в боте') +
-      fld('KITCHEN_CHAT_ID','Чат кухни/менеджера','id чата для дублей оплаченных заказов'))}
+      fld('CHEF_IDS','Telegram-id шефов','через запятую — они ставят стопы в боте; /id в боте чтобы узнать') +
+      fld('KITCHEN_CHAT_ID','Чат кухни/менеджера','id чата для дублей оплаченных заказов') +
+      fld('ADMIN_CHAT_ID','Чат администратора','куда бот шлёт уведомления при эскалации (если пусто — используется чат кухни)'))}
     ${card('🧠 ИИ (LLM)',
       fld('LLM_BASE_URL','API URL','DeepSeek: https://api.deepseek.com · Grok: https://api.x.ai/v1') +
       fld('LLM_MODEL','Модель','напр. deepseek-chat или grok-2-latest') +
@@ -1063,7 +1064,7 @@ async function renderBotPage() {
   </div>`;
 }
 
-const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','KASPI_API_URL','KASPI_PAYMENT_MODE','KASPI_SIMULATE','KASPI_CATALOG_ITEM_ID','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL'];
+const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','ADMIN_CHAT_ID','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','KASPI_API_URL','KASPI_PAYMENT_MODE','KASPI_SIMULATE','KASPI_CATALOG_ITEM_ID','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL'];
 const BOT_SECRET_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','RKEEPER_SID'];
 
 async function saveBotSettings() {

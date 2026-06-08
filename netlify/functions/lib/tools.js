@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const menu = require('./menu');
 const store = require('./store');
 const kaspi = require('./kaspi');
+const settings = require('./settings');
 
 // ---------- Спецификации инструментов (OpenAI tool format) ----------
 
@@ -71,6 +72,18 @@ const customerTools = [
           address: { type: 'string' },
           comment: { type: 'string' },
         },
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'escalate_to_admin',
+      description: 'Передать разговор администратору-человеку. Используй ТОЛЬКО когда: клиент явно недоволен и проблему нельзя решить; ситуация нестандартная (аллергия, особый запрос); клиент прямо просит позвать администратора или человека; проблема с оплатой которую ты не можешь решить.',
+      parameters: {
+        type: 'object',
+        properties: { reason: { type: 'string', description: 'Краткая причина передачи (для администратора)' } },
+        required: ['reason'],
       },
     },
   },
@@ -206,6 +219,23 @@ async function execute(name, args, ctx) {
       if (args.address) c.address = args.address;
       if (args.comment) c.comment = args.comment;
       return `Данные сохранены: ${JSON.stringify(c)}`;
+    }
+
+    case 'escalate_to_admin': {
+      const adminChat = settings.get('ADMIN_CHAT_ID') || settings.get('KITCHEN_CHAT_ID');
+      if (adminChat) {
+        const tg = require('./tg');
+        const c = ctx.conv.customer || {};
+        const cartSummary = ctx.conv.cart.map((it) => `• ${it.name} × ${it.qty}`).join('\n') || '—';
+        await tg.sendMessage(adminChat,
+          `⚡ <b>НУЖЕН АДМИНИСТРАТОР</b>\n` +
+          `👤 ${tg.esc(c.name || '—')}${c.phone ? ' · ' + tg.esc(c.phone) : ''}\n` +
+          `📋 Причина: ${tg.esc(args.reason || '—')}\n` +
+          `🛒 Корзина:\n${tg.esc(cartSummary)}\n` +
+          `💬 Chat ID клиента: <code>${ctx.chatId}</code>`
+        );
+      }
+      return 'Передаю тебя администратору 👨‍💼 Сейчас с тобой свяжутся — обычно это занимает пару минут. Мы уже уведомили менеджера!';
     }
 
     case 'create_payment': {

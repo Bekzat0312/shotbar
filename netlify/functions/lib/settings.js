@@ -20,6 +20,7 @@ const DEFAULTS = {
   BOT_USERNAME: '',
   CHEF_IDS: '',
   KITCHEN_CHAT_ID: '',
+  ADMIN_CHAT_ID: '',
   LLM_BASE_URL: 'https://api.deepseek.com',
   LLM_MODEL: 'deepseek-chat',
   KASPI_API_URL: 'https://bpapi.bazarbay.site/api/v1',

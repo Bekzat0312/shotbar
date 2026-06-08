@@ -477,6 +477,8 @@ function buildMenu() {
     if (part.before) part.before();
     else appendSection(part.cat, part.renderer, part.countText);
   });
+  // Применяем стоп-лист после отрисовки
+  if (typeof applyStops === 'function') applyStops();
 }
 
 function card(it) {
@@ -504,7 +506,7 @@ function card(it) {
   } else {
     priceHtml = `<div><div class="card-price">${it.price.toLocaleString('ru-RU')}<span>₸</span></div>${wt}</div>`;
   }
-  return `<div class="menu-card" id="card-${it.id}" style="position:relative">
+  return `<div class="menu-card" id="card-${it.id}" data-sku="k:${it.id}" style="position:relative">
     ${saleTag}
     <div class="card-img" onclick="(function(d){var i=d.querySelector('img');if(i)openLightbox(i.dataset.src||i.src,i.alt);})(this);event.stopPropagation();">${imgHtml}<span class="fallback" style="display:${imgUrl?'none':'flex'}">${emoji}</span></div>
     <div class="card-body">
@@ -519,6 +521,9 @@ function card(it) {
 
 function add(id, e) {
   if(e) e.stopPropagation();
+  if (window._stops && (window._stops.has('k:'+id) || window._stops.has('b:'+id))) {
+    toast('Это блюдо сейчас закончилось 😔'); return;
+  }
   cart[id] = (cart[id]||0)+1;
   refreshCard(id); updateUI(); toast('Добавлено! 🎉');
 }
@@ -1497,7 +1502,7 @@ function barCard(it) {
     ? `<div class="qty-ctrl" id="qc-${it.id}"><button onclick="chg(${it.id},-1,event)">−</button><span id="qn-${it.id}">${inCart}</span><button onclick="chg(${it.id},1,event)">+</button></div>`
     : `<button class="add-btn" id="ab-${it.id}" onclick="add(${it.id},event)">+</button>`;
   
-  return `<div class="menu-card" id="card-${it.id}" style="position:relative">
+  return `<div class="menu-card" id="card-${it.id}" data-sku="b:${it.id}" style="position:relative">
     ${onSale ? `<div class="sale-tag">${saleTag}</div>` : ''}
     <div class="card-img" style="background:#1a1a1a;font-size:38px;display:flex;align-items:center;justify-content:center;color:#fecc00">
       ${imgHtml}<span class="fallback" style="display:${imgUrl?'none':'flex'}">${fallbackIcon}</span>
@@ -1604,6 +1609,43 @@ function cartSkuFor(id) {
 }
 
 // Оформление заказа: уведомление в отслеживающий бот + передача в ИИ-бота
+// ===== СТОП-ЛИСТ НА САЙТЕ =====
+window._stops = new Set();
+
+async function applyStops() {
+  try {
+    const r = await fetch('/.netlify/functions/stops-public', { cache: 'no-store' });
+    if (!r.ok) return;
+    const data = await r.json();
+    window._stops = new Set(data.items || []);
+    document.querySelectorAll('[data-sku]').forEach(function(cardEl) {
+      const sku = cardEl.getAttribute('data-sku');
+      if (window._stops.has(sku)) _dimCard(cardEl);
+      else _undimCard(cardEl);
+    });
+  } catch(e) {}
+}
+
+function _dimCard(cardEl) {
+  if (cardEl.querySelector('.stop-overlay')) return;
+  const ov = document.createElement('div');
+  ov.className = 'stop-overlay';
+  ov.innerHTML = '<span>Нет<br>в наличии</span>';
+  ov.style.cssText = 'position:absolute;inset:0;background:rgba(0,0,0,0.58);border-radius:16px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;text-align:center;z-index:10;pointer-events:none;letter-spacing:.5px;';
+  cardEl.style.position = 'relative';
+  cardEl.appendChild(ov);
+  const btn = cardEl.querySelector('.add-btn');
+  if (btn) { btn.disabled = true; btn.style.opacity = '0.25'; btn.style.pointerEvents = 'none'; }
+}
+
+function _undimCard(cardEl) {
+  const ov = cardEl.querySelector('.stop-overlay');
+  if (ov) ov.remove();
+  const btn = cardEl.querySelector('.add-btn');
+  if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.style.pointerEvents = ''; }
+}
+// ===== END СТОП-ЛИСТ =====
+
 async function sendOrderViaBot(btn) {
   const items = [];
   for (const [idStr, q] of Object.entries(cart)) {
@@ -1614,9 +1656,20 @@ async function sendOrderViaBot(btn) {
   const fname = document.getElementById('fname')?.value?.trim() || '';
   const fphone = document.getElementById('fphone')?.value?.trim() || '';
   const digits = fphone.replace(/\D/g, '');
-  if (!fname || !fphone) { toast('Укажите имя и телефон'); return; }
-  if (!/^\d{10,11}$/.test(digits)) { toast('Введите корректный номер телефона'); return; }
+
+  // Имя: только буквы (кирилл/латин), мин 2 символа
+  if (!fname || fname.length < 2) { toast('Укажите имя'); return; }
+  if (!/^[a-zA-Zа-яёА-ЯЁ\s\-']+$/.test(fname)) { toast('Имя должно содержать только буквы'); return; }
+
+  // Телефон: ровно 10 цифр, начинается с 7 (казахстанский номер: 7ХХ ХХХ ХХ ХХ)
+  if (!digits || digits.length !== 10 || digits[0] !== '7') {
+    toast('Введите номер: 10 цифр начиная с 7 (напр. 7081234567)'); return;
+  }
+
+  // Адрес: обязателен для доставки
   const faddr = document.getElementById('faddr')?.value?.trim() || '';
+  if (mode === 'delivery' && faddr.length < 5) { toast('Укажите адрес доставки'); return; }
+
   const fcomment = document.getElementById('fcomment')?.value?.trim() || '';
   const customer = { name: fname, phone: '+7' + digits, address: faddr, comment: fcomment };
 
