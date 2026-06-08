@@ -1,10 +1,10 @@
 // Хранилище состояния бота поверх Netlify Blobs.
 // Netlify Blobs доступны функциям автоматически на задеплоенном сайте.
 // Локально (netlify dev) тоже работают. Никаких внешних сервисов не нужно.
-const { getStore } = require('@netlify/blobs');
+const blobs = require('./blobs');
 
 function store(name) {
-  return getStore({ name, consistency: 'strong' });
+  return blobs.store(name);
 }
 
 async function getJSON(name, key, fallback = null) {

@@ -1,0 +1,20 @@
+// Обёртка над Netlify Blobs.
+// В норме на Netlify Blobs конфигурируется автоматически. Если авто-конфигурация
+// недоступна (ошибка «environment has not been configured to use Netlify Blobs»),
+// используем ручные креды из env:
+//   BLOBS_SITE_ID — Site ID (Netlify → Site configuration → General → Site ID)
+//   BLOBS_TOKEN   — Netlify Personal Access Token (User settings → Applications)
+const { getStore } = require('@netlify/blobs');
+
+function store(name) {
+  const opts = { name, consistency: 'strong' };
+  const siteID = process.env.BLOBS_SITE_ID || process.env.NETLIFY_BLOBS_SITE_ID;
+  const token = process.env.BLOBS_TOKEN || process.env.NETLIFY_BLOBS_TOKEN;
+  if (siteID && token) {
+    opts.siteID = siteID;
+    opts.token = token;
+  }
+  return getStore(opts);
+}
+
+module.exports = { store };

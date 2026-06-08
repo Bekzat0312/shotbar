@@ -3,7 +3,7 @@
 //   Blobs (админка)  >  process.env  >  DEFAULTS
 // Секреты тоже в Blobs, но наружу (в админку) их значения не отдаются —
 // только статус «задано/нет». В браузер секреты никогда не попадают.
-const { getStore } = require('@netlify/blobs');
+const blobs = require('./blobs');
 
 const STORE = 'tg-settings';
 const KEY = 'config';
@@ -49,7 +49,7 @@ let _at = 0;
 const TTL = 15000; // 15с кэш на инстанс функции
 
 function blobStore() {
-  return getStore({ name: STORE, consistency: 'strong' });
+  return blobs.store(STORE);
 }
 
 // Загружает настройки из Blobs в кэш. Вызывать в начале обработчика функции.
