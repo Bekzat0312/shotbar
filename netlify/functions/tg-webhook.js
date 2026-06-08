@@ -129,6 +129,15 @@ exports.handler = async (event) => {
   }
 
   try {
+    // /id — показать ID этого чата и отправителя (для настройки CHEF_IDS и KITCHEN_CHAT_ID)
+    if (text.startsWith('/id') || text.startsWith('/chatid')) {
+      const title = (msg.chat.title || msg.chat.username || msg.chat.first_name || '').toString();
+      await tg.sendMessage(chatId,
+        `🆔 <b>ID этого чата:</b> <code>${chatId}</code>${title ? `\n(${tg.esc(title)})` : ''}` +
+        `\n👤 <b>Ваш Telegram ID:</b> <code>${fromId}</code>` +
+        `\n\nЧат кухни → впишите ID чата. Шефы → впишите свой Telegram ID.`);
+      return { statusCode: 200, body: 'ok' };
+    }
     if (text.startsWith('/start')) {
       const payload = text.slice(6).trim();
       // Переход с сайта по кнопке «Заказать в боте» — payload = h_<token>.
