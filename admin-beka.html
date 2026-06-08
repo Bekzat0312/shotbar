@@ -1053,6 +1053,7 @@ async function renderBotPage() {
       fld('RKEEPER_TZ_OFFSET','Часовой пояс (UTC+)','Уральск = 5') +
       fld('RKEEPER_DELIVERY_MIN','Плановая доставка через, мин',''))}
     ${card('🛵 Прочее',
+      selField('BOT_DEBUG','Режим отладки',[{v:'',t:'Выкл'},{v:'on',t:'🐞 Вкл — слать текст ошибок в чат'}],'включи на время настройки — бот будет присылать реальную причину ошибки') +
       fld('MENU_URL','URL меню','порог бесплатной доставки настраивается во вкладке «Акции»'))}
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:40px">
       <button class="btn btn-y" onclick="saveBotSettings()" style="flex:1;min-width:160px;padding:12px">💾 Сохранить настройки</button>
@@ -1061,7 +1062,7 @@ async function renderBotPage() {
   </div>`;
 }
 
-const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','KASPI_API_URL','KASPI_PAYMENT_MODE','KASPI_SIMULATE','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','MENU_URL'];
+const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','KASPI_API_URL','KASPI_PAYMENT_MODE','KASPI_SIMULATE','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL'];
 const BOT_SECRET_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','RKEEPER_SID'];
 
 async function saveBotSettings() {

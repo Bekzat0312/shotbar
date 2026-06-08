@@ -36,6 +36,7 @@ const DEFAULTS = {
   RKEEPER_TZ_OFFSET: '5',
   RKEEPER_DELIVERY_MIN: '60',
   MENU_URL: 'https://chechil-uralsk.ru/menu.json',
+  BOT_DEBUG: '',
 };
 
 const SECRET_KEYS = [

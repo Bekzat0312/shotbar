@@ -166,7 +166,11 @@ exports.handler = async (event) => {
     await tg.sendMessage(chatId, reply);
   } catch (e) {
     console.error('[tg-webhook] error:', e);
-    try { await tg.sendMessage(chatId, 'Упс, что-то пошло не так. Попробуйте ещё раз через минуту 🙏'); } catch (_) {}
+    const debug = settings.get('BOT_DEBUG');
+    const out = debug
+      ? `⚠️ Ошибка (debug): ${tg.esc(e.message || String(e))}`
+      : 'Упс, что-то пошло не так. Попробуйте ещё раз через минуту 🙏';
+    try { await tg.sendMessage(chatId, out); } catch (_) {}
   }
 
   // Telegram всегда ждёт 200, иначе будет ретраить.

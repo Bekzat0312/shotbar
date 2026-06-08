@@ -36,8 +36,9 @@ async function chat(messages, tools) {
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
+    const detail = (data && data.error && (data.error.message || data.error)) || JSON.stringify(data).slice(0, 200);
     console.error('[llm] error:', res.status, JSON.stringify(data).slice(0, 500));
-    throw new Error(`LLM ${res.status}`);
+    throw new Error(`LLM ${res.status}: ${detail}`);
   }
   return data.choices && data.choices[0] && data.choices[0].message;
 }
