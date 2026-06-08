@@ -46,10 +46,17 @@ async function fetchDishes(objectid) {
   return data;
 }
 
+// Тестовый режим: заказ не отправляется в r_keeper, а имитируется как успешный.
+function isTest() {
+  const v = String(settings.get('RKEEPER_TEST_MODE') || '').toLowerCase();
+  return ['1', 'on', 'true', 'yes', 'test', 'тест', 'да'].includes(v);
+}
+
 // order: { id, items:[{sku,name,qty,price}], customer:{name,phone,address,comment}, total }
 // Возвращает { rkeeperId, raw } либо бросает ошибку.
 async function pushOrder(order) {
-  if (!configured()) {
+  const testMode = isTest();
+  if (!testMode && !configured()) {
     const err = new Error('RKEEPER_NOT_CONFIGURED');
     err.code = 'RKEEPER_NOT_CONFIGURED';
     throw err;
@@ -57,13 +64,13 @@ async function pushOrder(order) {
 
   const map = itemMap();
   const unmapped = order.items.filter((it) => !map[it.sku]).map((it) => it.name);
-  if (unmapped.length) {
+  if (!testMode && unmapped.length) {
     // Частичный заказ в кассе опасен — лучше упасть, тогда сработает ручной фоллбэк.
     throw new Error(`нет кода r_keeper для: ${unmapped.join(', ')}`);
   }
 
   const orderLines = order.items.map((it) => ({
-    id: Number(map[it.sku]),
+    id: map[it.sku] ? Number(map[it.sku]) : it.sku, // в тесте можно без карты
     type: 'd',                  // блюдо
     qnt: it.qty * 1000,         // r_keeper: количество в тысячах
     items: [],
@@ -93,6 +100,12 @@ async function pushOrder(order) {
     },
     order: orderLines,
   };
+
+  // 🧪 Тестовый режим — реальный r_keeper не вызывается, имитируем успех.
+  if (testMode) {
+    console.log('[rkeeper] TEST MODE — заказ НЕ отправлен в кассу:', JSON.stringify(body));
+    return { rkeeperId: `TEST-${order.id}`, simulated: true, raw: { test: true, body } };
+  }
 
   const { ok, http, data } = await call('POST', '/savedeliveryorder', body);
   const status = data && data.status;

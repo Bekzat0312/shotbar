@@ -48,16 +48,16 @@ async function createPayment({ orderId, amount, description, phone }) {
   }
 
   const mode = String(settings.get('KASPI_PAYMENT_MODE') || 'phone').toLowerCase();
+  // Тестовая имитация оплаты (sandbox ApiPay): счёт сразу станет paid.
+  const simulate = String(settings.get('KASPI_SIMULATE') || '').trim();
 
   if (mode === 'qr') {
+    const payload = { amount, description, external_order_id: String(orderId) };
+    if (simulate) payload.simulate = simulate;
     const res = await fetch(`${base()}/invoices/qr`, {
       method: 'POST',
       headers: headers(),
-      body: JSON.stringify({
-        amount,
-        description,
-        external_order_id: String(orderId),
-      }),
+      body: JSON.stringify(payload),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -74,15 +74,17 @@ async function createPayment({ orderId, amount, description, phone }) {
   }
 
   // mode === 'phone' — счёт-пуш в приложение Kaspi по номеру (TTL 24ч).
+  const payload = {
+    phone_number: normalizePhone(phone),
+    amount,
+    description,
+    external_order_id: String(orderId),
+  };
+  if (simulate) payload.simulate = simulate;
   const res = await fetch(`${base()}/invoices`, {
     method: 'POST',
     headers: headers(),
-    body: JSON.stringify({
-      phone_number: normalizePhone(phone),
-      amount,
-      description,
-      external_order_id: String(orderId),
-    }),
+    body: JSON.stringify(payload),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {

@@ -62,10 +62,12 @@ exports.handler = async (event) => {
   let kitchenNote = '';
   try {
     const r = await rkeeper.pushOrder(order);
-    order.status = 'sent_to_kitchen';
+    order.status = r.simulated ? 'sent_to_kitchen_test' : 'sent_to_kitchen';
     order.rkeeperId = r.rkeeperId;
     await store.saveOrder(order);
-    kitchenNote = `✅ Заказ #${order.id} ушёл в r_keeper${r.rkeeperId ? ` (id ${r.rkeeperId})` : ''}.`;
+    kitchenNote = r.simulated
+      ? `🧪 ТЕСТ: заказ #${order.id} имитирован (r_keeper НЕ вызывался, id ${r.rkeeperId}).`
+      : `✅ Заказ #${order.id} ушёл в r_keeper${r.rkeeperId ? ` (id ${r.rkeeperId})` : ''}.`;
   } catch (e) {
     order.status = 'rkeeper_failed';
     await store.saveOrder(order);
