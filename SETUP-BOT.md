@@ -55,8 +55,8 @@ Kaspi ──▶ /.netlify/functions/kaspi-callback  ──▶ помечает �
 `CHEF_IDS` (id шефов через запятую), `KITCHEN_CHAT_ID`, `LLM_BASE_URL`, `LLM_MODEL`,
 `KASPI_API_URL`, `KASPI_PAYMENT_MODE` (phone/qr), `RKEEPER_OBJECT_ID`, `RKEEPER_API_URL`,
 `RKEEPER_ITEM_MAP` (JSON sku→id блюда), `RKEEPER_ORDER_TYPE`, `RKEEPER_PAY_TYPE`,
-`RKEEPER_CITY`, `RKEEPER_COUNTRY`, `RKEEPER_TZ_OFFSET`, `RKEEPER_DELIVERY_MIN`,
-`FREE_DELIVERY_MIN`, `MENU_URL`.
+`RKEEPER_CITY`, `RKEEPER_COUNTRY`, `RKEEPER_TZ_OFFSET`, `RKEEPER_DELIVERY_MIN`, `MENU_URL`.
+> Порог бесплатной доставки бот берёт из `menu.json` (вкладка «Акции»), отдельной настройки нет.
 
 > Системные секреты сайта (`GITHUB_CLIENT_ID/SECRET`, `SESSION_SECRET`, `GITHUB_TOKEN`)
 > остаются переменными окружения Netlify — это вход в саму админку.

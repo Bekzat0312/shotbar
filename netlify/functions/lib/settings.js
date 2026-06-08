@@ -33,7 +33,6 @@ const DEFAULTS = {
   RKEEPER_COUNTRY: 'Казахстан',
   RKEEPER_TZ_OFFSET: '5',
   RKEEPER_DELIVERY_MIN: '60',
-  FREE_DELIVERY_MIN: '15000',
   MENU_URL: 'https://chechil-uralsk.ru/menu.json',
 };
 

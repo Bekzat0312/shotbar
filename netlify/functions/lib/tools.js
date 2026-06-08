@@ -3,11 +3,6 @@ const crypto = require('crypto');
 const menu = require('./menu');
 const store = require('./store');
 const kaspi = require('./kaspi');
-const settings = require('./settings');
-
-function freeDeliveryMin() {
-  return settings.getInt('FREE_DELIVERY_MIN') || 15000; // ₸
-}
 
 // ---------- Спецификации инструментов (OpenAI tool format) ----------
 
@@ -141,12 +136,13 @@ function cartTotal(cart) {
   return cart.reduce((s, it) => s + it.price * it.qty, 0);
 }
 
-function formatCart(cart) {
+async function formatCart(cart) {
   if (!cart.length) return 'Корзина пуста.';
   const lines = cart.map((it) => `• ${it.name} × ${it.qty} = ${(it.price * it.qty).toLocaleString('ru-RU')} ₸`);
   const total = cartTotal(cart);
   lines.push(`Итого: ${total.toLocaleString('ru-RU')} ₸`);
-  if (total >= freeDeliveryMin()) lines.push('Доставка: бесплатно 🎉');
+  const fd = await menu.freeDelivery();
+  if (fd.enabled && total >= fd.minSum) lines.push('Доставка: бесплатно 🎉');
   return lines.join('\n');
 }
 
@@ -190,18 +186,18 @@ async function execute(name, args, ctx) {
       const existing = ctx.conv.cart.find((c) => c.sku === args.sku);
       if (existing) existing.qty += qty;
       else ctx.conv.cart.push({ sku: it.sku, name: it.name, price: it.price, qty });
-      return `Добавлено: ${it.name} × ${qty}.\n${formatCart(ctx.conv.cart)}`;
+      return `Добавлено: ${it.name} × ${qty}.\n${await formatCart(ctx.conv.cart)}`;
     }
 
     case 'remove_from_cart': {
       const before = ctx.conv.cart.length;
       ctx.conv.cart = ctx.conv.cart.filter((c) => c.sku !== args.sku);
       if (ctx.conv.cart.length === before) return 'Такой позиции в корзине нет.';
-      return `Убрано.\n${formatCart(ctx.conv.cart)}`;
+      return `Убрано.\n${await formatCart(ctx.conv.cart)}`;
     }
 
     case 'view_cart':
-      return formatCart(ctx.conv.cart);
+      return await formatCart(ctx.conv.cart);
 
     case 'set_customer': {
       const c = ctx.conv.customer;

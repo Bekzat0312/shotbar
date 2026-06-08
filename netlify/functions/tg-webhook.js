@@ -87,7 +87,8 @@ async function startFromHandoff(chatId, token) {
   await store.delHandoff(token);
 
   const c = conv.customer || {};
-  const lines = ['Здравствуйте! 🌟 Вижу ваш заказ с сайта CHECHIL:', '', tools.formatCart(conv.cart)];
+  const cartText = await tools.formatCart(conv.cart);
+  const lines = ['Здравствуйте! 🌟 Вижу ваш заказ с сайта CHECHIL:', '', cartText];
   const have = [];
   if (c.name) have.push(`👤 ${c.name}`);
   if (c.phone) have.push(`📱 ${c.phone}`);

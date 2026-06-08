@@ -77,6 +77,16 @@ async function search(query, limit = 12) {
   return scored.slice(0, limit).map((x) => x.it);
 }
 
+// Порог бесплатной доставки берём из menu.json (настраивается в «Акциях»).
+async function freeDelivery() {
+  const raw = await loadRaw();
+  const fd = (raw.promos && raw.promos.freeDelivery) || {};
+  return {
+    enabled: fd.enabled !== false,
+    minSum: typeof fd.minSum === 'number' ? fd.minSum : 25000,
+  };
+}
+
 async function categories() {
   const all = await catalog();
   const map = new Map();
@@ -87,4 +97,4 @@ async function categories() {
   return [...map.values()];
 }
 
-module.exports = { catalog, findBySku, search, categories, loadRaw };
+module.exports = { catalog, findBySku, search, categories, loadRaw, freeDelivery };
