@@ -32,13 +32,31 @@ const CHEF_PROMPT = `Ты — помощник шефа ресторана CHECH
 - Можно ставить на стоп несколько позиций за раз — вызывай add_stop по очереди для каждой.
 - Отвечай коротко и подтверждай, что сделал. По-русски.`;
 
+// Подкладываем модели актуальное состояние заказа (корзина + контакты),
+// иначе она не знает, что уже собрано, и переспрашивает.
+function orderStateNote(conv, isChef) {
+  if (isChef) return '';
+  const lines = ['\n\n--- ТЕКУЩЕЕ СОСТОЯНИЕ ЗАКАЗА (актуально, НЕ переспрашивай уже известное) ---'];
+  if (conv.cart && conv.cart.length) {
+    lines.push('Корзина:');
+    for (const it of conv.cart) lines.push(`• ${it.name} × ${it.qty} = ${(it.price * it.qty).toLocaleString('ru-RU')} ₸`);
+  } else {
+    lines.push('Корзина пуста.');
+  }
+  const c = conv.customer || {};
+  lines.push(`Данные клиента — имя: ${c.name || '—'} · телефон: ${c.phone || '—'} · адрес: ${c.address || '—'}`);
+  lines.push('Если корзина не пуста и есть имя+телефон+адрес — НЕ переспрашивай, сразу вызывай create_payment.');
+  return lines.join('\n');
+}
+
 async function runDialog(chatId, isChef, userText) {
   const conv = await store.getConversation(chatId);
   conv.role = isChef ? 'chef' : 'customer';
   conv.messages.push({ role: 'user', content: userText });
 
   const toolSpecs = isChef ? tools.chefTools : tools.customerTools;
-  const sys = { role: 'system', content: isChef ? CHEF_PROMPT : CUSTOMER_PROMPT };
+  const basePrompt = isChef ? CHEF_PROMPT : CUSTOMER_PROMPT;
+  const sys = { role: 'system', content: basePrompt + orderStateNote(conv, isChef) };
 
   let finalText = '';
   let lastToolResult = ''; // на случай, если модель вернёт пустой ответ
