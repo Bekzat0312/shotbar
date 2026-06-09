@@ -302,19 +302,34 @@ async function execute(name, args, ctx) {
       if (!c.name || !c.phone || !c.address) {
         return `Не хватает данных для доставки. Нужно: ${[!c.name && 'имя', !c.phone && 'телефон', !c.address && 'адрес'].filter(Boolean).join(', ')}.`;
       }
-      const subtotal = cartTotal(cart);
       const bonus = require('./bonus');
       const customers = require('./customers');
+      const promoLib = require('./promo');
 
-      // Промокод — серверная перепроверка
-      let promoDiscount = 0, promoCode = null, promoLabel = '';
+      // Пересчёт цен с СЕРВЕРА (не доверяем клиенту). Считаем и полную, и живую сумму.
+      let fullSub = 0, liveSub = 0;
+      const fullItems = [], liveLines = [], fullLines = [];
+      for (const it of cart) {
+        const m = await menu.findBySku(it.sku);
+        const full = m ? m.price : it.price;
+        const live = m ? (m.livePrice != null ? m.livePrice : m.price) : it.price;
+        fullSub += full * it.qty; liveSub += live * it.qty;
+        fullItems.push({ sku: it.sku, price: full, qty: it.qty });
+        fullLines.push({ sku: it.sku, name: it.name, qty: it.qty, price: full });
+        liveLines.push({ sku: it.sku, name: it.name, qty: it.qty, price: live });
+      }
+
+      // Промокод считается от ПОЛНЫХ цен (акции не пересекаются — при промокоде акции на товары убираются)
+      let promoDiscount = 0, promoCode = null, promoLabel = '', promoValid = false;
       if (ctx.conv.promoCode) {
         try {
-          const promoLib = require('./promo');
-          const r = await promoLib.check(ctx.conv.promoCode, cart, subtotal);
-          if (r.valid) { promoDiscount = r.discount; promoCode = r.code; promoLabel = r.label; }
+          const r = await promoLib.check(ctx.conv.promoCode, fullItems, fullSub);
+          if (r.valid) { promoValid = true; promoDiscount = r.discount; promoCode = r.code; promoLabel = r.label; }
         } catch (e) {}
       }
+      // С промокодом — полные цены; без — живые (с акциями)
+      const subtotal = promoValid ? fullSub : liveSub;
+      const orderLines = promoValid ? fullLines : liveLines;
       const afterPromo = Math.max(0, subtotal - promoDiscount);
 
       // Списание баллов — серверная перепроверка (не больше баланса и ≤50% от суммы после промо)
@@ -331,7 +346,7 @@ async function execute(name, args, ctx) {
       const order = {
         id: crypto.randomUUID().slice(0, 8),
         chatId: ctx.chatId,
-        items: cart.map((it) => ({ sku: it.sku, name: it.name, qty: it.qty, price: it.price })),
+        items: orderLines,
         customer: { ...c },
         total,
         subtotal,

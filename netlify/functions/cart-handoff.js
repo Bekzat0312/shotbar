@@ -35,7 +35,8 @@ exports.handler = async (event) => {
     for (const it of items) {
       const found = await menu.findBySku(String(it.sku || ''));
       const qty = Math.max(1, parseInt(it.qty, 10) || 1);
-      if (found) cart.push({ sku: found.sku, name: found.name, price: found.price, qty });
+      // цена с учётом акций (счастливые часы / скидки); при промокоде пересчитается в create_payment
+      if (found) cart.push({ sku: found.sku, name: found.name, price: found.livePrice != null ? found.livePrice : found.price, qty });
     }
     if (!cart.length) return json(400, { error: 'Позиции не найдены в меню' });
 

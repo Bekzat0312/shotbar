@@ -17,23 +17,29 @@ async function saveAll(doc) {
 }
 
 // Сумма по «области действия» промокода
-function scopeSubtotal(items, scope) {
+function scopeSubtotal(items, promo) {
+  const scope = promo.scope || 'all';
   if (scope === 'kitchen') return items.filter((i) => String(i.sku).startsWith('k:')).reduce((s, i) => s + i.price * i.qty, 0);
   if (scope === 'bar') return items.filter((i) => String(i.sku).startsWith('b:')).reduce((s, i) => s + i.price * i.qty, 0);
+  if (scope === 'item') return items.filter((i) => String(i.sku) === String(promo.itemSku)).reduce((s, i) => s + i.price * i.qty, 0);
   return items.reduce((s, i) => s + i.price * i.qty, 0);
 }
 
 // Проверка промокода. items: [{sku,price,qty}], subtotal — общая сумма корзины.
-// Возвращает { valid, discount, reason, code, ... }
-function evaluate(promo, items, subtotal) {
+// ctx: { isFirstOrder } — для промокодов «только первый заказ».
+function evaluate(promo, items, subtotal, ctx) {
+  ctx = ctx || {};
   if (!promo) return { valid: false, reason: 'Промокод не найден' };
   if (promo.enabled === false) return { valid: false, reason: 'Промокод отключён' };
   if (promo.expiresAt && Date.now() > promo.expiresAt) return { valid: false, reason: 'Срок промокода истёк' };
   if (promo.maxUses > 0 && (promo.usedCount || 0) >= promo.maxUses) return { valid: false, reason: 'Лимит использований исчерпан' };
+  if (promo.firstOrderOnly && ctx.isFirstOrder === false) return { valid: false, reason: 'Промокод только для первого заказа' };
   if (promo.minOrder > 0 && subtotal < promo.minOrder) return { valid: false, reason: `Минимальный заказ ${Number(promo.minOrder).toLocaleString('ru-RU')} ₸` };
 
-  const sum = scopeSubtotal(items, promo.scope || 'all');
-  if (sum <= 0) return { valid: false, reason: 'Промокод не применим к товарам в корзине' };
+  const sum = scopeSubtotal(items, promo);
+  if (sum <= 0) {
+    return { valid: false, reason: promo.scope === 'item' ? 'Добавьте акционный товар в корзину' : 'Промокод не применим к товарам в корзине' };
+  }
 
   let discount = promo.type === 'fixed'
     ? Math.min(Math.round(promo.value), sum)
@@ -48,9 +54,9 @@ function evaluate(promo, items, subtotal) {
   };
 }
 
-async function check(code, items, subtotal) {
+async function check(code, items, subtotal, ctx) {
   const doc = await all();
-  return evaluate(doc.codes[norm(code)], items || [], subtotal || 0);
+  return evaluate(doc.codes[norm(code)], items || [], subtotal || 0, ctx);
 }
 
 // Пометить использование (после успешной оплаты)

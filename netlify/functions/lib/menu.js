@@ -48,27 +48,77 @@ async function loadRaw() {
   return _cache;
 }
 
-// Плоский каталог: [{ sku, source, id, cat, name, price, desc, unit, img }]
+// ── Серверный расчёт цен с акциями (зеркало клиентской логики getItemPrice) ──
+// Текущие день недели и минуты в часовом поясе ресторана.
+function localDayMin() {
+  const off = parseFloat(settings.get('RKEEPER_TZ_OFFSET')) || 5;
+  const d = new Date(Date.now() + off * 3600000);
+  return { day: d.getUTCDay(), minutes: d.getUTCHours() * 60 + d.getUTCMinutes() };
+}
+
+function dealActiveToday(d, day) { return d.day === -1 || d.day == null || d.day === day; }
+
+function activeDeal(item, promos, day) {
+  const deals = Array.isArray(promos.itemDeals) ? promos.itemDeals : [];
+  for (const d of deals) { if (d.enabled === false || !dealActiveToday(d, day)) continue; if (d.scope !== 'category' && d.itemId === item.id) return d; }
+  for (const d of deals) { if (d.enabled === false || !dealActiveToday(d, day)) continue; if (d.scope === 'category' && d.catId != null && String(d.catId) === String(item.catId)) return d; }
+  return null;
+}
+
+function hhActive(hh, minutes) {
+  if (hh && hh.enabled === false) return false;
+  if (hh && hh.from && hh.to) {
+    const [fh, fm] = String(hh.from).split(':').map(Number);
+    const [th, tm] = String(hh.to).split(':').map(Number);
+    return minutes >= fh * 60 + fm && minutes < th * 60 + tm;
+  }
+  const h = Math.floor(minutes / 60);
+  return h >= 13 && h < 18;
+}
+
+// Живая цена товара с учётом акций (персональная скидка > счастливые часы (кухня) > акция дня (бар))
+function livePriceFor(item, raw, dm) {
+  const promos = (raw && raw.promos) || {};
+  const deal = activeDeal(item, promos, dm.day);
+  if (deal) return deal.type === 'price' ? Math.max(0, Math.round(deal.value)) : Math.round(item.price * (1 - (deal.value || 0) / 100));
+  if (item.source === 'kitchen') {
+    if (hhActive(promos.happyHours, dm.minutes)) {
+      const disc = (promos.happyHours && promos.happyHours.discount) ? promos.happyHours.discount / 100 : 0.20;
+      return Math.round(item.price * (1 - disc));
+    }
+    return item.price;
+  }
+  if (item.saleDay === dm.day && item.salePrice) return item.salePrice;
+  return item.price;
+}
+
+// Плоский каталог: [{ sku, source, id, cat, catId, name, price(full), livePrice, ... }]
 // sku = 'k:<id>' для кухни, 'b:<id>' для бара (id могут пересекаться).
 async function catalog() {
   const raw = await loadRaw();
+  const dm = localDayMin();
   const out = [];
   const push = (source, prefix, categories) => {
     for (const cat of categories || []) {
       for (const it of cat.items || []) {
         if (it.hidden) continue;
-        out.push({
+        const item = {
           sku: `${prefix}:${it.id}`,
           source,
           id: it.id,
           cat: cat.name,
+          catId: cat.id,
           emoji: cat.emoji || '',
           name: it.name,
-          price: it.price,
+          price: it.price,                 // полная цена
+          saleDay: it.saleDay,
+          salePrice: it.salePrice,
           desc: it.desc || '',
           unit: it.weight || it.volume || '',
           img: it.img || '',
-        });
+        };
+        item.livePrice = livePriceFor(item, raw, dm);  // цена с акциями
+        out.push(item);
       }
     }
   };
