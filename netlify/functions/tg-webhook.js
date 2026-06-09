@@ -176,6 +176,7 @@ async function startFromHandoff(chatId, token) {
   conv.pointsUsed = Math.max(0, Math.floor(h.pointsUsed || 0));
   conv.promoCode = h.promoCode || null;
   conv.paymentMethod = h.paymentMethod || 'gold';
+  conv.phoneVerified = !!h.phoneVerified;
   conv.messages.push({ role: 'user', content: '(Клиент пришёл с сайта с уже собранной корзиной)' });
   await store.saveConversation(chatId, conv);
   await store.delHandoff(token);

@@ -880,6 +880,7 @@ function renderSheet() {
 <input type="tel" id="fphone" placeholder="777 123 45 67" maxlength="10" inputmode="numeric">
 </div>
 </div>
+      <div id="otp-area"></div>
       <div id="bonus-banner"></div>
       <div class="field"><label>Промокод</label>
 <div style="display:flex;gap:8px">
@@ -894,17 +895,22 @@ function renderSheet() {
 <input type="text" id="faddr" placeholder="Сначала введите телефон" disabled>
 <button type="button" class="geo-btn" id="geo-btn" onclick="getLocation()" disabled>📍 Гео</button>
 </div></div>
+      <div class="field"><label>Дата рождения</label>
+<input type="date" id="fbday" disabled>
+<div style="font-size:12px;color:var(--text-muted,#888);margin-top:5px">🎂 Укажите дату рождения — в день рождения подарим подарок и поздравим вас!</div>
+</div>
       <div class="field"><label>Комментарий</label><textarea id="fcomment" placeholder="Пожелания к заказу..."></textarea></div>
       <div class="field"><label>Способ оплаты</label><div id="pay-methods"></div></div>
     <button class="order-btn" onclick="sendOrderViaBot(this)"><span>Оформить доставку</span><span style="font-size:22px">💬</span></button>
   </div>`;
   document.getElementById('sheet-body').innerHTML = html + totalHtml + formHtml;
   setTimeout(()=>{
-   ['fphone','fname','faddr','fcomment'].forEach(id=>{
+   ['fphone','fname','faddr','fcomment','fbday'].forEach(id=>{
      const el=document.getElementById(id);
      if(!el) return;
      el.value=sessionStorage.getItem('chechil_'+id)||'';
      el.oninput=()=>{ sessionStorage.setItem('chechil_'+id,el.value); if(id==='fphone') onPhoneInput(); };
+     if(id==='fbday') el.onchange=()=>sessionStorage.setItem('chechil_fbday',el.value);
    });
    renderPayMethods();
    // промокод восстанавливаем и пере-применяем
@@ -1718,22 +1724,40 @@ window._profile = null;
 window._pointsToUse = 0;
 let _lookupTimer = null, _lastLookupPhone = '';
 
+window._verified = false; window._otpToken = null; window._verifiedPhone = '';
+
+function setFieldsEnabled(on) {
+  ['fname', 'faddr', 'geo-btn', 'fbday'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = !on; });
+  if (on) {
+    const nameEl = document.getElementById('fname'), addrEl = document.getElementById('faddr');
+    if (nameEl && nameEl.placeholder.indexOf('Сначала') === 0) nameEl.placeholder = 'Ваше имя';
+    if (addrEl && addrEl.placeholder.indexOf('Сначала') === 0) addrEl.placeholder = 'Улица, дом, квартира';
+  }
+}
+
+function autofillProfile() {
+  const data = window._profile || {};
+  const nameEl = document.getElementById('fname'), addrEl = document.getElementById('faddr'), bdayEl = document.getElementById('fbday');
+  if (data.name && nameEl && !nameEl.value) { nameEl.value = data.name; sessionStorage.setItem('chechil_fname', data.name); }
+  if (data.address && addrEl && !addrEl.value) { addrEl.value = data.address; sessionStorage.setItem('chechil_faddr', data.address); }
+  if (data.birthday && bdayEl && !bdayEl.value) { bdayEl.value = data.birthday; sessionStorage.setItem('chechil_fbday', data.birthday); }
+}
+
 function onPhoneInput() {
   const phoneEl = document.getElementById('fphone');
-  const nameEl = document.getElementById('fname');
-  const addrEl = document.getElementById('faddr');
-  const geoEl = document.getElementById('geo-btn');
   if (!phoneEl) return;
   const digits = phoneEl.value.replace(/\D/g, '');
   const valid = digits.length === 10 && digits[0] === '7';
 
-  // Блокируем имя/адрес/гео пока нет валидного номера
-  [nameEl, addrEl, geoEl].forEach(el => { if (el) el.disabled = !valid; });
-  if (valid) {
-    if (nameEl && nameEl.placeholder.indexOf('Сначала') === 0) nameEl.placeholder = 'Ваше имя';
-    if (addrEl && addrEl.placeholder.indexOf('Сначала') === 0) addrEl.placeholder = 'Улица, дом, квартира';
+  // Сменился номер → сбрасываем подтверждение
+  if (digits !== window._verifiedPhone) { window._verified = false; window._otpToken = null; }
+
+  if (!valid) {
+    setFieldsEnabled(false);
+    window._profile = null; window._pointsToUse = 0;
+    renderOtpArea('hidden'); renderBonusBanner();
+    return;
   }
-  if (!valid) { window._profile = null; window._pointsToUse = 0; renderBonusBanner(); return; }
   if (digits === _lastLookupPhone) return;
   _lastLookupPhone = digits;
 
@@ -1746,14 +1770,81 @@ function onPhoneInput() {
       });
       const data = await r.json();
       window._profile = data;
-      // автозаполняем имя/адрес из прошлых заказов, если поля пустые
-      if (data.name && nameEl && !nameEl.value) { nameEl.value = data.name; sessionStorage.setItem('chechil_fname', data.name); }
-      if (data.address && addrEl && !addrEl.value) { addrEl.value = data.address; sessionStorage.setItem('chechil_faddr', data.address); }
       window._pointsToUse = 0;
+
+      const needOtp = data.otpEnabled && !data.verified && !window._verified;
+      if (needOtp) {
+        setFieldsEnabled(false);
+        renderOtpArea('initial');
+      } else {
+        setFieldsEnabled(true);
+        autofillProfile();
+        renderOtpArea((data.verified || window._verified) && data.otpEnabled ? 'done' : 'hidden');
+      }
       renderBonusBanner();
-      renderPayMethods(); // обновить % Red и наличие «Картой»
+      renderPayMethods();
     } catch (e) {}
   }, 350);
+}
+
+// ── OTP: отправка и проверка кода ──
+function renderOtpArea(state, extra) {
+  extra = extra || {};
+  const el = document.getElementById('otp-area'); if (!el) return;
+  if (state === 'hidden') { el.innerHTML = ''; return; }
+  if (state === 'done') {
+    el.innerHTML = '<div style="background:rgba(26,138,58,.12);color:#1a8a3a;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;margin:2px 0 8px">✅ Номер подтверждён</div>';
+    return;
+  }
+  const box = s => `<div style="background:var(--gray2,#f0f0f0);border-radius:12px;padding:12px;margin:2px 0 8px;color:var(--black)">${s}</div>`;
+  if (state === 'initial') {
+    el.innerHTML = box(`<div style="font-size:13px;margin-bottom:8px">📲 Подтвердите номер — отправим код в Telegram</div>
+      <button type="button" class="geo-btn" onclick="sendOtp(this)" style="width:100%">Получить код</button>
+      <div id="otp-msg" style="font-size:12px;margin-top:6px"></div>`);
+    return;
+  }
+  if (state === 'code') {
+    const dev = extra.devCode ? `<div style="font-size:12px;color:#c47d00;margin-top:7px">🧪 Тест-режим, код: <b>${extra.devCode}</b></div>` : '';
+    el.innerHTML = box(`<div style="font-size:13px;margin-bottom:8px">Введите код из Telegram:</div>
+      <div style="display:flex;gap:8px">
+        <input type="tel" id="fotp" inputmode="numeric" maxlength="6" placeholder="● ● ● ● ● ●" autocomplete="one-time-code" style="flex:1;letter-spacing:3px;font-size:16px;text-align:center">
+        <button type="button" class="geo-btn" onclick="verifyOtp()">Подтвердить</button>
+      </div>
+      <div id="otp-msg" style="font-size:12px;margin-top:6px"></div>
+      <button type="button" onclick="sendOtp(this)" style="background:none;border:none;color:var(--text-muted,#888);font-size:12px;margin-top:6px;cursor:pointer;padding:0">Отправить код заново</button>${dev}`);
+    setTimeout(() => { const f = document.getElementById('fotp'); if (f) f.focus(); }, 50);
+    return;
+  }
+}
+
+async function sendOtp(btn) {
+  const digits = (document.getElementById('fphone')?.value || '').replace(/\D/g, '');
+  if (digits.length !== 10) return;
+  if (btn) { btn.disabled = true; btn.style.opacity = .6; }
+  try {
+    const r = await fetch('/.netlify/functions/otp-send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: '+7' + digits }) });
+    const data = await r.json();
+    if (data.ok) { renderOtpArea('code', { devCode: data.devCode }); }
+    else if (data.disabled) { window._verified = true; window._verifiedPhone = digits; setFieldsEnabled(true); autofillProfile(); renderOtpArea('hidden'); }
+    else { renderOtpArea('initial'); const m = document.getElementById('otp-msg'); if (m) { m.style.color = '#c0392b'; m.textContent = '✕ ' + (data.reason || 'не удалось отправить'); } }
+  } catch (e) { const m = document.getElementById('otp-msg'); if (m) m.textContent = 'Ошибка сети'; if (btn) { btn.disabled = false; btn.style.opacity = 1; } }
+}
+
+async function verifyOtp() {
+  const digits = (document.getElementById('fphone')?.value || '').replace(/\D/g, '');
+  const code = (document.getElementById('fotp')?.value || '').trim();
+  const msg = document.getElementById('otp-msg');
+  if (code.length < 4) { if (msg) { msg.style.color = '#c0392b'; msg.textContent = 'Введите код'; } return; }
+  if (msg) { msg.style.color = '#888'; msg.textContent = 'Проверяем…'; }
+  try {
+    const r = await fetch('/.netlify/functions/otp-verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: '+7' + digits, code }) });
+    const data = await r.json();
+    if (data.ok) {
+      window._verified = true; window._otpToken = data.token; window._verifiedPhone = digits;
+      if (window._profile) window._profile.verified = true;
+      renderOtpArea('done'); setFieldsEnabled(true); autofillProfile();
+    } else { if (msg) { msg.style.color = '#c0392b'; msg.textContent = '✕ ' + (data.reason || 'неверный код'); } }
+  } catch (e) { if (msg) msg.textContent = 'Ошибка сети'; }
 }
 
 function renderBonusBanner() {
@@ -1881,12 +1972,18 @@ async function sendOrderViaBot(btn) {
     toast('Введите номер: 10 цифр начиная с 7 (напр. 7081234567)'); return;
   }
 
+  // Подтверждение телефона (если включено и ещё не пройдено)
+  if (window._profile && window._profile.otpEnabled && !window._profile.verified && !window._verified) {
+    toast('Подтвердите номер кодом из Telegram'); return;
+  }
+
   // Адрес: обязателен для доставки
   const faddr = document.getElementById('faddr')?.value?.trim() || '';
   if (mode === 'delivery' && faddr.length < 5) { toast('Укажите адрес доставки'); return; }
 
   const fcomment = document.getElementById('fcomment')?.value?.trim() || '';
-  const customer = { name: fname, phone: '+7' + digits, address: faddr, comment: fcomment };
+  const fbday = document.getElementById('fbday')?.value || '';
+  const customer = { name: fname, phone: '+7' + digits, address: faddr, comment: fcomment, birthday: fbday };
 
   // 1) Отслеживающий бот — учёт всех заказов с сайта
   notifyTrackingBot(buildOrderLines());
@@ -1897,7 +1994,7 @@ async function sendOrderViaBot(btn) {
     const res = await fetch('/.netlify/functions/cart-handoff', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items, customer, pointsUsed: window._pointsToUse || 0, promoCode: (window._promo && window._promo.code) || '', paymentMethod: window._payMethod || 'gold' }),
+      body: JSON.stringify({ items, customer, pointsUsed: window._pointsToUse || 0, promoCode: (window._promo && window._promo.code) || '', paymentMethod: window._payMethod || 'gold', otpToken: window._otpToken || '' }),
     });
     const data = await res.json();
     if (!res.ok || !data.url) throw new Error(data.error || 'сервис недоступен');

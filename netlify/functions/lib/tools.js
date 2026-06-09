@@ -398,6 +398,7 @@ async function execute(name, args, ctx) {
         chatId: ctx.chatId,
         items: orderLines,
         customer: { ...c },
+        phoneVerified: !!ctx.conv.phoneVerified,
         total, subtotal, promoCode, promoDiscount, pointsUsed,
         paymentMethod: method, redSurcharge,
         bonusBase,        // на эту сумму начисляется кэшбэк

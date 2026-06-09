@@ -40,6 +40,9 @@ function empty(chatId) {
     name: '',
     phone: '',
     address: '',
+    birthday: '',             // дата рождения YYYY-MM-DD — для акции именинника
+    phoneVerified: false,     // телефон подтверждён кодом
+    phoneVerifiedAt: null,
     firstOrderAt: null,
     firstOrderId: null,
     firstPromoGiven: false,   // legacy: старый флаг акции первого заказа
@@ -94,6 +97,8 @@ async function ensure(chatId, partial) {
     if (partial.name) c.name = partial.name;
     if (partial.phone) c.phone = partial.phone;
     if (partial.address) c.address = partial.address;
+    if (partial.birthday) c.birthday = partial.birthday;
+    if (partial.phoneVerified) { c.phoneVerified = true; c.phoneVerifiedAt = Date.now(); }
   }
   await save(c);
   return c;
@@ -115,6 +120,8 @@ async function recordOrder(chatId, order) {
   if (order.customer?.name) c.name = order.customer.name;
   if (order.customer?.phone) c.phone = order.customer.phone;
   if (order.customer?.address) c.address = order.customer.address;
+  if (order.customer?.birthday) c.birthday = order.customer.birthday;
+  if (order.phoneVerified) { c.phoneVerified = true; if (!c.phoneVerifiedAt) c.phoneVerifiedAt = Date.now(); }
 
   // Не считаем повторно если заказ уже записан
   if (!c.orderIds.includes(orderId)) {

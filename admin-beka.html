@@ -1051,6 +1051,10 @@ async function renderBotPage() {
       fld('ADMIN_CHAT_ID','Чат администраторов','группа куда бот шлёт эскалации/отмены (если пусто — чат кухни)') +
       fld('ADMIN_USERNAMES','Username админов для тега','через запятую, без @ — бот тегнёт их при эскалации') +
       fld('MENU_LINK','Ссылка на меню','бот даёт её вместо перечисления меню — экономит токены'))}
+    ${card('🔐 Подтверждение телефона (OTP)',
+      selField('OTP_ENABLED','Проверка номера кодом',[{v:'off',t:'Выключена'},{v:'on',t:'Включена (защита от фейков)'}],'при заказе с сайта клиент вводит код — защищает акции (пицца на 1-й заказ) от левых номеров') +
+      selField('OTP_CHANNEL','Канал отправки',[{v:'test',t:'🧪 Тест (код показывается на сайте)'},{v:'telegram_gateway',t:'Telegram Gateway (реальный код в ТГ)'}],'') +
+      sec('TELEGRAM_GATEWAY_TOKEN','Токен Telegram Gateway','из gateway.telegram.org (для реальной отправки кодов)'))}
     ${card('🧠 ИИ (LLM)',
       fld('LLM_BASE_URL','API URL','DeepSeek: https://api.deepseek.com · Grok: https://api.x.ai/v1') +
       fld('LLM_MODEL','Модель','напр. deepseek-chat или grok-2-latest') +
@@ -1103,9 +1107,9 @@ async function renderBotPage() {
   </div>`;
 }
 
-const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','ADMIN_CHAT_ID','ADMIN_USERNAMES','MENU_LINK','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','KASPI_API_URL','KASPI_PAYMENT_MODE','KASPI_PROVIDER','KASPI_RED_SURCHARGE_PCT','KASPI_SIMULATE','KASPI_CATALOG_ITEM_ID','PROVERKACHEKA_API_URL','PROVERKACHEKA_API_KEY','FREEDOMPAY_ENABLED','FREEDOMPAY_API_URL','FREEDOMPAY_MERCHANT_ID','FREEDOMPAY_SECRET_KEY','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL',
+const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','ADMIN_CHAT_ID','ADMIN_USERNAMES','MENU_LINK','OTP_ENABLED','OTP_CHANNEL','TELEGRAM_GATEWAY_TOKEN','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','KASPI_API_URL','KASPI_PAYMENT_MODE','KASPI_PROVIDER','KASPI_RED_SURCHARGE_PCT','KASPI_SIMULATE','KASPI_CATALOG_ITEM_ID','PROVERKACHEKA_API_URL','PROVERKACHEKA_API_KEY','FREEDOMPAY_ENABLED','FREEDOMPAY_API_URL','FREEDOMPAY_MERCHANT_ID','FREEDOMPAY_SECRET_KEY','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL',
 'BONUS_ENABLED','BONUS_TIER1_MAX','BONUS_TIER1_PCT','BONUS_TIER2_MAX','BONUS_TIER2_PCT','BONUS_TIER3_PCT','BONUS_REDEEM_MAX_PCT','BONUS_TTL_DAYS'];
-const BOT_SECRET_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','RKEEPER_SID','PROVERKACHEKA_API_KEY','FREEDOMPAY_MERCHANT_ID','FREEDOMPAY_SECRET_KEY'];
+const BOT_SECRET_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','RKEEPER_SID','PROVERKACHEKA_API_KEY','FREEDOMPAY_MERCHANT_ID','FREEDOMPAY_SECRET_KEY','TELEGRAM_GATEWAY_TOKEN'];
 
 async function saveBotSettings() {
   const payload = {};

@@ -59,12 +59,17 @@ const DEFAULTS = {
   BONUS_TIER3_PCT: '10',
   BONUS_REDEEM_MAX_PCT: '50',
   BONUS_TTL_DAYS: '60',
+  // --- подтверждение телефона (OTP) ---
+  OTP_ENABLED: 'off',
+  OTP_CHANNEL: 'test',               // test | telegram_gateway
+  TELEGRAM_GATEWAY_TOKEN: '',        // секрет
 };
 
 const SECRET_KEYS = [
   'TG_BOT_TOKEN', 'TG_WEBHOOK_SECRET', 'LLM_API_KEY',
   'KASPI_API_KEY', 'KASPI_WEBHOOK_SECRET', 'RKEEPER_SID',
   'PROVERKACHEKA_API_KEY', 'FREEDOMPAY_MERCHANT_ID', 'FREEDOMPAY_SECRET_KEY',
+  'TELEGRAM_GATEWAY_TOKEN',
 ];
 
 const ALL_KEYS = Object.keys(DEFAULTS);

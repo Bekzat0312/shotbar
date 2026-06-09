@@ -41,19 +41,29 @@ exports.handler = async (event) => {
     if (!cart.length) return json(400, { error: 'Позиции не найдены в меню' });
 
     const c = payload.customer || {};
+    const bday = String(c.birthday || '').slice(0, 10);
     const customer = {
       name: (c.name || '').toString().slice(0, 100),
       phone: (c.phone || '').toString().slice(0, 30),
       address: (c.address || '').toString().slice(0, 300),
       comment: (c.comment || '').toString().slice(0, 300),
+      birthday: /^\d{4}-\d{2}-\d{2}$/.test(bday) ? bday : '',
     };
+
+    // Подтверждение телефона: если OTP включён — требуем валидный токен
+    const otp = require('./lib/otp');
+    let phoneVerified = false;
+    if (otp.enabled()) {
+      phoneVerified = otp.verifyToken(payload.otpToken || '', customer.phone);
+      if (!phoneVerified) return json(400, { error: 'Подтвердите номер телефона кодом', needOtp: true });
+    }
 
     const pointsUsed = Math.max(0, Math.floor(Number(payload.pointsUsed) || 0));
     const promoCode = String(payload.promoCode || '').trim().toUpperCase().slice(0, 40) || null;
     const pm = String(payload.paymentMethod || 'gold').toLowerCase();
     const paymentMethod = ['gold', 'red', 'card'].includes(pm) ? pm : 'gold';
     const token = crypto.randomBytes(5).toString('hex');
-    await store.saveHandoff(token, { cart, customer, pointsUsed, promoCode, paymentMethod, createdAt: Date.now() });
+    await store.saveHandoff(token, { cart, customer, pointsUsed, promoCode, paymentMethod, phoneVerified, createdAt: Date.now() });
 
     return json(200, { ok: true, url: `https://t.me/${botUsername}?start=h_${token}` });
   } catch (e) {
