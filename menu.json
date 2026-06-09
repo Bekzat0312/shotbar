@@ -3259,6 +3259,20 @@
         "title": "ПИЦЦА В ПОДАРОК НА ПЕРВЫЙ ЗАКАЗ!",
         "subtitle": "промокод WELCOME",
         "badge": ""
+      },
+      {
+        "id": 1781015166592,
+        "enabled": true,
+        "type": "text",
+        "pages": [
+          "menu",
+          "delivery"
+        ],
+        "link": "https://chechil-uralsk.ru/quiz.html",
+        "icon": "🎂",
+        "title": "ТЫ ИМЕНИННИК?",
+        "subtitle": "получи столько пенного, сколько тебе лет!",
+        "badge": ""
       }
     ]
   },
