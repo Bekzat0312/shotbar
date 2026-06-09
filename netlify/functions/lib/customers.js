@@ -13,6 +13,27 @@ function normPhone(p) {
   return d;
 }
 
+function ttlMs() {
+  const days = bonus.cfg().ttlDays || 60; // баллы живут 2 месяца
+  return days * 86400000;
+}
+
+// Партии активных (несгоревших) баллов
+function activeLots(c) {
+  const cutoff = Date.now() - ttlMs();
+  return (c.bonusLots || []).filter((l) => l && l.amount > 0 && l.earnedAt >= cutoff);
+}
+
+// Пересчитать баланс по активным партиям (ленивое сгорание). Мутирует c.
+function refreshBalance(c) {
+  c.bonusLots = activeLots(c);
+  c.bonusBalance = c.bonusLots.reduce((s, l) => s + l.amount, 0);
+  // ближайшая дата сгорания
+  const earliest = c.bonusLots.reduce((m, l) => (m === null || l.earnedAt < m ? l.earnedAt : m), null);
+  c.bonusExpiresAt = earliest ? earliest + ttlMs() : null;
+  return c;
+}
+
 function empty(chatId) {
   return {
     chatId: String(chatId),
@@ -24,9 +45,11 @@ function empty(chatId) {
     firstPromoGiven: false,   // пицца на первый заказ — выдали?
     totalOrders: 0,
     totalSpent: 0,            // сумма РЕАЛЬНЫХ денег за всё время (для уровня кэшбэка)
-    bonusBalance: 0,          // текущий баланс баллов
+    bonusBalance: 0,          // текущий баланс баллов (несгоревших)
     bonusEarned: 0,           // всего начислено
     bonusSpent: 0,            // всего потрачено
+    bonusLots: [],            // партии: [{ amount, earnedAt }] — для сгорания через 2 мес
+    bonusExpiresAt: null,     // когда сгорит ближайшая партия
     orderIds: [],             // последние 20 orderId
     createdAt: Date.now(),
     updatedAt: Date.now(),
@@ -34,8 +57,12 @@ function empty(chatId) {
 }
 
 async function get(chatId) {
-  try { return await blobs.store(STORE).get(String(chatId), { type: 'json' }) || null; }
-  catch (e) { return null; }
+  try {
+    const c = await blobs.store(STORE).get(String(chatId), { type: 'json' });
+    if (!c) return null;
+    refreshBalance(c); // ленивое сгорание при чтении (для показа баланса)
+    return c;
+  } catch (e) { return null; }
 }
 
 // Найти профиль по номеру телефона (для автозаполнения корзины на сайте).
@@ -92,17 +119,32 @@ async function recordOrder(chatId, order) {
   // Не считаем повторно если заказ уже записан
   if (!c.orderIds.includes(orderId)) {
     const total = Math.round(order.total || 0);
-    const pointsUsed = Math.max(0, Math.round(order.pointsUsed || 0));
-    const realPaid = Math.max(0, total - pointsUsed);
+    const realPaid0 = Math.max(0, total - Math.max(0, Math.round(order.pointsUsed || 0)));
 
-    // Начисление считаем по уровню кэшбэка ДО этого заказа
+    // Сгорание: оставляем только активные партии, баланс пересчитан
+    refreshBalance(c);
+
+    // Списание FIFO из самых старых партий (не больше баланса)
+    let toSpend = Math.min(Math.max(0, Math.round(order.pointsUsed || 0)), c.bonusBalance);
+    const spent = toSpend;
+    c.bonusLots.sort((a, b) => a.earnedAt - b.earnedAt);
+    for (const lot of c.bonusLots) {
+      if (toSpend <= 0) break;
+      const take = Math.min(lot.amount, toSpend);
+      lot.amount -= take; toSpend -= take;
+    }
+    c.bonusLots = c.bonusLots.filter((l) => l.amount > 0);
+
+    const realPaid = Math.max(0, total - spent);
+    // Начисление по уровню кэшбэка ДО этого заказа, только на реальные деньги
     earned = bonus.accrue(realPaid, c.totalSpent);
+    if (earned > 0) c.bonusLots.push({ amount: earned, earnedAt: Date.now() });
 
     c.totalOrders += 1;
     c.totalSpent += realPaid;            // уровень растёт только от реальных денег
-    c.bonusSpent += pointsUsed;
+    c.bonusSpent += spent;
     c.bonusEarned += earned;
-    c.bonusBalance = Math.max(0, (c.bonusBalance || 0) - pointsUsed + earned);
+    refreshBalance(c);                   // пересчитать баланс + дату сгорания
     c.orderIds.push(orderId);
     if (c.orderIds.length > 20) c.orderIds = c.orderIds.slice(-20);
   }
@@ -126,4 +168,4 @@ function fmtSum(n) {
   return Number(n || 0).toLocaleString('ru-RU') + ' ₸';
 }
 
-module.exports = { get, save, ensure, recordOrder, fmtDate, fmtSum };
+module.exports = { get, getByPhone, save, ensure, recordOrder, fmtDate, fmtSum, normPhone, empty };

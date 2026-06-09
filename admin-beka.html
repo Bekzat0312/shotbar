@@ -1073,7 +1073,8 @@ async function renderBotPage() {
       fld('BONUS_TIER2_PCT','Кэшбэк 2 уровня, %','') +
       fld('BONUS_TIER2_MAX','Порог 3 уровня, ₸','напр. 300000 — постоянный максимум') +
       fld('BONUS_TIER3_PCT','Кэшбэк 3 уровня (макс), %','') +
-      fld('BONUS_REDEEM_MAX_PCT','Можно оплатить баллами, % от чека','напр. 50 — половину чека'))}
+      fld('BONUS_REDEEM_MAX_PCT','Можно оплатить баллами, % от чека','напр. 50 — половину чека') +
+      fld('BONUS_TTL_DAYS','Баллы сгорают через, дней','напр. 60 — два месяца'))}
     ${card('🛵 Прочее',
       selField('BOT_DEBUG','Режим отладки',[{v:'',t:'Выкл'},{v:'on',t:'🐞 Вкл — слать текст ошибок в чат'}],'включи на время настройки — бот будет присылать реальную причину ошибки') +
       fld('MENU_URL','URL меню','порог бесплатной доставки настраивается во вкладке «Акции»'))}
@@ -1085,7 +1086,7 @@ async function renderBotPage() {
 }
 
 const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','ADMIN_CHAT_ID','ADMIN_USERNAMES','MENU_LINK','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','KASPI_API_URL','KASPI_PAYMENT_MODE','KASPI_PROVIDER','KASPI_RED_SURCHARGE_PCT','KASPI_SIMULATE','KASPI_CATALOG_ITEM_ID','PROVERKACHEKA_API_URL','PROVERKACHEKA_API_KEY','FREEDOMPAY_ENABLED','FREEDOMPAY_API_URL','FREEDOMPAY_MERCHANT_ID','FREEDOMPAY_SECRET_KEY','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL',
-'BONUS_ENABLED','BONUS_TIER1_MAX','BONUS_TIER1_PCT','BONUS_TIER2_MAX','BONUS_TIER2_PCT','BONUS_TIER3_PCT','BONUS_REDEEM_MAX_PCT'];
+'BONUS_ENABLED','BONUS_TIER1_MAX','BONUS_TIER1_PCT','BONUS_TIER2_MAX','BONUS_TIER2_PCT','BONUS_TIER3_PCT','BONUS_REDEEM_MAX_PCT','BONUS_TTL_DAYS'];
 const BOT_SECRET_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','RKEEPER_SID','PROVERKACHEKA_API_KEY','FREEDOMPAY_MERCHANT_ID','FREEDOMPAY_SECRET_KEY'];
 
 async function saveBotSettings() {

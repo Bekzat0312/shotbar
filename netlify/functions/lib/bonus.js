@@ -24,6 +24,7 @@ function cfg() {
     t2pct: num('BONUS_TIER2_PCT', 7),
     t3pct: num('BONUS_TIER3_PCT', 10),
     redeemMaxPct: num('BONUS_REDEEM_MAX_PCT', 50),
+    ttlDays: num('BONUS_TTL_DAYS', 60),   // баллы живут 2 месяца
   };
 }
 

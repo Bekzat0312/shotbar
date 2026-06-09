@@ -47,8 +47,9 @@ exports.handler = async (event) => {
       comment: (c.comment || '').toString().slice(0, 300),
     };
 
+    const pointsUsed = Math.max(0, Math.floor(Number(payload.pointsUsed) || 0));
     const token = crypto.randomBytes(5).toString('hex');
-    await store.saveHandoff(token, { cart, customer, createdAt: Date.now() });
+    await store.saveHandoff(token, { cart, customer, pointsUsed, createdAt: Date.now() });
 
     return json(200, { ok: true, url: `https://t.me/${botUsername}?start=h_${token}` });
   } catch (e) {

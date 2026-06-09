@@ -90,6 +90,17 @@ const customerTools = [
   {
     type: 'function',
     function: {
+      name: 'use_bonus',
+      description: 'Списать бонусные баллы клиента в счёт заказа или отменить списание. amount = сколько баллов списать; 0 = накопить (не списывать); без amount = списать максимум. Доступно только если у клиента есть баланс баллов.',
+      parameters: {
+        type: 'object',
+        properties: { amount: { type: 'integer', description: 'Сколько баллов списать. 0 — накопить.' } },
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'create_payment',
       description: 'Выставить счёт на оплату Kaspi. Вызывай ТОЛЬКО когда корзина не пуста и есть имя, телефон и адрес доставки. Вернёт ссылку/QR для оплаты.',
       parameters: { type: 'object', properties: {} },
@@ -241,6 +252,26 @@ async function execute(name, args, ctx) {
       return 'Передаю тебя администратору 👨‍💼 Сейчас с тобой свяжутся — обычно это занимает пару минут. Мы уже уведомили менеджера!';
     }
 
+    case 'use_bonus': {
+      const bonus = require('./bonus');
+      const customers = require('./customers');
+      const c = ctx.conv.customer || {};
+      if (!c.phone) return 'Сначала нужен телефон клиента, чтобы найти баллы.';
+      if (!ctx.conv.cart.length) return 'Корзина пуста.';
+      const total = cartTotal(ctx.conv.cart);
+      const prof = await customers.getByPhone(c.phone);
+      const balance = prof ? prof.bonusBalance : 0;
+      if (balance <= 0) return 'У клиента нет баллов для списания.';
+      const maxR = bonus.maxRedeemable(total, balance);
+      const want = (args.amount === undefined || args.amount === null) ? maxR : Math.max(0, Math.floor(args.amount));
+      const used = Math.min(want, maxR);
+      ctx.conv.pointsUsed = used;
+      const pay = total - used;
+      return used > 0
+        ? `Спишем ${used.toLocaleString('ru-RU')} баллов. К оплате будет ${pay.toLocaleString('ru-RU')} ₸ вместо ${total.toLocaleString('ru-RU')} ₸. (Бонусы начислятся только на реально оплаченные деньги.)`
+        : `Хорошо, баллы накапливаем. К оплате ${total.toLocaleString('ru-RU')} ₸.`;
+    }
+
     case 'create_payment': {
       const cart = ctx.conv.cart;
       const c = ctx.conv.customer;
@@ -249,12 +280,28 @@ async function execute(name, args, ctx) {
         return `Не хватает данных для доставки. Нужно: ${[!c.name && 'имя', !c.phone && 'телефон', !c.address && 'адрес'].filter(Boolean).join(', ')}.`;
       }
       const total = cartTotal(cart);
+
+      // Списание баллов — СЕРВЕРНАЯ перепроверка (не доверяем клиенту):
+      // не больше баланса по номеру заказа и не больше лимита от чека.
+      const bonus = require('./bonus');
+      const customers = require('./customers');
+      let pointsUsed = 0;
+      const wantPoints = Math.max(0, Math.floor(ctx.conv.pointsUsed || 0));
+      if (wantPoints > 0) {
+        const prof = await customers.getByPhone(c.phone);
+        const balance = prof ? prof.bonusBalance : 0;
+        pointsUsed = Math.min(wantPoints, bonus.maxRedeemable(total, balance));
+      }
+      const amountToPay = Math.max(0, total - pointsUsed);
+
       const order = {
         id: crypto.randomUUID().slice(0, 8),
         chatId: ctx.chatId,
         items: cart.map((it) => ({ sku: it.sku, name: it.name, qty: it.qty, price: it.price })),
         customer: { ...c },
         total,
+        pointsUsed,
+        amountToPay,
         status: 'pending_payment',
         createdAt: Date.now(),
       };
@@ -262,30 +309,28 @@ async function execute(name, args, ctx) {
       try {
         const pay = await kaspi.createPayment({
           orderId: order.id,
-          amount: total,
+          amount: amountToPay,
           description: `Заказ CHECHIL #${order.id}`,
           phone: (c.phone || '').replace(/\D/g, ''),
         });
         order.paymentId = pay.paymentId;
         order.paymentUrl = pay.url;
         await store.saveOrder(order);
-        let msg = `Счёт #${order.id} на ${total.toLocaleString('ru-RU')} ₸ создан. `;
+        const ptsNote = pointsUsed > 0 ? ` (списано ${pointsUsed.toLocaleString('ru-RU')} баллов из ${total.toLocaleString('ru-RU')} ₸)` : '';
+        let msg = `Счёт #${order.id} на ${amountToPay.toLocaleString('ru-RU')} ₸${ptsNote} создан. `;
         if (pay.url) {
-          // QR-режим: есть кликабельная ссылка/QR Kaspi.
           msg += `Сообщи клиенту ссылку на оплату Kaspi: ${pay.url}`;
           if (pay.qr) msg += ` (или QR: ${pay.qr})`;
         } else {
-          // Phone-режим: счёт-пуш ушёл в приложение Kaspi на номер клиента.
           msg += `Счёт отправлен в приложение Kaspi на номер ${c.phone}. `
             + `Скажи клиенту открыть Kaspi.kz и подтвердить оплату (счёт активен 24 часа).`;
         }
         msg += ` После оплаты заказ автоматически уйдёт на кухню.`;
         return msg;
       } catch (e) {
-        // Kaspi не настроен/ошибка — фоллбэк на менеджера, но заказ сохраняем.
         order.status = 'awaiting_manual_payment';
         await store.saveOrder(order);
-        return `Заказ #${order.id} на ${total.toLocaleString('ru-RU')} ₸ оформлен. `
+        return `Заказ #${order.id} на ${amountToPay.toLocaleString('ru-RU')} ₸ оформлен. `
           + `Автосчёт Kaspi сейчас недоступен — менеджер выставит удалённый счёт на номер ${c.phone}. `
           + `Сообщи клиенту, что с ним свяжутся для оплаты.`;
       }

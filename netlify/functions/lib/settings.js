@@ -58,6 +58,7 @@ const DEFAULTS = {
   BONUS_TIER2_PCT: '7',
   BONUS_TIER3_PCT: '10',
   BONUS_REDEEM_MAX_PCT: '50',
+  BONUS_TTL_DAYS: '60',
 };
 
 const SECRET_KEYS = [

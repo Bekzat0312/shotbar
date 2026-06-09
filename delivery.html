@@ -58,8 +58,10 @@ body.night .app-header{background:#0a0a0a}
 body.night .search-bar{background:#0a0a0a}
 .search-bar.open{max-height:72px;padding:8px 16px 12px}
 .search-wrap{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border-radius:12px;padding:9px 12px}
-.search-inp{flex:1;background:transparent;border:none;outline:none;color:#fff;font-family:'Mabry Pro',sans-serif;font-size:15px;min-width:0}
+.search-inp{flex:1;background:transparent;border:none;outline:none;color:#fff;font-family:'Mabry Pro',sans-serif;font-size:15px;min-width:0;-webkit-appearance:none;appearance:none}
 .search-inp::placeholder{color:rgba(255,255,255,.45)}
+/* убираем нативный крестик WebKit (оставляем только свой) */
+.search-inp::-webkit-search-cancel-button,.search-inp::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .search-clear{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:17px;padding:0;line-height:1;flex-shrink:0;display:none}
 .search-clear.vis{display:block}
 .search-results-hdr{padding:14px 16px 4px;font-size:12px;color:var(--text-muted);font-weight:700;letter-spacing:.5px}

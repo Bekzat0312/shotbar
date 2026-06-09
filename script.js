@@ -866,34 +866,38 @@ function renderSheet() {
     document.getElementById('sheet-body').innerHTML=`<div class="empty-cart"><div class="ei">🛒</div><p>Корзина пуста. Добавьте что-нибудь!</p></div>`;
     return;
   }
-  const totalHtml=`<div class="total-row"><span class="total-label">Итого</span><span class="total-sum">${t.toLocaleString('ru-RU')} ₸</span></div>${buildBonusBar(t)}${buildFreeDeliveryBar(t)}`;
+  window._cartTotal = t;
+  const totalHtml=`<div class="total-row"><span class="total-label">Итого</span><span class="total-sum">${t.toLocaleString('ru-RU')} ₸</span></div>${buildFreeDeliveryBar(t)}`;
   const formHtml = `<div class="order-form">
     <div class="form-section">Оформить заказ</div>
-      <div class="field"><label>Имя *</label><input type="text" id="fname" placeholder="Ваше имя"></div>
       <div class="field"><label>Телефон *</label>
 <div class="phone-wrap">
 <span class="phone-prefix">+7</span>
 <input type="tel" id="fphone" placeholder="777 123 45 67" maxlength="10" inputmode="numeric">
 </div>
 </div>
-      <div class="field"><label>Адрес доставки</label>
+      <div id="bonus-banner"></div>
+      <div class="field"><label>Имя *</label><input type="text" id="fname" placeholder="Сначала введите телефон ☝️" disabled></div>
+      <div class="field"><label>Адрес доставки *</label>
 <div class="addr-row">
-<input type="text" id="faddr" placeholder="Улица, дом, квартира или геолокация">
-<button type="button" class="geo-btn" onclick="getLocation()">📍 Гео</button>
+<input type="text" id="faddr" placeholder="Сначала введите телефон" disabled>
+<button type="button" class="geo-btn" id="geo-btn" onclick="getLocation()" disabled>📍 Гео</button>
 </div></div>
       <div class="field"><label>Комментарий</label><textarea id="fcomment" placeholder="Пожелания к заказу..."></textarea></div>
     <button class="order-btn" onclick="sendOrderViaBot(this)"><span>Оформить доставку</span><span style="font-size:22px">💬</span></button>
   </div>`;
   document.getElementById('sheet-body').innerHTML = html + totalHtml + formHtml;
   setTimeout(()=>{
-   ['fname','fphone','faddr','fcomment','ftable'].forEach(id=>{
+   ['fphone','fname','faddr','fcomment'].forEach(id=>{
      const el=document.getElementById(id);
      if(!el) return;
      el.value=sessionStorage.getItem('chechil_'+id)||'';
-     el.oninput=()=>sessionStorage.setItem('chechil_'+id,el.value);
+     el.oninput=()=>{ sessionStorage.setItem('chechil_'+id,el.value); if(id==='fphone') onPhoneInput(); };
    });
+   // если телефон уже сохранён — разблокировать поля и подтянуть профиль/бонусы
+   const ph=(document.getElementById('fphone')?.value||'').replace(/\D/g,'');
+   if(ph.length===10) onPhoneInput();
   },0);
-
 }
 
 
@@ -1646,6 +1650,74 @@ function _undimCard(cardEl) {
 }
 // ===== END СТОП-ЛИСТ =====
 
+// ===== БОНУСЫ В КОРЗИНЕ: телефон первым, автозаполнение, баннер баллов =====
+window._profile = null;
+window._pointsToUse = 0;
+let _lookupTimer = null, _lastLookupPhone = '';
+
+function onPhoneInput() {
+  const phoneEl = document.getElementById('fphone');
+  const nameEl = document.getElementById('fname');
+  const addrEl = document.getElementById('faddr');
+  const geoEl = document.getElementById('geo-btn');
+  if (!phoneEl) return;
+  const digits = phoneEl.value.replace(/\D/g, '');
+  const valid = digits.length === 10 && digits[0] === '7';
+
+  // Блокируем имя/адрес/гео пока нет валидного номера
+  [nameEl, addrEl, geoEl].forEach(el => { if (el) el.disabled = !valid; });
+  if (valid) {
+    if (nameEl && nameEl.placeholder.indexOf('Сначала') === 0) nameEl.placeholder = 'Ваше имя';
+    if (addrEl && addrEl.placeholder.indexOf('Сначала') === 0) addrEl.placeholder = 'Улица, дом, квартира';
+  }
+  if (!valid) { window._profile = null; window._pointsToUse = 0; renderBonusBanner(); return; }
+  if (digits === _lastLookupPhone) return;
+  _lastLookupPhone = digits;
+
+  clearTimeout(_lookupTimer);
+  _lookupTimer = setTimeout(async () => {
+    try {
+      const r = await fetch('/.netlify/functions/customer-lookup', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: digits }),
+      });
+      const data = await r.json();
+      window._profile = data;
+      // автозаполняем имя/адрес из прошлых заказов, если поля пустые
+      if (data.name && nameEl && !nameEl.value) { nameEl.value = data.name; sessionStorage.setItem('chechil_fname', data.name); }
+      if (data.address && addrEl && !addrEl.value) { addrEl.value = data.address; sessionStorage.setItem('chechil_faddr', data.address); }
+      window._pointsToUse = 0;
+      renderBonusBanner();
+    } catch (e) {}
+  }, 350);
+}
+
+function renderBonusBanner() {
+  const el = document.getElementById('bonus-banner');
+  if (!el) return;
+  const p = window._profile, total = window._cartTotal || 0;
+  if (!p || !p.bonusEnabled) { el.innerHTML = ''; return; }
+  const pct = p.cashbackPercent || 0;
+  const balance = p.bonusBalance || 0;
+  const earn = Math.floor(total * pct / 100);
+
+  let expHint = '';
+  if (balance > 0 && p.bonusExpiresAt) {
+    const d = new Date(p.bonusExpiresAt);
+    expHint = ` · сгорят ${d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}`;
+  }
+
+  let h = '<div style="background:linear-gradient(135deg,#fff3cd,#ffe79a);border-radius:14px;padding:12px 14px;margin:4px 0 10px;color:#5a4500">';
+  h += `<div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px"><span>⭐ Кэшбэк ${pct}%</span><span>Баланс: ${balance.toLocaleString('ru-RU')} б.${expHint}</span></div>`;
+  h += `<div style="margin-top:7px;font-size:13px">За этот заказ начислим <b>+${earn.toLocaleString('ru-RU')}</b> баллов 🎁</div>`;
+  if (balance > 0) {
+    h += `<div style="margin-top:6px;font-size:12px;opacity:.8">💡 Списать баллы или накопить — выберете в боте при оплате</div>`;
+  }
+  h += '</div>';
+  el.innerHTML = h;
+}
+// ===== END БОНУСЫ =====
+
 async function sendOrderViaBot(btn) {
   const items = [];
   for (const [idStr, q] of Object.entries(cart)) {
@@ -1682,7 +1754,7 @@ async function sendOrderViaBot(btn) {
     const res = await fetch('/.netlify/functions/cart-handoff', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items, customer }),
+      body: JSON.stringify({ items, customer, pointsUsed: window._pointsToUse || 0 }),
     });
     const data = await res.json();
     if (!res.ok || !data.url) throw new Error(data.error || 'сервис недоступен');

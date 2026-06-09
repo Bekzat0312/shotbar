@@ -27,6 +27,9 @@ const CUSTOMER_PROMPT = `Ты — вежливый продавец-консул
 - Для доставки нужны телефон, имя и адрес — собери и сохрани через set_customer.
 - Когда корзина собрана и есть телефон+имя+адрес — вызови create_payment.
 
+БОНУСЫ:
+- Если у клиента есть баллы (см. блок «БОНУСЫ КЛИЕНТА») — ПЕРЕД выставлением счёта спроси, списать их или накопить. Списать → use_bonus(amount), накопить → use_bonus(0). Баллы можно списать максимум на 50% чека, 1 балл = 1 ₸. Если баллов нет — просто скажи, сколько начислим после оплаты.
+
 ОПЛАТА (СТРОГО):
 - НИКОГДА не подтверждай оплату со слов клиента. Если клиент пишет «я оплатил / оплачено» — НЕ говори «оплата прошла». Ответь: «Проверяю оплату, как только она поступит — сразу подтвержу ✅». Подтверждение оплаты приходит ТОЛЬКО автоматически от системы (отдельным сообщением). Ты не видишь оплату сам.
 - Если клиент просит выставить счёт на ДРУГОЙ номер Kaspi — это можно (вызови create_payment с новым номером), но предупреди: бонусы всё равно начисляются на номер из заказа.
@@ -75,6 +78,32 @@ function menuLink() {
   return settings.get('MENU_LINK') || 'https://chechil-uralsk.ru/delivery';
 }
 
+// Подкладываем модели баланс баллов клиента (по телефону) — чтобы предлагала списать/копить.
+async function bonusNote(conv, isChef) {
+  if (isChef) return '';
+  const c = conv.customer || {};
+  if (!c.phone) return '';
+  try {
+    const customers = require('./lib/customers');
+    const bonus = require('./lib/bonus');
+    if (!bonus.cfg().enabled) return '';
+    const total = (conv.cart || []).reduce((s, it) => s + it.price * it.qty, 0);
+    const prof = await customers.getByPhone(c.phone);
+    const balance = prof ? prof.bonusBalance : 0;
+    const pct = bonus.cashbackPercent(prof ? prof.totalSpent : 0);
+    const maxR = bonus.maxRedeemable(total, balance);
+    const used = conv.pointsUsed || 0;
+    let s = `\n\n--- БОНУСЫ КЛИЕНТА ---\nБаланс: ${balance} баллов · кэшбэк ${pct}% (1 балл = 1 ₸, баллы сгорают через ${bonus.cfg().ttlDays} дн.)`;
+    if (balance > 0) {
+      s += `\nМожно списать до ${maxR} баллов (≤50% чека). Сейчас выбрано к списанию: ${used}.`
+        + `\nПЕРЕД оплатой, если клиент ещё не выбрал, спроси: «У Вас ${balance} баллов — списать ${maxR} или накопить?». Списать → use_bonus(amount); накопить → use_bonus(0).`;
+    } else {
+      s += `\nБаллов для списания нет — после оплаты начислим кэшбэк.`;
+    }
+    return s;
+  } catch (e) { return ''; }
+}
+
 function adminMentions() {
   const m = String(settings.get('ADMIN_USERNAMES') || '').split(',')
     .map((s) => s.trim()).filter(Boolean).map((u) => '@' + u.replace(/^@/, '')).join(' ');
@@ -88,7 +117,7 @@ async function runDialog(chatId, isChef, userText) {
 
   const toolSpecs = isChef ? tools.chefTools : tools.customerTools;
   const basePrompt = isChef ? CHEF_PROMPT : CUSTOMER_PROMPT;
-  const sys = { role: 'system', content: basePrompt + orderStateNote(conv, isChef) };
+  const sys = { role: 'system', content: basePrompt + orderStateNote(conv, isChef) + (await bonusNote(conv, isChef)) };
 
   let finalText = '';
   let lastToolResult = ''; // на случай, если модель вернёт пустой ответ
@@ -135,6 +164,7 @@ async function startFromHandoff(chatId, token) {
   conv.role = 'customer';
   conv.cart = h.cart.map((it) => ({ sku: it.sku, name: it.name, price: it.price, qty: it.qty }));
   conv.customer = { ...(conv.customer || {}), ...(h.customer || {}) };
+  conv.pointsUsed = Math.max(0, Math.floor(h.pointsUsed || 0));
   conv.messages.push({ role: 'user', content: '(Клиент пришёл с сайта с уже собранной корзиной)' });
   await store.saveConversation(chatId, conv);
   await store.delHandoff(token);
@@ -148,6 +178,7 @@ async function startFromHandoff(chatId, token) {
   if (c.address) have.push(`📍 ${c.address}`);
   if (c.comment) have.push(`💬 ${c.comment}`);
   if (have.length) lines.push('', tg.esc(have.join('\n')));
+  if (conv.pointsUsed > 0) lines.push('', `⭐ Списываете ${conv.pointsUsed.toLocaleString('ru-RU')} баллов с заказа.`);
   const need = [!c.name && 'имя', !c.phone && 'телефон', !c.address && 'адрес'].filter(Boolean);
   if (need.length) lines.push('', `Чтобы оформить доставку, подскажите: ${need.join(', ')}.`);
   else lines.push('', 'Всё на месте! Оформляю счёт на оплату Kaspi? Напишите «да» 🟢');
