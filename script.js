@@ -1794,16 +1794,19 @@ function renderPayMethods() {
   if (!['gold', 'red', 'card'].includes(window._payMethod)) window._payMethod = 'gold';
   if (window._payMethod === 'card' && !freedomOn) window._payMethod = 'gold';
   const opts = [
-    { id: 'gold', icon: '💛', label: 'Kaspi Gold', sub: 'Обычная оплата' },
-    { id: 'red', icon: '🔴', label: 'Kaspi Red', sub: 'Рассрочка +' + redPct + '%' },
+    { id: 'gold', title: 'Kaspi Gold / Карта Казахстана', sub: 'Обычная оплата', accent: '#f3b000',
+      brand: 'Kaspi', badge: 'Gold', badgeBg: 'linear-gradient(135deg,#ffd54a,#f3a400)', badgeColor: '#3a2c00' },
+    { id: 'red', title: 'Kaspi Red', sub: 'Рассрочка +' + redPct + '%', accent: '#f14635',
+      brand: 'Kaspi', badge: 'RED', badgeBg: 'linear-gradient(135deg,#ff5a47,#e0301f)', badgeColor: '#fff' },
   ];
-  if (freedomOn) opts.push({ id: 'card', icon: '💳', label: 'Картой', sub: 'Visa / Mastercard' });
+  if (freedomOn) opts.push({ id: 'card', title: 'Картой онлайн', sub: 'Visa / Mastercard', accent: '#2aa05a',
+    brand: 'Visa', badge: 'MC', badgeBg: 'linear-gradient(135deg,#34c06b,#1f8a4c)', badgeColor: '#fff' });
   el.innerHTML = opts.map(o => {
     const sel = window._payMethod === o.id;
-    return `<button type="button" onclick="selectPay('${o.id}')" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;margin-bottom:7px;border:2px solid ${sel ? 'var(--yellow)' : '#2a2a2a'};border-radius:12px;background:${sel ? 'rgba(254,204,0,0.10)' : 'transparent'};color:inherit;cursor:pointer">
-      <span style="font-size:20px">${o.icon}</span>
-      <span style="flex:1"><b style="font-size:14px">${o.label}</b><br><span style="font-size:12px;color:var(--text-muted,#888)">${o.sub}</span></span>
-      <span style="width:18px;height:18px;border-radius:50%;border:2px solid ${sel ? 'var(--yellow)' : '#666'};display:flex;align-items:center;justify-content:center">${sel ? '<span style=\"width:9px;height:9px;border-radius:50%;background:var(--yellow)\"></span>' : ''}</span>
+    return `<button type="button" onclick="selectPay('${o.id}')" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;margin-bottom:8px;border:2px solid ${sel ? o.accent : '#2a2a2a'};border-radius:14px;background:${sel ? o.accent + '14' : 'transparent'};color:inherit;cursor:pointer;transition:border-color .15s,background .15s">
+      <span style="flex-shrink:0;display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:11px;line-height:1;padding:6px 9px;border-radius:9px;background:${o.badgeBg};color:${o.badgeColor};box-shadow:0 1px 4px rgba(0,0,0,.15)">${o.brand}<span style="font-size:10px;opacity:.92">${o.badge}</span></span>
+      <span style="flex:1;min-width:0"><b style="font-size:13.5px;display:block;line-height:1.25">${o.title}</b><span style="font-size:12px;color:var(--text-muted,#888)">${o.sub}</span></span>
+      <span style="flex-shrink:0;width:20px;height:20px;border-radius:50%;border:2px solid ${sel ? o.accent : '#777'};display:flex;align-items:center;justify-content:center">${sel ? `<span style="width:10px;height:10px;border-radius:50%;background:${o.accent}"></span>` : ''}</span>
     </button>`;
   }).join('');
 }
