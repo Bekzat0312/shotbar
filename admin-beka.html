@@ -353,6 +353,7 @@ textarea{resize:vertical;min-height:60px}
       <button id="tab-promos" onclick="switchTab('promos')">🔥 Акции</button>
       <button id="tab-index" onclick="switchTab('index')">🏠 Сайт</button>
       <button id="tab-bot" onclick="switchTab('bot')">🤖 Бот</button>
+      <button id="tab-clients" onclick="switchTab('clients')">👥 Клиенты</button>
     </div>
     <div id="cat-list"></div>
     <div class="add-cat-btn" id="add-cat-btn" onclick="openAddCat()">+ Добавить категорию</div>
@@ -939,8 +940,9 @@ function switchTab(tab){
   document.getElementById('tab-promos').classList.toggle('active',tab==='promos');
   document.getElementById('tab-index').classList.toggle('active',tab==='index');
   document.getElementById('tab-bot').classList.toggle('active',tab==='bot');
+  document.getElementById('tab-clients').classList.toggle('active',tab==='clients');
   document.getElementById('add-item-btn').style.display='none';
-  document.getElementById('add-cat-btn').style.display = (tab==='promos'||tab==='index'||tab==='bot') ? 'none' : '';
+  document.getElementById('add-cat-btn').style.display = (tab==='promos'||tab==='index'||tab==='bot'||tab==='clients') ? 'none' : '';
   if (tab === 'promos') {
     document.getElementById('cat-list').innerHTML = '';
     document.getElementById('topbar-title').textContent = 'Акции & скидки';
@@ -959,6 +961,13 @@ function switchTab(tab){
     document.getElementById('cat-list').innerHTML = '';
     document.getElementById('topbar-title').textContent = 'ИИ-бот заказов в Telegram';
     renderBotPage();
+    closeSidebar();
+    return;
+  }
+  if (tab === 'clients') {
+    document.getElementById('cat-list').innerHTML = '';
+    document.getElementById('topbar-title').textContent = 'База клиентов';
+    renderClientsPage();
     closeSidebar();
     return;
   }
@@ -1119,6 +1128,95 @@ async function registerBotWebhook() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Ошибка');
     notify('Бот подключён ✓ ' + (data.url || ''));
+  } catch (e) { notify('⚠️ ' + e.message); }
+}
+
+// ─── Вкладка «Клиенты» ───
+async function renderClientsPage() {
+  const content = document.getElementById('content');
+  content.innerHTML = '<div class="empty"><div class="eem">👥</div><h3>Загрузка базы…</h3></div>';
+  let list = [];
+  try {
+    const res = await fetch('/.netlify/functions/customers-admin', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'list' }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Ошибка');
+    list = data.customers || [];
+  } catch (e) { content.innerHTML = '<div class="empty"><div class="eem">⚠️</div><h3>' + escH(e.message) + '</h3></div>'; return; }
+
+  window._clientsList = list;
+  const fmt = (n) => Number(n || 0).toLocaleString('ru-RU');
+  const rows = list.map(c => `
+    <tr style="border-bottom:1px solid #eee;cursor:pointer" onclick="editClient('${escH(String(c.chatId)).replace(/'/g,'')}')">
+      <td style="padding:9px 8px">${escH(c.name || '—')}</td>
+      <td style="padding:9px 8px">${escH(c.phone || '—')}</td>
+      <td style="padding:9px 8px;text-align:center">${c.totalOrders || 0}</td>
+      <td style="padding:9px 8px;text-align:right">${fmt(c.totalSpent)} ₸</td>
+      <td style="padding:9px 8px;text-align:right;font-weight:700;color:#a8810a">${fmt(c.bonusBalance)} б.</td>
+    </tr>`).join('');
+
+  content.innerHTML = `<div style="max-width:820px;margin:0 auto">
+    <div style="background:#fff;border:1px solid #eee;border-radius:14px;padding:18px;margin-bottom:16px">
+      <h3 style="margin:0 0 12px;font-size:15px">➕ Добавить / изменить клиента</h3>
+      <div style="font-size:12px;color:#888;margin-bottom:12px">Для теста: узнай свой <b>chatId</b> командой <b>/id</b> в боте, впиши его + имя + телефон + баллы.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div><label style="font-size:12px;font-weight:600">chatId *</label><input id="cl-chatId" placeholder="напр. 845239408" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
+        <div><label style="font-size:12px;font-weight:600">Имя</label><input id="cl-name" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
+        <div><label style="font-size:12px;font-weight:600">Телефон</label><input id="cl-phone" placeholder="+7 708 ..." style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
+        <div><label style="font-size:12px;font-weight:600">Баллы (баланс)</label><input id="cl-balance" type="number" placeholder="0" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
+        <div style="grid-column:1/3"><label style="font-size:12px;font-weight:600">Адрес</label><input id="cl-address" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button class="btn btn-y" onclick="saveClient()" style="flex:1;padding:11px">💾 Сохранить</button>
+        <button class="btn" onclick="clearClientForm()" style="padding:11px">Очистить</button>
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid #eee;border-radius:14px;padding:8px 14px 14px">
+      <h3 style="margin:12px 4px;font-size:15px">База — ${list.length} клиент(ов)</h3>
+      ${list.length ? `<table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="text-align:left;color:#999;font-size:11px"><th style="padding:6px 8px">Имя</th><th style="padding:6px 8px">Телефон</th><th style="padding:6px 8px;text-align:center">Заказов</th><th style="padding:6px 8px;text-align:right">Потрачено</th><th style="padding:6px 8px;text-align:right">Баллы</th></tr></thead>
+        <tbody>${rows}</tbody></table><div style="font-size:11px;color:#aaa;margin-top:10px">Нажми на строку, чтобы изменить</div>`
+      : '<div style="padding:30px;text-align:center;color:#aaa">Пока пусто. Добавь первого клиента выше.</div>'}
+    </div>
+  </div>`;
+}
+
+function editClient(chatId) {
+  const c = (window._clientsList || []).find(x => String(x.chatId) === String(chatId));
+  if (!c) return;
+  document.getElementById('cl-chatId').value = c.chatId || '';
+  document.getElementById('cl-name').value = c.name || '';
+  document.getElementById('cl-phone').value = c.phone || '';
+  document.getElementById('cl-balance').value = c.bonusBalance || 0;
+  document.getElementById('cl-address').value = c.address || '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function clearClientForm() {
+  ['cl-chatId', 'cl-name', 'cl-phone', 'cl-balance', 'cl-address'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+}
+
+async function saveClient() {
+  const payload = {
+    action: 'save',
+    chatId: document.getElementById('cl-chatId').value.trim(),
+    name: document.getElementById('cl-name').value.trim(),
+    phone: document.getElementById('cl-phone').value.trim(),
+    address: document.getElementById('cl-address').value.trim(),
+    bonusBalance: document.getElementById('cl-balance').value,
+  };
+  if (!payload.chatId) { notify('⚠️ Укажите chatId (команда /id в боте)'); return; }
+  try {
+    const res = await fetch('/.netlify/functions/customers-admin', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Ошибка');
+    notify('Клиент сохранён ✓');
+    renderClientsPage();
   } catch (e) { notify('⚠️ ' + e.message); }
 }
 
