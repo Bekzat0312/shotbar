@@ -67,9 +67,12 @@ body.night .search-bar{background:#0a0a0a}
 .search-results-hdr{padding:14px 16px 4px;font-size:12px;color:var(--text-muted);font-weight:700;letter-spacing:.5px}
 /* Телефоны: колонка (одна карточка в ряд) */
 .search-results-grid{display:flex;flex-direction:column;gap:12px;padding:8px 12px 24px}
-/* Десктоп: сетка в несколько колонок */
+/* Десктоп: сетка в несколько колонок, карточки равной высоты */
 @media(min-width:680px){
-  .search-results-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));align-items:start}
+  .search-results-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));align-items:stretch}
+  .search-results-grid>.menu-card{height:100%;display:flex;flex-direction:column}
+  .search-results-grid>.menu-card .card-body{flex:1;display:flex;flex-direction:column}
+  .search-results-grid>.menu-card .card-bottom{margin-top:auto}
 }
 .search-empty{padding:52px 16px;text-align:center}
 .search-empty-ico{font-size:40px;margin-bottom:12px}
