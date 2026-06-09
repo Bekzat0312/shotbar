@@ -492,7 +492,7 @@ body.scroll-locked {
 .empty-cart { text-align:center; padding:36px 0; }
 .empty-cart .ei { font-size:44px; margin-bottom:10px; }
 .empty-cart p { font-weight:700; font-size:15px; color:#aaa; }
-.total-row { display:flex; justify-content:space-between; align-items:center; padding:14px 0 4px; border-top:2px solid var(--black); margin-top:6px; }
+.total-row { display:none; justify-content:space-between; align-items:center; padding:14px 0 4px; border-top:2px solid var(--black); margin-top:6px; }
 .total-label { font-weight:800; font-size:15px; color:var(--black); }
 .total-sum { font-family:'Gilroy',sans-serif; font-size:26px; color:var(--black); }
 
