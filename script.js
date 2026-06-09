@@ -877,6 +877,13 @@ function renderSheet() {
 </div>
 </div>
       <div id="bonus-banner"></div>
+      <div class="field"><label>Промокод</label>
+<div style="display:flex;gap:8px">
+<input type="text" id="fpromo" placeholder="Если есть промокод" autocomplete="off" style="flex:1" oninput="this.value=this.value.toUpperCase()">
+<button type="button" class="geo-btn" onclick="applyPromo()">Применить</button>
+</div>
+<div id="promo-msg" style="font-size:12px;margin-top:5px"></div>
+</div>
       <div class="field"><label>Имя *</label><input type="text" id="fname" placeholder="Сначала введите телефон ☝️" disabled></div>
       <div class="field"><label>Адрес доставки *</label>
 <div class="addr-row">
@@ -894,6 +901,9 @@ function renderSheet() {
      el.value=sessionStorage.getItem('chechil_'+id)||'';
      el.oninput=()=>{ sessionStorage.setItem('chechil_'+id,el.value); if(id==='fphone') onPhoneInput(); };
    });
+   // промокод восстанавливаем и пере-применяем
+   const fp=document.getElementById('fpromo');
+   if(fp){ fp.value=sessionStorage.getItem('chechil_fpromo')||''; if(fp.value) applyPromo(true); }
    // если телефон уже сохранён — разблокировать поля и подтянуть профиль/бонусы
    const ph=(document.getElementById('fphone')?.value||'').replace(/\D/g,'');
    if(ph.length===10) onPhoneInput();
@@ -1696,11 +1706,14 @@ function renderBonusBanner() {
   const el = document.getElementById('bonus-banner');
   if (!el) return;
   const p = window._profile, total = window._cartTotal || 0;
-  if (!p || !p.bonusEnabled) { el.innerHTML = ''; return; }
-  const pct = p.cashbackPercent || 0;
-  const balance = p.bonusBalance || 0;
-  const earn = Math.floor(total * pct / 100);
+  const discount = (window._promo && window._promo.discount) || 0;
+  const afterPromo = Math.max(0, total - discount);
+  const hasBonus = !!(p && p.bonusEnabled);
+  if (!hasBonus && discount <= 0) { el.innerHTML = ''; return; }
 
+  const pct = hasBonus ? (p.cashbackPercent || 0) : 0;
+  const balance = hasBonus ? (p.bonusBalance || 0) : 0;
+  const earn = Math.floor(afterPromo * pct / 100);
   let expHint = '';
   if (balance > 0 && p.bonusExpiresAt) {
     const d = new Date(p.bonusExpiresAt);
@@ -1708,13 +1721,42 @@ function renderBonusBanner() {
   }
 
   let h = '<div style="background:linear-gradient(135deg,#fff3cd,#ffe79a);border-radius:14px;padding:12px 14px;margin:4px 0 10px;color:#5a4500">';
-  h += `<div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px"><span>⭐ Кэшбэк ${pct}%</span><span>Баланс: ${balance.toLocaleString('ru-RU')} б.${expHint}</span></div>`;
-  h += `<div style="margin-top:7px;font-size:13px">За этот заказ начислим <b>+${earn.toLocaleString('ru-RU')}</b> баллов 🎁</div>`;
-  if (balance > 0) {
-    h += `<div style="margin-top:6px;font-size:12px;opacity:.8">💡 Списать баллы или накопить — выберете в боте при оплате</div>`;
+  if (discount > 0) {
+    h += `<div style="font-weight:700;font-size:13px">🎟 Промокод ${window._promo.code}: <b>−${discount.toLocaleString('ru-RU')} ₸</b></div>`;
   }
+  if (hasBonus) {
+    h += `<div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px;${discount > 0 ? 'margin-top:6px' : ''}"><span>⭐ Кэшбэк ${pct}%</span><span>Баланс: ${balance.toLocaleString('ru-RU')} б.${expHint}</span></div>`;
+    h += `<div style="margin-top:6px;font-size:13px">За заказ начислим <b>+${earn.toLocaleString('ru-RU')}</b> баллов 🎁</div>`;
+    if (balance > 0) h += `<div style="margin-top:5px;font-size:12px;opacity:.8">💡 Списать баллы или накопить — выберете в боте</div>`;
+  }
+  h += `<div style="margin-top:8px;font-size:14px;border-top:1px solid rgba(0,0,0,.08);padding-top:7px">К оплате: <b>${afterPromo.toLocaleString('ru-RU')} ₸</b></div>`;
   h += '</div>';
   el.innerHTML = h;
+}
+
+window._promo = null;
+async function applyPromo(silent) {
+  const inp = document.getElementById('fpromo');
+  const msg = document.getElementById('promo-msg');
+  const code = (inp ? inp.value : '').trim().toUpperCase();
+  if (!code) { window._promo = null; if (msg) msg.textContent = ''; sessionStorage.removeItem('chechil_fpromo'); renderBonusBanner(); return; }
+  sessionStorage.setItem('chechil_fpromo', code);
+  const items = [];
+  for (const [idStr, q] of Object.entries(cart)) { const sku = cartSkuFor(+idStr); if (sku) items.push({ sku, qty: q }); }
+  try {
+    const r = await fetch('/.netlify/functions/promo-check', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, items }),
+    });
+    const data = await r.json();
+    if (data.valid) {
+      window._promo = { code, discount: data.discount, label: data.label };
+      if (msg) { msg.style.color = '#1a8a3a'; msg.textContent = `✓ ${data.label} · −${data.discount.toLocaleString('ru-RU')} ₸`; }
+    } else {
+      window._promo = null;
+      if (msg) { msg.style.color = '#c0392b'; msg.textContent = '✕ ' + (data.reason || 'не подошёл'); }
+    }
+  } catch (e) { window._promo = null; }
+  renderBonusBanner();
 }
 // ===== END БОНУСЫ =====
 
@@ -1754,7 +1796,7 @@ async function sendOrderViaBot(btn) {
     const res = await fetch('/.netlify/functions/cart-handoff', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items, customer, pointsUsed: window._pointsToUse || 0 }),
+      body: JSON.stringify({ items, customer, pointsUsed: window._pointsToUse || 0, promoCode: (window._promo && window._promo.code) || '' }),
     });
     const data = await res.json();
     if (!res.ok || !data.url) throw new Error(data.error || 'сервис недоступен');

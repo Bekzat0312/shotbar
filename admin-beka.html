@@ -354,6 +354,7 @@ textarea{resize:vertical;min-height:60px}
       <button id="tab-index" onclick="switchTab('index')">🏠 Сайт</button>
       <button id="tab-bot" onclick="switchTab('bot')">🤖 Бот</button>
       <button id="tab-clients" onclick="switchTab('clients')">👥 Клиенты</button>
+      <button id="tab-promocodes" onclick="switchTab('promocodes')">🎟 Промокоды</button>
     </div>
     <div id="cat-list"></div>
     <div class="add-cat-btn" id="add-cat-btn" onclick="openAddCat()">+ Добавить категорию</div>
@@ -941,8 +942,9 @@ function switchTab(tab){
   document.getElementById('tab-index').classList.toggle('active',tab==='index');
   document.getElementById('tab-bot').classList.toggle('active',tab==='bot');
   document.getElementById('tab-clients').classList.toggle('active',tab==='clients');
+  document.getElementById('tab-promocodes').classList.toggle('active',tab==='promocodes');
   document.getElementById('add-item-btn').style.display='none';
-  document.getElementById('add-cat-btn').style.display = (tab==='promos'||tab==='index'||tab==='bot'||tab==='clients') ? 'none' : '';
+  document.getElementById('add-cat-btn').style.display = (tab==='promos'||tab==='index'||tab==='bot'||tab==='clients'||tab==='promocodes') ? 'none' : '';
   if (tab === 'promos') {
     document.getElementById('cat-list').innerHTML = '';
     document.getElementById('topbar-title').textContent = 'Акции & скидки';
@@ -968,6 +970,13 @@ function switchTab(tab){
     document.getElementById('cat-list').innerHTML = '';
     document.getElementById('topbar-title').textContent = 'База клиентов';
     renderClientsPage();
+    closeSidebar();
+    return;
+  }
+  if (tab === 'promocodes') {
+    document.getElementById('cat-list').innerHTML = '';
+    document.getElementById('topbar-title').textContent = 'Промокоды';
+    renderPromoCodesPage();
     closeSidebar();
     return;
   }
@@ -1217,6 +1226,123 @@ async function saveClient() {
     if (!res.ok) throw new Error(data.error || 'Ошибка');
     notify('Клиент сохранён ✓');
     renderClientsPage();
+  } catch (e) { notify('⚠️ ' + e.message); }
+}
+
+// ─── Вкладка «Промокоды» ───
+async function renderPromoCodesPage() {
+  const content = document.getElementById('content');
+  content.innerHTML = '<div class="empty"><div class="eem">🎟</div><h3>Загрузка…</h3></div>';
+  let codes = [];
+  try {
+    const res = await fetch('/.netlify/functions/promo-admin', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'list' }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Ошибка');
+    codes = data.codes || [];
+  } catch (e) { content.innerHTML = '<div class="empty"><div class="eem">⚠️</div><h3>' + escH(e.message) + '</h3></div>'; return; }
+
+  window._promoList = codes;
+  const fmt = (n) => Number(n || 0).toLocaleString('ru-RU');
+  const scopeRu = { all: 'всё меню', kitchen: 'кухня', bar: 'бар' };
+  const rows = codes.map(p => `
+    <tr style="border-bottom:1px solid #eee;cursor:pointer" onclick="editPromo('${escH(p.code).replace(/'/g,'')}')">
+      <td style="padding:9px 8px;font-weight:700">${escH(p.code)} ${p.enabled === false ? '<span style="color:#c00;font-size:11px">(выкл)</span>' : ''}</td>
+      <td style="padding:9px 8px">${p.type === 'fixed' ? fmt(p.value) + ' ₸' : p.value + '%'}</td>
+      <td style="padding:9px 8px">${scopeRu[p.scope] || 'всё'}</td>
+      <td style="padding:9px 8px">${p.minOrder ? 'от ' + fmt(p.minOrder) : '—'}</td>
+      <td style="padding:9px 8px;text-align:center">${p.usedCount || 0}${p.maxUses ? '/' + p.maxUses : ''}</td>
+    </tr>`).join('');
+
+  content.innerHTML = `<div style="max-width:820px;margin:0 auto">
+    <div style="background:#fff;border:1px solid #eee;border-radius:14px;padding:18px;margin-bottom:16px">
+      <h3 style="margin:0 0 12px;font-size:15px">➕ Добавить / изменить промокод</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div><label style="font-size:12px;font-weight:600">Код *</label><input id="pc-code" placeholder="WELCOME10" oninput="this.value=this.value.toUpperCase()" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
+        <div><label style="font-size:12px;font-weight:600">Тип</label><select id="pc-type" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"><option value="percent">Процент %</option><option value="fixed">Фикс. сумма ₸</option></select></div>
+        <div><label style="font-size:12px;font-weight:600">Значение (% или ₸)</label><input id="pc-value" type="number" placeholder="10" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
+        <div><label style="font-size:12px;font-weight:600">На что</label><select id="pc-scope" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"><option value="all">Всё меню</option><option value="kitchen">Только кухня</option><option value="bar">Только бар</option></select></div>
+        <div><label style="font-size:12px;font-weight:600">Мин. заказ, ₸</label><input id="pc-min" type="number" placeholder="0" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
+        <div><label style="font-size:12px;font-weight:600">Лимит использований (0=∞)</label><input id="pc-max" type="number" placeholder="0" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
+        <div><label style="font-size:12px;font-weight:600">Действует до (дата)</label><input id="pc-exp" type="date" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
+        <div><label style="font-size:12px;font-weight:600">Статус</label><select id="pc-enabled" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"><option value="1">Включён</option><option value="0">Выключен</option></select></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button class="btn btn-y" onclick="savePromo()" style="flex:1;padding:11px">💾 Сохранить</button>
+        <button class="btn" onclick="clearPromoForm()" style="padding:11px">Очистить</button>
+        <button class="btn" onclick="deletePromo()" style="padding:11px;color:#c0392b">🗑 Удалить</button>
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid #eee;border-radius:14px;padding:8px 14px 14px">
+      <h3 style="margin:12px 4px;font-size:15px">Промокоды — ${codes.length}</h3>
+      ${codes.length ? `<table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="text-align:left;color:#999;font-size:11px"><th style="padding:6px 8px">Код</th><th style="padding:6px 8px">Скидка</th><th style="padding:6px 8px">На что</th><th style="padding:6px 8px">Мин</th><th style="padding:6px 8px;text-align:center">Исп.</th></tr></thead>
+        <tbody>${rows}</tbody></table><div style="font-size:11px;color:#aaa;margin-top:10px">Нажми на строку, чтобы изменить</div>`
+      : '<div style="padding:30px;text-align:center;color:#aaa">Промокодов пока нет. Добавь первый выше.</div>'}
+    </div>
+  </div>`;
+}
+
+function editPromo(code) {
+  const p = (window._promoList || []).find(x => x.code === code);
+  if (!p) return;
+  document.getElementById('pc-code').value = p.code;
+  document.getElementById('pc-type').value = p.type || 'percent';
+  document.getElementById('pc-value').value = p.value || 0;
+  document.getElementById('pc-scope').value = p.scope || 'all';
+  document.getElementById('pc-min').value = p.minOrder || 0;
+  document.getElementById('pc-max').value = p.maxUses || 0;
+  document.getElementById('pc-exp').value = p.expiresAt ? new Date(p.expiresAt).toISOString().slice(0, 10) : '';
+  document.getElementById('pc-enabled').value = p.enabled === false ? '0' : '1';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function clearPromoForm() {
+  ['pc-code', 'pc-value', 'pc-min', 'pc-max', 'pc-exp'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+  document.getElementById('pc-type').value = 'percent';
+  document.getElementById('pc-scope').value = 'all';
+  document.getElementById('pc-enabled').value = '1';
+}
+
+async function savePromo() {
+  const expDate = document.getElementById('pc-exp').value;
+  const promo = {
+    code: document.getElementById('pc-code').value.trim(),
+    type: document.getElementById('pc-type').value,
+    value: document.getElementById('pc-value').value,
+    scope: document.getElementById('pc-scope').value,
+    minOrder: document.getElementById('pc-min').value,
+    maxUses: document.getElementById('pc-max').value,
+    expiresAt: expDate ? new Date(expDate + 'T23:59:59').getTime() : null,
+    enabled: document.getElementById('pc-enabled').value === '1',
+  };
+  if (!promo.code) { notify('⚠️ Укажите код'); return; }
+  try {
+    const res = await fetch('/.netlify/functions/promo-admin', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'save', promo }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Ошибка');
+    notify('Промокод сохранён ✓');
+    renderPromoCodesPage();
+  } catch (e) { notify('⚠️ ' + e.message); }
+}
+
+async function deletePromo() {
+  const code = document.getElementById('pc-code').value.trim();
+  if (!code) { notify('Выберите промокод'); return; }
+  if (!confirm('Удалить промокод ' + code + '?')) return;
+  try {
+    await fetch('/.netlify/functions/promo-admin', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'delete', code }),
+    });
+    notify('Удалён');
+    clearPromoForm();
+    renderPromoCodesPage();
   } catch (e) { notify('⚠️ ' + e.message); }
 }
 

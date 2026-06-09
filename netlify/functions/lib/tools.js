@@ -90,6 +90,18 @@ const customerTools = [
   {
     type: 'function',
     function: {
+      name: 'apply_promo',
+      description: 'Применить промокод к заказу. Вызывай когда клиент называет промокод. Вернёт скидку или причину отказа.',
+      parameters: {
+        type: 'object',
+        properties: { code: { type: 'string', description: 'Промокод от клиента' } },
+        required: ['code'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'use_bonus',
       description: 'Списать бонусные баллы клиента в счёт заказа или отменить списание. amount = сколько баллов списать; 0 = накопить (не списывать); без amount = списать максимум. Доступно только если у клиента есть баланс баллов.',
       parameters: {
@@ -252,6 +264,17 @@ async function execute(name, args, ctx) {
       return 'Передаю тебя администратору 👨‍💼 Сейчас с тобой свяжутся — обычно это занимает пару минут. Мы уже уведомили менеджера!';
     }
 
+    case 'apply_promo': {
+      if (!ctx.conv.cart.length) return 'Корзина пуста — нечего применять.';
+      const promoLib = require('./promo');
+      const subtotal = cartTotal(ctx.conv.cart);
+      const r = await promoLib.check(args.code, ctx.conv.cart, subtotal);
+      if (!r.valid) { ctx.conv.promoCode = null; return `Промокод не подошёл: ${r.reason}.`; }
+      ctx.conv.promoCode = r.code;
+      const pay = subtotal - r.discount;
+      return `Промокод ${r.code} применён ${r.label} — скидка ${r.discount.toLocaleString('ru-RU')} ₸. К оплате ${pay.toLocaleString('ru-RU')} ₸.`;
+    }
+
     case 'use_bonus': {
       const bonus = require('./bonus');
       const customers = require('./customers');
@@ -279,20 +302,31 @@ async function execute(name, args, ctx) {
       if (!c.name || !c.phone || !c.address) {
         return `Не хватает данных для доставки. Нужно: ${[!c.name && 'имя', !c.phone && 'телефон', !c.address && 'адрес'].filter(Boolean).join(', ')}.`;
       }
-      const total = cartTotal(cart);
-
-      // Списание баллов — СЕРВЕРНАЯ перепроверка (не доверяем клиенту):
-      // не больше баланса по номеру заказа и не больше лимита от чека.
+      const subtotal = cartTotal(cart);
       const bonus = require('./bonus');
       const customers = require('./customers');
+
+      // Промокод — серверная перепроверка
+      let promoDiscount = 0, promoCode = null, promoLabel = '';
+      if (ctx.conv.promoCode) {
+        try {
+          const promoLib = require('./promo');
+          const r = await promoLib.check(ctx.conv.promoCode, cart, subtotal);
+          if (r.valid) { promoDiscount = r.discount; promoCode = r.code; promoLabel = r.label; }
+        } catch (e) {}
+      }
+      const afterPromo = Math.max(0, subtotal - promoDiscount);
+
+      // Списание баллов — серверная перепроверка (не больше баланса и ≤50% от суммы после промо)
       let pointsUsed = 0;
       const wantPoints = Math.max(0, Math.floor(ctx.conv.pointsUsed || 0));
       if (wantPoints > 0) {
         const prof = await customers.getByPhone(c.phone);
         const balance = prof ? prof.bonusBalance : 0;
-        pointsUsed = Math.min(wantPoints, bonus.maxRedeemable(total, balance));
+        pointsUsed = Math.min(wantPoints, bonus.maxRedeemable(afterPromo, balance));
       }
-      const amountToPay = Math.max(0, total - pointsUsed);
+      const amountToPay = Math.max(0, afterPromo - pointsUsed);
+      const total = subtotal; // совместимость
 
       const order = {
         id: crypto.randomUUID().slice(0, 8),
@@ -300,6 +334,9 @@ async function execute(name, args, ctx) {
         items: cart.map((it) => ({ sku: it.sku, name: it.name, qty: it.qty, price: it.price })),
         customer: { ...c },
         total,
+        subtotal,
+        promoCode,
+        promoDiscount,
         pointsUsed,
         amountToPay,
         status: 'pending_payment',
@@ -316,8 +353,11 @@ async function execute(name, args, ctx) {
         order.paymentId = pay.paymentId;
         order.paymentUrl = pay.url;
         await store.saveOrder(order);
-        const ptsNote = pointsUsed > 0 ? ` (списано ${pointsUsed.toLocaleString('ru-RU')} баллов из ${total.toLocaleString('ru-RU')} ₸)` : '';
-        let msg = `Счёт #${order.id} на ${amountToPay.toLocaleString('ru-RU')} ₸${ptsNote} создан. `;
+        const parts = [];
+        if (promoDiscount > 0) parts.push(`промокод ${promoCode} ${promoLabel} (−${promoDiscount.toLocaleString('ru-RU')} ₸)`);
+        if (pointsUsed > 0) parts.push(`списано ${pointsUsed.toLocaleString('ru-RU')} баллов`);
+        const disc = parts.length ? ` (${parts.join(', ')})` : '';
+        let msg = `Счёт #${order.id} на ${amountToPay.toLocaleString('ru-RU')} ₸${disc} создан. `;
         if (pay.url) {
           msg += `Сообщи клиенту ссылку на оплату Kaspi: ${pay.url}`;
           if (pay.qr) msg += ` (или QR: ${pay.qr})`;

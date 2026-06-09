@@ -135,7 +135,8 @@ async function recordOrder(chatId, order) {
     }
     c.bonusLots = c.bonusLots.filter((l) => l.amount > 0);
 
-    const realPaid = Math.max(0, total - spent);
+    // Реальные деньги = сумма после промокода и списания баллов
+    const realPaid = order.amountToPay != null ? Math.max(0, Math.round(order.amountToPay)) : Math.max(0, total - spent);
     // Начисление по уровню кэшбэка ДО этого заказа, только на реальные деньги
     earned = bonus.accrue(realPaid, c.totalSpent);
     if (earned > 0) c.bonusLots.push({ amount: earned, earnedAt: Date.now() });

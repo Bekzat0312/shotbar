@@ -48,8 +48,9 @@ exports.handler = async (event) => {
     };
 
     const pointsUsed = Math.max(0, Math.floor(Number(payload.pointsUsed) || 0));
+    const promoCode = String(payload.promoCode || '').trim().toUpperCase().slice(0, 40) || null;
     const token = crypto.randomBytes(5).toString('hex');
-    await store.saveHandoff(token, { cart, customer, pointsUsed, createdAt: Date.now() });
+    await store.saveHandoff(token, { cart, customer, pointsUsed, promoCode, createdAt: Date.now() });
 
     return json(200, { ok: true, url: `https://t.me/${botUsername}?start=h_${token}` });
   } catch (e) {

@@ -51,6 +51,11 @@ exports.handler = async (event) => {
   order.paidAt = Date.now();
   await store.saveOrder(order);
 
+  // Засчитываем использование промокода
+  if (order.promoCode) {
+    try { await require('./lib/promo').markUsed(order.promoCode); } catch (e) {}
+  }
+
   // ── 1. Уведомляем клиента об оплате ──────────────────────────────────────
   if (order.chatId) {
     await tg.sendMessage(order.chatId,

@@ -69,6 +69,8 @@ function orderStateNote(conv, isChef) {
   }
   const c = conv.customer || {};
   lines.push(`Данные клиента — имя: ${c.name || '—'} · телефон: ${c.phone || '—'} · адрес: ${c.address || '—'}`);
+  if (conv.promoCode) lines.push(`Применён промокод: ${conv.promoCode}`);
+  lines.push('Если клиент называет промокод — вызови apply_promo(code).');
   lines.push('Если корзина не пуста и есть имя+телефон+адрес — НЕ переспрашивай, сразу вызывай create_payment.');
   lines.push(`Ссылка на меню (давай её вместо перечисления всего меню): ${menuLink()}`);
   return lines.join('\n');
@@ -165,6 +167,7 @@ async function startFromHandoff(chatId, token) {
   conv.cart = h.cart.map((it) => ({ sku: it.sku, name: it.name, price: it.price, qty: it.qty }));
   conv.customer = { ...(conv.customer || {}), ...(h.customer || {}) };
   conv.pointsUsed = Math.max(0, Math.floor(h.pointsUsed || 0));
+  conv.promoCode = h.promoCode || null;
   conv.messages.push({ role: 'user', content: '(Клиент пришёл с сайта с уже собранной корзиной)' });
   await store.saveConversation(chatId, conv);
   await store.delHandoff(token);
