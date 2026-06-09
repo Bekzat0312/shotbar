@@ -681,7 +681,7 @@ body.scroll-locked {
 /* Карусель (когда баннеров больше одного) */
 .cms-carousel { padding: 12px 12px 2px; }
 .cms-viewport { overflow: hidden; border-radius: 14px; }
-.cms-track { display: flex; transition: transform .45s cubic-bezier(.4,0,.2,1); }
+.cms-track { display: flex; transition: transform .20s cubic-bezier(.4,0,.2,1); }
 .cms-slide { min-width: 100%; flex: 0 0 100%; box-sizing: border-box; }
 .cms-slide .cms-banner { margin: 0; }
 .cms-dots { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
