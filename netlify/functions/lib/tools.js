@@ -225,9 +225,12 @@ async function execute(name, args, ctx) {
       const adminChat = settings.get('ADMIN_CHAT_ID') || settings.get('KITCHEN_CHAT_ID');
       if (adminChat) {
         const tg = require('./tg');
+        const mentions = String(settings.get('ADMIN_USERNAMES') || '').split(',')
+          .map((s) => s.trim()).filter(Boolean).map((u) => '@' + u.replace(/^@/, '')).join(' ');
         const c = ctx.conv.customer || {};
         const cartSummary = ctx.conv.cart.map((it) => `• ${it.name} × ${it.qty}`).join('\n') || '—';
         await tg.sendMessage(adminChat,
+          (mentions ? mentions + '\n' : '') +
           `⚡ <b>НУЖЕН АДМИНИСТРАТОР</b>\n` +
           `👤 ${tg.esc(c.name || '—')}${c.phone ? ' · ' + tg.esc(c.phone) : ''}\n` +
           `📋 Причина: ${tg.esc(args.reason || '—')}\n` +

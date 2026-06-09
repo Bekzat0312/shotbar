@@ -21,11 +21,22 @@ const DEFAULTS = {
   CHEF_IDS: '',
   KITCHEN_CHAT_ID: '',
   ADMIN_CHAT_ID: '',
+  ADMIN_USERNAMES: '',
+  MENU_LINK: 'https://chechil-uralsk.ru/delivery',
   LLM_BASE_URL: 'https://api.deepseek.com',
   LLM_MODEL: 'deepseek-chat',
   KASPI_API_URL: 'https://bpapi.bazarbay.site/api/v1',
   KASPI_PAYMENT_MODE: 'phone',
   KASPI_SIMULATE: '',
+  // --- платежи: провайдер Kaspi, наценка Red, FreedomPay (почва, без живых ключей) ---
+  KASPI_PROVIDER: 'apipay',          // apipay | proverkacheka
+  KASPI_RED_SURCHARGE_PCT: '7',      // +% к заказу при оплате Kaspi Red (рассрочка)
+  PROVERKACHEKA_API_URL: 'https://pay.proverkacheka.kz',
+  PROVERKACHEKA_API_KEY: '',         // секрет
+  FREEDOMPAY_ENABLED: 'off',
+  FREEDOMPAY_API_URL: 'https://api.freedompay.kz',
+  FREEDOMPAY_MERCHANT_ID: '',        // секрет
+  FREEDOMPAY_SECRET_KEY: '',         // секрет
   KASPI_CATALOG_ITEM_ID: '',
   RKEEPER_API_URL: 'https://dlv.ucs.ru/api/v1',
   RKEEPER_TEST_MODE: '',
@@ -39,11 +50,20 @@ const DEFAULTS = {
   RKEEPER_DELIVERY_MIN: '60',
   MENU_URL: 'https://chechil-uralsk.ru/menu.json',
   BOT_DEBUG: '',
+  // --- бонусная система ---
+  BONUS_ENABLED: 'on',
+  BONUS_TIER1_MAX: '100000',
+  BONUS_TIER1_PCT: '5',
+  BONUS_TIER2_MAX: '300000',
+  BONUS_TIER2_PCT: '7',
+  BONUS_TIER3_PCT: '10',
+  BONUS_REDEEM_MAX_PCT: '50',
 };
 
 const SECRET_KEYS = [
   'TG_BOT_TOKEN', 'TG_WEBHOOK_SECRET', 'LLM_API_KEY',
   'KASPI_API_KEY', 'KASPI_WEBHOOK_SECRET', 'RKEEPER_SID',
+  'PROVERKACHEKA_API_KEY', 'FREEDOMPAY_MERCHANT_ID', 'FREEDOMPAY_SECRET_KEY',
 ];
 
 const ALL_KEYS = Object.keys(DEFAULTS);

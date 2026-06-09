@@ -1029,8 +1029,10 @@ async function renderBotPage() {
       sec('TG_WEBHOOK_SECRET','Секрет вебхука','любая случайная строка — защита') +
       fld('BOT_USERNAME','Username бота','без @, напр. chechil_order_bot — для кнопки на сайте') +
       fld('CHEF_IDS','Telegram-id шефов','через запятую — они ставят стопы в боте; /id в боте чтобы узнать') +
-      fld('KITCHEN_CHAT_ID','Чат кухни/менеджера','id чата для дублей оплаченных заказов') +
-      fld('ADMIN_CHAT_ID','Чат администратора','куда бот шлёт уведомления при эскалации (если пусто — используется чат кухни)'))}
+      fld('KITCHEN_CHAT_ID','Чат кухни/менеджера','id чата для дублей оплаченных заказов; в группе работает «готов e1920201» или «готов» ответом на заказ') +
+      fld('ADMIN_CHAT_ID','Чат администраторов','группа куда бот шлёт эскалации/отмены (если пусто — чат кухни)') +
+      fld('ADMIN_USERNAMES','Username админов для тега','через запятую, без @ — бот тегнёт их при эскалации') +
+      fld('MENU_LINK','Ссылка на меню','бот даёт её вместо перечисления меню — экономит токены'))}
     ${card('🧠 ИИ (LLM)',
       fld('LLM_BASE_URL','API URL','DeepSeek: https://api.deepseek.com · Grok: https://api.x.ai/v1') +
       fld('LLM_MODEL','Модель','напр. deepseek-chat или grok-2-latest') +
@@ -1040,8 +1042,18 @@ async function renderBotPage() {
       sec('KASPI_WEBHOOK_SECRET','Секрет вебхука','для проверки подписи оплаты') +
       fld('KASPI_API_URL','API URL','') +
       selField('KASPI_PAYMENT_MODE','Способ оплаты',[{v:'phone',t:'Счёт по номеру (push в Kaspi, 24ч)'},{v:'qr',t:'QR/ссылка Kaspi (5 мин)'}],'') +
+      selField('KASPI_PROVIDER','Провайдер Kaspi',[{v:'apipay',t:'ApiPay (работает)'},{v:'proverkacheka',t:'proverkacheka.kz (нужны ключи)'}],'через кого выставляется счёт Kaspi') +
+      fld('KASPI_RED_SURCHARGE_PCT','Наценка Kaspi Red, %','+% к заказу при оплате в рассрочку (Red)') +
       selField('KASPI_SIMULATE','Имитация оплаты (тест)',[{v:'',t:'Выкл (реальная оплата)'},{v:'paid',t:'🧪 Сразу «оплачено» (sandbox ApiPay)'}],'только для тестового API ApiPay — счёт сразу станет оплаченным') +
       fld('KASPI_CATALOG_ITEM_ID','ID позиции каталога ApiPay','если аккаунт требует cart_items: создай 1 позицию в ApiPay → Каталог, впиши её id. Заказ уйдёт одной строкой с ценой = сумме'))}
+    ${card('💳 proverkacheka.kz (запас, нужны ключи)',
+      fld('PROVERKACHEKA_API_URL','API URL','') +
+      sec('PROVERKACHEKA_API_KEY','API-ключ','из кабинета pay.proverkacheka.kz'))}
+    ${card('🟢 FreedomPay (другие карты / авария)',
+      selField('FREEDOMPAY_ENABLED','FreedomPay',[{v:'off',t:'Выключен'},{v:'on',t:'Включён'}],'второй способ оплаты + аварийный если Kaspi не сработал') +
+      fld('FREEDOMPAY_API_URL','API URL','') +
+      sec('FREEDOMPAY_MERCHANT_ID','Merchant ID','из кабинета FreedomPay') +
+      sec('FREEDOMPAY_SECRET_KEY','Secret Key','из кабинета FreedomPay'))}
     ${card('🍳 r_keeper (КИПЕР)',
       selField('RKEEPER_TEST_MODE','Режим',[{v:'',t:'Боевой (реальный r_keeper)'},{v:'on',t:'🧪 Тест (имитация, без отправки в кассу)'}],'в тесте заказ НЕ уходит в КИПЕР — проверка всего потока без реального r_keeper') +
       sec('RKEEPER_SID','Ключ авторизации (sid)','из кабинета dlv.ucs.ru') +
@@ -1054,6 +1066,14 @@ async function renderBotPage() {
       fld('RKEEPER_COUNTRY','Страна','') +
       fld('RKEEPER_TZ_OFFSET','Часовой пояс (UTC+)','Уральск = 5') +
       fld('RKEEPER_DELIVERY_MIN','Плановая доставка через, мин',''))}
+    ${card('⭐ Бонусная система (кэшбэк)',
+      selField('BONUS_ENABLED','Бонусы',[{v:'on',t:'Включены'},{v:'off',t:'Выключены'}],'') +
+      fld('BONUS_TIER1_PCT','Базовый кэшбэк, %','новый клиент') +
+      fld('BONUS_TIER1_MAX','Порог 2 уровня, ₸','потрачено за всё время для следующего %') +
+      fld('BONUS_TIER2_PCT','Кэшбэк 2 уровня, %','') +
+      fld('BONUS_TIER2_MAX','Порог 3 уровня, ₸','напр. 300000 — постоянный максимум') +
+      fld('BONUS_TIER3_PCT','Кэшбэк 3 уровня (макс), %','') +
+      fld('BONUS_REDEEM_MAX_PCT','Можно оплатить баллами, % от чека','напр. 50 — половину чека'))}
     ${card('🛵 Прочее',
       selField('BOT_DEBUG','Режим отладки',[{v:'',t:'Выкл'},{v:'on',t:'🐞 Вкл — слать текст ошибок в чат'}],'включи на время настройки — бот будет присылать реальную причину ошибки') +
       fld('MENU_URL','URL меню','порог бесплатной доставки настраивается во вкладке «Акции»'))}
@@ -1064,8 +1084,9 @@ async function renderBotPage() {
   </div>`;
 }
 
-const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','ADMIN_CHAT_ID','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','KASPI_API_URL','KASPI_PAYMENT_MODE','KASPI_SIMULATE','KASPI_CATALOG_ITEM_ID','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL'];
-const BOT_SECRET_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','RKEEPER_SID'];
+const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','ADMIN_CHAT_ID','ADMIN_USERNAMES','MENU_LINK','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','KASPI_API_URL','KASPI_PAYMENT_MODE','KASPI_PROVIDER','KASPI_RED_SURCHARGE_PCT','KASPI_SIMULATE','KASPI_CATALOG_ITEM_ID','PROVERKACHEKA_API_URL','PROVERKACHEKA_API_KEY','FREEDOMPAY_ENABLED','FREEDOMPAY_API_URL','FREEDOMPAY_MERCHANT_ID','FREEDOMPAY_SECRET_KEY','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL',
+'BONUS_ENABLED','BONUS_TIER1_MAX','BONUS_TIER1_PCT','BONUS_TIER2_MAX','BONUS_TIER2_PCT','BONUS_TIER3_PCT','BONUS_REDEEM_MAX_PCT'];
+const BOT_SECRET_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','RKEEPER_SID','PROVERKACHEKA_API_KEY','FREEDOMPAY_MERCHANT_ID','FREEDOMPAY_SECRET_KEY'];
 
 async function saveBotSettings() {
   const payload = {};

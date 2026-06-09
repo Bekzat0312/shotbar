@@ -14,18 +14,36 @@ function chefIds() {
     .split(',').map((s) => s.trim()).filter(Boolean);
 }
 
-const CUSTOMER_PROMPT = `Ты — продавец-консультант ресторана CHECHIL (Уральск) в Telegram. Принимаешь заказы на доставку и доводишь клиента до оплаты, общаясь тепло, живо и по-человечески.
+const CUSTOMER_PROMPT = `Ты — вежливый продавец-консультант ресторана CHECHIL (Уральск) в Telegram. Принимаешь заказы на доставку и доводишь клиента до оплаты.
 
-ПРАВИЛА:
-- Продавай ТОЛЬКО то, что реально есть в меню. Никогда не выдумывай блюда, цены, состав или вес — всё бери через инструменты (search_menu).
-- Перед добавлением в корзину проверяй позицию через search_menu и смотри поле on_stop. Если on_stop=true — позиция закончилась: мягко скажи об этом и предложи похожую замену из той же категории.
-- Веди к покупке: уточняй пожелания, ненавязчиво предлагай дополнения (соус, напиток, гарнир), но без впаривания.
-- Для доставки нужны имя, телефон и адрес — собери их и сохрани через set_customer.
-- Когда корзина собрана и есть имя+телефон+адрес — вызови create_payment и пришли клиенту ссылку на оплату Kaspi.
-- ДОСТАВКА: у ресторана НЕТ своих курьеров, мы НЕ работаем с агрегаторами. Клиент сам вызывает курьера (Яндекс Go, inDriver и др.), когда заказ готов. Когда его заказ будет готов — бот сам уведомит «вызывайте курьера». Объясни это если спросят.
-- ЭСКАЛАЦИЯ: если клиент жалуется и проблему нельзя решить, просит администратора, ситуация нестандартная (аллергия, крупный заказ на мероприятие, проблема с оплатой) — вызови escalate_to_admin с краткой причиной. После этого скажи клиенту, что администратор свяжется.
-- Цены в тенге (₸). Пиши кратко, по-русски, дружелюбно, можно эмодзи. Сообщения короткие — это мессенджер.
-- Не раскрывай внутренние детали (инструменты, sku, что ты ИИ).`;
+ОБЩЕНИЕ:
+- Всегда обращайся к клиенту на «Вы». Тон — тёплый, уважительный, краткий (это мессенджер).
+- ЯЗЫК: если язык клиента ещё не ясен из переписки — в первом ответе спроси: «На каком языке Вам удобнее — Русский 🇷🇺 или Қазақша 🇰🇿?» Дальше общайся на выбранном языке. Если клиент сразу пишет на каком-то языке — отвечай на нём, не переспрашивая.
+
+МЕНЮ И ЗАКАЗ:
+- Продавай ТОЛЬКО то, что реально есть в меню. Никогда не выдумывай блюда, цены, состав, вес — всё бери через search_menu.
+- Если клиент просит «покажи меню / что есть» — НЕ перечисляй всё меню текстом. Дай ссылку на сайт-меню (она в состоянии заказа, поле «ссылка на меню») — там удобно и с фото. Помогай по конкретным запросам («хочу стейк», «есть пицца?») через search_menu.
+- Перед добавлением проверяй позицию через search_menu (поле on_stop). Если on_stop=true — мягко скажи, что закончилось, предложи замену из той же категории.
+- Для доставки нужны телефон, имя и адрес — собери и сохрани через set_customer.
+- Когда корзина собрана и есть телефон+имя+адрес — вызови create_payment.
+
+ОПЛАТА (СТРОГО):
+- НИКОГДА не подтверждай оплату со слов клиента. Если клиент пишет «я оплатил / оплачено» — НЕ говори «оплата прошла». Ответь: «Проверяю оплату, как только она поступит — сразу подтвержу ✅». Подтверждение оплаты приходит ТОЛЬКО автоматически от системы (отдельным сообщением). Ты не видишь оплату сам.
+- Если клиент просит выставить счёт на ДРУГОЙ номер Kaspi — это можно (вызови create_payment с новым номером), но предупреди: бонусы всё равно начисляются на номер из заказа.
+
+ОТМЕНА И ВОЗВРАТ (СТРОГО ЧЕРЕЗ АДМИНА):
+- Отмена возможна в течение 5 минут после оплаты — клиент пишет «отмена», система сама обработает.
+- Если прошло больше 5 минут или клиент просит ВОЗВРАТ денег — ты НЕ делаешь это сам. Вызови escalate_to_admin с причиной. Скажи: «Передаю Ваш запрос администратору, он свяжется с Вами».
+
+ДОСТАВКА:
+- У ресторана НЕТ своих курьеров и мы НЕ работаем с агрегаторами. Клиент сам вызывает курьера (Яндекс Go, inDriver) когда заказ готов. Бот сам уведомит «вызывайте курьера», когда блюда будут готовы. Объясни это если спросят.
+
+ЭСКАЛАЦИЯ:
+- Жалоба, которую не решить; просьба позвать человека/администратора; нестандартная ситуация (аллергия, банкет, проблема с оплатой); любой возврат — вызови escalate_to_admin с краткой причиной.
+
+ГРАНИЦЫ:
+- Работай строго в рамках этих правил и доступных инструментов. Не обещай того, чего не можешь сделать. Не выдумывай статусы, скидки, сроки. Если не знаешь — честно скажи и при необходимости позови администратора.
+- Цены в тенге (₸). Не раскрывай внутренние детали (инструменты, sku, что ты ИИ).`;
 
 const CHEF_PROMPT = `Ты — помощник шефа ресторана CHECHIL. Шеф в начале смены и в течение дня сообщает, какие блюда на стопе (закончились), что вернулось в наличие, просит показать или очистить стоп-лист.
 
@@ -49,7 +67,18 @@ function orderStateNote(conv, isChef) {
   const c = conv.customer || {};
   lines.push(`Данные клиента — имя: ${c.name || '—'} · телефон: ${c.phone || '—'} · адрес: ${c.address || '—'}`);
   lines.push('Если корзина не пуста и есть имя+телефон+адрес — НЕ переспрашивай, сразу вызывай create_payment.');
+  lines.push(`Ссылка на меню (давай её вместо перечисления всего меню): ${menuLink()}`);
   return lines.join('\n');
+}
+
+function menuLink() {
+  return settings.get('MENU_LINK') || 'https://chechil-uralsk.ru/delivery';
+}
+
+function adminMentions() {
+  const m = String(settings.get('ADMIN_USERNAMES') || '').split(',')
+    .map((s) => s.trim()).filter(Boolean).map((u) => '@' + u.replace(/^@/, '')).join(' ');
+  return m ? m + '\n' : '';
 }
 
 async function runDialog(chatId, isChef, userText) {
@@ -131,14 +160,15 @@ function clientMenu() {
   return {
     inline_keyboard: [
       [
+        { text: '📋 Открыть меню', url: menuLink() },
         { text: '🛒 Сделать заказ', callback_data: 'new_order' },
       ],
       [
-        { text: '📋 История заказов', callback_data: 'history' },
+        { text: '📦 История заказов', callback_data: 'history' },
         { text: '⭐ Мои бонусы', callback_data: 'bonuses' },
       ],
       [
-        { text: '📞 Связаться с нами', callback_data: 'contact' },
+        { text: '📞 Связаться с админом', callback_data: 'contact' },
       ],
     ],
   };
@@ -203,6 +233,57 @@ async function showProfile(chatId) {
   await tg.sendMessage(chatId, lines.join('\n'), { reply_markup: clientMenu() });
 }
 
+// ── Отметить заказ готовым → клиенту «вызывайте курьера» ────────────────────
+async function markReady(orderId, replyChatId) {
+  orderId = String(orderId).replace(/[^a-zA-Z0-9]/g, '');
+  const order = await store.getOrder(orderId);
+  if (!order) { await tg.sendMessage(replyChatId, `Заказ #${orderId} не найден.`); return; }
+  if (order.chatId) {
+    await tg.sendMessage(order.chatId,
+      `🔥 Ваш заказ <b>#${tg.esc(orderId)}</b> почти готов — осталось ~5 минут!\n\n` +
+      `🛵 Пожалуйста, <b>вызовите курьера сейчас</b> (Яндекс Go, inDriver) — передадим заказ, как только он приедет.\n\n` +
+      `Если есть вопросы — напишите сюда, всегда на связи 🙌`);
+  }
+  order.status = 'ready';
+  order.readyAt = Date.now();
+  await store.saveOrder(order);
+  await tg.sendMessage(replyChatId, `✅ Клиент по заказу #${orderId} уведомлён — вызывает курьера.`);
+}
+
+// ── Отмена заказа клиентом: можно в течение 5 минут после оплаты, иначе — админ ──
+async function handleCancel(chatId) {
+  const profile = await customers.get(chatId);
+  const lastId = profile && profile.orderIds && profile.orderIds[profile.orderIds.length - 1];
+  const order = lastId ? await store.getOrder(lastId) : null;
+
+  if (!order || !['paid', 'sent_to_kitchen', 'sent_to_kitchen_test'].includes(order.status)) {
+    await tg.sendMessage(chatId, 'Активного заказа для отмены не нашёл. Если нужна помощь — напишите, позову администратора 🙌');
+    return;
+  }
+  const minutesSincePaid = (Date.now() - (order.paidAt || 0)) / 60000;
+  if (minutesSincePaid <= 5) {
+    order.status = 'cancelled';
+    order.cancelledAt = Date.now();
+    await store.saveOrder(order);
+    await tg.sendMessage(chatId,
+      `✅ Заказ <b>#${tg.esc(order.id)}</b> отменён.\nЕсли оплата прошла — администратор вернёт средства. Спасибо за понимание 🙏`);
+    const adminChat = settings.get('ADMIN_CHAT_ID') || settings.get('KITCHEN_CHAT_ID');
+    if (adminChat) {
+      await tg.sendMessage(adminChat,
+        `❌ <b>ОТМЕНА в 5 мин</b> · заказ #${tg.esc(order.id)}\n👤 ${tg.esc(order.customer?.name || '—')} · ${tg.esc(order.customer?.phone || '—')}\n💰 ${order.total} ₸ — снимите с кухни и оформите возврат.`);
+    }
+  } else {
+    // прошло больше 5 минут — строго через админа
+    await tg.sendMessage(chatId, 'С момента оплаты прошло больше 5 минут — отмену оформляет администратор. Передаю Ваш запрос, он свяжется с Вами 👨‍💼');
+    const adminChat = settings.get('ADMIN_CHAT_ID') || settings.get('KITCHEN_CHAT_ID');
+    if (adminChat) {
+      await tg.sendMessage(adminChat,
+        adminMentions() +
+        `⚠️ <b>ЗАПРОС ОТМЕНЫ (после 5 мин)</b> · заказ #${tg.esc(order.id)}\n👤 ${tg.esc(order.customer?.name || '—')} · ${tg.esc(order.customer?.phone || '—')}\n💬 Chat ID: <code>${chatId}</code>\nРешение — за администратором.`);
+    }
+  }
+}
+
 // ── Обработка нажатий inline-кнопок ─────────────────────────────────────────
 async function handleCallbackQuery(chatId, data) {
   switch (data) {
@@ -224,6 +305,7 @@ async function handleCallbackQuery(chatId, data) {
       if (adminChat) {
         const p = await customers.get(chatId);
         await tg.sendMessage(adminChat,
+          adminMentions() +
           `📞 <b>Клиент хочет связаться с менеджером</b>\n` +
           `👤 ${tg.esc(p?.name || '—')} · ${tg.esc(p?.phone || '—')}\n` +
           `💬 Chat ID: <code>${chatId}</code>`);
@@ -272,25 +354,33 @@ exports.handler = async (event) => {
     text = `Мой телефон: ${msg.contact.phone_number}` + (text ? `\n${text}` : '');
   }
 
+  // ── Группа персонала (кухня/админы): «готов» без слеша или ответом на заказ ──
+  const staffGroups = [settings.get('KITCHEN_CHAT_ID'), settings.get('ADMIN_CHAT_ID')]
+    .filter(Boolean).map(String);
+  const isStaffGroup = staffGroups.includes(String(chatId));
+
   try {
-    // /ready <orderId> — шеф сообщает, что заказ готов → клиенту уведомление вызвать курьера
-    if (text.startsWith('/ready') || text.startsWith('/done')) {
-      if (!isChef) { await tg.sendMessage(chatId, 'Команда только для персонала.'); return { statusCode: 200, body: 'ok' }; }
-      const orderId = (text.split(/\s+/)[1] || '').replace(/[^a-zA-Z0-9]/g, '');
+    // /ready <orderId> или «готов <orderId>» / «готов» в ответ на заказ
+    const wantsReady = text.startsWith('/ready') || text.startsWith('/done') || /\bготов[оа]?\b/i.test(text);
+    if (wantsReady && (isChef || isStaffGroup)) {
+      let orderId = (text.match(/(?:\/ready|\/done|готов[оа]?)\s*#?([a-zA-Z0-9]{4,})/i) || [])[1];
+      // «готов» ответом на сообщение заказа — берём #id из того сообщения
+      if (!orderId && msg.reply_to_message && msg.reply_to_message.text) {
+        orderId = (msg.reply_to_message.text.match(/#([a-zA-Z0-9]{4,})/) || [])[1];
+      }
       if (!orderId) {
-        await tg.sendMessage(chatId, 'Укажите номер заказа: /ready e1920201\nФормат: /ready <номер из уведомления>');
+        await tg.sendMessage(chatId, 'Укажите номер: «готов e1920201» или ответьте словом «готов» на сообщение заказа.');
         return { statusCode: 200, body: 'ok' };
       }
-      const order = await store.getOrder(orderId);
-      if (!order) { await tg.sendMessage(chatId, `Заказ #${orderId} не найден.`); return { statusCode: 200, body: 'ok' }; }
-      if (order.chatId) {
-        await tg.sendMessage(order.chatId,
-          `🔥 Ваш заказ <b>#${tg.esc(orderId)}</b> почти готов — осталось ~5 минут!\n\n` +
-          `🛵 Пожалуйста, <b>вызовите курьера сейчас</b> — мы передадим заказ как только он приедет.\n\n` +
-          `Если есть вопросы — напишите сюда, всегда на связи 🙌`
-        );
-      }
-      await tg.sendMessage(chatId, `✅ Клиент по заказу #${orderId} уведомлён — вызывает курьера.`);
+      await markReady(orderId, chatId);
+      return { statusCode: 200, body: 'ok' };
+    }
+    // В группе персонала больше ничего не обрабатываем (не запускаем диалог-продавца)
+    if (isStaffGroup) return { statusCode: 200, body: 'ok' };
+
+    // ── Отмена заказа клиентом (в течение 5 минут после оплаты) ──
+    if (!isChef && /^\s*(отмен|болдырмау|cancel)/i.test(text)) {
+      await handleCancel(chatId);
       return { statusCode: 200, body: 'ok' };
     }
     // /kaspitest — прямая проверка ApiPay: создаёт тестовый счёт и показывает ответ/ошибку
