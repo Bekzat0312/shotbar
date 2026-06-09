@@ -1246,12 +1246,12 @@ async function renderPromoCodesPage() {
 
   window._promoList = codes;
   const fmt = (n) => Number(n || 0).toLocaleString('ru-RU');
-  const scopeRu = { all: 'всё меню', kitchen: 'кухня', bar: 'бар' };
+  const scopeRu = { all: 'всё меню', kitchen: 'кухня', bar: 'бар', item: 'позиция' };
   const rows = codes.map(p => `
     <tr style="border-bottom:1px solid #eee;cursor:pointer" onclick="editPromo('${escH(p.code).replace(/'/g,'')}')">
       <td style="padding:9px 8px;font-weight:700">${escH(p.code)} ${p.enabled === false ? '<span style="color:#c00;font-size:11px">(выкл)</span>' : ''}</td>
       <td style="padding:9px 8px">${p.type === 'fixed' ? fmt(p.value) + ' ₸' : p.value + '%'}</td>
-      <td style="padding:9px 8px">${scopeRu[p.scope] || 'всё'}</td>
+      <td style="padding:9px 8px">${scopeRu[p.scope] || 'всё'}${p.scope === 'item' ? '<div style="font-size:11px;color:#888">' + escH(p.itemName || promoItemName(p.itemSku) || p.itemSku || '') + '</div>' : ''}${p.firstOrderOnly ? '<div style="font-size:11px;color:#b8960a">только 1-й заказ</div>' : ''}</td>
       <td style="padding:9px 8px">${p.minOrder ? 'от ' + fmt(p.minOrder) : '—'}</td>
       <td style="padding:9px 8px;text-align:center">${p.usedCount || 0}${p.maxUses ? '/' + p.maxUses : ''}</td>
     </tr>`).join('');
@@ -1263,12 +1263,14 @@ async function renderPromoCodesPage() {
         <div><label style="font-size:12px;font-weight:600">Код *</label><input id="pc-code" placeholder="WELCOME10" oninput="this.value=this.value.toUpperCase()" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
         <div><label style="font-size:12px;font-weight:600">Тип</label><select id="pc-type" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"><option value="percent">Процент %</option><option value="fixed">Фикс. сумма ₸</option></select></div>
         <div><label style="font-size:12px;font-weight:600">Значение (% или ₸)</label><input id="pc-value" type="number" placeholder="10" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
-        <div><label style="font-size:12px;font-weight:600">На что</label><select id="pc-scope" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"><option value="all">Всё меню</option><option value="kitchen">Только кухня</option><option value="bar">Только бар</option></select></div>
+        <div><label style="font-size:12px;font-weight:600">На что</label><select id="pc-scope" onchange="onPromoScopeChange()" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"><option value="all">Всё меню</option><option value="kitchen">Только кухня</option><option value="bar">Только бар</option><option value="item">Конкретная позиция</option></select></div>
+        <div id="pc-item-wrap" style="display:none"><label style="font-size:12px;font-weight:600">Позиция</label><select id="pc-item" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px">${promoItemSelectOptions()}</select></div>
         <div><label style="font-size:12px;font-weight:600">Мин. заказ, ₸</label><input id="pc-min" type="number" placeholder="0" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
         <div><label style="font-size:12px;font-weight:600">Лимит использований (0=∞)</label><input id="pc-max" type="number" placeholder="0" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
         <div><label style="font-size:12px;font-weight:600">Действует до (дата)</label><input id="pc-exp" type="date" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
         <div><label style="font-size:12px;font-weight:600">Статус</label><select id="pc-enabled" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"><option value="1">Включён</option><option value="0">Выключен</option></select></div>
       </div>
+      <label style="display:flex;align-items:center;gap:9px;margin-top:12px;font-size:13px;font-weight:600;color:#333"><input type="checkbox" id="pc-first" style="width:18px;height:18px"> Только для первого заказа клиента</label>
       <div style="display:flex;gap:10px;margin-top:14px">
         <button class="btn btn-y" onclick="savePromo()" style="flex:1;padding:11px">💾 Сохранить</button>
         <button class="btn" onclick="clearPromoForm()" style="padding:11px">Очистить</button>
@@ -1283,6 +1285,7 @@ async function renderPromoCodesPage() {
       : '<div style="padding:30px;text-align:center;color:#aaa">Промокодов пока нет. Добавь первый выше.</div>'}
     </div>
   </div>`;
+  onPromoScopeChange();
 }
 
 function editPromo(code) {
@@ -1292,10 +1295,13 @@ function editPromo(code) {
   document.getElementById('pc-type').value = p.type || 'percent';
   document.getElementById('pc-value').value = p.value || 0;
   document.getElementById('pc-scope').value = p.scope || 'all';
+  onPromoScopeChange();
+  document.getElementById('pc-item').value = p.itemSku || '';
   document.getElementById('pc-min').value = p.minOrder || 0;
   document.getElementById('pc-max').value = p.maxUses || 0;
   document.getElementById('pc-exp').value = p.expiresAt ? new Date(p.expiresAt).toISOString().slice(0, 10) : '';
   document.getElementById('pc-enabled').value = p.enabled === false ? '0' : '1';
+  document.getElementById('pc-first').checked = p.firstOrderOnly === true;
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1303,22 +1309,35 @@ function clearPromoForm() {
   ['pc-code', 'pc-value', 'pc-min', 'pc-max', 'pc-exp'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
   document.getElementById('pc-type').value = 'percent';
   document.getElementById('pc-scope').value = 'all';
+  document.getElementById('pc-item').value = '';
   document.getElementById('pc-enabled').value = '1';
+  document.getElementById('pc-first').checked = false;
+  onPromoScopeChange();
+}
+
+function onPromoScopeChange() {
+  const wrap = document.getElementById('pc-item-wrap');
+  const scope = document.getElementById('pc-scope')?.value || 'all';
+  if (wrap) wrap.style.display = scope === 'item' ? '' : 'none';
 }
 
 async function savePromo() {
   const expDate = document.getElementById('pc-exp').value;
+  const scope = document.getElementById('pc-scope').value;
   const promo = {
     code: document.getElementById('pc-code').value.trim(),
     type: document.getElementById('pc-type').value,
     value: document.getElementById('pc-value').value,
-    scope: document.getElementById('pc-scope').value,
+    scope,
+    itemSku: scope === 'item' ? document.getElementById('pc-item').value : '',
     minOrder: document.getElementById('pc-min').value,
     maxUses: document.getElementById('pc-max').value,
     expiresAt: expDate ? new Date(expDate + 'T23:59:59').getTime() : null,
     enabled: document.getElementById('pc-enabled').value === '1',
+    firstOrderOnly: document.getElementById('pc-first').checked,
   };
   if (!promo.code) { notify('⚠️ Укажите код'); return; }
+  if (promo.scope === 'item' && !promo.itemSku) { notify('⚠️ Выберите позицию для промокода'); return; }
   try {
     const res = await fetch('/.netlify/functions/promo-admin', {
       method: 'POST', credentials: 'same-origin',
@@ -1615,9 +1634,30 @@ let _editDealId = null;
 // Плоский список всех товаров (кухня + бар) с пометкой категории
 function allItemsFlat() {
   const out = [];
-  kitchenData.forEach(c => c.items.forEach(it => out.push({ id: it.id, name: it.name, price: it.price, cat: c.name, isBar: false })));
-  barData.forEach(c => c.items.forEach(it => out.push({ id: it.id, name: it.name, price: it.price, cat: c.name, isBar: true })));
+  kitchenData.forEach(c => c.items.forEach(it => out.push({ sku: 'k:' + it.id, id: it.id, name: it.name, price: it.price, cat: c.name, isBar: false })));
+  barData.forEach(c => c.items.forEach(it => out.push({ sku: 'b:' + it.id, id: it.id, name: it.name, price: it.price, cat: c.name, isBar: true })));
   return out;
+}
+
+function promoItemName(sku) {
+  const it = allItemsFlat().find(x => x.sku === sku);
+  return it ? `${it.isBar ? 'Бар' : 'Кухня'} · ${it.name}` : '';
+}
+
+function promoItemSelectOptions(selectedSku) {
+  let html = '<option value="">— выберите позицию —</option>';
+  [['🍽 Кухня', 'k', kitchenData], ['🍺 Бар', 'b', barData]].forEach(([label, prefix, data]) => {
+    data.forEach(cat => {
+      if (!cat.items.length) return;
+      html += `<optgroup label="${escH(label + ' · ' + cat.name)}">`;
+      cat.items.forEach(it => {
+        const sku = prefix + ':' + it.id;
+        html += `<option value="${sku}" ${sku===selectedSku?'selected':''}>${escH(it.name)} — ${(+it.price).toLocaleString('ru-RU')}₸</option>`;
+      });
+      html += '</optgroup>';
+    });
+  });
+  return html;
 }
 // <option> с группировкой по категориям для выбора товара
 function itemSelectOptions(selectedId) {
@@ -1802,7 +1842,7 @@ function showBannerModal(b) {
           <div class="fg"><label>Иконка (emoji)</label><input id="bnr-icon" value="${escH(b?.icon||'🍕')}" maxlength="4" placeholder="🍕"></div>
           <div class="fg"><label>Бейдж (необяз.)</label><input id="bnr-badge" value="${escH(b?.badge||'')}" placeholder="напр. −50%"></div>
         </div>
-        <div class="fg"><label>Заголовок *</label><input id="bnr-title" value="${escH(b?.title||'')}" placeholder="ПИЦЦА НА ПЕРВЫЙ ЗАКАЗ"></div>
+        <div class="fg"><label>Заголовок *</label><input id="bnr-title" value="${escH(b?.title||'')}" placeholder="АКЦИЯ НА ПЕРВЫЙ ЗАКАЗ"></div>
         <div class="fg"><label>Подзаголовок (необяз.)</label><input id="bnr-sub" value="${escH(b?.subtitle||'')}" placeholder="Закажите сейчас и получите скидку"></div>
       </div>
       <div id="bnr-image-fields">

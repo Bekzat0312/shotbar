@@ -561,16 +561,17 @@ function refreshCard(id) {
 function qty() { return Object.values(cart).reduce((a,b)=>a+b,0); }
 function total() {
   let t = 0;
+  const promoApplied = hasAppliedPromo();
   for (const [idStr, q] of Object.entries(cart)) {
     const id = +idStr;
     let found = false;
     for (const cat of MENU) {
       const it = cat.items.find(i => i.id === id);
-      if (it) { t += getItemPrice(it, true) * q; found = true; break; }
+      if (it) { t += (promoApplied ? it.price : getItemPrice(it, true)) * q; found = true; break; }
     }
     if (!found) for (const cat of BAR_MENU) {
       const it = cat.items.find(i => i.id === id);
-      if (it) { t += getItemPrice(it, false) * q; break; }
+      if (it) { t += (promoApplied ? it.price : getItemPrice(it, false)) * q; break; }
     }
   }
   return t;
@@ -794,7 +795,9 @@ function buildFreeDeliveryBar(t) {
   // Правило: при HappyHour или барной акции в корзине — доставка платная, не показываем
   if (!shouldShowFreeDeliveryProgress()) {
     // Показываем объяснение почему доставки нет
-    const reason = (isHappyHour() && cartHasKitchenItems())
+    const reason = hasAppliedPromo()
+      ? '🎟 Промокод применён — доставку уточните у менеджера'
+      : (isHappyHour() && cartHasKitchenItems())
       ? `⚡ Счастливые часы −${Math.round(getHappyHourDiscount()*100)}% — доставку уточните у менеджера`
       : '🔥 Акционный товар в корзине — доставку уточните у менеджера';
     return `<div class="free-delivery-bar fdb-notice">
@@ -844,6 +847,7 @@ function renderSheet() {
   const keys = Object.keys(cart);
   let html='', t=0;
   const hhCart = isHappyHour();
+  const promoApplied = hasAppliedPromo();
   for(const idStr of keys) {
     const id=+idStr, q=cart[id]; let it; let isMain=false;
     for(const cat of MENU){it=cat.items.find(i=>i.id===id);if(it){isMain=true;break;}}
@@ -851,10 +855,10 @@ function renderSheet() {
       for(const cat of BAR_MENU){it=cat.items.find(i=>i.id===id);if(it)break;}
     }
     if(!it)continue;
-    const itemPrice = getItemPrice(it, isMain);
+    const itemPrice = promoApplied ? it.price : getItemPrice(it, isMain);
     const sub=itemPrice*q; t+=sub;
     // Метка скидки: 🔥 для персональной скидки, ⚡ для кухни в HH, 🔥 для бара в день акции
-    const saleMark = getActiveDeal(it.id) ? ' 🔥' : ((isMain && hhCart) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : ''));
+    const saleMark = promoApplied ? '' : (getActiveDeal(it.id) ? ' 🔥' : ((isMain && hhCart) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : '')));
     const imgUrl = resolveImg((it.img && it.img.trim()) ? it.img.trim() : IMGS[id]);
     html+=`<div class="ci">
       <div class="ci-img">${imgUrl?`<img src="${imgUrl}" alt="${it.name}" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='<span style=\"font-size:24px;display:flex;align-items:center;justify-content:center;height:100%\">${it.emoji||'🍽️'}</span>'">`:'<span style="font-size:24px;display:flex;align-items:center;justify-content:center;height:100%">'+(it.emoji||'🍽️')+'</span>'}</div>
@@ -1175,6 +1179,7 @@ function cartHasKitchenItems() {
 }
 
 function isFreeDeliveryAvailable(cartTotal) {
+  if (hasAppliedPromo()) return false;
   // HappyHour блокирует доставку только если в корзине есть блюда кухни
   // (они идут со скидкой — совмещать с бесплатной доставкой нельзя)
   if (isHappyHour() && cartHasKitchenItems()) return false;
@@ -1184,6 +1189,7 @@ function isFreeDeliveryAvailable(cartTotal) {
 }
 
 function shouldShowFreeDeliveryProgress() {
+  if (hasAppliedPromo()) return false;
   if (isHappyHour() && cartHasKitchenItems()) return false;
   if (cartHasBarPromo()) return false;
   return true;
@@ -1571,17 +1577,21 @@ function buildOrderLines() {
   if (ftable) lines.push(`🪑 *Стол:* ${ftable}`);
   const hhOrder = isHappyHour();
   const hasBarPromo = cartHasBarPromo();
-  if (hhOrder) lines.push(`⚡ *Счастливые часы: скидка ${Math.round(getHappyHourDiscount()*100)}% на основное меню*`);
-  if (hasBarPromo) lines.push('🔥 *В заказе акционный товар бара*');
+  const promoApplied = hasAppliedPromo();
+  if (promoApplied) lines.push(`🎟 *Промокод ${window._promo.code}: −${window._promo.discount.toLocaleString('ru-RU')} ₸*`);
+  else {
+    if (hhOrder) lines.push(`⚡ *Счастливые часы: скидка ${Math.round(getHappyHourDiscount()*100)}% на основное меню*`);
+    if (hasBarPromo) lines.push('🔥 *В заказе акционный товар бара*');
+  }
   // Доставка
   const orderTotal = Object.entries(cart).reduce((sum, [idStr, q]) => {
     const id = +idStr;
     let it = null; let isMain = false;
     for (const cat of MENU) { it = cat.items.find(i => i.id === id); if (it) { isMain = true; break; } }
     if (!it) for (const cat of BAR_MENU) { it = cat.items.find(i => i.id === id); if (it) break; }
-    return it ? sum + getItemPrice(it, isMain) * q : sum;
+    return it ? sum + (promoApplied ? it.price : getItemPrice(it, isMain)) * q : sum;
   }, 0);
-  if (hhOrder || hasBarPromo) {
+  if (promoApplied || hhOrder || hasBarPromo) {
     lines.push('🚗 *Доставка:* уточнит менеджер');
   } else if (orderTotal >= FREE_DELIVERY_MIN) {
     lines.push('🚗 *Доставка: БЕСПЛАТНО* 🎉');
@@ -1593,12 +1603,14 @@ function buildOrderLines() {
     for (const cat of MENU) { it = cat.items.find(i => i.id === id); if (it) { isMain = true; break; } }
     if (!it) for (const cat of BAR_MENU) { it = cat.items.find(i => i.id === id); if (it) break; }
     if (!it) continue;
-    const p = getItemPrice(it, isMain);
+    const p = promoApplied ? it.price : getItemPrice(it, isMain);
     const sub = p * q; t += sub;
-    const saleMark = getActiveDeal(it.id) ? ' 🔥' : ((isMain && hhOrder) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : ''));
+    const saleMark = promoApplied ? '' : (getActiveDeal(it.id) ? ' 🔥' : ((isMain && hhOrder) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : '')));
     lines.push(`• ${it.name}${it.volume ? ' (' + it.volume + ')' : ''} × ${q} = ${sub.toLocaleString('ru-RU')} ₸${saleMark}`);
   }
-  lines.push(`\n💰 *Итого: ${t.toLocaleString('ru-RU')} ₸*`);
+  if (promoApplied) lines.push(`\n💰 *Итого без промокода: ${t.toLocaleString('ru-RU')} ₸*`);
+  if (promoApplied) lines.push(`🎟 *Промокод: −${window._promo.discount.toLocaleString('ru-RU')} ₸*`);
+  lines.push(`\n💰 *Итого: ${Math.max(0, t - (promoApplied ? window._promo.discount : 0)).toLocaleString('ru-RU')} ₸*`);
   if (fcomment) lines.push(`\n💬 *Комментарий:* ${fcomment}`);
   return lines;
 }
@@ -1735,17 +1747,27 @@ function renderBonusBanner() {
 }
 
 window._promo = null;
+function hasAppliedPromo() {
+  return !!(window._promo && Number(window._promo.discount || 0) > 0);
+}
 async function applyPromo(silent) {
   const inp = document.getElementById('fpromo');
   const msg = document.getElementById('promo-msg');
   const code = (inp ? inp.value : '').trim().toUpperCase();
-  if (!code) { window._promo = null; if (msg) msg.textContent = ''; sessionStorage.removeItem('chechil_fpromo'); renderBonusBanner(); return; }
+  if (!code) {
+    window._promo = null;
+    if (msg) msg.textContent = '';
+    sessionStorage.removeItem('chechil_fpromo');
+    if (!silent && isCartOpen) { renderSheet(); updateUI(); } else { renderBonusBanner(); updateUI(); }
+    return;
+  }
   sessionStorage.setItem('chechil_fpromo', code);
   const items = [];
   for (const [idStr, q] of Object.entries(cart)) { const sku = cartSkuFor(+idStr); if (sku) items.push({ sku, qty: q }); }
+  const customer = { phone: document.getElementById('fphone')?.value || '' };
   try {
     const r = await fetch('/.netlify/functions/promo-check', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, items }),
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, items, customer }),
     });
     const data = await r.json();
     if (data.valid) {
@@ -1756,7 +1778,7 @@ async function applyPromo(silent) {
       if (msg) { msg.style.color = '#c0392b'; msg.textContent = '✕ ' + (data.reason || 'не подошёл'); }
     }
   } catch (e) { window._promo = null; }
-  renderBonusBanner();
+  if (!silent && isCartOpen) { renderSheet(); updateUI(); } else { renderBonusBanner(); updateUI(); }
 }
 // ===== END БОНУСЫ =====
 

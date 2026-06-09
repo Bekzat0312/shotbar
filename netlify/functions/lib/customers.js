@@ -1,6 +1,6 @@
 // База клиентов ресторана CHECHIL в Telegram.
 // Хранится в Netlify Blobs (бесплатно), ключ = chatId.
-// Используется для: история заказов, акция первого заказа (пицца), статистика.
+// Используется для: история заказов, бонусы, статистика.
 const blobs = require('./blobs');
 const bonus = require('./bonus');
 const STORE = 'tg-customers';
@@ -42,7 +42,7 @@ function empty(chatId) {
     address: '',
     firstOrderAt: null,
     firstOrderId: null,
-    firstPromoGiven: false,   // пицца на первый заказ — выдали?
+    firstPromoGiven: false,   // legacy: старый флаг акции первого заказа
     totalOrders: 0,
     totalSpent: 0,            // сумма РЕАЛЬНЫХ денег за всё время (для уровня кэшбэка)
     bonusBalance: 0,          // текущий баланс баллов (несгоревших)

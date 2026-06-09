@@ -63,19 +63,9 @@ exports.handler = async (event) => {
       `↩️ Отменить заказ можно <b>в течение 5 минут</b> — просто напишите «отмена». Позже отмену оформляет администратор.`);
   }
 
-  // ── 2. База клиентов + акция первого заказа ───────────────────────────────
-  let firstOrderNote = '';
+  // ── 2. База клиентов ──────────────────────────────────────────────────────
   if (order.chatId) {
-    const { isFirst, customer } = await customers.recordOrder(order.chatId, order);
-    if (isFirst) {
-      // Помечаем промо как использованное
-      customer.firstPromoGiven = true;
-      await customers.save(customer);
-      // Уведомляем клиента
-      await tg.sendMessage(order.chatId,
-        `🎉 Это ваш <b>первый заказ</b> в CHECHIL!\n🍕 Мы добавим вам <b>пиццу в подарок</b> — уже передали на кухню!`);
-      firstOrderNote = `🍕 ПЕРВЫЙ ЗАКАЗ — добавить пиццу в подарок!`;
-    }
+    await customers.recordOrder(order.chatId, order);
   }
 
   // ── 3. Отправляем в r_keeper ──────────────────────────────────────────────
@@ -98,7 +88,6 @@ exports.handler = async (event) => {
   const kitchenChat = settings.get('KITCHEN_CHAT_ID');
   if (kitchenChat) {
     const lines = [
-      firstOrderNote,                               // пусто если не первый
       `🧾 ЗАКАЗ #${order.id}`,
       `👤 ${order.customer.name} · ${order.customer.phone}`,
       `📍 ${order.customer.address || '—'}`,

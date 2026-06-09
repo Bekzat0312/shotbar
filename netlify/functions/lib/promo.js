@@ -1,6 +1,6 @@
 // Система промокодов CHECHIL. Хранится в Netlify Blobs (tg-promos/all).
-// Промокод: { code, type:'percent'|'fixed', value, minOrder, scope:'all'|'kitchen'|'bar',
-//             maxUses, usedCount, expiresAt, enabled }
+// Промокод: { code, type:'percent'|'fixed', value, minOrder, scope:'all'|'kitchen'|'bar'|'item',
+//             itemSku, firstOrderOnly, maxUses, usedCount, expiresAt, enabled }
 const blobs = require('./blobs');
 const STORE = 'tg-promos';
 const KEY = 'all';
@@ -49,7 +49,7 @@ function evaluate(promo, items, subtotal, ctx) {
 
   return {
     valid: true, code: promo.code, discount,
-    type: promo.type, value: promo.value, scope: promo.scope || 'all',
+    type: promo.type, value: promo.value, scope: promo.scope || 'all', itemSku: promo.itemSku || null,
     label: promo.type === 'percent' ? `−${promo.value}%` : `−${Number(promo.value).toLocaleString('ru-RU')} ₸`,
   };
 }
@@ -78,7 +78,9 @@ async function upsert(promo) {
     type: promo.type === 'fixed' ? 'fixed' : 'percent',
     value: Math.max(0, Number(promo.value) || 0),
     minOrder: Math.max(0, Number(promo.minOrder) || 0),
-    scope: ['kitchen', 'bar'].includes(promo.scope) ? promo.scope : 'all',
+    scope: ['kitchen', 'bar', 'item'].includes(promo.scope) ? promo.scope : 'all',
+    itemSku: promo.scope === 'item' ? String(promo.itemSku || '').trim() : '',
+    firstOrderOnly: promo.firstOrderOnly === true,
     maxUses: Math.max(0, Number(promo.maxUses) || 0),
     usedCount: prev.usedCount || 0,
     expiresAt: promo.expiresAt ? Number(promo.expiresAt) : null,

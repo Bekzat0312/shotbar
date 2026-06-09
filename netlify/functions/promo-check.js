@@ -3,6 +3,7 @@
 const menu = require('./lib/menu');
 const promo = require('./lib/promo');
 const settings = require('./lib/settings');
+const customers = require('./lib/customers');
 
 function json(code, body) {
   return { statusCode: code, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }, body: JSON.stringify(body) };
@@ -24,7 +25,13 @@ exports.handler = async (event) => {
       if (found) items.push({ sku: found.sku, price: found.price, qty });
     }
     const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
-    const r = await promo.check(code, items, subtotal);
+    let ctx = {};
+    const phone = payload.customer && payload.customer.phone;
+    if (phone) {
+      const prof = await customers.getByPhone(phone);
+      ctx.isFirstOrder = !prof || Number(prof.totalOrders || 0) === 0;
+    }
+    const r = await promo.check(code, items, subtotal, ctx);
     return json(200, r);
   } catch (e) {
     return json(200, { valid: false, reason: 'Сервис недоступен' });

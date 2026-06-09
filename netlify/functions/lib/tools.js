@@ -172,6 +172,24 @@ function cartTotal(cart) {
   return cart.reduce((s, it) => s + it.price * it.qty, 0);
 }
 
+async function promoContext(ctx) {
+  const customers = require('./customers');
+  const c = (ctx && ctx.conv && ctx.conv.customer) || {};
+  let prof = c.phone ? await customers.getByPhone(c.phone) : null;
+  if (!prof && ctx && ctx.chatId) prof = await customers.get(ctx.chatId);
+  return { isFirstOrder: !prof || Number(prof.totalOrders || 0) === 0 };
+}
+
+async function fullPriceItems(cart) {
+  const items = [];
+  for (const it of cart || []) {
+    const m = await menu.findBySku(it.sku);
+    const price = m ? m.price : it.price;
+    items.push({ sku: it.sku, price, qty: it.qty });
+  }
+  return items;
+}
+
 async function formatCart(cart) {
   if (!cart.length) return 'Корзина пуста.';
   const lines = cart.map((it) => `• ${it.name} × ${it.qty} = ${(it.price * it.qty).toLocaleString('ru-RU')} ₸`);
@@ -267,12 +285,13 @@ async function execute(name, args, ctx) {
     case 'apply_promo': {
       if (!ctx.conv.cart.length) return 'Корзина пуста — нечего применять.';
       const promoLib = require('./promo');
-      const subtotal = cartTotal(ctx.conv.cart);
-      const r = await promoLib.check(args.code, ctx.conv.cart, subtotal);
+      const items = await fullPriceItems(ctx.conv.cart);
+      const subtotal = cartTotal(items);
+      const r = await promoLib.check(args.code, items, subtotal, await promoContext(ctx));
       if (!r.valid) { ctx.conv.promoCode = null; return `Промокод не подошёл: ${r.reason}.`; }
       ctx.conv.promoCode = r.code;
       const pay = subtotal - r.discount;
-      return `Промокод ${r.code} применён ${r.label} — скидка ${r.discount.toLocaleString('ru-RU')} ₸. К оплате ${pay.toLocaleString('ru-RU')} ₸.`;
+      return `Промокод ${r.code} применён ${r.label} — скидка ${r.discount.toLocaleString('ru-RU')} ₸. Другие акции на товары не суммируются. К оплате ${pay.toLocaleString('ru-RU')} ₸.`;
     }
 
     case 'use_bonus': {
@@ -323,7 +342,7 @@ async function execute(name, args, ctx) {
       let promoDiscount = 0, promoCode = null, promoLabel = '', promoValid = false;
       if (ctx.conv.promoCode) {
         try {
-          const r = await promoLib.check(ctx.conv.promoCode, fullItems, fullSub);
+          const r = await promoLib.check(ctx.conv.promoCode, fullItems, fullSub, await promoContext(ctx));
           if (r.valid) { promoValid = true; promoDiscount = r.discount; promoCode = r.code; promoLabel = r.label; }
         } catch (e) {}
       }
