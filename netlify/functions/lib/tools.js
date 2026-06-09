@@ -90,6 +90,18 @@ const customerTools = [
   {
     type: 'function',
     function: {
+      name: 'set_payment_method',
+      description: 'Выбрать способ оплаты по просьбе клиента: gold (Kaspi Gold), red (Kaspi Red, рассрочка +%), card (картой Visa/MC через FreedomPay).',
+      parameters: {
+        type: 'object',
+        properties: { method: { type: 'string', enum: ['gold', 'red', 'card'] } },
+        required: ['method'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'apply_promo',
       description: 'Применить промокод к заказу. Вызывай когда клиент называет промокод. Вернёт скидку или причину отказа.',
       parameters: {
@@ -282,6 +294,18 @@ async function execute(name, args, ctx) {
       return 'Передаю тебя администратору 👨‍💼 Сейчас с тобой свяжутся — обычно это занимает пару минут. Мы уже уведомили менеджера!';
     }
 
+    case 'set_payment_method': {
+      const m = ['gold', 'red', 'card'].includes(args.method) ? args.method : 'gold';
+      ctx.conv.paymentMethod = m;
+      const names = { gold: 'Kaspi Gold', red: 'Kaspi Red (рассрочка)', card: 'оплата картой' };
+      let note = `Способ оплаты: ${names[m]}.`;
+      if (m === 'red') {
+        const pct = parseFloat(settings.get('KASPI_RED_SURCHARGE_PCT')) || 0;
+        if (pct) note += ` К сумме добавится наценка +${pct}% (за рассрочку Kaspi).`;
+      }
+      return note;
+    }
+
     case 'apply_promo': {
       if (!ctx.conv.cart.length) return 'Корзина пуста — нечего применять.';
       const promoLib = require('./promo');
@@ -359,54 +383,87 @@ async function execute(name, args, ctx) {
         const balance = prof ? prof.bonusBalance : 0;
         pointsUsed = Math.min(wantPoints, bonus.maxRedeemable(afterPromo, balance));
       }
-      const amountToPay = Math.max(0, afterPromo - pointsUsed);
-      const total = subtotal; // совместимость
+      // «Голые» деньги за товар (на них начисляется кэшбэк, без наценки Red)
+      const bonusBase = Math.max(0, afterPromo - pointsUsed);
+
+      // Способ оплаты: gold (Kaspi), red (Kaspi + наценка %), card (FreedomPay)
+      const method = String(ctx.conv.paymentMethod || 'gold').toLowerCase();
+      const redPct = method === 'red' ? (parseFloat(settings.get('KASPI_RED_SURCHARGE_PCT')) || 0) : 0;
+      const redSurcharge = method === 'red' ? Math.round(bonusBase * redPct / 100) : 0;
+      const amountToPay = bonusBase + redSurcharge;
+      const total = subtotal;
 
       const order = {
         id: crypto.randomUUID().slice(0, 8),
         chatId: ctx.chatId,
         items: orderLines,
         customer: { ...c },
-        total,
-        subtotal,
-        promoCode,
-        promoDiscount,
-        pointsUsed,
-        amountToPay,
+        total, subtotal, promoCode, promoDiscount, pointsUsed,
+        paymentMethod: method, redSurcharge,
+        bonusBase,        // на эту сумму начисляется кэшбэк
+        amountToPay,      // эту сумму платит клиент
         status: 'pending_payment',
         createdAt: Date.now(),
       };
 
+      const parts = [];
+      if (promoDiscount > 0) parts.push(`промокод ${promoCode} ${promoLabel} (−${promoDiscount.toLocaleString('ru-RU')} ₸)`);
+      if (pointsUsed > 0) parts.push(`списано ${pointsUsed.toLocaleString('ru-RU')} баллов`);
+      if (redSurcharge > 0) parts.push(`Kaspi Red +${redPct}% (+${redSurcharge.toLocaleString('ru-RU')} ₸)`);
+      const disc = parts.length ? ` (${parts.join(', ')})` : '';
+
+      const freedom = require('./freedompay');
+
+      // ── Оплата картой через FreedomPay ──
+      if (method === 'card') {
+        if (freedom.configured()) {
+          try {
+            const pay = await freedom.createPayment({ orderId: order.id, amount: amountToPay, description: `Заказ CHECHIL #${order.id}`, phone: c.phone });
+            order.paymentId = pay.paymentId; order.paymentUrl = pay.url;
+            await store.saveOrder(order);
+            return `Счёт #${order.id} на ${amountToPay.toLocaleString('ru-RU')} ₸${disc} создан. Ссылка на оплату картой: ${pay.url}. После оплаты заказ уйдёт на кухню.`;
+          } catch (e) { /* падаем в фоллбэк ниже */ }
+        }
+        order.status = 'awaiting_manual_payment';
+        await store.saveOrder(order);
+        return `Заказ #${order.id} на ${amountToPay.toLocaleString('ru-RU')} ₸${disc} оформлен. Оплата картой (FreedomPay) сейчас недоступна — менеджер вышлет ссылку. Можешь предложить клиенту оплату через Kaspi.`;
+      }
+
+      // ── Оплата Kaspi (Gold / Red) ──
       try {
         const pay = await kaspi.createPayment({
-          orderId: order.id,
-          amount: amountToPay,
+          orderId: order.id, amount: amountToPay,
           description: `Заказ CHECHIL #${order.id}`,
           phone: (c.phone || '').replace(/\D/g, ''),
         });
-        order.paymentId = pay.paymentId;
-        order.paymentUrl = pay.url;
+        order.paymentId = pay.paymentId; order.paymentUrl = pay.url;
         await store.saveOrder(order);
-        const parts = [];
-        if (promoDiscount > 0) parts.push(`промокод ${promoCode} ${promoLabel} (−${promoDiscount.toLocaleString('ru-RU')} ₸)`);
-        if (pointsUsed > 0) parts.push(`списано ${pointsUsed.toLocaleString('ru-RU')} баллов`);
-        const disc = parts.length ? ` (${parts.join(', ')})` : '';
         let msg = `Счёт #${order.id} на ${amountToPay.toLocaleString('ru-RU')} ₸${disc} создан. `;
-        if (pay.url) {
-          msg += `Сообщи клиенту ссылку на оплату Kaspi: ${pay.url}`;
-          if (pay.qr) msg += ` (или QR: ${pay.qr})`;
-        } else {
-          msg += `Счёт отправлен в приложение Kaspi на номер ${c.phone}. `
-            + `Скажи клиенту открыть Kaspi.kz и подтвердить оплату (счёт активен 24 часа).`;
-        }
+        if (pay.url) { msg += `Ссылка на оплату Kaspi: ${pay.url}`; if (pay.qr) msg += ` (или QR: ${pay.qr})`; }
+        else { msg += `Счёт отправлен в приложение Kaspi на номер ${c.phone} — клиенту открыть Kaspi.kz и подтвердить (активен 24ч).`; }
         msg += ` После оплаты заказ автоматически уйдёт на кухню.`;
         return msg;
       } catch (e) {
-        order.status = 'awaiting_manual_payment';
+        // Kaspi не сработал. Gold → пробуем FreedomPay (если есть). Red → строго админ.
+        if (method === 'gold' && freedom.configured()) {
+          try {
+            const pay = await freedom.createPayment({ orderId: order.id, amount: amountToPay, description: `Заказ CHECHIL #${order.id}`, phone: c.phone });
+            order.paymentMethod = 'card-fallback'; order.paymentId = pay.paymentId; order.paymentUrl = pay.url;
+            await store.saveOrder(order);
+            return `Kaspi не ответил, выставил оплату картой. Счёт #${order.id} на ${amountToPay.toLocaleString('ru-RU')} ₸: ${pay.url}`;
+          } catch (e2) {}
+        }
+        order.status = method === 'red' ? 'kaspi_failed_admin' : 'awaiting_manual_payment';
         await store.saveOrder(order);
-        return `Заказ #${order.id} на ${amountToPay.toLocaleString('ru-RU')} ₸ оформлен. `
-          + `Автосчёт Kaspi сейчас недоступен — менеджер выставит удалённый счёт на номер ${c.phone}. `
-          + `Сообщи клиенту, что с ним свяжутся для оплаты.`;
+        if (method === 'red') {
+          const adminChat = settings.get('ADMIN_CHAT_ID') || settings.get('KITCHEN_CHAT_ID');
+          if (adminChat) {
+            const tg = require('./tg');
+            await tg.sendMessage(adminChat, `⚠️ Kaspi Red не сработал по заказу #${order.id} (${c.phone}, ${amountToPay} ₸). Нужно выставить вручную.`);
+          }
+          return `Заказ #${order.id} оформлен, но автосчёт Kaspi Red не прошёл — уже передал администратору, он выставит счёт вручную. Скажи клиенту, что с ним свяжутся.`;
+        }
+        return `Заказ #${order.id} на ${amountToPay.toLocaleString('ru-RU')} ₸${disc} оформлен. Автосчёт Kaspi недоступен — менеджер выставит счёт на номер ${c.phone}.`;
       }
     }
 

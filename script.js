@@ -895,6 +895,7 @@ function renderSheet() {
 <button type="button" class="geo-btn" id="geo-btn" onclick="getLocation()" disabled>📍 Гео</button>
 </div></div>
       <div class="field"><label>Комментарий</label><textarea id="fcomment" placeholder="Пожелания к заказу..."></textarea></div>
+      <div class="field"><label>Способ оплаты</label><div id="pay-methods"></div></div>
     <button class="order-btn" onclick="sendOrderViaBot(this)"><span>Оформить доставку</span><span style="font-size:22px">💬</span></button>
   </div>`;
   document.getElementById('sheet-body').innerHTML = html + totalHtml + formHtml;
@@ -905,6 +906,7 @@ function renderSheet() {
      el.value=sessionStorage.getItem('chechil_'+id)||'';
      el.oninput=()=>{ sessionStorage.setItem('chechil_'+id,el.value); if(id==='fphone') onPhoneInput(); };
    });
+   renderPayMethods();
    // промокод восстанавливаем и пере-применяем
    const fp=document.getElementById('fpromo');
    if(fp){ fp.value=sessionStorage.getItem('chechil_fpromo')||''; if(fp.value) applyPromo(true); }
@@ -1710,6 +1712,7 @@ function onPhoneInput() {
       if (data.address && addrEl && !addrEl.value) { addrEl.value = data.address; sessionStorage.setItem('chechil_faddr', data.address); }
       window._pointsToUse = 0;
       renderBonusBanner();
+      renderPayMethods(); // обновить % Red и наличие «Картой»
     } catch (e) {}
   }, 350);
 }
@@ -1782,6 +1785,31 @@ async function applyPromo(silent) {
 }
 // ===== END БОНУСЫ =====
 
+// ===== СПОСОБ ОПЛАТЫ =====
+window._payMethod = sessionStorage.getItem('chechil_paymethod') || 'gold';
+function renderPayMethods() {
+  const el = document.getElementById('pay-methods'); if (!el) return;
+  const redPct = (window._profile && window._profile.redSurchargePct) || 7;
+  const freedomOn = window._profile ? !!window._profile.freedomEnabled : false;
+  if (!['gold', 'red', 'card'].includes(window._payMethod)) window._payMethod = 'gold';
+  if (window._payMethod === 'card' && !freedomOn) window._payMethod = 'gold';
+  const opts = [
+    { id: 'gold', icon: '💛', label: 'Kaspi Gold', sub: 'Обычная оплата' },
+    { id: 'red', icon: '🔴', label: 'Kaspi Red', sub: 'Рассрочка +' + redPct + '%' },
+  ];
+  if (freedomOn) opts.push({ id: 'card', icon: '💳', label: 'Картой', sub: 'Visa / Mastercard' });
+  el.innerHTML = opts.map(o => {
+    const sel = window._payMethod === o.id;
+    return `<button type="button" onclick="selectPay('${o.id}')" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;margin-bottom:7px;border:2px solid ${sel ? 'var(--yellow)' : '#2a2a2a'};border-radius:12px;background:${sel ? 'rgba(254,204,0,0.10)' : 'transparent'};color:inherit;cursor:pointer">
+      <span style="font-size:20px">${o.icon}</span>
+      <span style="flex:1"><b style="font-size:14px">${o.label}</b><br><span style="font-size:12px;color:var(--text-muted,#888)">${o.sub}</span></span>
+      <span style="width:18px;height:18px;border-radius:50%;border:2px solid ${sel ? 'var(--yellow)' : '#666'};display:flex;align-items:center;justify-content:center">${sel ? '<span style=\"width:9px;height:9px;border-radius:50%;background:var(--yellow)\"></span>' : ''}</span>
+    </button>`;
+  }).join('');
+}
+function selectPay(m) { window._payMethod = m; sessionStorage.setItem('chechil_paymethod', m); renderPayMethods(); }
+// ===== END СПОСОБ ОПЛАТЫ =====
+
 async function sendOrderViaBot(btn) {
   const items = [];
   for (const [idStr, q] of Object.entries(cart)) {
@@ -1818,7 +1846,7 @@ async function sendOrderViaBot(btn) {
     const res = await fetch('/.netlify/functions/cart-handoff', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items, customer, pointsUsed: window._pointsToUse || 0, promoCode: (window._promo && window._promo.code) || '' }),
+      body: JSON.stringify({ items, customer, pointsUsed: window._pointsToUse || 0, promoCode: (window._promo && window._promo.code) || '', paymentMethod: window._payMethod || 'gold' }),
     });
     const data = await res.json();
     if (!res.ok || !data.url) throw new Error(data.error || 'сервис недоступен');

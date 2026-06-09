@@ -135,8 +135,9 @@ async function recordOrder(chatId, order) {
     }
     c.bonusLots = c.bonusLots.filter((l) => l.amount > 0);
 
-    // Реальные деньги = сумма после промокода и списания баллов
-    const realPaid = order.amountToPay != null ? Math.max(0, Math.round(order.amountToPay)) : Math.max(0, total - spent);
+    // Кэшбэк начисляется на стоимость товара (после промо и баллов, но БЕЗ наценки Kaspi Red)
+    const realPaid = order.bonusBase != null ? Math.max(0, Math.round(order.bonusBase))
+      : (order.amountToPay != null ? Math.max(0, Math.round(order.amountToPay)) : Math.max(0, total - spent));
     // Начисление по уровню кэшбэка ДО этого заказа, только на реальные деньги
     earned = bonus.accrue(realPaid, c.totalSpent);
     if (earned > 0) c.bonusLots.push({ amount: earned, earnedAt: Date.now() });

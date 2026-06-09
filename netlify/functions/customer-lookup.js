@@ -40,6 +40,8 @@ exports.handler = async (event) => {
       cashbackPercent: bonus.cashbackPercent(lifetime),
       redeemMaxPct: bonus.cfg().redeemMaxPct,
       bonusEnabled: bonus.cfg().enabled,
+      redSurchargePct: parseFloat(settings.get('KASPI_RED_SURCHARGE_PCT')) || 0,
+      freedomEnabled: String(settings.get('FREEDOMPAY_ENABLED') || 'off') === 'on',
     });
   } catch (e) {
     // не валим корзину — возвращаем пустой профиль

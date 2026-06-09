@@ -75,6 +75,8 @@ function orderStateNote(conv, isChef) {
   const c = conv.customer || {};
   lines.push(`Данные клиента — имя: ${c.name || '—'} · телефон: ${c.phone || '—'} · адрес: ${c.address || '—'}`);
   if (conv.promoCode) lines.push(`Применён промокод: ${conv.promoCode}`);
+  const pmNames = { gold: 'Kaspi Gold', red: 'Kaspi Red (рассрочка +%)', card: 'картой' };
+  lines.push(`Способ оплаты: ${pmNames[conv.paymentMethod || 'gold']}. Сменить — set_payment_method.`);
   lines.push('Если клиент называет промокод — вызови apply_promo(code).');
   lines.push('Если корзина не пуста и есть имя+телефон+адрес — НЕ переспрашивай, сразу вызывай create_payment.');
   lines.push(`Ссылка на меню (давай её вместо перечисления всего меню): ${menuLink()}`);
@@ -173,6 +175,7 @@ async function startFromHandoff(chatId, token) {
   conv.customer = { ...(conv.customer || {}), ...(h.customer || {}) };
   conv.pointsUsed = Math.max(0, Math.floor(h.pointsUsed || 0));
   conv.promoCode = h.promoCode || null;
+  conv.paymentMethod = h.paymentMethod || 'gold';
   conv.messages.push({ role: 'user', content: '(Клиент пришёл с сайта с уже собранной корзиной)' });
   await store.saveConversation(chatId, conv);
   await store.delHandoff(token);
