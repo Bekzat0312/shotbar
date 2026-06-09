@@ -65,7 +65,12 @@ body.night .search-bar{background:#0a0a0a}
 .search-clear{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:17px;padding:0;line-height:1;flex-shrink:0;display:none}
 .search-clear.vis{display:block}
 .search-results-hdr{padding:14px 16px 4px;font-size:12px;color:var(--text-muted);font-weight:700;letter-spacing:.5px}
-.search-results-grid{display: flex; flex-direction: column; gap:12px;padding:8px 12px 24px}
+/* Телефоны: колонка (одна карточка в ряд) */
+.search-results-grid{display:flex;flex-direction:column;gap:12px;padding:8px 12px 24px}
+/* Десктоп: сетка в несколько колонок */
+@media(min-width:680px){
+  .search-results-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));align-items:start}
+}
 .search-empty{padding:52px 16px;text-align:center}
 .search-empty-ico{font-size:40px;margin-bottom:12px}
 .search-empty-ttl{font-size:16px;font-weight:700;color:var(--black)}
