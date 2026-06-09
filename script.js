@@ -1744,7 +1744,6 @@ function renderBonusBanner() {
     h += `<div style="margin-top:6px;font-size:13px">За заказ начислим <b>+${earn.toLocaleString('ru-RU')}</b> баллов 🎁</div>`;
     if (balance > 0) h += `<div style="margin-top:5px;font-size:12px;opacity:.8">💡 Списать баллы или накопить — выберете в боте</div>`;
   }
-  h += `<div style="margin-top:8px;font-size:14px;border-top:1px solid rgba(0,0,0,.08);padding-top:7px">К оплате: <b>${afterPromo.toLocaleString('ru-RU')} ₸</b></div>`;
   h += '</div>';
   el.innerHTML = h;
 }
@@ -1761,7 +1760,7 @@ async function applyPromo(silent) {
     window._promo = null;
     if (msg) msg.textContent = '';
     sessionStorage.removeItem('chechil_fpromo');
-    if (!silent && isCartOpen) { renderSheet(); updateUI(); } else { renderBonusBanner(); updateUI(); }
+    if (!silent && isCartOpen) { renderSheet(); updateUI(); } else { renderBonusBanner(); if(document.getElementById("pay-methods")) renderPayMethods(); updateUI(); }
     return;
   }
   sessionStorage.setItem('chechil_fpromo', code);
@@ -1781,7 +1780,7 @@ async function applyPromo(silent) {
       if (msg) { msg.style.color = '#c0392b'; msg.textContent = '✕ ' + (data.reason || 'не подошёл'); }
     }
   } catch (e) { window._promo = null; }
-  if (!silent && isCartOpen) { renderSheet(); updateUI(); } else { renderBonusBanner(); updateUI(); }
+  if (!silent && isCartOpen) { renderSheet(); updateUI(); } else { renderBonusBanner(); if(document.getElementById("pay-methods")) renderPayMethods(); updateUI(); }
 }
 // ===== END БОНУСЫ =====
 
@@ -1801,14 +1800,24 @@ function renderPayMethods() {
   ];
   if (freedomOn) opts.push({ id: 'card', title: 'Картой онлайн', sub: 'Visa / Mastercard', accent: '#2aa05a',
     brand: 'Visa', badge: 'MC', badgeBg: 'linear-gradient(135deg,#34c06b,#1f8a4c)', badgeColor: '#fff' });
-  el.innerHTML = opts.map(o => {
+  const btns = opts.map(o => {
     const sel = window._payMethod === o.id;
-    return `<button type="button" onclick="selectPay('${o.id}')" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;margin-bottom:8px;border:2px solid ${sel ? o.accent : '#2a2a2a'};border-radius:14px;background:${sel ? o.accent + '14' : 'transparent'};color:inherit;cursor:pointer;transition:border-color .15s,background .15s">
+    return `<button type="button" onclick="selectPay('${o.id}')" style="display:flex;align-items:center;gap:11px;text-align:left;padding:12px;border:2px solid ${sel ? o.accent : 'var(--gray2,#ddd)'};border-radius:14px;background:${sel ? o.accent + '14' : 'transparent'};color:var(--black);cursor:pointer;transition:border-color .15s,background .15s">
       <span style="flex-shrink:0;display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:11px;line-height:1;padding:6px 9px;border-radius:9px;background:${o.badgeBg};color:${o.badgeColor};box-shadow:0 1px 4px rgba(0,0,0,.15)">${o.brand}<span style="font-size:10px;opacity:.92">${o.badge}</span></span>
-      <span style="flex:1;min-width:0"><b style="font-size:13.5px;display:block;line-height:1.25">${o.title}</b><span style="font-size:12px;color:var(--text-muted,#888)">${o.sub}</span></span>
-      <span style="flex-shrink:0;width:20px;height:20px;border-radius:50%;border:2px solid ${sel ? o.accent : '#777'};display:flex;align-items:center;justify-content:center">${sel ? `<span style="width:10px;height:10px;border-radius:50%;background:${o.accent}"></span>` : ''}</span>
+      <span style="flex:1;min-width:0"><b style="font-size:13.5px;display:block;line-height:1.25;color:var(--black)">${o.title}</b><span style="font-size:12px;color:var(--text-muted,#888)">${o.sub}</span></span>
+      <span style="flex-shrink:0;width:20px;height:20px;border-radius:50%;border:2px solid ${sel ? o.accent : '#999'};display:flex;align-items:center;justify-content:center">${sel ? `<span style="width:10px;height:10px;border-radius:50%;background:${o.accent}"></span>` : ''}</span>
     </button>`;
   }).join('');
+  // Итог к оплате с учётом промокода и наценки Red
+  const afterPromo = Math.max(0, (window._cartTotal || 0) - ((window._promo && window._promo.discount) || 0));
+  let payTotal = afterPromo, note = '';
+  if (window._payMethod === 'red') {
+    const sur = Math.round(afterPromo * redPct / 100);
+    payTotal = afterPromo + sur;
+    note = ` · +${sur.toLocaleString('ru-RU')} ₸ за рассрочку`;
+  }
+  el.innerHTML = `<div class="pm-opts">${btns}</div>
+    <div class="pm-total" style="color:var(--black)">К оплате: ${payTotal.toLocaleString('ru-RU')} ₸<span style="font-weight:400;font-size:12px;color:var(--text-muted,#888)">${note}</span></div>`;
 }
 function selectPay(m) { window._payMethod = m; sessionStorage.setItem('chechil_paymethod', m); renderPayMethods(); }
 // ===== END СПОСОБ ОПЛАТЫ =====
