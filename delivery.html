@@ -45,7 +45,8 @@ body.night .app-header{background:#0a0a0a}
 .cats::-webkit-scrollbar{display:none}
 .cat-pill{flex-shrink:0;padding:6px 14px;border-radius:20px;border:1.5px solid #2a2a2a;background:transparent;color:#777;font-family:'Mabry Pro',sans-serif;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
 .cat-pill.active{background:var(--yellow);color:var(--black);border-color:var(--yellow)}
-.app-promo-strip{display:none}
+.app-promo-strip{display:flex;align-items:center;gap:9px}
+.app-promo-strip.hidden{display:none}
 .happy-hours-banner{display:none}
 #preloader{position:fixed;inset:0;z-index:9999;background:#111;display:flex;align-items:center;justify-content:center;transition:opacity .35s}
 #preloader.done{opacity:0;pointer-events:none}

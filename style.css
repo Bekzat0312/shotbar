@@ -678,6 +678,15 @@ body.scroll-locked {
 }
 .cms-banner.image { line-height: 0; }
 .cms-banner.image img { width: 100%; display: block; aspect-ratio: 3 / 1; object-fit: cover; }
+/* Карусель (когда баннеров больше одного) */
+.cms-carousel { padding: 12px 12px 2px; }
+.cms-viewport { overflow: hidden; border-radius: 14px; }
+.cms-track { display: flex; transition: transform .45s cubic-bezier(.4,0,.2,1); }
+.cms-slide { min-width: 100%; flex: 0 0 100%; box-sizing: border-box; }
+.cms-slide .cms-banner { margin: 0; }
+.cms-dots { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
+.cms-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); opacity: .35; cursor: pointer; transition: opacity .2s, width .2s, background .2s; padding: 0; border: none; }
+.cms-dot.active { opacity: 1; background: var(--yellow); width: 18px; border-radius: 4px; }
 /* ===== END CMS BANNERS ===== */
 
 

@@ -443,7 +443,7 @@ function buildMenu() {
   menuContent.innerHTML = '';
   // Кастомные баннеры — вверху, до категорий (не .menu-section, скролл-спай их игнорирует)
   const _bannersHtml = renderCmsBanners();
-  if (_bannersHtml) menuContent.insertAdjacentHTML('afterbegin', _bannersHtml);
+  if (_bannersHtml) { menuContent.insertAdjacentHTML('afterbegin', _bannersHtml); if (typeof initCmsCarousel === 'function') initCmsCarousel(); }
 
   const appendSection = (cat, renderer, countText) => {
     if (token !== _menuBuildToken) return null;
@@ -1055,16 +1055,55 @@ function renderCmsBanners() {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
   const items = list.filter(b => b && b.enabled !== false && (!Array.isArray(b.pages) || b.pages.includes(CURRENT_PAGE)));
   if (!items.length) return '';
-  const html = items.map(b => {
+  const buildOne = b => {
+    let inner;
     if (b.type === 'image' && b.image) {
-      return `<div class="cms-banner image"><img src="${esc(b.image)}" alt="${esc(b.title || 'Акция')}" loading="lazy"></div>`;
+      inner = `<div class="cms-banner image"><img src="${esc(b.image)}" alt="${esc(b.title || 'Акция')}" loading="lazy"></div>`;
+    } else {
+      const icon = b.icon ? `<span class="cb-icon">${esc(b.icon)}</span>` : '';
+      const sub = b.subtitle ? `<div class="cb-sub">${esc(b.subtitle)}</div>` : '';
+      const badge = b.badge ? `<div class="cb-badge">${esc(b.badge)}</div>` : '';
+      inner = `<div class="cms-banner text">${icon}<div class="cb-body"><div class="cb-title">${esc(b.title || '')}</div>${sub}</div>${badge}</div>`;
     }
-    const icon = b.icon ? `<span class="cb-icon">${esc(b.icon)}</span>` : '';
-    const sub = b.subtitle ? `<div class="cb-sub">${esc(b.subtitle)}</div>` : '';
-    const badge = b.badge ? `<div class="cb-badge">${esc(b.badge)}</div>` : '';
-    return `<div class="cms-banner text">${icon}<div class="cb-body"><div class="cb-title">${esc(b.title || '')}</div>${sub}</div>${badge}</div>`;
-  }).join('');
-  return `<div class="cms-banners">${html}</div>`;
+    if (b.link) {
+      const ext = /^https?:/i.test(b.link);
+      return `<a href="${esc(b.link)}" class="cms-banner-link" style="display:block;text-decoration:none;color:inherit;cursor:pointer"${ext ? ' target="_blank" rel="noopener"' : ''}>${inner}</a>`;
+    }
+    return inner;
+  };
+
+  // Один баннер — обычный блок. Несколько — карусель (крутится слева направо).
+  if (items.length === 1) return `<div class="cms-banners">${buildOne(items[0])}</div>`;
+  const slides = items.map(b => `<div class="cms-slide">${buildOne(b)}</div>`).join('');
+  const dots = items.map((_, i) => `<button type="button" class="cms-dot${i === 0 ? ' active' : ''}" data-i="${i}" aria-label="Баннер ${i + 1}"></button>`).join('');
+  return `<div class="cms-carousel" id="cms-carousel"><div class="cms-viewport"><div class="cms-track" id="cms-track">${slides}</div></div><div class="cms-dots">${dots}</div></div>`;
+}
+
+let _cmsCarouselTimer = null;
+function initCmsCarousel() {
+  if (_cmsCarouselTimer) { clearInterval(_cmsCarouselTimer); _cmsCarouselTimer = null; }
+  const track = document.getElementById('cms-track');
+  if (!track) return;
+  const n = track.children.length;
+  if (n < 2) return;
+  const dots = Array.prototype.slice.call(document.querySelectorAll('#cms-carousel .cms-dot'));
+  let idx = 0;
+  const go = i => {
+    idx = (i % n + n) % n;
+    track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+    dots.forEach((d, j) => d.classList.toggle('active', j === idx));
+  };
+  const start = () => { _cmsCarouselTimer = setInterval(() => go(idx + 1), 4500); };
+  const stop = () => { if (_cmsCarouselTimer) { clearInterval(_cmsCarouselTimer); _cmsCarouselTimer = null; } };
+  start();
+  dots.forEach((d, j) => d.addEventListener('click', () => { go(j); stop(); start(); }));
+  // свайп пальцем
+  let sx = null;
+  track.addEventListener('touchstart', e => { sx = e.touches[0].clientX; stop(); }, { passive: true });
+  track.addEventListener('touchend', e => {
+    if (sx != null) { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1)); }
+    sx = null; start();
+  }, { passive: true });
 }
 
 // Строит индексы скидок: по id товара и по id категории.

@@ -1837,6 +1837,7 @@ function showBannerModal(b) {
           <label style="display:flex;gap:6px;align-items:center;font-weight:500;cursor:pointer"><input type="checkbox" id="bnr-pg-delivery" ${pages.includes('delivery')?'checked':''}> Доставка</label>
         </div>
       </div>
+      <div class="fg"><label>Ссылка при клике (необяз.)</label><input id="bnr-link" value="${escH(b?.link||'')}" placeholder="https://instagram.com/... или /delivery — баннер станет кликабельным"><div style="font-size:11px;color:#aaa;margin-top:4px">Если указать — баннер кликабельный. Внешние ссылки (https://) откроются в новой вкладке.</div></div>
       <div id="bnr-text-fields">
         <div class="fr">
           <div class="fg"><label>Иконка (emoji)</label><input id="bnr-icon" value="${escH(b?.icon||'🍕')}" maxlength="4" placeholder="🍕"></div>
@@ -1901,16 +1902,17 @@ function saveBanner() {
   if (document.getElementById('bnr-pg-menu').checked) pages.push('menu');
   if (document.getElementById('bnr-pg-delivery').checked) pages.push('delivery');
   if (!pages.length) { alert('Выберите, где показывать баннер (меню и/или доставка)'); return; }
+  const link = document.getElementById('bnr-link').value.trim();
   let banner;
   if (type === 'image') {
     const image = document.getElementById('bnr-image').value.trim();
     if (!image) { alert('Загрузите фото или вставьте ссылку'); return; }
-    banner = { id: _editBannerId || Date.now(), enabled: true, type: 'image', pages, image, title: document.getElementById('bnr-title').value.trim() };
+    banner = { id: _editBannerId || Date.now(), enabled: true, type: 'image', pages, image, link, title: document.getElementById('bnr-title').value.trim() };
   } else {
     const title = document.getElementById('bnr-title').value.trim();
     if (!title) { alert('Введите заголовок'); return; }
     banner = {
-      id: _editBannerId || Date.now(), enabled: true, type: 'text', pages,
+      id: _editBannerId || Date.now(), enabled: true, type: 'text', pages, link,
       icon: document.getElementById('bnr-icon').value.trim(),
       title,
       subtitle: document.getElementById('bnr-sub').value.trim(),
