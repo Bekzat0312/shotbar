@@ -57,6 +57,16 @@ body.night .app-header{background:#0a0a0a}
 .search-btn.active{color:var(--yellow);opacity:1}
 .search-bar{overflow:hidden;max-height:0;transition:max-height .28s cubic-bezier(.4,0,.2,1),padding .28s;background:var(--black);padding:0 16px}
 body.night .search-bar{background:#0a0a0a}
+/* Ночной режим: лупа и текст поиска были тёмными (var(--text-muted)→#666) — делаем светлыми/контрастными */
+body.night .search-btn{color:#f2f2f2;opacity:1}
+body.night .search-wrap{background:rgba(255,255,255,.14)}
+body.night .search-wrap svg{stroke:#dcdcdc}
+body.night .search-inp{color:#f5f5f5}
+body.night .search-inp::placeholder{color:rgba(255,255,255,.62)}
+body.night .search-clear{color:#cfcfcf}
+body.night .search-results-hdr{color:#b3b3b3}
+body.night .search-empty-ttl{color:#ececec}
+body.night .search-empty-sub{color:#9a9a9a}
 .search-bar.open{max-height:72px;padding:8px 16px 12px}
 .search-wrap{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border-radius:12px;padding:9px 12px}
 .search-inp{flex:1;background:transparent;border:none;outline:none;color:#fff;font-family:'Mabry Pro',sans-serif;font-size:15px;min-width:0;-webkit-appearance:none;appearance:none}

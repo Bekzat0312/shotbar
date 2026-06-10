@@ -896,7 +896,7 @@ function renderSheet() {
 <button type="button" class="geo-btn" id="geo-btn" onclick="getLocation()" disabled>📍 Гео</button>
 </div></div>
       <div class="field"><label>Дата рождения</label>
-<input type="date" id="fbday" disabled>
+<input type="text" id="fbday" inputmode="numeric" maxlength="10" placeholder="ДД.ММ.ГГГГ" autocomplete="bday" disabled>
 <div style="font-size:12px;color:var(--text-muted,#888);margin-top:5px">🎂 Укажите дату рождения — в день рождения подарим подарок и поздравим вас!</div>
 </div>
       <div class="field"><label>Комментарий</label><textarea id="fcomment" placeholder="Пожелания к заказу..."></textarea></div>
@@ -909,8 +909,7 @@ function renderSheet() {
      const el=document.getElementById(id);
      if(!el) return;
      el.value=sessionStorage.getItem('chechil_'+id)||'';
-     el.oninput=()=>{ sessionStorage.setItem('chechil_'+id,el.value); if(id==='fphone') onPhoneInput(); };
-     if(id==='fbday') el.onchange=()=>sessionStorage.setItem('chechil_fbday',el.value);
+     el.oninput=()=>{ if(id==='fbday') el.value=maskBday(el.value); sessionStorage.setItem('chechil_'+id,el.value); if(id==='fphone') onPhoneInput(); };
    });
    renderPayMethods();
    // промокод восстанавливаем и пере-применяем
@@ -1735,12 +1734,33 @@ function setFieldsEnabled(on) {
   }
 }
 
+// ── Дата рождения свободным вводом: маска ДД.ММ.ГГГГ ⇄ ISO YYYY-MM-DD ──
+function maskBday(v) {
+  const d = String(v || '').replace(/\D/g, '').slice(0, 8);
+  let out = d.slice(0, 2);
+  if (d.length > 2) out += '.' + d.slice(2, 4);
+  if (d.length > 4) out += '.' + d.slice(4, 8);
+  return out;
+}
+function bdayToISO(s) { // "ДД.ММ.ГГГГ" → "YYYY-MM-DD" (или '' если некорректно)
+  const d = String(s || '').replace(/\D/g, '');
+  if (d.length !== 8) return '';
+  const dd = d.slice(0, 2), mm = d.slice(2, 4), yyyy = d.slice(4, 8);
+  const day = +dd, mon = +mm, yr = +yyyy;
+  if (mon < 1 || mon > 12 || day < 1 || day > 31 || yr < 1900 || yr > 2100) return '';
+  return `${yyyy}-${mm}-${dd}`;
+}
+function isoToBday(iso) { // "YYYY-MM-DD" → "ДД.ММ.ГГГГ"
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : '';
+}
+
 function autofillProfile() {
   const data = window._profile || {};
   const nameEl = document.getElementById('fname'), addrEl = document.getElementById('faddr'), bdayEl = document.getElementById('fbday');
   if (data.name && nameEl && !nameEl.value) { nameEl.value = data.name; sessionStorage.setItem('chechil_fname', data.name); }
   if (data.address && addrEl && !addrEl.value) { addrEl.value = data.address; sessionStorage.setItem('chechil_faddr', data.address); }
-  if (data.birthday && bdayEl && !bdayEl.value) { bdayEl.value = data.birthday; sessionStorage.setItem('chechil_fbday', data.birthday); }
+  if (data.birthday && bdayEl && !bdayEl.value) { const b = isoToBday(data.birthday); bdayEl.value = b; sessionStorage.setItem('chechil_fbday', b); }
 }
 
 function onPhoneInput() {
@@ -1762,6 +1782,7 @@ function onPhoneInput() {
   _lastLookupPhone = digits;
 
   clearTimeout(_lookupTimer);
+  renderOtpArea('loading'); // звёздочка загрузки, пока ищем номер в базе
   _lookupTimer = setTimeout(async () => {
     try {
       const r = await fetch('/.netlify/functions/customer-lookup', {
@@ -1772,18 +1793,20 @@ function onPhoneInput() {
       window._profile = data;
       window._pointsToUse = 0;
 
-      const needOtp = data.otpEnabled && !data.verified && !window._verified;
+      // Номер в базе (found) ИЛИ ранее подтверждён → подтверждать не нужно.
+      const known = !!(data.found || data.verified || window._verified);
+      const needOtp = data.otpEnabled && !known;
       if (needOtp) {
         setFieldsEnabled(false);
         renderOtpArea('initial');
       } else {
         setFieldsEnabled(true);
         autofillProfile();
-        renderOtpArea((data.verified || window._verified) && data.otpEnabled ? 'done' : 'hidden');
+        renderOtpArea(known && data.otpEnabled ? 'done' : 'hidden');
       }
       renderBonusBanner();
       renderPayMethods();
-    } catch (e) {}
+    } catch (e) { renderOtpArea('hidden'); }
   }, 350);
 }
 
@@ -1792,6 +1815,10 @@ function renderOtpArea(state, extra) {
   extra = extra || {};
   const el = document.getElementById('otp-area'); if (!el) return;
   if (state === 'hidden') { el.innerHTML = ''; return; }
+  if (state === 'loading') {
+    el.innerHTML = '<div style="display:flex;align-items:center;gap:9px;padding:8px 2px;color:var(--text-muted,#888);font-size:13px"><span style="font-size:18px;display:inline-block;animation:starSpin 1s linear infinite">⭐</span> Проверяем номер…</div>';
+    return;
+  }
   if (state === 'done') {
     el.innerHTML = '<div style="background:rgba(26,138,58,.12);color:#1a8a3a;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;margin:2px 0 8px">✅ Номер подтверждён</div>';
     return;
@@ -1919,16 +1946,16 @@ window._payMethod = sessionStorage.getItem('chechil_paymethod') || 'gold';
 function renderPayMethods() {
   const el = document.getElementById('pay-methods'); if (!el) return;
   const redPct = (window._profile && window._profile.redSurchargePct) || 7;
-  const freedomOn = window._profile ? !!window._profile.freedomEnabled : false;
+  const cardOn = window._profile ? !!window._profile.cardEnabled : false;
   if (!['gold', 'red', 'card'].includes(window._payMethod)) window._payMethod = 'gold';
-  if (window._payMethod === 'card' && !freedomOn) window._payMethod = 'gold';
+  if (window._payMethod === 'card' && !cardOn) window._payMethod = 'gold';
   const opts = [
     { id: 'gold', title: 'Kaspi Gold / Карта Казахстана', sub: 'Обычная оплата', accent: '#f3b000',
       brand: 'Kaspi', badge: 'Gold', badgeBg: 'linear-gradient(135deg,#ffd54a,#f3a400)', badgeColor: '#3a2c00' },
     { id: 'red', title: 'Kaspi Red', sub: 'Рассрочка +' + redPct + '%', accent: '#f14635',
       brand: 'Kaspi', badge: 'RED', badgeBg: 'linear-gradient(135deg,#ff5a47,#e0301f)', badgeColor: '#fff' },
   ];
-  if (freedomOn) opts.push({ id: 'card', title: 'Картой онлайн', sub: 'Visa / Mastercard', accent: '#2aa05a',
+  if (cardOn) opts.push({ id: 'card', title: 'Картой онлайн', sub: 'Visa / Mastercard', accent: '#2aa05a',
     brand: 'Visa', badge: 'MC', badgeBg: 'linear-gradient(135deg,#34c06b,#1f8a4c)', badgeColor: '#fff' });
   const btns = opts.map(o => {
     const sel = window._payMethod === o.id;
@@ -1972,8 +1999,8 @@ async function sendOrderViaBot(btn) {
     toast('Введите номер: 10 цифр начиная с 7 (напр. 7081234567)'); return;
   }
 
-  // Подтверждение телефона (если включено и ещё не пройдено)
-  if (window._profile && window._profile.otpEnabled && !window._profile.verified && !window._verified) {
+  // Подтверждение телефона (если включено и номер не в базе и ещё не пройдено)
+  if (window._profile && window._profile.otpEnabled && !window._profile.verified && !window._profile.found && !window._verified) {
     toast('Подтвердите номер кодом из Telegram'); return;
   }
 
@@ -1983,7 +2010,7 @@ async function sendOrderViaBot(btn) {
 
   const fcomment = document.getElementById('fcomment')?.value?.trim() || '';
   const fbday = document.getElementById('fbday')?.value || '';
-  const customer = { name: fname, phone: '+7' + digits, address: faddr, comment: fcomment, birthday: fbday };
+  const customer = { name: fname, phone: '+7' + digits, address: faddr, comment: fcomment, birthday: bdayToISO(fbday) };
 
   // 1) Отслеживающий бот — учёт всех заказов с сайта
   notifyTrackingBot(buildOrderLines());

@@ -30,9 +30,10 @@ exports.handler = async (event) => {
         const c = await customers.get(b.key);
         if (c) out.push({
           chatId: c.chatId, name: c.name, phone: c.phone, address: c.address,
+          birthday: c.birthday || '', phoneVerified: !!c.phoneVerified,
           totalOrders: c.totalOrders, totalSpent: c.totalSpent,
           bonusBalance: c.bonusBalance, bonusExpiresAt: c.bonusExpiresAt,
-          orderIds: c.orderIds || [],
+          createdAt: c.createdAt || null, orderIds: c.orderIds || [],
         });
       }
       out.sort((a, b) => (b.totalSpent || 0) - (a.totalSpent || 0));
@@ -47,6 +48,7 @@ exports.handler = async (event) => {
       if (body.name !== undefined) c.name = String(body.name);
       if (body.phone !== undefined) c.phone = String(body.phone);
       if (body.address !== undefined) c.address = String(body.address);
+      if (body.birthday !== undefined) c.birthday = String(body.birthday);
       if (body.bonusBalance !== undefined) {
         const bal = Math.max(0, Math.floor(Number(body.bonusBalance) || 0));
         c.bonusLots = bal > 0 ? [{ amount: bal, earnedAt: Date.now() }] : [];

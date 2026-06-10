@@ -91,7 +91,7 @@ const customerTools = [
     type: 'function',
     function: {
       name: 'set_payment_method',
-      description: 'Выбрать способ оплаты по просьбе клиента: gold (Kaspi Gold), red (Kaspi Red, рассрочка +%), card (картой Visa/MC через FreedomPay).',
+      description: 'Выбрать способ оплаты по просьбе клиента: gold (Kaspi Gold), red (Kaspi Red, рассрочка +%), card (картой Visa/MC через Halyk ePay).',
       parameters: {
         type: 'object',
         properties: { method: { type: 'string', enum: ['gold', 'red', 'card'] } },
@@ -386,7 +386,7 @@ async function execute(name, args, ctx) {
       // «Голые» деньги за товар (на них начисляется кэшбэк, без наценки Red)
       const bonusBase = Math.max(0, afterPromo - pointsUsed);
 
-      // Способ оплаты: gold (Kaspi), red (Kaspi + наценка %), card (FreedomPay)
+      // Способ оплаты: gold (Kaspi), red (Kaspi + наценка %), card (Halyk ePay)
       const method = String(ctx.conv.paymentMethod || 'gold').toLowerCase();
       const redPct = method === 'red' ? (parseFloat(settings.get('KASPI_RED_SURCHARGE_PCT')) || 0) : 0;
       const redSurcharge = method === 'red' ? Math.round(bonusBase * redPct / 100) : 0;
@@ -413,13 +413,13 @@ async function execute(name, args, ctx) {
       if (redSurcharge > 0) parts.push(`Kaspi Red +${redPct}% (+${redSurcharge.toLocaleString('ru-RU')} ₸)`);
       const disc = parts.length ? ` (${parts.join(', ')})` : '';
 
-      const freedom = require('./freedompay');
+      const halyk = require('./halyk');
 
-      // ── Оплата картой через FreedomPay ──
+      // ── Оплата картой через Halyk ePay ──
       if (method === 'card') {
-        if (freedom.configured()) {
+        if (halyk.configured()) {
           try {
-            const pay = await freedom.createPayment({ orderId: order.id, amount: amountToPay, description: `Заказ CHECHIL #${order.id}`, phone: c.phone });
+            const pay = await halyk.createPayment({ orderId: order.id, amount: amountToPay, description: `Заказ CHECHIL #${order.id}`, phone: c.phone });
             order.paymentId = pay.paymentId; order.paymentUrl = pay.url;
             await store.saveOrder(order);
             return `Счёт #${order.id} на ${amountToPay.toLocaleString('ru-RU')} ₸${disc} создан. Ссылка на оплату картой: ${pay.url}. После оплаты заказ уйдёт на кухню.`;
@@ -427,7 +427,7 @@ async function execute(name, args, ctx) {
         }
         order.status = 'awaiting_manual_payment';
         await store.saveOrder(order);
-        return `Заказ #${order.id} на ${amountToPay.toLocaleString('ru-RU')} ₸${disc} оформлен. Оплата картой (FreedomPay) сейчас недоступна — менеджер вышлет ссылку. Можешь предложить клиенту оплату через Kaspi.`;
+        return `Заказ #${order.id} на ${amountToPay.toLocaleString('ru-RU')} ₸${disc} оформлен. Оплата картой сейчас недоступна — менеджер вышлет ссылку. Можешь предложить клиенту оплату через Kaspi.`;
       }
 
       // ── Оплата Kaspi (Gold / Red) ──
@@ -445,10 +445,10 @@ async function execute(name, args, ctx) {
         msg += ` После оплаты заказ автоматически уйдёт на кухню.`;
         return msg;
       } catch (e) {
-        // Kaspi не сработал. Gold → пробуем FreedomPay (если есть). Red → строго админ.
-        if (method === 'gold' && freedom.configured()) {
+        // Kaspi не сработал. Gold → пробуем Halyk ePay (если включён). Red → строго админ.
+        if (method === 'gold' && halyk.configured()) {
           try {
-            const pay = await freedom.createPayment({ orderId: order.id, amount: amountToPay, description: `Заказ CHECHIL #${order.id}`, phone: c.phone });
+            const pay = await halyk.createPayment({ orderId: order.id, amount: amountToPay, description: `Заказ CHECHIL #${order.id}`, phone: c.phone });
             order.paymentMethod = 'card-fallback'; order.paymentId = pay.paymentId; order.paymentUrl = pay.url;
             await store.saveOrder(order);
             return `Kaspi не ответил, выставил оплату картой. Счёт #${order.id} на ${amountToPay.toLocaleString('ru-RU')} ₸: ${pay.url}`;

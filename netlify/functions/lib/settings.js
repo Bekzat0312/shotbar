@@ -13,8 +13,6 @@ const DEFAULTS = {
   TG_BOT_TOKEN: '',
   TG_WEBHOOK_SECRET: '',
   LLM_API_KEY: '',
-  KASPI_API_KEY: '',
-  KASPI_WEBHOOK_SECRET: '',
   RKEEPER_SID: '',
   // --- операционные ---
   BOT_USERNAME: '',
@@ -25,19 +23,18 @@ const DEFAULTS = {
   MENU_LINK: 'https://chechil-uralsk.ru/delivery',
   LLM_BASE_URL: 'https://api.deepseek.com',
   LLM_MODEL: 'deepseek-chat',
-  KASPI_API_URL: 'https://bpapi.bazarbay.site/api/v1',
-  KASPI_PAYMENT_MODE: 'phone',
-  KASPI_SIMULATE: '',
-  // --- платежи: провайдер Kaspi, наценка Red, FreedomPay (почва, без живых ключей) ---
-  KASPI_PROVIDER: 'apipay',          // apipay | proverkacheka
+  // --- платежи ---
+  // Kaspi через pay.proverkacheka.kz (основной провайдер; ApiPay убран)
   KASPI_RED_SURCHARGE_PCT: '7',      // +% к заказу при оплате Kaspi Red (рассрочка)
-  PROVERKACHEKA_API_URL: 'https://pay.proverkacheka.kz',
-  PROVERKACHEKA_API_KEY: '',         // секрет
-  FREEDOMPAY_ENABLED: 'off',
-  FREEDOMPAY_API_URL: 'https://api.freedompay.kz',
-  FREEDOMPAY_MERCHANT_ID: '',        // секрет
-  FREEDOMPAY_SECRET_KEY: '',         // секрет
-  KASPI_CATALOG_ITEM_ID: '',
+  PROVERKACHEKA_API_URL: 'https://pay.proverkacheka.kz/api',
+  PROVERKACHEKA_API_KEY: '',          // секрет (X-API-Key)
+  PROVERKACHEKA_WEBHOOK_SECRET: '',   // секрет (подпись вебхука)
+  // Halyk ePay (карты Visa/MC + аварийный канал; FreedomPay убран)
+  HALYK_ENABLED: 'off',
+  HALYK_TEST: 'on',                   // on=тестовые эндпоинты, off=боевые
+  HALYK_CLIENT_ID: '',                // секрет
+  HALYK_CLIENT_SECRET: '',            // секрет
+  HALYK_TERMINAL_ID: '',              // UUID терминала
   RKEEPER_API_URL: 'https://dlv.ucs.ru/api/v1',
   RKEEPER_TEST_MODE: '',
   RKEEPER_OBJECT_ID: '',
@@ -66,9 +63,9 @@ const DEFAULTS = {
 };
 
 const SECRET_KEYS = [
-  'TG_BOT_TOKEN', 'TG_WEBHOOK_SECRET', 'LLM_API_KEY',
-  'KASPI_API_KEY', 'KASPI_WEBHOOK_SECRET', 'RKEEPER_SID',
-  'PROVERKACHEKA_API_KEY', 'FREEDOMPAY_MERCHANT_ID', 'FREEDOMPAY_SECRET_KEY',
+  'TG_BOT_TOKEN', 'TG_WEBHOOK_SECRET', 'LLM_API_KEY', 'RKEEPER_SID',
+  'PROVERKACHEKA_API_KEY', 'PROVERKACHEKA_WEBHOOK_SECRET',
+  'HALYK_CLIENT_ID', 'HALYK_CLIENT_SECRET',
   'TELEGRAM_GATEWAY_TOKEN',
 ];
 

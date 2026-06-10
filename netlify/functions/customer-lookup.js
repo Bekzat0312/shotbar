@@ -41,7 +41,7 @@ exports.handler = async (event) => {
       redeemMaxPct: bonus.cfg().redeemMaxPct,
       bonusEnabled: bonus.cfg().enabled,
       redSurchargePct: parseFloat(settings.get('KASPI_RED_SURCHARGE_PCT')) || 0,
-      freedomEnabled: String(settings.get('FREEDOMPAY_ENABLED') || 'off') === 'on',
+      cardEnabled: String(settings.get('HALYK_ENABLED') || 'off') === 'on',
       birthday: (p && p.birthday) || '',
       verified: !!(p && p.phoneVerified) || await require('./lib/otp').isVerified(ten),
       otpEnabled: String(settings.get('OTP_ENABLED') || 'off') === 'on',

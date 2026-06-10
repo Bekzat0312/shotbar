@@ -1059,23 +1059,17 @@ async function renderBotPage() {
       fld('LLM_BASE_URL','API URL','DeepSeek: https://api.deepseek.com · Grok: https://api.x.ai/v1') +
       fld('LLM_MODEL','Модель','напр. deepseek-chat или grok-2-latest') +
       sec('LLM_API_KEY','API-ключ',''))}
-    ${card('💳 Kaspi Pay (ApiPay)',
-      sec('KASPI_API_KEY','API-ключ (X-API-Key)','из кабинета ApiPay') +
-      sec('KASPI_WEBHOOK_SECRET','Секрет вебхука','для проверки подписи оплаты') +
-      fld('KASPI_API_URL','API URL','') +
-      selField('KASPI_PAYMENT_MODE','Способ оплаты',[{v:'phone',t:'Счёт по номеру (push в Kaspi, 24ч)'},{v:'qr',t:'QR/ссылка Kaspi (5 мин)'}],'') +
-      selField('KASPI_PROVIDER','Провайдер Kaspi',[{v:'apipay',t:'ApiPay (работает)'},{v:'proverkacheka',t:'proverkacheka.kz (нужны ключи)'}],'через кого выставляется счёт Kaspi') +
-      fld('KASPI_RED_SURCHARGE_PCT','Наценка Kaspi Red, %','+% к заказу при оплате в рассрочку (Red)') +
-      selField('KASPI_SIMULATE','Имитация оплаты (тест)',[{v:'',t:'Выкл (реальная оплата)'},{v:'paid',t:'🧪 Сразу «оплачено» (sandbox ApiPay)'}],'только для тестового API ApiPay — счёт сразу станет оплаченным') +
-      fld('KASPI_CATALOG_ITEM_ID','ID позиции каталога ApiPay','если аккаунт требует cart_items: создай 1 позицию в ApiPay → Каталог, впиши её id. Заказ уйдёт одной строкой с ценой = сумме'))}
-    ${card('💳 proverkacheka.kz (запас, нужны ключи)',
-      fld('PROVERKACHEKA_API_URL','API URL','') +
-      sec('PROVERKACHEKA_API_KEY','API-ключ','из кабинета pay.proverkacheka.kz'))}
-    ${card('🟢 FreedomPay (другие карты / авария)',
-      selField('FREEDOMPAY_ENABLED','FreedomPay',[{v:'off',t:'Выключен'},{v:'on',t:'Включён'}],'второй способ оплаты + аварийный если Kaspi не сработал') +
-      fld('FREEDOMPAY_API_URL','API URL','') +
-      sec('FREEDOMPAY_MERCHANT_ID','Merchant ID','из кабинета FreedomPay') +
-      sec('FREEDOMPAY_SECRET_KEY','Secret Key','из кабинета FreedomPay'))}
+    ${card('💳 Kaspi Pay (pay.proverkacheka.kz) — основной',
+      fld('PROVERKACHEKA_API_URL','API URL','по умолчанию https://pay.proverkacheka.kz/api') +
+      sec('PROVERKACHEKA_API_KEY','API-ключ (X-API-Key)','из кабинета pay.proverkacheka.kz') +
+      sec('PROVERKACHEKA_WEBHOOK_SECRET','Секрет вебхука','для проверки подписи оплаты (вебхук на /.netlify/functions/kaspi-callback)') +
+      fld('KASPI_RED_SURCHARGE_PCT','Наценка Kaspi Red, %','+% к заказу при оплате в рассрочку (Red)'))}
+    ${card('🟢 Halyk ePay (карты Visa/MC + авария)',
+      selField('HALYK_ENABLED','Оплата картой',[{v:'off',t:'Выключена'},{v:'on',t:'Включена'}],'второй способ оплаты + аварийный, если Kaspi не сработал (Gold)') +
+      selField('HALYK_TEST','Режим',[{v:'on',t:'🧪 Тест (test-epay)'},{v:'off',t:'Боевой (homebank)'}],'тестовые vs боевые эндпоинты ePay') +
+      sec('HALYK_CLIENT_ID','ClientID','из кабинета Halyk ePay') +
+      sec('HALYK_CLIENT_SECRET','ClientSecret','из кабинета Halyk ePay') +
+      fld('HALYK_TERMINAL_ID','Terminal ID','UUID терминала из кабинета Halyk ePay'))}
     ${card('🍳 r_keeper (КИПЕР)',
       selField('RKEEPER_TEST_MODE','Режим',[{v:'',t:'Боевой (реальный r_keeper)'},{v:'on',t:'🧪 Тест (имитация, без отправки в кассу)'}],'в тесте заказ НЕ уходит в КИПЕР — проверка всего потока без реального r_keeper') +
       sec('RKEEPER_SID','Ключ авторизации (sid)','из кабинета dlv.ucs.ru') +
@@ -1107,9 +1101,9 @@ async function renderBotPage() {
   </div>`;
 }
 
-const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','ADMIN_CHAT_ID','ADMIN_USERNAMES','MENU_LINK','OTP_ENABLED','OTP_CHANNEL','TELEGRAM_GATEWAY_TOKEN','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','KASPI_API_URL','KASPI_PAYMENT_MODE','KASPI_PROVIDER','KASPI_RED_SURCHARGE_PCT','KASPI_SIMULATE','KASPI_CATALOG_ITEM_ID','PROVERKACHEKA_API_URL','PROVERKACHEKA_API_KEY','FREEDOMPAY_ENABLED','FREEDOMPAY_API_URL','FREEDOMPAY_MERCHANT_ID','FREEDOMPAY_SECRET_KEY','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL',
+const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','ADMIN_CHAT_ID','ADMIN_USERNAMES','MENU_LINK','OTP_ENABLED','OTP_CHANNEL','TELEGRAM_GATEWAY_TOKEN','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','PROVERKACHEKA_API_URL','PROVERKACHEKA_API_KEY','PROVERKACHEKA_WEBHOOK_SECRET','KASPI_RED_SURCHARGE_PCT','HALYK_ENABLED','HALYK_TEST','HALYK_CLIENT_ID','HALYK_CLIENT_SECRET','HALYK_TERMINAL_ID','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL',
 'BONUS_ENABLED','BONUS_TIER1_MAX','BONUS_TIER1_PCT','BONUS_TIER2_MAX','BONUS_TIER2_PCT','BONUS_TIER3_PCT','BONUS_REDEEM_MAX_PCT','BONUS_TTL_DAYS'];
-const BOT_SECRET_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','LLM_API_KEY','KASPI_API_KEY','KASPI_WEBHOOK_SECRET','RKEEPER_SID','PROVERKACHEKA_API_KEY','FREEDOMPAY_MERCHANT_ID','FREEDOMPAY_SECRET_KEY','TELEGRAM_GATEWAY_TOKEN'];
+const BOT_SECRET_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','LLM_API_KEY','RKEEPER_SID','PROVERKACHEKA_API_KEY','PROVERKACHEKA_WEBHOOK_SECRET','HALYK_CLIENT_ID','HALYK_CLIENT_SECRET','TELEGRAM_GATEWAY_TOKEN'];
 
 async function saveBotSettings() {
   const payload = {};
@@ -1145,6 +1139,27 @@ async function registerBotWebhook() {
 }
 
 // ─── Вкладка «Клиенты» ───
+// Дата рождения хранится в ISO (YYYY-MM-DD), показываем/вводим как ДД.ММ.ГГГГ
+function clBdayToText(iso){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||'')); return m?`${m[3]}.${m[2]}.${m[1]}`:''; }
+function clBdayToIso(text){ const d=String(text||'').replace(/\D/g,''); if(d.length!==8) return ''; const dd=d.slice(0,2),mm=d.slice(2,4),yy=d.slice(4,8); if(+mm<1||+mm>12||+dd<1||+dd>31) return ''; return `${yy}-${mm}-${dd}`; }
+
+// Экспорт всей базы клиентов в CSV (для загрузки в CRM)
+function exportClientsCSV(){
+  const list = window._clientsList || [];
+  if (!list.length) { notify('⚠️ База пуста'); return; }
+  const esc = v => '"' + String(v==null?'':v).replace(/"/g,'""') + '"';
+  const head = ['Имя','Телефон','Дата рождения','Заказов','Потрачено','Баллы','Адрес','chatId','Создан'];
+  const fmtTs = ts => ts ? new Date(ts).toISOString().slice(0,10) : '';
+  const rows = list.map(c => [c.name||'', c.phone||'', clBdayToText(c.birthday)||'', c.totalOrders||0, Math.round(c.totalSpent||0), Math.round(c.bonusBalance||0), c.address||'', c.chatId||'', fmtTs(c.createdAt)].map(esc).join(','));
+  const csv = '﻿' + [head.map(esc).join(','), ...rows].join('\r\n');
+  const blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'chechil-clients-' + new Date().toISOString().slice(0,10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+
 async function renderClientsPage() {
   const content = document.getElementById('content');
   content.innerHTML = '<div class="empty"><div class="eem">👥</div><h3>Загрузка базы…</h3></div>';
@@ -1165,6 +1180,7 @@ async function renderClientsPage() {
     <tr style="border-bottom:1px solid #eee;cursor:pointer" onclick="editClient('${escH(String(c.chatId)).replace(/'/g,'')}')">
       <td style="padding:9px 8px">${escH(c.name || '—')}</td>
       <td style="padding:9px 8px">${escH(c.phone || '—')}</td>
+      <td style="padding:9px 8px;text-align:center">${escH(clBdayToText(c.birthday) || '—')}</td>
       <td style="padding:9px 8px;text-align:center">${c.totalOrders || 0}</td>
       <td style="padding:9px 8px;text-align:right">${fmt(c.totalSpent)} ₸</td>
       <td style="padding:9px 8px;text-align:right;font-weight:700;color:#a8810a">${fmt(c.bonusBalance)} б.</td>
@@ -1179,6 +1195,7 @@ async function renderClientsPage() {
         <div><label style="font-size:12px;font-weight:600">Имя</label><input id="cl-name" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
         <div><label style="font-size:12px;font-weight:600">Телефон</label><input id="cl-phone" placeholder="+7 708 ..." style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
         <div><label style="font-size:12px;font-weight:600">Баллы (баланс)</label><input id="cl-balance" type="number" placeholder="0" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
+        <div><label style="font-size:12px;font-weight:600">Дата рождения</label><input id="cl-birthday" placeholder="ДД.ММ.ГГГГ" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
         <div style="grid-column:1/3"><label style="font-size:12px;font-weight:600">Адрес</label><input id="cl-address" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
       </div>
       <div style="display:flex;gap:10px;margin-top:14px">
@@ -1187,9 +1204,12 @@ async function renderClientsPage() {
       </div>
     </div>
     <div style="background:#fff;border:1px solid #eee;border-radius:14px;padding:8px 14px 14px">
-      <h3 style="margin:12px 4px;font-size:15px">База — ${list.length} клиент(ов)</h3>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 4px">
+        <h3 style="margin:0;font-size:15px">База — ${list.length} клиент(ов)</h3>
+        <button class="btn btn-sm" onclick="exportClientsCSV()" ${list.length?'':'disabled'}>📥 Экспорт CSV (для CRM)</button>
+      </div>
       ${list.length ? `<table style="width:100%;border-collapse:collapse;font-size:13px">
-        <thead><tr style="text-align:left;color:#999;font-size:11px"><th style="padding:6px 8px">Имя</th><th style="padding:6px 8px">Телефон</th><th style="padding:6px 8px;text-align:center">Заказов</th><th style="padding:6px 8px;text-align:right">Потрачено</th><th style="padding:6px 8px;text-align:right">Баллы</th></tr></thead>
+        <thead><tr style="text-align:left;color:#999;font-size:11px"><th style="padding:6px 8px">Имя</th><th style="padding:6px 8px">Телефон</th><th style="padding:6px 8px;text-align:center">Др</th><th style="padding:6px 8px;text-align:center">Заказов</th><th style="padding:6px 8px;text-align:right">Потрачено</th><th style="padding:6px 8px;text-align:right">Баллы</th></tr></thead>
         <tbody>${rows}</tbody></table><div style="font-size:11px;color:#aaa;margin-top:10px">Нажми на строку, чтобы изменить</div>`
       : '<div style="padding:30px;text-align:center;color:#aaa">Пока пусто. Добавь первого клиента выше.</div>'}
     </div>
@@ -1203,12 +1223,13 @@ function editClient(chatId) {
   document.getElementById('cl-name').value = c.name || '';
   document.getElementById('cl-phone').value = c.phone || '';
   document.getElementById('cl-balance').value = c.bonusBalance || 0;
+  document.getElementById('cl-birthday').value = clBdayToText(c.birthday);
   document.getElementById('cl-address').value = c.address || '';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function clearClientForm() {
-  ['cl-chatId', 'cl-name', 'cl-phone', 'cl-balance', 'cl-address'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+  ['cl-chatId', 'cl-name', 'cl-phone', 'cl-balance', 'cl-birthday', 'cl-address'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
 }
 
 async function saveClient() {
@@ -1218,6 +1239,7 @@ async function saveClient() {
     name: document.getElementById('cl-name').value.trim(),
     phone: document.getElementById('cl-phone').value.trim(),
     address: document.getElementById('cl-address').value.trim(),
+    birthday: clBdayToIso(document.getElementById('cl-birthday').value.trim()),
     bonusBalance: document.getElementById('cl-balance').value,
   };
   if (!payload.chatId) { notify('⚠️ Укажите chatId (команда /id в боте)'); return; }

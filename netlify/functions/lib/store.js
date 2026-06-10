@@ -75,7 +75,18 @@ async function saveStops(s) {
 const ORDERS = 'tg-orders';
 
 async function getOrder(id) { return getJSON(ORDERS, String(id)); }
-async function saveOrder(order) { await setJSON(ORDERS, String(order.id), order); }
+async function saveOrder(order) {
+  await setJSON(ORDERS, String(order.id), order);
+  // Индекс paymentId → orderId: вебхук proverkacheka/Halyk присылает только id платежа.
+  if (order.paymentId) { try { await setJSON(PAY_INDEX, String(order.paymentId), { orderId: String(order.id) }); } catch (e) {} }
+}
+
+// Найти заказ по id платежа (для вебхука оплаты).
+const PAY_INDEX = 'tg-payments';
+async function getOrderByPayment(paymentId) {
+  const ref = await getJSON(PAY_INDEX, String(paymentId));
+  return ref && ref.orderId ? getOrder(ref.orderId) : null;
+}
 
 // ---- Хэндовер корзины с сайта (кнопка «Заказать в боте») ----
 // { cart:[{sku,name,price,qty}], customer:{name,phone,address,comment}, createdAt }
@@ -88,6 +99,6 @@ async function delHandoff(token) { await del(HANDOFF, String(token)); }
 module.exports = {
   getConversation, saveConversation, resetConversation,
   getStops, saveStops,
-  getOrder, saveOrder,
+  getOrder, saveOrder, getOrderByPayment,
   getHandoff, saveHandoff, delHandoff,
 };

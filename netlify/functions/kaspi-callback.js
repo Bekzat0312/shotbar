@@ -2,11 +2,10 @@
 // отправляем в r_keeper, уведомляем клиента и кухню,
 // записываем в базу клиентов и проверяем акцию первого заказа.
 const kaspi = require('./lib/kaspi');
-const rkeeper = require('./lib/rkeeper');
 const store = require('./lib/store');
 const tg = require('./lib/tg');
 const settings = require('./lib/settings');
-const customers = require('./lib/customers');
+const fulfill = require('./lib/fulfill');
 
 function ok(body) {
   return { statusCode: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || { ok: true }) };
@@ -29,9 +28,10 @@ exports.handler = async (event) => {
   try { body = JSON.parse(raw || '{}'); } catch (e) { body = {}; }
 
   const parsed = kaspi.parseCallback(body);
-  if (!parsed || !parsed.orderId) return ok({ ok: false, reason: 'no_order' });
+  if (!parsed || !parsed.paymentId) return ok({ ok: false, reason: 'no_payment' });
 
-  const order = await store.getOrder(parsed.orderId);
+  // proverkacheka присылает только id платежа → ищем заказ по индексу paymentId→order.
+  const order = await store.getOrderByPayment(parsed.paymentId);
   if (!order) return ok({ ok: false, reason: 'order_not_found' });
 
   if (parsed.status !== 'paid') {
@@ -43,63 +43,6 @@ exports.handler = async (event) => {
     return ok({ ok: true, status: parsed.status });
   }
 
-  if (order.status === 'paid' || order.status === 'sent_to_kitchen' || order.status === 'sent_to_kitchen_test') {
-    return ok({ ok: true, status: 'already_processed' });
-  }
-
-  order.status = 'paid';
-  order.paidAt = Date.now();
-  await store.saveOrder(order);
-
-  // Засчитываем использование промокода
-  if (order.promoCode) {
-    try { await require('./lib/promo').markUsed(order.promoCode); } catch (e) {}
-  }
-
-  // ── 1. Уведомляем клиента об оплате ──────────────────────────────────────
-  if (order.chatId) {
-    await tg.sendMessage(order.chatId,
-      `✅ Оплата заказа <b>#${tg.esc(order.id)}</b> получена!\nПередаём на кухню, скоро будет готово 🔥\n\n` +
-      `↩️ Отменить заказ можно <b>в течение 5 минут</b> — просто напишите «отмена». Позже отмену оформляет администратор.`);
-  }
-
-  // ── 2. База клиентов ──────────────────────────────────────────────────────
-  if (order.chatId) {
-    await customers.recordOrder(order.chatId, order);
-  }
-
-  // ── 3. Отправляем в r_keeper ──────────────────────────────────────────────
-  let kitchenNote = '';
-  try {
-    const r = await rkeeper.pushOrder(order);
-    order.status = r.simulated ? 'sent_to_kitchen_test' : 'sent_to_kitchen';
-    order.rkeeperId = r.rkeeperId;
-    await store.saveOrder(order);
-    kitchenNote = r.simulated
-      ? `🧪 ТЕСТ: заказ #${order.id} имитирован (id ${r.rkeeperId}).`
-      : `✅ Заказ #${order.id} → r_keeper${r.rkeeperId ? ` (${r.rkeeperId})` : ''}.`;
-  } catch (e) {
-    order.status = 'rkeeper_failed';
-    await store.saveOrder(order);
-    kitchenNote = `⚠️ Заказ #${order.id} ОПЛАЧЕН, но не ушёл в r_keeper (${e.message}). Заведите вручную!`;
-  }
-
-  // ── 4. Дублируем на кухню ────────────────────────────────────────────────
-  const kitchenChat = settings.get('KITCHEN_CHAT_ID');
-  if (kitchenChat) {
-    const lines = [
-      `🧾 ЗАКАЗ #${order.id}`,
-      `👤 ${order.customer.name} · ${order.customer.phone}`,
-      `📍 ${order.customer.address || '—'}`,
-      order.customer.comment ? `💬 ${order.customer.comment}` : '',
-      '',
-      ...order.items.map((it) => `• ${it.name} × ${it.qty} = ${(it.price * it.qty).toLocaleString('ru-RU')} ₸`),
-      `💰 Итого: ${order.total.toLocaleString('ru-RU')} ₸`,
-      '',
-      kitchenNote,
-    ].filter(Boolean);
-    await tg.sendMessage(kitchenChat, lines.join('\n'));
-  }
-
-  return ok({ ok: true, status: 'processed' });
+  const r = await fulfill.markPaidAndFulfill(order);
+  return ok({ ok: true, status: r.already ? 'already_processed' : 'processed' });
 };

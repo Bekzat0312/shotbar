@@ -419,11 +419,11 @@ exports.handler = async (event) => {
       await handleCancel(chatId);
       return { statusCode: 200, body: 'ok' };
     }
-    // /kaspitest — прямая проверка ApiPay: создаёт тестовый счёт и показывает ответ/ошибку
+    // /kaspitest — прямая проверка proverkacheka: создаёт тестовый счёт и показывает ответ/ошибку
     if (text.startsWith('/kaspitest')) {
       const kaspi = require('./lib/kaspi');
       if (!kaspi.configured()) {
-        await tg.sendMessage(chatId, '⚠️ KASPI_API_KEY не задан (админка → Бот → Kaspi).');
+        await tg.sendMessage(chatId, '⚠️ PROVERKACHEKA_API_KEY не задан (админка → Бот → Kaspi).');
         return { statusCode: 200, body: 'ok' };
       }
       try {
