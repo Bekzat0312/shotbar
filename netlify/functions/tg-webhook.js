@@ -189,7 +189,13 @@ async function startFromHandoff(chatId, token) {
   conv.pointsUsed = Math.max(0, Math.floor(h.pointsUsed || 0));
   conv.promoCode = h.promoCode || null;
   conv.promoDiscount = Math.max(0, h.promoDiscount || 0);
+  conv.promoAutoAddSku = h.promoAutoAddSku || null;
   conv.paymentMethod = h.paymentMethod || 'gold';
+  // Gift item from promo: price = 0 (free), so base total matches website calculation
+  if (conv.promoAutoAddSku) {
+    const giftItem = conv.cart.find((it) => it.sku === conv.promoAutoAddSku);
+    if (giftItem) giftItem.price = 0;
+  }
   conv.phoneVerified = !!h.phoneVerified;
   conv.messages.push({ role: 'user', content: '(Клиент пришёл с сайта с уже собранной корзиной)' });
   await store.saveConversation(chatId, conv);
@@ -198,6 +204,12 @@ async function startFromHandoff(chatId, token) {
   const c = conv.customer || {};
   const cartText = await tools.formatCart(conv.cart, conv.promoCode, conv.promoDiscount);
   const lines = ['Здравствуйте! 🌟 Вижу ваш заказ с сайта CHECHIL:', '', cartText];
+  if (conv.paymentMethod === 'red') {
+    const redPct = parseFloat(settings.get('KASPI_RED_SURCHARGE_PCT')) || 7;
+    const base = Math.max(0, tools.cartTotal(conv.cart) - (conv.promoDiscount || 0));
+    const sur = Math.round(base * redPct / 100);
+    lines.push(`💳 Kaspi Red +${redPct}%: +${sur.toLocaleString('ru-RU')} ₸ → К оплате: ${(base + sur).toLocaleString('ru-RU')} ₸`);
+  }
   const have = [];
   if (c.name) have.push(`👤 ${c.name}`);
   if (c.phone) have.push(`📱 ${c.phone}`);

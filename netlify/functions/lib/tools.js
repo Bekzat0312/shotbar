@@ -216,7 +216,9 @@ async function fullPriceItems(cart) {
 
 async function formatCart(cart, promoCode = null, promoDiscount = 0) {
   if (!cart.length) return 'Корзина пуста.';
-  const lines = cart.map((it) => `• ${it.name} × ${it.qty} = ${(it.price * it.qty).toLocaleString('ru-RU')} ₸`);
+  const lines = cart.map((it) => it.price === 0
+    ? `• ${it.name} × ${it.qty} — 🎁 Бесплатно`
+    : `• ${it.name} × ${it.qty} = ${(it.price * it.qty).toLocaleString('ru-RU')} ₸`);
   const total = cartTotal(cart);
   const hasPromo = promoCode && promoDiscount > 0;
   if (hasPromo) {

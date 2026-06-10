@@ -2009,7 +2009,7 @@ async function applyPromo(silent) {
     });
     const data = await r.json();
     if (data.valid) {
-      window._promo = { code, discount: data.discount, label: data.label };
+      window._promo = { code, discount: data.discount, label: data.label, autoAddSku: data.autoAdd ? (cartSkuFor(+data.autoAdd.id) || null) : null };
       // Акционный товар сам добавляется в корзину при применении кода
       if (data.autoAdd && data.autoAdd.id != null) {
         const aid = +data.autoAdd.id, aq = Math.max(1, data.autoAdd.qty || 1);
@@ -2108,7 +2108,7 @@ async function sendOrderViaBot(btn) {
     const res = await fetch('/.netlify/functions/cart-handoff', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items, customer, pointsUsed: window._pointsToUse || 0, promoCode: (window._promo && window._promo.code) || '', promoDiscount: (window._promo && window._promo.discount) || 0, paymentMethod: window._payMethod || 'gold', otpToken: window._otpToken || '' }),
+      body: JSON.stringify({ items, customer, pointsUsed: window._pointsToUse || 0, promoCode: (window._promo && window._promo.code) || '', promoDiscount: (window._promo && window._promo.discount) || 0, promoAutoAddSku: (window._promo && window._promo.autoAddSku) || null, paymentMethod: window._payMethod || 'gold', otpToken: window._otpToken || '' }),
     });
     const data = await res.json();
     if (!res.ok || !data.url) throw new Error(data.error || 'сервис недоступен');
