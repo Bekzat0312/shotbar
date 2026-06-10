@@ -871,9 +871,9 @@ function buildFreeDeliveryBar(t) {
     // Показываем объяснение почему доставки нет
     const reason = hasAppliedPromo()
       ? '🎟 Промокод применён — доставку уточните у менеджера'
-      : (isHappyHour() && cartHasKitchenItems())
-      ? `⚡ Счастливые часы −${Math.round(getHappyHourDiscount()*100)}% — доставку уточните у менеджера`
-      : '🔥 Акционный товар в корзине — доставку уточните у менеджера';
+      : cartHasBarPromo()
+      ? '🔥 Акционный товар в корзине — доставку уточните у менеджера'
+      : `⚡ Счастливые часы −${Math.round(getHappyHourDiscount()*100)}% — доставку уточните у менеджера`;
     return `<div class="free-delivery-bar fdb-notice">
       <div class="fdb-text-wrap">
         <div class="fdb-title" style="color:#888">${reason}</div>
@@ -932,7 +932,7 @@ function renderSheet() {
     const itemPrice = promoApplied ? it.price : getItemPrice(it, isMain);
     const sub=itemPrice*q; t+=sub;
     // Метка скидки: 🔥 для персональной скидки, ⚡ для кухни в HH, 🔥 для бара в день акции
-    const saleMark = promoApplied ? '' : (getActiveDeal(it.id) ? ' 🔥' : ((isMain && hhCart) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : '')));
+    const saleMark = promoApplied ? '' : (getActiveDeal(it.id) ? ' 🔥' : ((isMain && hhCart && !cartHasBarPromo()) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : '')));
     const imgUrl = resolveImg((it.img && it.img.trim()) ? it.img.trim() : IMGS[id]);
     html+=`<div class="ci">
       <div class="ci-img">${imgUrl?`<img src="${imgUrl}" alt="${it.name}" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='<span style=\"font-size:24px;display:flex;align-items:center;justify-content:center;height:100%\">${it.emoji||'🍽️'}</span>'">`:'<span style="font-size:24px;display:flex;align-items:center;justify-content:center;height:100%">'+(it.emoji||'🍽️')+'</span>'}</div>
@@ -1255,12 +1255,13 @@ function getHappyHourDiscount() {
 
 // ===== CENTRAL PRICE LOGIC =====
 // Правила:
-// 1. Кухня в HappyHour (13-18) → −20%, независимо от дня
-// 2. Бар в день акции → акционная цена, независимо от HappyHour
-// 3. Акции НЕ пересекаются: если товар попал под HH (кухня), барные скидки на него не влияют
-// 4. Бесплатная доставка НЕ даётся если:
-//    - идут HappyHour (скидка 20% на кухню)
-//    - ИЛИ в корзине есть барный товар по акции дня
+// 1. Промокод → отключает ВСЕ скидки (цены базовые), только сумма промокода вычитается
+// 2. Акционный барный товар в корзине → HH на кухню НЕ действует (акции не пересекаются)
+// 3. Кухня в HappyHour (13-18) → −20%, только если в корзине нет акционных барных товаров
+// 4. Бар в день акции → акционная цена, независимо от HappyHour
+// 5. Персональная скидка (itemDeal) → приоритет над всем остальным
+// 6. Бонусы → независимы, не влияют на скидки
+// 7. Бесплатная доставка НЕ даётся если: промокод, или HH+кухня, или барная акция в корзине
 
 function getItemPrice(it, isMainMenu) {
   // Персональная скидка на товар имеет приоритет над всем остальным
@@ -1268,8 +1269,8 @@ function getItemPrice(it, isMainMenu) {
   if (deal) return dealPrice(it, deal);
   const hh = isHappyHour();
   if (isMainMenu) {
-    // Кухня: HH даёт −20%
-    return hh ? Math.round(it.price * (1 - getHappyHourDiscount())) : it.price;
+    // Кухня: HH даёт −20%, но только если в корзине нет акционных барных товаров
+    return (hh && !cartHasBarPromo()) ? Math.round(it.price * (1 - getHappyHourDiscount())) : it.price;
   } else {
     // Бар: только акция дня, HH не влияет
     return (it.saleDay === todayDay && it.salePrice) ? it.salePrice : it.price;
@@ -1705,8 +1706,8 @@ function buildOrderLines() {
   const promoApplied = hasAppliedPromo();
   if (promoApplied) lines.push(`🎟 *Промокод ${window._promo.code}: −${window._promo.discount.toLocaleString('ru-RU')} ₸*`);
   else {
-    if (hhOrder) lines.push(`⚡ *Счастливые часы: скидка ${Math.round(getHappyHourDiscount()*100)}% на основное меню*`);
     if (hasBarPromo) lines.push('🔥 *В заказе акционный товар бара*');
+    else if (hhOrder) lines.push(`⚡ *Счастливые часы: скидка ${Math.round(getHappyHourDiscount()*100)}% на основное меню*`);
   }
   // Доставка
   const orderTotal = Object.entries(cart).reduce((sum, [idStr, q]) => {
@@ -1730,7 +1731,7 @@ function buildOrderLines() {
     if (!it) continue;
     const p = promoApplied ? it.price : getItemPrice(it, isMain);
     const sub = p * q; t += sub;
-    const saleMark = promoApplied ? '' : (getActiveDeal(it.id) ? ' 🔥' : ((isMain && hhOrder) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : '')));
+    const saleMark = promoApplied ? '' : (getActiveDeal(it.id) ? ' 🔥' : ((isMain && hhOrder && !hasBarPromo) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : '')));
     lines.push(`• ${it.name}${it.volume ? ' (' + it.volume + ')' : ''} × ${q} = ${sub.toLocaleString('ru-RU')} ₸${saleMark}`);
   }
   if (promoApplied) lines.push(`\n💰 *Итого без промокода: ${t.toLocaleString('ru-RU')} ₸*`);
