@@ -1,12 +1,19 @@
 // База клиентов ресторана CHECHIL в Telegram.
-// Хранится в Netlify Blobs (бесплатно), ключ = chatId.
-// Используется для: история заказов, бонусы, статистика.
-const blobs = require('./blobs');
+// Хранится в Turso (libSQL/SQLite). Ключ — chat_id.
+const { createClient } = require('@libsql/client');
 const bonus = require('./bonus');
-const STORE = 'tg-customers';
-const PHONE_INDEX = 'tg-customers-byphone'; // phone(digits) → chatId
-const INDEX = 'tg-customers-index';         // сводный «срез» всех клиентов в одном блобе
-const INDEX_KEY = 'all';                    // ключ внутри стора INDEX
+
+// Соединение создаётся один раз на invocation (Netlify Functions — stateless).
+let _db = null;
+function db() {
+  if (!_db) {
+    _db = createClient({
+      url: process.env.TURSO_URL,
+      authToken: process.env.TURSO_TOKEN,
+    });
+  }
+  return _db;
+}
 
 function normPhone(p) {
   let d = String(p || '').replace(/\D/g, '');
@@ -16,171 +23,133 @@ function normPhone(p) {
 }
 
 function ttlMs() {
-  const days = bonus.cfg().ttlDays || 60; // баллы живут 2 месяца
+  const days = bonus.cfg().ttlDays || 60;
   return days * 86400000;
 }
 
-// Партии активных (несгоревших) баллов
 function activeLots(c) {
   const cutoff = Date.now() - ttlMs();
   return (c.bonusLots || []).filter((l) => l && l.amount > 0 && l.earnedAt >= cutoff);
 }
 
-// Пересчитать баланс по активным партиям (ленивое сгорание). Мутирует c.
 function refreshBalance(c) {
   c.bonusLots = activeLots(c);
   c.bonusBalance = c.bonusLots.reduce((s, l) => s + l.amount, 0);
-  // ближайшая дата сгорания
   const earliest = c.bonusLots.reduce((m, l) => (m === null || l.earnedAt < m ? l.earnedAt : m), null);
   c.bonusExpiresAt = earliest ? earliest + ttlMs() : null;
   return c;
 }
 
+// SQLite row → JS profile object
+function rowToProfile(r) {
+  const c = {
+    chatId: r.chat_id,
+    name: r.name || '',
+    phone: r.phone || '',
+    address: r.address || '',
+    birthday: r.birthday || '',
+    phoneVerified: !!r.phone_verified,
+    phoneVerifiedAt: r.phone_verified_at || null,
+    firstOrderAt: r.first_order_at || null,
+    firstOrderId: r.first_order_id || null,
+    firstPromoGiven: !!r.first_promo_given,
+    totalOrders: r.total_orders || 0,
+    totalSpent: r.total_spent || 0,
+    bonusBalance: r.bonus_balance || 0,
+    bonusEarned: r.bonus_earned || 0,
+    bonusSpent: r.bonus_spent || 0,
+    bonusLots: JSON.parse(r.bonus_lots || '[]'),
+    bonusExpiresAt: r.bonus_expires_at || null,
+    orderIds: JSON.parse(r.order_ids || '[]'),
+    createdAt: r.created_at || Date.now(),
+    updatedAt: r.updated_at || Date.now(),
+  };
+  refreshBalance(c);
+  return c;
+}
+
 function empty(chatId) {
+  const now = Date.now();
   return {
     chatId: String(chatId),
-    name: '',
-    phone: '',
-    address: '',
-    birthday: '',             // дата рождения YYYY-MM-DD — для акции именинника
-    phoneVerified: false,     // телефон подтверждён кодом
-    phoneVerifiedAt: null,
-    firstOrderAt: null,
-    firstOrderId: null,
-    firstPromoGiven: false,   // legacy: старый флаг акции первого заказа
-    totalOrders: 0,
-    totalSpent: 0,            // сумма РЕАЛЬНЫХ денег за всё время (для уровня кэшбэка)
-    bonusBalance: 0,          // текущий баланс баллов (несгоревших)
-    bonusEarned: 0,           // всего начислено
-    bonusSpent: 0,            // всего потрачено
-    bonusLots: [],            // партии: [{ amount, earnedAt }] — для сгорания через 2 мес
-    bonusExpiresAt: null,     // когда сгорит ближайшая партия
-    orderIds: [],             // последние 20 orderId
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
+    name: '', phone: '', address: '', birthday: '',
+    phoneVerified: false, phoneVerifiedAt: null,
+    firstOrderAt: null, firstOrderId: null, firstPromoGiven: false,
+    totalOrders: 0, totalSpent: 0,
+    bonusBalance: 0, bonusEarned: 0, bonusSpent: 0,
+    bonusLots: [], bonusExpiresAt: null,
+    orderIds: [],
+    createdAt: now, updatedAt: now,
   };
 }
 
 async function get(chatId) {
   try {
-    const c = await blobs.store(STORE).get(String(chatId), { type: 'json' });
-    if (!c) return null;
-    refreshBalance(c); // ленивое сгорание при чтении (для показа баланса)
-    return c;
-  } catch (e) { return null; }
+    const res = await db().execute({
+      sql: 'SELECT * FROM customers WHERE chat_id = ?',
+      args: [String(chatId)],
+    });
+    if (!res.rows.length) return null;
+    return rowToProfile(res.rows[0]);
+  } catch (e) { console.error('[customers] get error:', e.message); return null; }
 }
 
-// Найти профиль по номеру телефона (для автозаполнения корзины на сайте).
 async function getByPhone(phone) {
   const d = normPhone(phone);
   if (!d) return null;
   try {
-    const chatId = await blobs.store(PHONE_INDEX).get(d, { type: 'text' });
-    if (!chatId) return null;
-    return await get(chatId);
+    const res = await db().execute({
+      sql: 'SELECT * FROM customers WHERE phone = ? OR phone = ? OR phone = ? LIMIT 1',
+      args: [d, phone, '+7' + d.slice(1)],
+    });
+    if (!res.rows.length) return null;
+    return rowToProfile(res.rows[0]);
   } catch (e) { return null; }
 }
 
-async function save(profile) {
-  profile.updatedAt = Date.now();
+async function save(c) {
+  c.updatedAt = Date.now();
   try {
-    await blobs.store(STORE).setJSON(String(profile.chatId), profile);
-    // Индекс по телефону
-    const d = normPhone(profile.phone);
-    if (d) await blobs.store(PHONE_INDEX).set(d, String(profile.chatId));
-    // Сводный индекс (для списка/статистики без чтения тысяч блобов)
-    await indexPut(profile);
+    await db().execute({
+      sql: `INSERT INTO customers (
+        chat_id, name, phone, address, birthday,
+        phone_verified, phone_verified_at, first_order_at, first_order_id, first_promo_given,
+        total_orders, total_spent, bonus_balance, bonus_earned, bonus_spent,
+        bonus_lots, bonus_expires_at, order_ids, created_at, updated_at
+      ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(chat_id) DO UPDATE SET
+        name=excluded.name, phone=excluded.phone, address=excluded.address, birthday=excluded.birthday,
+        phone_verified=excluded.phone_verified, phone_verified_at=excluded.phone_verified_at,
+        first_order_at=excluded.first_order_at, first_order_id=excluded.first_order_id,
+        first_promo_given=excluded.first_promo_given,
+        total_orders=excluded.total_orders, total_spent=excluded.total_spent,
+        bonus_balance=excluded.bonus_balance, bonus_earned=excluded.bonus_earned,
+        bonus_spent=excluded.bonus_spent, bonus_lots=excluded.bonus_lots,
+        bonus_expires_at=excluded.bonus_expires_at, order_ids=excluded.order_ids,
+        updated_at=excluded.updated_at`,
+      args: [
+        String(c.chatId), c.name || '', c.phone || '', c.address || '', c.birthday || '',
+        c.phoneVerified ? 1 : 0, c.phoneVerifiedAt || null,
+        c.firstOrderAt || null, c.firstOrderId || null, c.firstPromoGiven ? 1 : 0,
+        c.totalOrders || 0, c.totalSpent || 0,
+        c.bonusBalance || 0, c.bonusEarned || 0, c.bonusSpent || 0,
+        JSON.stringify(c.bonusLots || []), c.bonusExpiresAt || null,
+        JSON.stringify(c.orderIds || []),
+        c.createdAt || Date.now(), c.updatedAt,
+      ],
+    });
   } catch (e) { console.error('[customers] save error:', e.message); }
 }
 
-// ── Сводный индекс клиентов ──────────────────────────────────────────────
-// Чтобы при 1000+ клиентов не читать каждый блоб по отдельности (медленно и
-// упирается в лимит времени функции), держим один блоб со «срезом» всех
-// клиентов. Обновляется при каждом save/remove; при пустом индексе —
-// собирается заново из всех профилей (разовая миграция существующей базы).
-function summarize(c) {
-  return {
-    chatId: String(c.chatId),
-    name: c.name || '',
-    phone: c.phone || '',
-    address: c.address || '',
-    birthday: c.birthday || '',
-    totalOrders: c.totalOrders || 0,
-    totalSpent: c.totalSpent || 0,
-    bonusBalance: c.bonusBalance || 0,
-    createdAt: c.createdAt || null,
-  };
-}
-
-async function readIndex() {
-  try { return (await blobs.store(INDEX).get(INDEX_KEY, { type: 'json' })) || {}; }
-  catch (e) { return {}; }
-}
-
-async function writeIndex(idx) {
-  try { await blobs.store(INDEX).setJSON(INDEX_KEY, idx); }
-  catch (e) { console.error('[customers] index write error:', e.message); }
-}
-
-async function indexPut(c) {
-  const idx = await readIndex();
-  idx[String(c.chatId)] = summarize(c);
-  await writeIndex(idx);
-}
-
-async function indexRemove(chatId) {
-  const idx = await readIndex();
-  if (idx[String(chatId)]) { delete idx[String(chatId)]; await writeIndex(idx); }
-}
-
-// Полная пересборка индекса из всех профилей. Тяжёлая операция —
-// вызывается один раз, когда индекс пуст (после деплоя на готовой базе).
-async function rebuildIndex() {
-  const idx = {};
-  try {
-    const listing = await blobs.store(STORE).list();
-    const keys = (listing.blobs || []).map((b) => b.key);
-    const BATCH = 50;
-    for (let i = 0; i < keys.length; i += BATCH) {
-      const chunk = keys.slice(i, i + BATCH);
-      const profs = await Promise.all(chunk.map((k) => get(k).catch(() => null)));
-      for (const c of profs) if (c) idx[String(c.chatId)] = summarize(c);
-    }
-    await writeIndex(idx);
-  } catch (e) { console.error('[customers] rebuild error:', e.message); }
-  return idx;
-}
-
-// Прочитать индекс, при пустоте — собрать из профилей (ленивая миграция).
-async function listIndex() {
-  let idx = await readIndex();
-  if (!idx || Object.keys(idx).length === 0) idx = await rebuildIndex();
-  return idx;
-}
-
-// Полностью удалить клиента: профиль + индекс по телефону.
-// Возвращает phone удалённого клиента (или '') — пригодится для очистки связанных данных.
 async function remove(chatId) {
-  let phone = '';
   try {
-    const c = await blobs.store(STORE).get(String(chatId), { type: 'json' });
-    if (c) phone = c.phone || '';
-  } catch (e) {}
-  try { await blobs.store(STORE).delete(String(chatId)); } catch (e) {}
-  // Чистим индекс телефон→chatId, только если он указывает на ЭТОТ chatId.
-  const d = normPhone(phone);
-  if (d) {
-    try {
-      const idx = await blobs.store(PHONE_INDEX).get(d, { type: 'text' });
-      if (String(idx) === String(chatId)) await blobs.store(PHONE_INDEX).delete(d);
-    } catch (e) {}
-  }
-  // Убираем из сводного индекса
-  try { await indexRemove(chatId); } catch (e) {}
-  return phone;
+    const res = await db().execute({ sql: 'SELECT phone FROM customers WHERE chat_id=?', args: [String(chatId)] });
+    const phone = res.rows[0]?.phone || '';
+    await db().execute({ sql: 'DELETE FROM customers WHERE chat_id=?', args: [String(chatId)] });
+    return phone;
+  } catch (e) { return ''; }
 }
 
-// Создать профиль если нет, обновить поля если переданы.
 async function ensure(chatId, partial) {
   let c = await get(chatId);
   if (!c) c = empty(chatId);
@@ -195,10 +164,6 @@ async function ensure(chatId, partial) {
   return c;
 }
 
-// Записать завершённый (оплаченный) заказ в профиль клиента + бонусы.
-// order.pointsUsed — сколько баллов списано (опц.).
-// Бонусы начисляются на РЕАЛЬНЫЕ деньги: realPaid = total − pointsUsed.
-// Возвращает { isFirst, customer, earned }.
 async function recordOrder(chatId, order) {
   let c = await get(chatId);
   if (!c) c = empty(chatId);
@@ -207,22 +172,16 @@ async function recordOrder(chatId, order) {
   const orderId = order.id || order.orderId;
   let earned = 0;
 
-  // Обновляем контакты если пришли новые
   if (order.customer?.name) c.name = order.customer.name;
   if (order.customer?.phone) c.phone = order.customer.phone;
   if (order.customer?.address) c.address = order.customer.address;
   if (order.customer?.birthday) c.birthday = order.customer.birthday;
   if (order.phoneVerified) { c.phoneVerified = true; if (!c.phoneVerifiedAt) c.phoneVerifiedAt = Date.now(); }
 
-  // Не считаем повторно если заказ уже записан
   if (!c.orderIds.includes(orderId)) {
     const total = Math.round(order.total || 0);
-    const realPaid0 = Math.max(0, total - Math.max(0, Math.round(order.pointsUsed || 0)));
-
-    // Сгорание: оставляем только активные партии, баланс пересчитан
     refreshBalance(c);
 
-    // Списание FIFO из самых старых партий (не больше баланса)
     let toSpend = Math.min(Math.max(0, Math.round(order.pointsUsed || 0)), c.bonusBalance);
     const spent = toSpend;
     c.bonusLots.sort((a, b) => a.earnedAt - b.earnedAt);
@@ -233,18 +192,17 @@ async function recordOrder(chatId, order) {
     }
     c.bonusLots = c.bonusLots.filter((l) => l.amount > 0);
 
-    // Кэшбэк начисляется на стоимость товара (после промо и баллов, но БЕЗ наценки Kaspi Red)
     const realPaid = order.bonusBase != null ? Math.max(0, Math.round(order.bonusBase))
       : (order.amountToPay != null ? Math.max(0, Math.round(order.amountToPay)) : Math.max(0, total - spent));
-    // Начисление по уровню кэшбэка ДО этого заказа, только на реальные деньги
+
     earned = bonus.accrue(realPaid, c.totalSpent);
     if (earned > 0) c.bonusLots.push({ amount: earned, earnedAt: Date.now() });
 
     c.totalOrders += 1;
-    c.totalSpent += realPaid;            // уровень растёт только от реальных денег
+    c.totalSpent += realPaid;
     c.bonusSpent += spent;
     c.bonusEarned += earned;
-    refreshBalance(c);                   // пересчитать баланс + дату сгорания
+    refreshBalance(c);
     c.orderIds.push(orderId);
     if (c.orderIds.length > 20) c.orderIds = c.orderIds.slice(-20);
   }
@@ -256,16 +214,77 @@ async function recordOrder(chatId, order) {
   return { isFirst, customer: c, earned };
 }
 
-// Форматирование даты для истории
+// Список клиентов с серверным поиском и пагинацией (для admin-panel).
+async function list({ search = '', page = 1, pageSize = 20, all = false } = {}) {
+  const q = String(search || '').trim();
+  const d = q.replace(/\D/g, '');
+
+  let where = '';
+  const args = [];
+  if (q) {
+    where = ' WHERE name LIKE ? OR phone LIKE ?';
+    args.push('%' + q + '%', '%' + (d || q) + '%');
+  }
+
+  const countRes = await db().execute({ sql: 'SELECT COUNT(*) as n FROM customers' + where, args });
+  const total = Number(countRes.rows[0].n);
+
+  const ps = all ? total || 1 : Math.min(100, Math.max(1, pageSize));
+  const totalPages = Math.max(1, Math.ceil(total / ps));
+  const p = Math.min(totalPages, Math.max(1, page));
+  const offset = (p - 1) * ps;
+
+  const rows = await db().execute({
+    sql: `SELECT chat_id, name, phone, address, birthday, total_orders, total_spent, bonus_balance, created_at
+          FROM customers${where} ORDER BY total_spent DESC LIMIT ? OFFSET ?`,
+    args: [...args, ps, offset],
+  });
+
+  const customers = rows.rows.map((r) => ({
+    chatId: r.chat_id,
+    name: r.name || '',
+    phone: r.phone || '',
+    address: r.address || '',
+    birthday: r.birthday || '',
+    totalOrders: r.total_orders || 0,
+    totalSpent: r.total_spent || 0,
+    bonusBalance: r.bonus_balance || 0,
+    createdAt: r.created_at || null,
+  }));
+
+  return { customers, total, page: p, pageSize: ps, totalPages };
+}
+
+// Агрегированная статистика для дашборда (один SQL-запрос вместо чтения всех профилей).
+async function statsAll(since = 0) {
+  try {
+    const res = await db().execute({
+      sql: `SELECT
+              COUNT(*) as total,
+              COALESCE(SUM(total_orders), 0) as total_orders,
+              COALESCE(SUM(total_spent), 0) as total_spent,
+              COUNT(CASE WHEN created_at > ? THEN 1 END) as new_in_period
+            FROM customers`,
+      args: [since],
+    });
+    const r = res.rows[0];
+    return {
+      total: Number(r.total),
+      totalOrders: Number(r.total_orders),
+      totalSpent: Number(r.total_spent),
+      newInPeriod: Number(r.new_in_period),
+    };
+  } catch (e) { return { total: 0, totalOrders: 0, totalSpent: 0, newInPeriod: 0 }; }
+}
+
 function fmtDate(ts) {
   if (!ts) return '—';
   const d = new Date(ts);
   return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
-// Форматирование суммы
 function fmtSum(n) {
   return Number(n || 0).toLocaleString('ru-RU') + ' ₸';
 }
 
-module.exports = { get, getByPhone, save, ensure, recordOrder, remove, fmtDate, fmtSum, normPhone, empty, readIndex, rebuildIndex, listIndex };
+module.exports = { get, getByPhone, save, ensure, recordOrder, remove, list, statsAll, fmtDate, fmtSum, normPhone, empty };

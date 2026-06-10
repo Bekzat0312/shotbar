@@ -19,18 +19,8 @@ exports.handler = async (event) => {
   const since = Date.now() - days * 24 * 3600 * 1000;
 
   try {
-    // 1. Статистика клиентов (параллельные запросы)
-    const custStats = { total: 0, totalOrders: 0, totalSpent: 0, newInPeriod: 0 };
-    try {
-      // Сводный индекс — 1 запрос вместо чтения каждого профиля (важно при 1000+ клиентах)
-      const idx = await customers.listIndex();
-      for (const c of Object.values(idx || {})) {
-        custStats.total++;
-        custStats.totalOrders += c.totalOrders || 0;
-        custStats.totalSpent  += c.totalSpent  || 0;
-        if (c.createdAt && c.createdAt > since) custStats.newInPeriod++;
-      }
-    } catch (e) {}
+    // 1. Статистика клиентов — один SQL-запрос (COUNT + SUM)
+    const custStats = await customers.statsAll(since);
 
     // 2. Статистика событий сайта за выбранный период
     const eventStats = {};
