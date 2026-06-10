@@ -959,10 +959,8 @@ function renderSheet() {
       <div id="bonus-banner"></div>
       <div class="field"><label>Имя *</label><input type="text" id="fname" placeholder="Ваше имя"></div>
       <div class="field"><label>Адрес доставки *</label>
-<div class="addr-row">
 <input type="text" id="faddr" placeholder="Улица, дом, квартира">
-<button type="button" class="geo-btn" id="geo-btn" onclick="getLocation()">📍 Гео</button>
-</div></div>
+</div>
       <div class="field"><label>Дата рождения</label>
 <input type="text" id="fbday" inputmode="numeric" maxlength="10" placeholder="ДД.ММ.ГГГГ" autocomplete="bday">
 <div style="font-size:12px;color:var(--text-muted,#888);margin-top:5px">🎂 Укажите дату рождения — в день рождения подарим подарок и поздравим вас!</div>
@@ -1670,27 +1668,6 @@ function barCard(it) {
 }
 
 
-async function getLocation(){
- if(!navigator.geolocation){toast('Геолокация не поддерживается');return;}
- navigator.geolocation.getCurrentPosition(async function(pos){
-   const lat=pos.coords.latitude.toFixed(6);
-   const lon=pos.coords.longitude.toFixed(6);
-   try{
-      const res=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lon);
-      const data=await res.json();
-      const address=data.display_name || ('https://maps.google.com/?q='+lat+','+lon);
-      document.getElementById('faddr').value=address;
-      toast('Адрес определён');
-   }catch(e){
-      document.getElementById('faddr').value='https://maps.google.com/?q='+lat+','+lon;
-      toast('Получены координаты');
-   }
- },function(err){
-   toast('Ошибка геолокации: '+(err.message||'неизвестно'));
- },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
-}
-
-
 // Сводка заказа (для уведомления в отслеживающий бот)
 function buildOrderLines() {
   const fname = document.getElementById('fname')?.value?.trim();
@@ -1814,7 +1791,7 @@ let _lookupTimer = null, _lastLookupPhone = '';
 window._verified = false; window._otpToken = null; window._verifiedPhone = '';
 
 function setFieldsEnabled(on) {
-  ['fname', 'faddr', 'geo-btn', 'fbday'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = !on; });
+  ['fname', 'faddr', 'fbday'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = !on; });
   if (on) {
     const nameEl = document.getElementById('fname'), addrEl = document.getElementById('faddr');
     if (nameEl && nameEl.placeholder.indexOf('Сначала') === 0) nameEl.placeholder = 'Ваше имя';

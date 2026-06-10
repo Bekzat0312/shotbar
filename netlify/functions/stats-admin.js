@@ -3,7 +3,6 @@ const { parseCookies, getCookieHeader, verifySession } = require('./lib/session'
 const blobs = require('./lib/blobs');
 const customers = require('./lib/customers');
 
-const CUST_STORE = 'tg-customers';
 const STATS_STORE = 'site-stats';
 
 function json(code, body) {
@@ -23,12 +22,9 @@ exports.handler = async (event) => {
     // 1. Статистика клиентов (параллельные запросы)
     const custStats = { total: 0, totalOrders: 0, totalSpent: 0, newInPeriod: 0 };
     try {
-      const listing = await blobs.store(CUST_STORE).list();
-      const all = await Promise.all(
-        (listing.blobs || []).map(b => customers.get(b.key).catch(() => null))
-      );
-      for (const c of all) {
-        if (!c) continue;
+      // Сводный индекс — 1 запрос вместо чтения каждого профиля (важно при 1000+ клиентах)
+      const idx = await customers.listIndex();
+      for (const c of Object.values(idx || {})) {
         custStats.total++;
         custStats.totalOrders += c.totalOrders || 0;
         custStats.totalSpent  += c.totalSpent  || 0;

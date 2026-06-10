@@ -22,22 +22,37 @@ exports.handler = async (event) => {
 
   try {
     if (action === 'list') {
-      let listing;
-      try { listing = await blobs.store(STORE).list(); }
-      catch (e) { return json(200, { customers: [], note: 'Blobs недоступны' }); }
-      const out = [];
-      for (const b of (listing.blobs || [])) {
-        const c = await customers.get(b.key);
-        if (c) out.push({
-          chatId: c.chatId, name: c.name, phone: c.phone, address: c.address,
-          birthday: c.birthday || '', phoneVerified: !!c.phoneVerified,
-          totalOrders: c.totalOrders, totalSpent: c.totalSpent,
-          bonusBalance: c.bonusBalance, bonusExpiresAt: c.bonusExpiresAt,
-          createdAt: c.createdAt || null, orderIds: c.orderIds || [],
+      // Читаем сводный индекс (1 запрос) вместо чтения тысяч блобов.
+      let idx;
+      try { idx = await customers.listIndex(); }
+      catch (e) { return json(200, { customers: [], total: 0, page: 1, pageSize: 20, totalPages: 0, note: 'Blobs недоступны' }); }
+
+      let all = Object.values(idx || {});
+      // По убыванию суммы трат (лучшие клиенты сверху)
+      all.sort((a, b) => (b.totalSpent || 0) - (a.totalSpent || 0));
+
+      // Поиск по имени или телефону
+      const q = String(body.search || '').trim().toLowerCase();
+      if (q) {
+        const qDigits = q.replace(/\D/g, '');
+        all = all.filter((c) => {
+          const name = String(c.name || '').toLowerCase();
+          const phoneDigits = String(c.phone || '').replace(/\D/g, '');
+          return name.includes(q) || (qDigits && phoneDigits.includes(qDigits));
         });
       }
-      out.sort((a, b) => (b.totalSpent || 0) - (a.totalSpent || 0));
-      return json(200, { customers: out });
+
+      const total = all.length;
+
+      // Экспорт CSV — отдаём всё без пагинации
+      if (body.all) return json(200, { customers: all, total, page: 1, pageSize: total, totalPages: 1 });
+
+      const pageSize = Math.min(100, Math.max(1, parseInt(body.pageSize, 10) || 20));
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      const page = Math.min(totalPages, Math.max(1, parseInt(body.page, 10) || 1));
+      const start = (page - 1) * pageSize;
+      const items = all.slice(start, start + pageSize);
+      return json(200, { customers: items, total, page, pageSize, totalPages });
     }
 
     if (action === 'save') {
@@ -60,7 +75,12 @@ exports.handler = async (event) => {
 
     if (action === 'delete') {
       const chatId = String(body.chatId || '');
-      if (chatId) { try { await blobs.store(STORE).delete(chatId); } catch (e) {} }
+      if (chatId) {
+        // 1) Профиль + индекс по телефону
+        try { await customers.remove(chatId); } catch (e) {}
+        // 2) Память диалога бота — иначе ИИ продолжит «помнить» старые баллы из переписки
+        try { await blobs.store('tg-conversations').delete(chatId); } catch (e) {}
+      }
       return json(200, { ok: true });
     }
 

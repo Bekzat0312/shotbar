@@ -5,6 +5,8 @@ const blobs = require('./blobs');
 const bonus = require('./bonus');
 const STORE = 'tg-customers';
 const PHONE_INDEX = 'tg-customers-byphone'; // phone(digits) → chatId
+const INDEX = 'tg-customers-index';         // сводный «срез» всех клиентов в одном блобе
+const INDEX_KEY = 'all';                    // ключ внутри стора INDEX
 
 function normPhone(p) {
   let d = String(p || '').replace(/\D/g, '');
@@ -86,7 +88,96 @@ async function save(profile) {
     // Индекс по телефону
     const d = normPhone(profile.phone);
     if (d) await blobs.store(PHONE_INDEX).set(d, String(profile.chatId));
+    // Сводный индекс (для списка/статистики без чтения тысяч блобов)
+    await indexPut(profile);
   } catch (e) { console.error('[customers] save error:', e.message); }
+}
+
+// ── Сводный индекс клиентов ──────────────────────────────────────────────
+// Чтобы при 1000+ клиентов не читать каждый блоб по отдельности (медленно и
+// упирается в лимит времени функции), держим один блоб со «срезом» всех
+// клиентов. Обновляется при каждом save/remove; при пустом индексе —
+// собирается заново из всех профилей (разовая миграция существующей базы).
+function summarize(c) {
+  return {
+    chatId: String(c.chatId),
+    name: c.name || '',
+    phone: c.phone || '',
+    address: c.address || '',
+    birthday: c.birthday || '',
+    totalOrders: c.totalOrders || 0,
+    totalSpent: c.totalSpent || 0,
+    bonusBalance: c.bonusBalance || 0,
+    createdAt: c.createdAt || null,
+  };
+}
+
+async function readIndex() {
+  try { return (await blobs.store(INDEX).get(INDEX_KEY, { type: 'json' })) || {}; }
+  catch (e) { return {}; }
+}
+
+async function writeIndex(idx) {
+  try { await blobs.store(INDEX).setJSON(INDEX_KEY, idx); }
+  catch (e) { console.error('[customers] index write error:', e.message); }
+}
+
+async function indexPut(c) {
+  const idx = await readIndex();
+  idx[String(c.chatId)] = summarize(c);
+  await writeIndex(idx);
+}
+
+async function indexRemove(chatId) {
+  const idx = await readIndex();
+  if (idx[String(chatId)]) { delete idx[String(chatId)]; await writeIndex(idx); }
+}
+
+// Полная пересборка индекса из всех профилей. Тяжёлая операция —
+// вызывается один раз, когда индекс пуст (после деплоя на готовой базе).
+async function rebuildIndex() {
+  const idx = {};
+  try {
+    const listing = await blobs.store(STORE).list();
+    const keys = (listing.blobs || []).map((b) => b.key);
+    const BATCH = 50;
+    for (let i = 0; i < keys.length; i += BATCH) {
+      const chunk = keys.slice(i, i + BATCH);
+      const profs = await Promise.all(chunk.map((k) => get(k).catch(() => null)));
+      for (const c of profs) if (c) idx[String(c.chatId)] = summarize(c);
+    }
+    await writeIndex(idx);
+  } catch (e) { console.error('[customers] rebuild error:', e.message); }
+  return idx;
+}
+
+// Прочитать индекс, при пустоте — собрать из профилей (ленивая миграция).
+async function listIndex() {
+  let idx = await readIndex();
+  if (!idx || Object.keys(idx).length === 0) idx = await rebuildIndex();
+  return idx;
+}
+
+// Полностью удалить клиента: профиль + индекс по телефону.
+// Возвращает phone удалённого клиента (или '') — пригодится для очистки связанных данных.
+async function remove(chatId) {
+  let phone = '';
+  try {
+    const c = await blobs.store(STORE).get(String(chatId), { type: 'json' });
+    if (c) phone = c.phone || '';
+  } catch (e) {}
+  try { await blobs.store(STORE).delete(String(chatId)); } catch (e) {}
+  // Чистим индекс телефон→chatId, только если он указывает на ЭТОТ chatId.
+  const d = normPhone(phone);
+  if (d) {
+    try {
+      const idx = await blobs.store(PHONE_INDEX).get(d, { type: 'text' });
+      if (String(idx) === String(chatId)) await blobs.store(PHONE_INDEX).delete(d);
+    } catch (e) {}
+  }
+  // Убираем из сводного индекса
+  try { await indexRemove(chatId); } catch (e) {}
+  return phone;
 }
 
 // Создать профиль если нет, обновить поля если переданы.
@@ -177,4 +268,4 @@ function fmtSum(n) {
   return Number(n || 0).toLocaleString('ru-RU') + ' ₸';
 }
 
-module.exports = { get, getByPhone, save, ensure, recordOrder, fmtDate, fmtSum, normPhone, empty };
+module.exports = { get, getByPhone, save, ensure, recordOrder, remove, fmtDate, fmtSum, normPhone, empty, readIndex, rebuildIndex, listIndex };
