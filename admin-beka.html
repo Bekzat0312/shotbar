@@ -293,11 +293,7 @@ textarea{resize:vertical;min-height:60px}
 #ai-input:focus{border-color:var(--y)}
 #ai-send{background:var(--y);border:none;border-radius:10px;width:38px;height:38px;cursor:pointer;font-size:18px;flex-shrink:0;align-self:flex-end}
 #ai-send:hover{background:#f0c200}
-#ai-key-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;display:none;align-items:center;justify-content:center}
-#ai-key-modal.open{display:flex}
-#ai-key-box{background:#fff;border-radius:14px;padding:24px;width:min(380px,90%)}
-#ai-key-box h3{font-size:15px;font-weight:600;margin-bottom:4px}
-#ai-key-box p{font-size:12px;color:#888;margin-bottom:14px;line-height:1.5}
+
 .ai-examples{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-top:1px solid #f0f0f0;flex-shrink:0}
 .ai-example{font-size:11.5px;color:#888;cursor:pointer;padding:4px 8px;border-radius:6px;transition:background .15s}
 .ai-example:hover{background:#f5f4ef;color:var(--dk)}
@@ -364,6 +360,7 @@ textarea{resize:vertical;min-height:60px}
       <button class="logout-btn" onclick="logout()">Выйти</button>
     </div>
     <div class="sb-nav">
+      <div class="sbn-item" id="tab-dashboard" onclick="switchTab('dashboard')"><span class="sbn-em">📊</span> Дашборд</div>
       <div class="sbn-section" id="sbn-sec-menu">Меню</div>
       <div class="sbn-item active" id="tab-kitchen" onclick="switchTab('kitchen')"><span class="sbn-em">🍽</span> Кухня</div>
       <div class="sbn-item" id="tab-bar" onclick="switchTab('bar')"><span class="sbn-em">🍺</span> Бар</div>
@@ -984,7 +981,14 @@ function switchTab(tab){
   const tabEl = document.getElementById('tab-'+tab);
   if (tabEl) tabEl.classList.add('active');
   document.getElementById('add-item-btn').style.display='none';
-  document.getElementById('add-cat-btn').style.display = (tab==='promos'||tab==='index'||tab==='bot'||tab==='clients'||tab==='promocodes'||tab==='design'||tab==='superadmin') ? 'none' : '';
+  document.getElementById('add-cat-btn').style.display = (tab==='dashboard'||tab==='promos'||tab==='index'||tab==='bot'||tab==='clients'||tab==='promocodes'||tab==='design'||tab==='superadmin') ? 'none' : '';
+  if (tab === 'dashboard') {
+    document.getElementById('cat-list').innerHTML = '';
+    document.getElementById('topbar-title').textContent = 'Дашборд';
+    renderDashboard();
+    closeSidebar();
+    return;
+  }
   if (tab === 'promos') {
     document.getElementById('cat-list').innerHTML = '';
     document.getElementById('topbar-title').textContent = 'Акции & скидки';
@@ -1049,6 +1053,84 @@ function renderSidebar(){
     </div>`).join('');
 }
 
+// ─── Дашборд ───
+async function renderDashboard() {
+  const content = document.getElementById('content');
+  content.innerHTML = '<div class="empty"><div class="eem">📊</div><h3>Загрузка статистики…</h3></div>';
+
+  let custStats = { total: 0, totalOrders: 0, totalSpent: 0, newLast30d: 0 };
+  let eventStats = {};
+  try {
+    const res = await fetch('/.netlify/functions/stats-admin', { credentials: 'same-origin' });
+    if (res.ok) {
+      const d = await res.json();
+      custStats  = d.custStats  || custStats;
+      eventStats = d.eventStats || {};
+    }
+  } catch (e) {}
+
+  const fmt  = n => Number(n || 0).toLocaleString('ru-RU');
+  const fmtK = n => { n = Number(n || 0); return n >= 1000 ? (n / 1000).toFixed(1).replace('.0','') + 'K' : String(n); };
+
+  const waClicks   = (eventStats['whatsapp_click'] || {}).total || 0;
+  const pageViews  = (eventStats['page_view']      || {}).total || 0;
+
+  // Мини-спарклайн (7 дней) для просмотров
+  const sparkDays = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    sparkDays.push(d.toISOString().slice(0, 10));
+  }
+  const pvDays  = (eventStats['page_view']      || {}).days || {};
+  const waDays  = (eventStats['whatsapp_click'] || {}).days || {};
+  const spark = (days, data, color) => {
+    const vals = days.map(d => data[d] || 0);
+    const max  = Math.max(...vals, 1);
+    return vals.map((v, i) => {
+      const h = Math.round((v / max) * 28) || 2;
+      const today = i === days.length - 1;
+      return `<div title="${days[i]}: ${v}" style="width:7px;height:${h}px;background:${today ? color : color+'99'};border-radius:2px;align-self:flex-end;transition:height .3s"></div>`;
+    }).join('');
+  };
+
+  const card = (icon, label, value, sub, spark) => `
+    <div style="background:#fff;border:.5px solid rgba(0,0,0,.08);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:6px">
+      <div style="font-size:22px">${icon}</div>
+      <div style="font-size:26px;font-weight:800;letter-spacing:-1px">${value}</div>
+      <div style="font-size:13px;font-weight:600;color:#444">${label}</div>
+      ${sub ? `<div style="font-size:11.5px;color:#999">${sub}</div>` : ''}
+      ${spark ? `<div style="display:flex;align-items:flex-end;gap:2px;height:30px;margin-top:4px">${spark}</div>` : ''}
+    </div>`;
+
+  content.innerHTML = `<div style="max-width:900px;margin:0 auto">
+    <div style="font-size:12px;color:#aaa;margin-bottom:16px">Данные за всё время (клиенты) и последние 30 дней (события с сайта)</div>
+
+    <div style="font-size:11px;font-weight:700;letter-spacing:1.2px;color:#888;text-transform:uppercase;margin-bottom:10px">Доставка · Telegram-бот</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:24px">
+      ${card('👥', 'Клиентов в базе', fmt(custStats.total), `+${custStats.newLast30d} за 30 дней`, '')}
+      ${card('📦', 'Заказов (доставка)', fmt(custStats.totalOrders), 'суммарно за всё время', '')}
+      ${card('💰', 'Оборот (доставка)', fmt(Math.round(custStats.totalSpent)) + ' ₸', 'суммарно за всё время', '')}
+      ${card('🆕', 'Новых клиентов', fmt(custStats.newLast30d), 'за последние 30 дней', '')}
+    </div>
+
+    <div style="font-size:11px;font-weight:700;letter-spacing:1.2px;color:#888;text-transform:uppercase;margin-bottom:10px">Сайт · Главная страница (за 30 дней)</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:24px">
+      ${card('👁', 'Просмотров index', fmtK(pageViews), pageViews > 0 ? 'динамика 7 дней' : 'трекинг только что запущен', pageViews > 0 ? spark(sparkDays, pvDays, '#fecc00') : '')}
+      ${card('💬', 'Кликов WhatsApp', fmtK(waClicks), waClicks > 0 ? 'динамика 7 дней' : 'трекинг только что запущен', waClicks > 0 ? spark(sparkDays, waDays, '#25d366') : '')}
+    </div>
+
+    <div style="font-size:11px;font-weight:700;letter-spacing:1.2px;color:#888;text-transform:uppercase;margin-bottom:10px">Меню</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:24px">
+      ${card('🍽', 'Категорий кухни', fmt(kitchenData.length), kitchenData.reduce((s,c)=>s+c.items.length,0) + ' позиций', '')}
+      ${card('🍺', 'Категорий бара', fmt(barData.length), barData.reduce((s,c)=>s+c.items.length,0) + ' позиций', '')}
+    </div>
+
+    <div style="text-align:right;font-size:11px;color:#bbb;margin-top:8px">
+      <button class="btn btn-sm" onclick="renderDashboard()" style="font-size:11px">↻ Обновить</button>
+    </div>
+  </div>`;
+}
+
 // ─── Вкладка «Бот»: настройки ИИ-бота заказов ───
 let _botSecrets = {};
 async function renderBotPage() {
@@ -1109,10 +1191,14 @@ async function renderBotPage() {
       selField('OTP_ENABLED','Проверка номера кодом',[{v:'off',t:'Выключена'},{v:'on',t:'Включена (защита от фейков)'}],'при заказе с сайта клиент вводит код — защищает акции (пицца на 1-й заказ) от левых номеров') +
       selField('OTP_CHANNEL','Канал отправки',[{v:'test',t:'🧪 Тест (код показывается на сайте)'},{v:'telegram_gateway',t:'Telegram Gateway (реальный код в ТГ)'}],'') +
       sec('TELEGRAM_GATEWAY_TOKEN','Токен Telegram Gateway','из gateway.telegram.org (для реальной отправки кодов)'))}
-    ${card('🧠 ИИ (LLM)',
+    ${card('🧠 ИИ бота (LLM)',
       fld('LLM_BASE_URL','API URL','DeepSeek: https://api.deepseek.com · Grok: https://api.x.ai/v1') +
       fld('LLM_MODEL','Модель','напр. deepseek-chat или grok-2-latest') +
       sec('LLM_API_KEY','API-ключ',''))}
+    ${card('🤖 ИИ-агент меню (редактор в админке)',
+      fld('ADMIN_AI_BASE_URL','API URL','DeepSeek: https://api.deepseek.com/v1 · Groq: https://api.groq.com/openai/v1') +
+      fld('ADMIN_AI_MODEL','Модель','напр. deepseek-chat · deepseek-reasoner · llama-3.3-70b-versatile') +
+      sec('ADMIN_AI_KEY','API-ключ','ключ хранится на сервере — в браузер не попадает'))}
     ${card('💳 Kaspi Pay (pay.proverkacheka.kz) — основной',
       fld('PROVERKACHEKA_API_URL','API URL','по умолчанию https://pay.proverkacheka.kz/api') +
       sec('PROVERKACHEKA_API_KEY','API-ключ (X-API-Key)','из кабинета pay.proverkacheka.kz') +
@@ -1155,9 +1241,9 @@ async function renderBotPage() {
   </div>`;
 }
 
-const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','ADMIN_CHAT_ID','ADMIN_USERNAMES','MENU_LINK','OTP_ENABLED','OTP_CHANNEL','TELEGRAM_GATEWAY_TOKEN','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','PROVERKACHEKA_API_URL','PROVERKACHEKA_API_KEY','PROVERKACHEKA_WEBHOOK_SECRET','KASPI_RED_SURCHARGE_PCT','HALYK_ENABLED','HALYK_TEST','HALYK_CLIENT_ID','HALYK_CLIENT_SECRET','HALYK_TERMINAL_ID','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL',
+const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','ADMIN_CHAT_ID','ADMIN_USERNAMES','MENU_LINK','OTP_ENABLED','OTP_CHANNEL','TELEGRAM_GATEWAY_TOKEN','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','ADMIN_AI_BASE_URL','ADMIN_AI_MODEL','ADMIN_AI_KEY','PROVERKACHEKA_API_URL','PROVERKACHEKA_API_KEY','PROVERKACHEKA_WEBHOOK_SECRET','KASPI_RED_SURCHARGE_PCT','HALYK_ENABLED','HALYK_TEST','HALYK_CLIENT_ID','HALYK_CLIENT_SECRET','HALYK_TERMINAL_ID','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL',
 'BONUS_ENABLED','BONUS_TIER1_MAX','BONUS_TIER1_PCT','BONUS_TIER2_MAX','BONUS_TIER2_PCT','BONUS_TIER3_PCT','BONUS_REDEEM_MAX_PCT','BONUS_TTL_DAYS'];
-const BOT_SECRET_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','LLM_API_KEY','RKEEPER_SID','PROVERKACHEKA_API_KEY','PROVERKACHEKA_WEBHOOK_SECRET','HALYK_CLIENT_ID','HALYK_CLIENT_SECRET','TELEGRAM_GATEWAY_TOKEN'];
+const BOT_SECRET_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','LLM_API_KEY','RKEEPER_SID','PROVERKACHEKA_API_KEY','PROVERKACHEKA_WEBHOOK_SECRET','HALYK_CLIENT_ID','HALYK_CLIENT_SECRET','TELEGRAM_GATEWAY_TOKEN','ADMIN_AI_KEY'];
 
 async function saveBotSettings() {
   const payload = {};
@@ -1231,13 +1317,14 @@ async function renderClientsPage() {
   window._clientsList = list;
   const fmt = (n) => Number(n || 0).toLocaleString('ru-RU');
   const rows = list.map(c => `
-    <tr style="border-bottom:1px solid #eee;cursor:pointer" onclick="editClient('${escH(String(c.chatId)).replace(/'/g,'')}')">
-      <td style="padding:9px 8px">${escH(c.name || '—')}</td>
-      <td style="padding:9px 8px">${escH(c.phone || '—')}</td>
-      <td style="padding:9px 8px;text-align:center">${escH(clBdayToText(c.birthday) || '—')}</td>
-      <td style="padding:9px 8px;text-align:center">${c.totalOrders || 0}</td>
-      <td style="padding:9px 8px;text-align:right">${fmt(c.totalSpent)} ₸</td>
-      <td style="padding:9px 8px;text-align:right;font-weight:700;color:#a8810a">${fmt(c.bonusBalance)} б.</td>
+    <tr style="border-bottom:1px solid #eee">
+      <td style="padding:9px 8px;cursor:pointer" onclick="editClient('${escH(String(c.chatId)).replace(/'/g,'')}')">${escH(c.name || '—')}</td>
+      <td style="padding:9px 8px;cursor:pointer" onclick="editClient('${escH(String(c.chatId)).replace(/'/g,'')}')">${escH(c.phone || '—')}</td>
+      <td style="padding:9px 8px;text-align:center;cursor:pointer" onclick="editClient('${escH(String(c.chatId)).replace(/'/g,'')}')">${escH(clBdayToText(c.birthday) || '—')}</td>
+      <td style="padding:9px 8px;text-align:center;cursor:pointer" onclick="editClient('${escH(String(c.chatId)).replace(/'/g,'')}')">${c.totalOrders || 0}</td>
+      <td style="padding:9px 8px;text-align:right;cursor:pointer" onclick="editClient('${escH(String(c.chatId)).replace(/'/g,'')}')">${fmt(c.totalSpent)} ₸</td>
+      <td style="padding:9px 8px;text-align:right;font-weight:700;color:#a8810a;cursor:pointer" onclick="editClient('${escH(String(c.chatId)).replace(/'/g,'')}')">${fmt(c.bonusBalance)} б.</td>
+      <td style="padding:9px 4px;text-align:center"><button class="ib danger" onclick="deleteClient('${escH(String(c.chatId)).replace(/'/g,'')}',event)" title="Удалить клиента">🗑</button></td>
     </tr>`).join('');
 
   content.innerHTML = `<div style="max-width:820px;margin:0 auto">
@@ -1263,7 +1350,7 @@ async function renderClientsPage() {
         <button class="btn btn-sm" onclick="exportClientsCSV()" ${list.length?'':'disabled'}>📥 Экспорт CSV (для CRM)</button>
       </div>
       ${list.length ? `<table style="width:100%;border-collapse:collapse;font-size:13px">
-        <thead><tr style="text-align:left;color:#999;font-size:11px"><th style="padding:6px 8px">Имя</th><th style="padding:6px 8px">Телефон</th><th style="padding:6px 8px;text-align:center">Др</th><th style="padding:6px 8px;text-align:center">Заказов</th><th style="padding:6px 8px;text-align:right">Потрачено</th><th style="padding:6px 8px;text-align:right">Баллы</th></tr></thead>
+        <thead><tr style="text-align:left;color:#999;font-size:11px"><th style="padding:6px 8px">Имя</th><th style="padding:6px 8px">Телефон</th><th style="padding:6px 8px;text-align:center">Др</th><th style="padding:6px 8px;text-align:center">Заказов</th><th style="padding:6px 8px;text-align:right">Потрачено</th><th style="padding:6px 8px;text-align:right">Баллы</th><th style="padding:6px 4px;width:36px"></th></tr></thead>
         <tbody>${rows}</tbody></table><div style="font-size:11px;color:#aaa;margin-top:10px">Нажми на строку, чтобы изменить</div>`
       : '<div style="padding:30px;text-align:center;color:#aaa">Пока пусто. Добавь первого клиента выше.</div>'}
     </div>
@@ -1307,6 +1394,23 @@ async function saveClient() {
     notify('Клиент сохранён ✓');
     renderClientsPage();
   } catch (e) { notify('⚠️ ' + e.message); }
+}
+
+async function deleteClient(chatId, e) {
+  if (e) e.stopPropagation();
+  const c = (window._clientsList || []).find(x => String(x.chatId) === String(chatId));
+  const name = c ? (c.name || c.phone || chatId) : chatId;
+  if (!confirm(`Удалить клиента «${name}» из базы?\n\nЭто действие нельзя отменить.`)) return;
+  try {
+    const res = await fetch('/.netlify/functions/customers-admin', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'delete', chatId }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Ошибка');
+    notify(`«${name}» удалён из базы`);
+    renderClientsPage();
+  } catch (err) { notify('⚠️ ' + err.message); }
 }
 
 // ─── Вкладка «Промокоды» ───
@@ -3463,11 +3567,15 @@ function applyPermissions() {
   const isSuperAdmin = !currentUser.tabs; // tabs=null означает полный доступ
   document.getElementById('sbn-system-section').style.display = isSuperAdmin ? '' : 'none';
   document.getElementById('tab-superadmin').style.display = isSuperAdmin ? '' : 'none';
+  if (isSuperAdmin) {
+    switchTab('dashboard');
+    return;
+  }
   if (currentUser.tabs && Array.isArray(currentUser.tabs)) {
-    const allTabs = ['kitchen','bar','promos','clients','promocodes','index','bot','design','superadmin'];
+    const allTabs = ['dashboard','kitchen','bar','promos','clients','promocodes','index','bot','design','superadmin'];
     allTabs.forEach(t => {
       const el = document.getElementById('tab-' + t);
-      if (el) el.style.display = currentUser.tabs.includes(t) ? '' : 'none';
+      if (el) el.style.display = (t === 'dashboard' || currentUser.tabs.includes(t)) ? '' : 'none';
     });
     // Скрыть пустые секции
     const hasMenu = currentUser.tabs.some(t => ['kitchen','bar'].includes(t));
@@ -3476,9 +3584,8 @@ function applyPermissions() {
     document.getElementById('sbn-sec-menu').style.display = hasMenu ? '' : 'none';
     document.getElementById('sbn-sec-mkt').style.display = hasMkt ? '' : 'none';
     document.getElementById('sbn-sec-settings').style.display = hasSettings ? '' : 'none';
-    // Перейти на первую разрешённую вкладку
-    const first = currentUser.tabs[0];
-    if (first) switchTab(first);
+    // Перейти на дашборд или первую разрешённую вкладку
+    switchTab('dashboard');
   }
 }
 
@@ -3750,33 +3857,19 @@ function closeClPicker() {
 
 
 // ===== AI AGENT v2 (с бэкапами, файловым доступом, произвольными акциями) =====
-const AI_KEY_STORE    = 'chechil_ai_key';
 const AI_BACKUP_KEY   = 'chechil_ai_backups';
 const AI_MAX_BACKUPS  = 15;
 let _aiOpen = false;
 let _aiHistory = [];
 let _lastBackupTs = null;
 
-// ── Ключ ─────────────────────────────────────────────────────────────────────
-function getAiKey(){ return localStorage.getItem(AI_KEY_STORE) || ''; }
-function saveAiKey(){
-  const v = (document.getElementById('ai-key-inp')||{}).value?.trim();
-  if (!v){ alert('Введи API ключ'); return; }
-  localStorage.setItem(AI_KEY_STORE, v);
-  closeAiKeyModal(); notify('🔑 API ключ сохранён');
-}
-function openAiKeyModal(){
-  const inp = document.getElementById('ai-key-inp');
-  if (inp) inp.value = getAiKey();
-  document.getElementById('ai-key-modal').classList.add('open');
-}
-function closeAiKeyModal(){ document.getElementById('ai-key-modal').classList.remove('open'); }
-
 // ── Панель ───────────────────────────────────────────────────────────────────
 function toggleAiPanel(){
   _aiOpen = !_aiOpen;
   document.getElementById('ai-panel').classList.toggle('open', _aiOpen);
-  if (_aiOpen && !getAiKey()) setTimeout(openAiKeyModal, 400);
+  if (_aiOpen && !_botSecrets.ADMIN_AI_KEY) setTimeout(() => {
+    aiAddMsg('bot err', '⚠️ API-ключ не настроен. Откройте <b>Настройки → ИИ-агент меню</b> и добавьте ADMIN_AI_KEY.');
+  }, 400);
 }
 function clearAiChat(){
   _aiHistory = [];
@@ -4027,7 +4120,10 @@ async function sendAiMsg(){
   const inp  = document.getElementById('ai-input');
   const text = inp.value.trim();
   if (!text) return;
-  if (!getAiKey()){ openAiKeyModal(); return; }
+  if (!_botSecrets.ADMIN_AI_KEY){
+    aiAddMsg('bot err', '⚠️ API-ключ не настроен. Откройте <b>Настройки → ИИ-агент меню</b> и добавьте ADMIN_AI_KEY.');
+    return;
+  }
 
   inp.value = '';
   inp.style.height = 'auto';
@@ -4040,15 +4136,10 @@ async function sendAiMsg(){
   _aiHistory.push({ role:'user', content:text });
 
   try {
-    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const res = await fetch('/.netlify/functions/ai-proxy', {
       method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + getAiKey(),
-        'content-type': 'application/json'
-      },
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
-        max_tokens: 2048,
         messages: [
           { role: 'system', content: buildSystemPrompt() },
           ..._aiHistory.slice(-10)
@@ -4277,7 +4368,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
     <h3>🤖 ИИ Агент</h3>
     <span id="ai-model-label">llama-3.3-70b</span>
     <div class="ai-head-btns">
-      <button class="ai-head-btn" onclick="openAiKeyModal()" title="Настроить API ключ">⚙️</button>
       <button class="ai-head-btn" onclick="openBackupList()" title="История бэкапов">📦</button>
       <button class="ai-head-btn" onclick="clearAiChat()" title="Очистить чат">🗑</button>
       <button class="ai-head-btn" onclick="toggleAiPanel()">✕</button>
@@ -4301,17 +4391,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
   </div>
 </div>
 
-<div id="ai-key-modal">
-  <div id="ai-key-box">
-    <h3>🔑 API ключ GPT</h3>
-    <p>Получи на <b>console.anthropic.com</b> → API Keys. Ключ хранится только в этом браузере.</p>
-    <div class="fg"><label>Anthropic API Key</label><input id="ai-key-inp" type="password" placeholder="gsk_..."></div>
-    <div style="display:flex;gap:8px;margin-top:14px">
-      <button class="btn" onclick="closeAiKeyModal()">Отмена</button>
-      <button class="btn btn-y" onclick="saveAiKey()">Сохранить</button>
-    </div>
-  </div>
-</div>
 
 </body>
 </html>

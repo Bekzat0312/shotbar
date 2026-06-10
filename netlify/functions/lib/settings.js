@@ -47,6 +47,10 @@ const DEFAULTS = {
   RKEEPER_DELIVERY_MIN: '60',
   MENU_URL: 'https://chechil-uralsk.ru/menu.json',
   BOT_DEBUG: '',
+  // --- AI-агент меню (админка) ---
+  ADMIN_AI_KEY: '',              // секрет — Groq/DeepSeek/OpenAI API-ключ
+  ADMIN_AI_BASE_URL: 'https://api.groq.com/openai/v1',
+  ADMIN_AI_MODEL: 'llama-3.3-70b-versatile',
   // --- бонусная система ---
   BONUS_ENABLED: 'on',
   BONUS_TIER1_MAX: '100000',
@@ -66,7 +70,7 @@ const SECRET_KEYS = [
   'TG_BOT_TOKEN', 'TG_WEBHOOK_SECRET', 'LLM_API_KEY', 'RKEEPER_SID',
   'PROVERKACHEKA_API_KEY', 'PROVERKACHEKA_WEBHOOK_SECRET',
   'HALYK_CLIENT_ID', 'HALYK_CLIENT_SECRET',
-  'TELEGRAM_GATEWAY_TOKEN',
+  'TELEGRAM_GATEWAY_TOKEN', 'ADMIN_AI_KEY',
 ];
 
 const ALL_KEYS = Object.keys(DEFAULTS);
