@@ -1128,6 +1128,21 @@
           "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/ice-cream_xz2vo8.webp"
         }
       ]
+    },
+    {
+      "id": "test",
+      "name": "Тест",
+      "emoji": "📦",
+      "hidden": false,
+      "items": [
+        {
+          "id": 1781120115871,
+          "name": "Тестовая",
+          "desc": "Не для продажи",
+          "price": 10,
+          "hidden": false
+        }
+      ]
     }
   ],
   "bar": [
@@ -3309,5 +3324,57 @@
         "url": "3.png"
       }
     ]
+  },
+  "themeSettings": {
+    "accentColor": "#fecc00",
+    "bgColor": "#111111",
+    "textColor": "#ffffff",
+    "surfaceColor": "#1a1a1a",
+    "mutedColor": "#888888",
+    "borderRadius": 16,
+    "bodyFont": "Mabry Pro",
+    "headingFont": "Gilroy",
+    "customFonts": [],
+    "logoUrl": "",
+    "applyTo": [
+      "menu",
+      "delivery",
+      "index"
+    ],
+    "siteName": "CHECHIL",
+    "siteTagline": "Ресторан и бар",
+    "siteUrl": "https://chechil-uralsk.ru",
+    "faviconUrl": "",
+    "ogImageUrl": "https://res.cloudinary.com/dggq4pjq2/image/upload/f_auto,q_auto,w_1200,h_630,c_fill/WhatsApp_Image_2026-06-05_at_14.59.20_q6qvrk",
+    "phone": "+77774757744",
+    "address": "Абулхаир хана 91/4",
+    "city": "Уральск",
+    "region": "Западно-Казахстанская область",
+    "country": "KZ",
+    "openingHours": "12:00–02:00",
+    "cuisine": "Казахская кухня, Европейская кухня, Гриль",
+    "pages": {
+      "index": {
+        "title": "CHECHIL — Ресторан и бар в Уральске | Мангал, стейки, пиво",
+        "description": "CHECHIL — ресторан и бар в Уральске. Мангал, стейки, морепродукты, пицца, пиво. Бронирование столов.",
+        "keywords": "Чечил, CHECHIL, ресторан Уральск, бар Уральск, мангал, стейки",
+        "ogTitle": "CHECHIL — Ресторан и бар в Уральске",
+        "ogDescription": "Мангал, стейки, морепродукты, пицца и живое пиво. Бронируйте стол в WhatsApp."
+      },
+      "menu": {
+        "title": "CHECHIL — Меню ресторана в Уральске",
+        "description": "CHECHIL — ресторан и бар в Уральске. Мангал, стейки, морепродукты, пицца, паста. Смотрите полное меню онлайн.",
+        "keywords": "CHECHIL, меню ресторана, мангал, стейки, шашлык, пицца, паста",
+        "ogTitle": "CHECHIL — Меню ресторана",
+        "ogDescription": "Мангал, стейки, морепродукты, пицца и бар. Полное меню ресторана CHECHIL."
+      },
+      "delivery": {
+        "title": "CHECHIL — Доставка еды в Уральске",
+        "description": "CHECHIL — доставка еды по Уральску. Мангал, стейки, морепродукты, пицца, паста.",
+        "keywords": "CHECHIL, доставка еды Уральск, меню доставки, заказ еды",
+        "ogTitle": "CHECHIL — Доставка и меню",
+        "ogDescription": "Мангал, стейки, морепродукты, пицца и бар. Заказ доставки онлайн."
+      }
+    }
   }
 }
