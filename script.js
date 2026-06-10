@@ -932,7 +932,8 @@ function renderSheet() {
     const itemPrice = promoApplied ? it.price : getItemPrice(it, isMain);
     const sub=itemPrice*q; t+=sub;
     // Метка скидки: 🔥 для персональной скидки, ⚡ для кухни в HH, 🔥 для бара в день акции
-    const saleMark = promoApplied ? '' : (getActiveDeal(it.id) ? ' 🔥' : ((isMain && hhCart && !cartHasBarPromo()) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : '')));
+    const hhActive = hhCart && !(_rule('barPromoBlocksHH') && cartHasBarPromo());
+    const saleMark = promoApplied ? '' : (getActiveDeal(it.id) ? ' 🔥' : ((isMain && hhActive) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : '')));
     const imgUrl = resolveImg((it.img && it.img.trim()) ? it.img.trim() : IMGS[id]);
     html+=`<div class="ci">
       <div class="ci-img">${imgUrl?`<img src="${imgUrl}" alt="${it.name}" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='<span style=\"font-size:24px;display:flex;align-items:center;justify-content:center;height:100%\">${it.emoji||'🍽️'}</span>'">`:'<span style="font-size:24px;display:flex;align-items:center;justify-content:center;height:100%">'+(it.emoji||'🍽️')+'</span>'}</div>
@@ -1076,6 +1077,8 @@ window.addEventListener('scroll', () => {
     if (Array.isArray(p.itemDeals)) buildItemDeals(p.itemDeals);
     // Кастомные баннеры
     if (Array.isArray(p.banners)) window._CMS_BANNERS = p.banners;
+    // Правила совмещения акций
+    if (p.rules && typeof p.rules === 'object') window._CMS_RULES = p.rules;
   } catch(e) {}
 })();
 
@@ -1123,6 +1126,13 @@ function applyCmsPromos(p) {
   if (Array.isArray(p.itemDeals)) buildItemDeals(p.itemDeals);
   // Кастомные баннеры (текст/фото) — показываются вверху меню/доставки
   if (Array.isArray(p.banners)) window._CMS_BANNERS = p.banners;
+  // Правила совмещения акций
+  if (p.rules && typeof p.rules === 'object') window._CMS_RULES = p.rules;
+}
+
+// Читает правило из CMS с дефолтом true (всё включено по умолчанию)
+function _rule(name) {
+  return !(window._CMS_RULES && window._CMS_RULES[name] === false);
 }
 
 // На какой странице мы сейчас — баннеры можно таргетировать отдельно
@@ -1269,8 +1279,9 @@ function getItemPrice(it, isMainMenu) {
   if (deal) return dealPrice(it, deal);
   const hh = isHappyHour();
   if (isMainMenu) {
-    // Кухня: HH даёт −20%, но только если в корзине нет акционных барных товаров
-    return (hh && !cartHasBarPromo()) ? Math.round(it.price * (1 - getHappyHourDiscount())) : it.price;
+    // Кухня: HH даёт −20%; барная акция блокирует HH только если правило включено
+    const hhBlocked = _rule('barPromoBlocksHH') && cartHasBarPromo();
+    return (hh && !hhBlocked) ? Math.round(it.price * (1 - getHappyHourDiscount())) : it.price;
   } else {
     // Бар: только акция дня, HH не влияет
     return (it.saleDay === todayDay && it.salePrice) ? it.salePrice : it.price;
@@ -1301,18 +1312,15 @@ function cartHasKitchenItems() {
 
 function isFreeDeliveryAvailable(cartTotal) {
   if (hasAppliedPromo()) return false;
-  // HappyHour блокирует доставку только если в корзине есть блюда кухни
-  // (они идут со скидкой — совмещать с бесплатной доставкой нельзя)
-  if (isHappyHour() && cartHasKitchenItems()) return false;
-  // Акционный барный товар в корзине — доставка платная
-  if (cartHasBarPromo()) return false;
+  if (_rule('hhBlocksFreeDelivery') && isHappyHour() && cartHasKitchenItems()) return false;
+  if (_rule('barPromoBlocksFreeDelivery') && cartHasBarPromo()) return false;
   return cartTotal >= FREE_DELIVERY_MIN;
 }
 
 function shouldShowFreeDeliveryProgress() {
   if (hasAppliedPromo()) return false;
-  if (isHappyHour() && cartHasKitchenItems()) return false;
-  if (cartHasBarPromo()) return false;
+  if (_rule('hhBlocksFreeDelivery') && isHappyHour() && cartHasKitchenItems()) return false;
+  if (_rule('barPromoBlocksFreeDelivery') && cartHasBarPromo()) return false;
   return true;
 }
 // ===== END CENTRAL PRICE LOGIC =====

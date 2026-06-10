@@ -967,7 +967,12 @@ const DEFAULT_PROMOS = {
     { id: 4, day: 4, icon: '🍷', name: 'Винный четверг',      desc: 'Спеццены на вино',             badge: '' },
   ],
   itemDeals: [],
-  banners: []
+  banners: [],
+  rules: {
+    barPromoBlocksHH: true,
+    hhBlocksFreeDelivery: true,
+    barPromoBlocksFreeDelivery: true,
+  }
 };
 
 function loadPromos() {
@@ -983,6 +988,7 @@ let promosData = loadPromos();
 if (!Array.isArray(promosData.daily)) promosData.daily = [];
 if (!Array.isArray(promosData.itemDeals)) promosData.itemDeals = [];
 if (!Array.isArray(promosData.banners)) promosData.banners = [];
+if (!promosData.rules) promosData.rules = { ...DEFAULT_PROMOS.rules };
 
 function switchTab(tab){
   activeTab=tab; activeCatId=null; searchQ='';
@@ -1618,28 +1624,73 @@ async function deletePromo() {
 function promoLogicHtml() {
   const fd = promosData.freeDelivery;
   const hh = promosData.happyHours;
+  const r  = promosData.rules || DEFAULT_PROMOS.rules;
   const minSum = fd && fd.minSum ? (+fd.minSum).toLocaleString('ru-RU') : '20 000';
   const hhDisc = hh && hh.discount ? hh.discount : 20;
   const hhFrom = hh && hh.from ? hh.from : '13:00';
   const hhTo   = hh && hh.to   ? hh.to   : '18:00';
+  const on  = v => v ? '<span style="color:#3b6d11;font-weight:700">✓ вкл</span>' : '<span style="color:#c0392b;font-weight:700">✗ выкл</span>';
   return `<div class="promo-logic-panel">
     <div style="font-size:12px;font-weight:700;color:#888;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px">Приоритет (высший → низший)</div>
     <div class="plp-row"><div class="plp-num">1</div><div class="plp-body"><div class="plp-title">🎟 Промокод</div><div class="plp-desc">Отключает ВСЕ акции. Цены базовые, вычитается только сумма промокода. Доставка → «уточнит менеджер»</div></div></div>
     <div class="plp-row"><div class="plp-num">2</div><div class="plp-body"><div class="plp-title">🏷️ Персональная скидка на товар</div><div class="plp-desc">Приоритет над HH и акциями дня. Если задана скидка на товар — применяется только она.</div></div></div>
-    <div class="plp-row"><div class="plp-num">3</div><div class="plp-body"><div class="plp-title">🔥 Акционный барный товар в корзине</div><div class="plp-desc">Если в чеке есть барный товар по акции дня → HH на кухню НЕ работает. Акции не пересекаются. Доставка → «уточнит менеджер»</div></div></div>
-    <div class="plp-row"><div class="plp-num">4</div><div class="plp-body"><div class="plp-title">⚡ Счастливые часы (−${hhDisc}%, ${hhFrom}–${hhTo})</div><div class="plp-desc">Скидка на всю кухню. Работает только если нет акционных барных товаров в корзине. Доставка → «уточнит менеджер»</div></div></div>
-    <div class="plp-row"><div class="plp-num">5</div><div class="plp-body"><div class="plp-title">🍺 Акция дня бара</div><div class="plp-desc">Барный товар показывается по акционной цене в свой день. Не зависит от времени.</div></div></div>
+    <div class="plp-row"><div class="plp-num">3</div><div class="plp-body"><div class="plp-title">🔥 Барная акция отключает HH — ${on(r.barPromoBlocksHH)}</div><div class="plp-desc">Если в чеке есть акционный барный товар → HH на кухню ${r.barPromoBlocksHH ? 'НЕ работает' : 'работает (совмещаются)'}. Доставка → «уточнит менеджер»</div></div></div>
+    <div class="plp-row"><div class="plp-num">4</div><div class="plp-body"><div class="plp-title">⚡ Счастливые часы (−${hhDisc}%, ${hhFrom}–${hhTo})</div><div class="plp-desc">Скидка на всю кухню. Доставка при HH → ${r.hhBlocksFreeDelivery ? '«уточнит менеджер»' : 'бесплатная если набрана сумма'}</div></div></div>
+    <div class="plp-row"><div class="plp-num">5</div><div class="plp-body"><div class="plp-title">🍺 Акция дня бара</div><div class="plp-desc">Барный товар по акционной цене в свой день. Доставка при барной акции → ${r.barPromoBlocksFreeDelivery ? '«уточнит менеджер»' : 'бесплатная если набрана сумма'}</div></div></div>
     <div class="plp-row"><div class="plp-num">—</div><div class="plp-body"><div class="plp-title">⭐ Бонусы</div><div class="plp-desc">Независимы. Не влияют на скидки. Начисляются на итоговую сумму после всех скидок.</div></div></div>
-    <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(0,0,0,.07);font-size:12px;color:#666"><b>🚚 Бесплатная доставка от ${minSum} ₸</b> отключается при: промокоде · HH + кухня в корзине · акционный барный товар в корзине</div>
+    <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(0,0,0,.07);font-size:12px;color:#666"><b>🚚 Бесплатная доставка от ${minSum} ₸</b> отключается при: промокоде${r.hhBlocksFreeDelivery ? ' · HH + кухня' : ''}${r.barPromoBlocksFreeDelivery ? ' · барная акция' : ''}</div>
   </div>`;
 }
 
 function showPromoLogicModal() {
   document.getElementById('md').innerHTML = `
     <div class="mh"><h3>📋 Приоритет и логика акций</h3><button class="ib" onclick="closeMo()">✕</button></div>
-    <div class="mb">${promoLogicHtml()}</div>
-    <div class="mf"><button class="btn btn-y" onclick="closeMo()">Понятно</button></div>`;
+    <div class="mb">
+      ${promoLogicHtml()}
+    </div>
+    <div class="mf"><button class="btn" onclick="closeMo()">Закрыть</button><button class="btn btn-y" onclick="showPromoRulesModal()">✏️ Изменить правила</button></div>`;
   openMo();
+}
+
+function showPromoRulesModal() {
+  const r = promosData.rules || DEFAULT_PROMOS.rules;
+  const row = (key, label, desc) => `
+    <div style="display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid #f0f0f0">
+      <label class="promo-toggle" style="margin-top:2px;flex-shrink:0">
+        <input type="checkbox" id="rule-${key}" ${r[key] ? 'checked' : ''}>
+        <span class="promo-toggle-slider"></span>
+      </label>
+      <div>
+        <div style="font-size:13px;font-weight:600">${label}</div>
+        <div style="font-size:11.5px;color:#888;margin-top:2px">${desc}</div>
+      </div>
+    </div>`;
+  document.getElementById('md').innerHTML = `
+    <div class="mh"><h3>✏️ Правила совмещения акций</h3><button class="ib" onclick="closeMo()">✕</button></div>
+    <div class="mb">
+      <div style="font-size:12px;color:#888;margin-bottom:4px">Выключите правило, чтобы разрешить совмещение акций</div>
+      ${row('barPromoBlocksHH',
+        '🔥 Барная акция отключает HH на кухню',
+        'Если в корзине акционный барный товар — скидка Счастливых часов на блюда кухни НЕ применяется')}
+      ${row('hhBlocksFreeDelivery',
+        '⚡ HH блокирует бесплатную доставку',
+        'При активных Счастливых часах с кухонными блюдами — бесплатная доставка недоступна')}
+      ${row('barPromoBlocksFreeDelivery',
+        '🍺 Барная акция блокирует бесплатную доставку',
+        'При акционном барном товаре в корзине — бесплатная доставка недоступна')}
+    </div>
+    <div class="mf"><button class="btn" onclick="showPromoLogicModal()">← Назад</button><button class="btn btn-y" onclick="savePromoRules()">Сохранить правила</button></div>`;
+  openMo();
+}
+
+function savePromoRules() {
+  promosData.rules = {
+    barPromoBlocksHH:            !!document.getElementById('rule-barPromoBlocksHH').checked,
+    hhBlocksFreeDelivery:        !!document.getElementById('rule-hhBlocksFreeDelivery').checked,
+    barPromoBlocksFreeDelivery:  !!document.getElementById('rule-barPromoBlocksFreeDelivery').checked,
+  };
+  savePromos(promosData);
+  showPromoLogicModal();
 }
 
 function togglePromoLogic(btn) {
