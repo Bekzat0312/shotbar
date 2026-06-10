@@ -65,6 +65,8 @@ async function markPaidAndFulfill(order) {
       kitchenNote,
     ].filter(Boolean);
     await tg.sendMessage(kitchenChat, lines.join('\n'));
+    // Запоминаем последний заказ → шеф может ответить просто «готов» без номера
+    try { await store.setLastKitchenOrder(order.id); } catch (e) {}
   }
 
   return { processed: true };

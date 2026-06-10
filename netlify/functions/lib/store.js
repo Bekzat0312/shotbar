@@ -96,9 +96,22 @@ async function getHandoff(token) { return getJSON(HANDOFF, String(token)); }
 async function saveHandoff(token, data) { await setJSON(HANDOFF, String(token), data); }
 async function delHandoff(token) { await del(HANDOFF, String(token)); }
 
+// ---- Последний заказ, отправленный на кухню (для «готов» без reply) ----
+const KITCHEN_STATE = 'tg-kitchen';
+const KITCHEN_LAST_KEY = 'last_order';
+
+async function getLastKitchenOrder() {
+  return getJSON(KITCHEN_STATE, KITCHEN_LAST_KEY);
+}
+
+async function setLastKitchenOrder(orderId) {
+  await setJSON(KITCHEN_STATE, KITCHEN_LAST_KEY, { orderId: String(orderId), setAt: Date.now() });
+}
+
 module.exports = {
   getConversation, saveConversation, resetConversation,
   getStops, saveStops,
   getOrder, saveOrder, getOrderByPayment,
   getHandoff, saveHandoff, delHandoff,
+  getLastKitchenOrder, setLastKitchenOrder,
 };
