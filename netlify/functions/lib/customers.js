@@ -1,16 +1,16 @@
 // База клиентов ресторана CHECHIL в Telegram.
 // Хранится в Turso (libSQL/SQLite). Ключ — chat_id.
-const { createClient } = require('@libsql/client');
+const { createClient } = require('@libsql/client/http');
 const bonus = require('./bonus');
 
 // Соединение создаётся один раз на invocation (Netlify Functions — stateless).
+// Используем /http клиент — Netlify Lambda не поддерживает WebSocket.
+// libsql:// → https:// чтобы принудительно включить HTTP-режим.
 let _db = null;
 function db() {
   if (!_db) {
-    _db = createClient({
-      url: process.env.TURSO_URL,
-      authToken: process.env.TURSO_TOKEN,
-    });
+    const url = (process.env.TURSO_URL || '').replace(/^libsql:\/\//, 'https://');
+    _db = createClient({ url, authToken: process.env.TURSO_TOKEN });
   }
   return _db;
 }
