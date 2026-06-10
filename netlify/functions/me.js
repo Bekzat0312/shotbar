@@ -14,6 +14,10 @@ exports.handler = async (event) => {
   return {
     statusCode: 200,
     headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
-    body: JSON.stringify({ login: data.login }),
+    body: JSON.stringify({
+      login: data.login,
+      role: data.role || 'superadmin',
+      tabs: data.tabs || null,
+    }),
   };
 };

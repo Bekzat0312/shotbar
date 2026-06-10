@@ -60,9 +60,12 @@ input:focus,textarea:focus,select:focus{border-color:var(--y)}
 .logout-btn{padding:4px 10px;background:rgba(255,255,255,.08);border:none;border-radius:6px;color:rgba(255,255,255,.5);font-size:11px;cursor:pointer;font-family:inherit;transition:all .15s}
 .logout-btn:hover{background:rgba(255,255,255,.15);color:#fff}
 .sb-section{padding:12px 8px 3px 14px;font-size:10px;font-weight:700;letter-spacing:1.3px;color:rgba(255,255,255,.3);text-transform:uppercase}
-.tab-toggle{display:flex;gap:4px;margin:8px 10px;background:rgba(255,255,255,.06);border-radius:var(--r);padding:3px}
-.tab-toggle button{flex:1;padding:6px;border:none;background:transparent;color:rgba(255,255,255,.5);border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;font-family:inherit;transition:all .15s}
-.tab-toggle button.active{background:var(--y);color:var(--dk)}
+.sb-nav{padding:6px 0;overflow-y:auto}
+.sbn-section{padding:10px 16px 4px;font-size:10px;font-weight:700;letter-spacing:1.2px;color:rgba(255,255,255,.28);text-transform:uppercase}
+.sbn-item{display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:var(--r);cursor:pointer;transition:background .15s;margin:1px 8px;color:rgba(255,255,255,.65);font-size:13px;font-weight:500;user-select:none}
+.sbn-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.sbn-item.active{background:rgba(254,204,0,.15);color:var(--y)}
+.sbn-em{font-size:15px;width:22px;text-align:center;flex-shrink:0}
 .cat-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r);cursor:pointer;transition:background .15s;margin:1px 6px}
 .cat-item:hover{background:rgba(255,255,255,.07)}
 .cat-item.active{background:rgba(254,204,0,.15);color:var(--y)}
@@ -324,13 +327,26 @@ textarea{resize:vertical;min-height:60px}
       <div class="login-logo-sub">Панель управления</div>
     </div>
     <div class="login-card">
-      <h2>Вход для администратора</h2>
+      <h2>Вход для владельца</h2>
       <a class="btn-login" href="/.netlify/functions/github-login" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none">
         <svg height="18" width="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
         Войти через GitHub
       </a>
+      <div style="display:flex;align-items:center;gap:8px;margin:16px 0 12px">
+        <div style="flex:1;height:1px;background:#eee"></div>
+        <span style="font-size:11px;color:#bbb;white-space:nowrap">или войти как сотрудник</span>
+        <div style="flex:1;height:1px;background:#eee"></div>
+      </div>
+      <div class="fg">
+        <label>Логин</label>
+        <input type="text" id="sub-login" placeholder="Логин сотрудника" autocomplete="username">
+      </div>
+      <div class="fg">
+        <label>Пароль</label>
+        <input type="password" id="sub-password" placeholder="Пароль" autocomplete="current-password" onkeydown="if(event.key==='Enter')subadminLogin()">
+      </div>
+      <button class="btn-login" onclick="subadminLogin()" style="margin-top:2px">Войти как сотрудник</button>
       <div class="login-err" id="login-err"></div>
-      <div class="login-hint">Доступ только для аккаунта владельца</div>
     </div>
   </div>
 </div>
@@ -347,15 +363,20 @@ textarea{resize:vertical;min-height:60px}
       </div>
       <button class="logout-btn" onclick="logout()">Выйти</button>
     </div>
-    <div class="tab-toggle">
-      <button id="tab-kitchen" class="active" onclick="switchTab('kitchen')">🍽 Кухня</button>
-      <button id="tab-bar" onclick="switchTab('bar')">🍺 Бар</button>
-      <button id="tab-promos" onclick="switchTab('promos')">🔥 Акции</button>
-      <button id="tab-index" onclick="switchTab('index')">🏠 Сайт</button>
-      <button id="tab-bot" onclick="switchTab('bot')">🤖 Бот</button>
-      <button id="tab-clients" onclick="switchTab('clients')">👥 Клиенты</button>
-      <button id="tab-promocodes" onclick="switchTab('promocodes')">🎟 Промокоды</button>
-      <button id="tab-design" onclick="switchTab('design')">🎨 Дизайн</button>
+    <div class="sb-nav">
+      <div class="sbn-section" id="sbn-sec-menu">Меню</div>
+      <div class="sbn-item active" id="tab-kitchen" onclick="switchTab('kitchen')"><span class="sbn-em">🍽</span> Кухня</div>
+      <div class="sbn-item" id="tab-bar" onclick="switchTab('bar')"><span class="sbn-em">🍺</span> Бар</div>
+      <div class="sbn-section" id="sbn-sec-mkt">Маркетинг</div>
+      <div class="sbn-item" id="tab-promos" onclick="switchTab('promos')"><span class="sbn-em">🔥</span> Акции</div>
+      <div class="sbn-item" id="tab-clients" onclick="switchTab('clients')"><span class="sbn-em">👥</span> Клиенты</div>
+      <div class="sbn-item" id="tab-promocodes" onclick="switchTab('promocodes')"><span class="sbn-em">🎟</span> Промокоды</div>
+      <div class="sbn-section" id="sbn-sec-settings">Настройки</div>
+      <div class="sbn-item" id="tab-index" onclick="switchTab('index')"><span class="sbn-em">🏠</span> Сайт</div>
+      <div class="sbn-item" id="tab-bot" onclick="switchTab('bot')"><span class="sbn-em">🤖</span> Бот</div>
+      <div class="sbn-item" id="tab-design" onclick="switchTab('design')"><span class="sbn-em">🎨</span> Дизайн</div>
+      <div class="sbn-section" id="sbn-system-section" style="display:none">Система</div>
+      <div class="sbn-item" id="tab-superadmin" onclick="switchTab('superadmin')" style="display:none"><span class="sbn-em">🔐</span> Суперадмин</div>
     </div>
     <div id="cat-list"></div>
     <div class="add-cat-btn" id="add-cat-btn" onclick="openAddCat()">+ Добавить категорию</div>
@@ -416,16 +437,37 @@ textarea{resize:vertical;min-height:60px}
 
   async function init() {
     const denied = new URLSearchParams(location.search).get('denied');
-    let authed = false;
+    let userData = null;
     try {
       const res = await fetch('/.netlify/functions/me', { credentials: 'same-origin' });
-      authed = res.ok;
+      if (res.ok) userData = await res.json();
     } catch (e) {}
-    // Чистим ?denied / служебные параметры из адресной строки.
     if (location.search) history.replaceState(null, '', location.pathname);
-    if (authed) showApp();
-    else showLogin(denied ? (deniedMsg[denied] || 'Не удалось войти.') : '');
+    if (userData) {
+      window._initUserData = userData;
+      showApp();
+    } else showLogin(denied ? (deniedMsg[denied] || 'Не удалось войти.') : '');
   }
+
+  window.subadminLogin = async function() {
+    const username = (document.getElementById('sub-login').value || '').trim();
+    const password = document.getElementById('sub-password').value || '';
+    const errEl = document.getElementById('login-err');
+    if (!username || !password) {
+      errEl.textContent = 'Введите логин и пароль'; errEl.style.display = 'block'; return;
+    }
+    errEl.style.display = 'none';
+    try {
+      const res = await fetch('/.netlify/functions/subadmin-login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { errEl.textContent = data.error || 'Неверный логин или пароль'; errEl.style.display = 'block'; return; }
+      location.reload();
+    } catch(e) { errEl.textContent = 'Ошибка соединения'; errEl.style.display = 'block'; }
+  };
 
   window.addEventListener('load', init);
 })();
@@ -872,6 +914,7 @@ const DATA_VERSION = '4';
 let kitchenData = JSON.parse(localStorage.getItem('chechil_menu')||'null') || KITCHEN_DEFAULT;
 let barData     = JSON.parse(localStorage.getItem('chechil_bar')||'null')  || BAR_DEFAULT;
 let activeTab = 'kitchen', activeCatId = null, editCtx = null, searchQ = '', _selDay = null;
+let currentUser = null;
 
 function save(){
   try {
@@ -937,16 +980,11 @@ if (!Array.isArray(promosData.banners)) promosData.banners = [];
 
 function switchTab(tab){
   activeTab=tab; activeCatId=null; searchQ='';
-  document.getElementById('tab-kitchen').classList.toggle('active',tab==='kitchen');
-  document.getElementById('tab-bar').classList.toggle('active',tab==='bar');
-  document.getElementById('tab-promos').classList.toggle('active',tab==='promos');
-  document.getElementById('tab-index').classList.toggle('active',tab==='index');
-  document.getElementById('tab-bot').classList.toggle('active',tab==='bot');
-  document.getElementById('tab-clients').classList.toggle('active',tab==='clients');
-  document.getElementById('tab-promocodes').classList.toggle('active',tab==='promocodes');
-  document.getElementById('tab-design').classList.toggle('active',tab==='design');
+  document.querySelectorAll('.sbn-item').forEach(el=>el.classList.remove('active'));
+  const tabEl = document.getElementById('tab-'+tab);
+  if (tabEl) tabEl.classList.add('active');
   document.getElementById('add-item-btn').style.display='none';
-  document.getElementById('add-cat-btn').style.display = (tab==='promos'||tab==='index'||tab==='bot'||tab==='clients'||tab==='promocodes'||tab==='design') ? 'none' : '';
+  document.getElementById('add-cat-btn').style.display = (tab==='promos'||tab==='index'||tab==='bot'||tab==='clients'||tab==='promocodes'||tab==='design'||tab==='superadmin') ? 'none' : '';
   if (tab === 'promos') {
     document.getElementById('cat-list').innerHTML = '';
     document.getElementById('topbar-title').textContent = 'Акции & скидки';
@@ -986,6 +1024,13 @@ function switchTab(tab){
     document.getElementById('cat-list').innerHTML = '';
     document.getElementById('topbar-title').textContent = 'Дизайн & оформление';
     renderDesignPage();
+    closeSidebar();
+    return;
+  }
+  if (tab === 'superadmin') {
+    document.getElementById('cat-list').innerHTML = '';
+    document.getElementById('topbar-title').textContent = 'Суперадмин';
+    renderSuperAdminPage();
     closeSidebar();
     return;
   }
@@ -3407,8 +3452,204 @@ async function bootCMS() {
     // Сеть недоступна — работаем с localStorage как раньше
     console.warn('[CMS] Не удалось загрузить menu.json, используется кэш:', e.message);
   }
+  currentUser = window._initUserData || null;
+  applyPermissions();
   renderSidebar();
   checkBase64Present();
+}
+
+function applyPermissions() {
+  if (!currentUser) return;
+  const isSuperAdmin = !currentUser.tabs; // tabs=null означает полный доступ
+  document.getElementById('sbn-system-section').style.display = isSuperAdmin ? '' : 'none';
+  document.getElementById('tab-superadmin').style.display = isSuperAdmin ? '' : 'none';
+  if (currentUser.tabs && Array.isArray(currentUser.tabs)) {
+    const allTabs = ['kitchen','bar','promos','clients','promocodes','index','bot','design','superadmin'];
+    allTabs.forEach(t => {
+      const el = document.getElementById('tab-' + t);
+      if (el) el.style.display = currentUser.tabs.includes(t) ? '' : 'none';
+    });
+    // Скрыть пустые секции
+    const hasMenu = currentUser.tabs.some(t => ['kitchen','bar'].includes(t));
+    const hasMkt  = currentUser.tabs.some(t => ['promos','clients','promocodes'].includes(t));
+    const hasSettings = currentUser.tabs.some(t => ['index','bot','design'].includes(t));
+    document.getElementById('sbn-sec-menu').style.display = hasMenu ? '' : 'none';
+    document.getElementById('sbn-sec-mkt').style.display = hasMkt ? '' : 'none';
+    document.getElementById('sbn-sec-settings').style.display = hasSettings ? '' : 'none';
+    // Перейти на первую разрешённую вкладку
+    const first = currentUser.tabs[0];
+    if (first) switchTab(first);
+  }
+}
+
+// ===== СУПЕРАДМИН =====
+const SA_TABS = [
+  {id:'kitchen',label:'🍽 Кухня'},{id:'bar',label:'🍺 Бар'},
+  {id:'promos',label:'🔥 Акции'},{id:'clients',label:'👥 Клиенты'},
+  {id:'promocodes',label:'🎟 Промокоды'},{id:'index',label:'🏠 Сайт'},
+  {id:'bot',label:'🤖 Бот'},{id:'design',label:'🎨 Дизайн'},
+];
+
+async function renderSuperAdminPage() {
+  const content = document.getElementById('content');
+  content.innerHTML = '<div class="empty"><div class="eem">🔐</div><h3>Загрузка…</h3></div>';
+  let admins = [];
+  try {
+    const res = await fetch('/.netlify/functions/admin-users', { credentials: 'same-origin' });
+    if (!res.ok) throw new Error('Ошибка загрузки');
+    admins = await res.json();
+  } catch(e) {
+    content.innerHTML = `<div class="empty"><div class="eem">⚠️</div><h3>${escH(e.message)}</h3></div>`; return;
+  }
+  const loginUrl = location.origin + '/admin-beka.html';
+  const adminRows = admins.length === 0
+    ? '<div style="text-align:center;padding:20px;color:#888;font-size:13px">Нет администраторов. Нажмите «+ Добавить»</div>'
+    : admins.map(a => `
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:.5px solid #f0f0f0">
+        <div style="width:38px;height:38px;background:#f5f4ef;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">👤</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:14px">${escH(a.username)}</div>
+          <div style="font-size:11px;color:#888;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+            ${a.tabs.length===0?'Нет доступа':a.tabs.map(t=>SA_TABS.find(x=>x.id===t)?.label||t).join(' · ')}
+          </div>
+          <div style="font-size:10.5px;color:#bbb;margin-top:2px">Создан: ${new Date(a.createdAt).toLocaleDateString('ru')}</div>
+        </div>
+        <button class="ib danger" onclick="deleteAdmin('${escH(a.id)}')" title="Удалить">🗑</button>
+      </div>`).join('');
+  content.innerHTML = `
+  <div class="promo-section">
+    <div class="promo-page-title">🔐 Суперадмин</div>
+    <div class="promo-page-sub">Управление доступами сотрудников</div>
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">👥</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Администраторы</div>
+          <div class="promo-card-sub">${admins.length} аккаунт${admins.length===1?'':'ов'}</div>
+        </div>
+        <button class="btn btn-y btn-sm" onclick="openCreateAdminModal()">+ Добавить</button>
+      </div>
+      <div id="sa-admin-list">${adminRows}</div>
+    </div>
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">🔗</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Ссылка для входа</div>
+          <div class="promo-card-sub">Отправьте эту ссылку сотруднику</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="text" value="${escH(loginUrl)}" readonly onclick="this.select()"
+          style="flex:1;padding:9px 12px;background:#f5f4ef;border:1px solid #e0e0e0;border-radius:8px;font-size:12px;font-family:monospace">
+        <button class="btn btn-sm" onclick="navigator.clipboard.writeText('${escH(loginUrl)}').then(()=>notify('Ссылка скопирована'))">📋 Копировать</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function genPass() {
+  const c = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let p = '';
+  for (let i=0;i<10;i++) p += c[Math.floor(Math.random()*c.length)];
+  return p;
+}
+
+function openCreateAdminModal() {
+  const md = document.getElementById('md');
+  const mo = document.getElementById('mo');
+  const pass = genPass();
+  md.innerHTML = `
+    <div class="mh"><h3>Новый администратор</h3><button class="ib" onclick="closeMo()">✕</button></div>
+    <div class="mb">
+      <div class="fg">
+        <label>Логин</label>
+        <input id="sa-new-login" type="text" placeholder="например: anna_bar" autocomplete="off">
+      </div>
+      <div class="fg">
+        <label>Пароль</label>
+        <div style="display:flex;gap:6px">
+          <input id="sa-new-pass" type="text" value="${escH(pass)}" autocomplete="off" style="flex:1;font-family:monospace">
+          <button class="btn btn-sm" onclick="document.getElementById('sa-new-pass').value=genPass()" title="Сгенерировать новый">🎲</button>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Доступы</label>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+          ${SA_TABS.map(t=>`
+            <label style="display:flex;align-items:center;gap:5px;padding:6px 11px;background:#f5f4ef;border-radius:20px;cursor:pointer;font-size:12.5px;user-select:none;border:.5px solid transparent;transition:border-color .15s" onmousedown="this.style.borderColor='var(--y)'" onmouseup="this.style.borderColor='transparent'">
+              <input type="checkbox" id="sa-tab-${t.id}" checked style="width:auto;margin:0;accent-color:var(--y)">
+              ${t.label}
+            </label>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn" onclick="closeMo()">Отмена</button>
+      <button class="btn btn-y" onclick="createAdmin()">Создать</button>
+    </div>`;
+  mo.classList.add('open');
+}
+
+async function createAdmin() {
+  const username = (document.getElementById('sa-new-login').value||'').trim();
+  const password = (document.getElementById('sa-new-pass').value||'').trim() || genPass();
+  const tabs = SA_TABS.map(t=>t.id).filter(t=>document.getElementById('sa-tab-'+t)?.checked);
+  if (!username) { alert('Введите логин'); return; }
+  try {
+    const res = await fetch('/.netlify/functions/admin-users', {
+      method:'POST', credentials:'same-origin',
+      headers:{'content-type':'application/json'},
+      body: JSON.stringify({action:'create', username, password, tabs}),
+    });
+    const data = await res.json().catch(()=>({}));
+    if (!res.ok) { alert(data.error||'Ошибка'); return; }
+    const loginUrl = location.origin + '/admin-beka.html';
+    const md = document.getElementById('md');
+    md.innerHTML = `
+      <div class="mh"><h3>Администратор создан</h3></div>
+      <div class="mb">
+        <div style="background:#eaf3de;border-radius:10px;padding:14px;margin-bottom:14px;text-align:center">
+          <div style="font-size:28px;margin-bottom:4px">✅</div>
+          <div style="font-size:13px;font-weight:600;color:#3b6d11">Аккаунт успешно создан</div>
+        </div>
+        ${credRow('Ссылка для входа', loginUrl)}
+        ${credRow('Логин', data.user.username)}
+        ${credRow('Пароль', data.password)}
+        <div style="background:#faeeda;border-radius:8px;padding:10px 12px;font-size:12px;color:#633806;margin-top:4px">
+          ⚠️ Сохраните пароль — он больше не будет показан
+        </div>
+      </div>
+      <div class="mf">
+        <button class="btn btn-y" onclick="closeMo();renderSuperAdminPage()">Готово</button>
+      </div>`;
+  } catch(e) { alert('Ошибка: '+e.message); }
+}
+
+function credRow(label, val) {
+  return `<div class="fg">
+    <label>${label}</label>
+    <div style="display:flex;gap:6px">
+      <input type="text" value="${escH(val)}" readonly onclick="this.select()"
+        style="flex:1;background:#f5f4ef;border:1px solid #e0e0e0;border-radius:8px;padding:8px 10px;font-size:13px;font-family:monospace;font-weight:600">
+      <button class="btn btn-sm" onclick="navigator.clipboard.writeText('${escH(val)}').then(()=>notify('Скопировано'))">📋</button>
+    </div>
+  </div>`;
+}
+
+async function deleteAdmin(id) {
+  if (!confirm('Удалить этого администратора?')) return;
+  try {
+    const res = await fetch('/.netlify/functions/admin-users', {
+      method:'POST', credentials:'same-origin',
+      headers:{'content-type':'application/json'},
+      body: JSON.stringify({action:'delete', id}),
+    });
+    const data = await res.json().catch(()=>({}));
+    if (!res.ok) { alert(data.error||'Ошибка'); return; }
+    notify('Администратор удалён');
+    renderSuperAdminPage();
+  } catch(e) { alert('Ошибка: '+e.message); }
 }
 
 // ===== CLOUDINARY PICKER =====

@@ -9,9 +9,9 @@ function sign(data) {
   return crypto.createHmac('sha256', SECRET).update(data).digest('base64url');
 }
 
-function createSession(login) {
+function createSession(login, extra = {}) {
   const payload = Buffer
-    .from(JSON.stringify({ login, exp: Date.now() + MAX_AGE * 1000 }))
+    .from(JSON.stringify({ login, ...extra, exp: Date.now() + MAX_AGE * 1000 }))
     .toString('base64url');
   return `${payload}.${sign(payload)}`;
 }
