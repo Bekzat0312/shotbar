@@ -1186,6 +1186,38 @@ async function renderDashboard(days) {
 
 // ─── Вкладка «Бот»: настройки ИИ-бота заказов ───
 let _botSecrets = {};
+// ── Управление списком доп. получателей оплаченных заказов ──────────────────
+function _renderNotifyPaidList() {
+  const list = document.getElementById('npci-list');
+  if (!list) return;
+  const hidden = document.getElementById('bot-NOTIFY_PAID_CHAT_IDS');
+  const ids = hidden ? hidden.value.split(',').map(s => s.trim()).filter(Boolean) : [];
+  list.innerHTML = ids.length
+    ? ids.map(id => `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <code style="flex:1;background:#f5f5f5;padding:5px 10px;border-radius:6px;font-size:13px">${escH(id)}</code>
+        <button type="button" onclick="notifyPaidChatRemove('${escH(id)}')" style="background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;padding:3px 9px;cursor:pointer;color:#dc2626;font-weight:700">✕</button>
+      </div>`).join('')
+    : '<div style="font-size:12px;color:#aaa;padding:4px 0">Нет дополнительных получателей</div>';
+}
+function notifyPaidChatAdd() {
+  const inp = document.getElementById('npci-new-input');
+  if (!inp) return;
+  const val = inp.value.trim();
+  if (!val) return;
+  const hidden = document.getElementById('bot-NOTIFY_PAID_CHAT_IDS');
+  const ids = hidden.value.split(',').map(s => s.trim()).filter(Boolean);
+  if (!ids.includes(val)) ids.push(val);
+  hidden.value = ids.join(',');
+  inp.value = '';
+  _renderNotifyPaidList();
+}
+function notifyPaidChatRemove(id) {
+  const hidden = document.getElementById('bot-NOTIFY_PAID_CHAT_IDS');
+  const ids = hidden.value.split(',').map(s => s.trim()).filter(Boolean).filter(v => v !== id);
+  hidden.value = ids.join(',');
+  _renderNotifyPaidList();
+}
+
 async function renderBotPage() {
   const content = document.getElementById('content');
   content.innerHTML = '<div class="empty"><div class="eem">🤖</div><h3>Загрузка настроек…</h3></div>';
@@ -1237,6 +1269,16 @@ async function renderBotPage() {
       fld('BOT_USERNAME','Username бота','без @, напр. chechil_order_bot — для кнопки на сайте') +
       fld('CHEF_IDS','Telegram-id шефов','через запятую — они ставят стопы в боте; /id в боте чтобы узнать') +
       fld('KITCHEN_CHAT_ID','Чат кухни/менеджера','id чата для дублей оплаченных заказов; в группе работает «готов e1920201» или «готов» ответом на заказ') +
+      `<div style="margin-bottom:14px">
+        <label style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Доп. получатели оплаченных заказов</label>
+        <input type="hidden" id="bot-NOTIFY_PAID_CHAT_IDS" value="${escH(op.NOTIFY_PAID_CHAT_IDS||'')}">
+        <div id="npci-list"></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input id="npci-new-input" placeholder="Telegram chat ID (напр. 845239408)" style="flex:1;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px" onkeydown="if(event.key==='Enter'){event.preventDefault();notifyPaidChatAdd();}">
+          <button type="button" onclick="notifyPaidChatAdd()" style="padding:8px 14px;background:#ffe57f;border:1px solid #ffd600;border-radius:8px;cursor:pointer;font-weight:600;white-space:nowrap">+ Добавить</button>
+        </div>
+        <div style="font-size:11px;color:#999;margin-top:4px">Напишите /id боту — узнает свой ID. Каждый из этих чатов получит копию каждого оплаченного заказа.</div>
+      </div>` +
       fld('ADMIN_CHAT_ID','Чат администраторов','группа куда бот шлёт эскалации/отмены (если пусто — чат кухни)') +
       fld('ADMIN_USERNAMES','Username админов для тега','через запятую, без @ — бот тегнёт их при эскалации') +
       fld('MENU_LINK','Ссылка на меню','бот даёт её вместо перечисления меню — экономит токены'))}
@@ -1292,9 +1334,10 @@ async function renderBotPage() {
       <button class="btn" onclick="registerBotWebhook()" style="flex:1;min-width:160px;padding:12px">🔗 Подключить бота (вебхук)</button>
     </div>
   </div>`;
+  _renderNotifyPaidList();
 }
 
-const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','ADMIN_CHAT_ID','ADMIN_USERNAMES','MENU_LINK','OTP_ENABLED','OTP_CHANNEL','TELEGRAM_GATEWAY_TOKEN','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','ADMIN_AI_BASE_URL','ADMIN_AI_MODEL','ADMIN_AI_KEY','PROVERKACHEKA_API_URL','PROVERKACHEKA_API_KEY','PROVERKACHEKA_WEBHOOK_SECRET','KASPI_RED_SURCHARGE_PCT','HALYK_ENABLED','HALYK_TEST','HALYK_CLIENT_ID','HALYK_CLIENT_SECRET','HALYK_TERMINAL_ID','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL',
+const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','NOTIFY_PAID_CHAT_IDS','ADMIN_CHAT_ID','ADMIN_USERNAMES','MENU_LINK','OTP_ENABLED','OTP_CHANNEL','TELEGRAM_GATEWAY_TOKEN','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','ADMIN_AI_BASE_URL','ADMIN_AI_MODEL','ADMIN_AI_KEY','PROVERKACHEKA_API_URL','PROVERKACHEKA_API_KEY','PROVERKACHEKA_WEBHOOK_SECRET','KASPI_RED_SURCHARGE_PCT','HALYK_ENABLED','HALYK_TEST','HALYK_CLIENT_ID','HALYK_CLIENT_SECRET','HALYK_TERMINAL_ID','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL',
 'BONUS_ENABLED','BONUS_TIER1_MAX','BONUS_TIER1_PCT','BONUS_TIER2_MAX','BONUS_TIER2_PCT','BONUS_TIER3_PCT','BONUS_REDEEM_MAX_PCT','BONUS_TTL_DAYS'];
 const BOT_SECRET_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','LLM_API_KEY','RKEEPER_SID','PROVERKACHEKA_API_KEY','PROVERKACHEKA_WEBHOOK_SECRET','HALYK_CLIENT_ID','HALYK_CLIENT_SECRET','TELEGRAM_GATEWAY_TOKEN','ADMIN_AI_KEY'];
 

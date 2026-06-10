@@ -18,6 +18,7 @@ const DEFAULTS = {
   BOT_USERNAME: '',
   CHEF_IDS: '',
   KITCHEN_CHAT_ID: '',
+  NOTIFY_PAID_CHAT_IDS: '',  // доп. получатели копии оплаченного заказа (через запятую)
   ADMIN_CHAT_ID: '',
   ADMIN_USERNAMES: '',
   MENU_LINK: 'https://chechil-uralsk.ru/delivery',

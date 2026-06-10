@@ -69,6 +69,24 @@ async function markPaidAndFulfill(order) {
     try { await store.setLastKitchenOrder(order.id); } catch (e) {}
   }
 
+  // ── 5. Дублируем доп. получателям (настраивается в админке) ──────────────
+  const extraIds = (settings.get('NOTIFY_PAID_CHAT_IDS') || '')
+    .split(',').map((s) => s.trim()).filter(Boolean);
+  for (const chatId of extraIds) {
+    try {
+      const lines = [
+        `📋 КОПИЯ ЗАКАЗА #${order.id}`,
+        `👤 ${order.customer.name} · ${order.customer.phone}`,
+        `📍 ${order.customer.address || '—'}`,
+        order.customer.comment ? `💬 ${order.customer.comment}` : '',
+        '',
+        ...order.items.map((it) => `• ${it.name} × ${it.qty} = ${(it.price * it.qty).toLocaleString('ru-RU')} ₸`),
+        `💰 Итого: ${order.total.toLocaleString('ru-RU')} ₸`,
+      ].filter(Boolean);
+      await tg.sendMessage(chatId, lines.join('\n'));
+    } catch (e) { /* не блокируем основной флоу */ }
+  }
+
   return { processed: true };
 }
 
