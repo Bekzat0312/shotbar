@@ -1615,6 +1615,40 @@ async function deletePromo() {
 }
 
 // ─── Рендер страницы акций ───
+function promoLogicHtml() {
+  const fd = promosData.freeDelivery;
+  const hh = promosData.happyHours;
+  const minSum = fd && fd.minSum ? (+fd.minSum).toLocaleString('ru-RU') : '20 000';
+  const hhDisc = hh && hh.discount ? hh.discount : 20;
+  const hhFrom = hh && hh.from ? hh.from : '13:00';
+  const hhTo   = hh && hh.to   ? hh.to   : '18:00';
+  return `<div class="promo-logic-panel">
+    <div style="font-size:12px;font-weight:700;color:#888;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px">Приоритет (высший → низший)</div>
+    <div class="plp-row"><div class="plp-num">1</div><div class="plp-body"><div class="plp-title">🎟 Промокод</div><div class="plp-desc">Отключает ВСЕ акции. Цены базовые, вычитается только сумма промокода. Доставка → «уточнит менеджер»</div></div></div>
+    <div class="plp-row"><div class="plp-num">2</div><div class="plp-body"><div class="plp-title">🏷️ Персональная скидка на товар</div><div class="plp-desc">Приоритет над HH и акциями дня. Если задана скидка на товар — применяется только она.</div></div></div>
+    <div class="plp-row"><div class="plp-num">3</div><div class="plp-body"><div class="plp-title">🔥 Акционный барный товар в корзине</div><div class="plp-desc">Если в чеке есть барный товар по акции дня → HH на кухню НЕ работает. Акции не пересекаются. Доставка → «уточнит менеджер»</div></div></div>
+    <div class="plp-row"><div class="plp-num">4</div><div class="plp-body"><div class="plp-title">⚡ Счастливые часы (−${hhDisc}%, ${hhFrom}–${hhTo})</div><div class="plp-desc">Скидка на всю кухню. Работает только если нет акционных барных товаров в корзине. Доставка → «уточнит менеджер»</div></div></div>
+    <div class="plp-row"><div class="plp-num">5</div><div class="plp-body"><div class="plp-title">🍺 Акция дня бара</div><div class="plp-desc">Барный товар показывается по акционной цене в свой день. Не зависит от времени.</div></div></div>
+    <div class="plp-row"><div class="plp-num">—</div><div class="plp-body"><div class="plp-title">⭐ Бонусы</div><div class="plp-desc">Независимы. Не влияют на скидки. Начисляются на итоговую сумму после всех скидок.</div></div></div>
+    <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(0,0,0,.07);font-size:12px;color:#666"><b>🚚 Бесплатная доставка от ${minSum} ₸</b> отключается при: промокоде · HH + кухня в корзине · акционный барный товар в корзине</div>
+  </div>`;
+}
+
+function showPromoLogicModal() {
+  document.getElementById('md').innerHTML = `
+    <div class="mh"><h3>📋 Приоритет и логика акций</h3><button class="ib" onclick="closeMo()">✕</button></div>
+    <div class="mb">${promoLogicHtml()}</div>
+    <div class="mf"><button class="btn btn-y" onclick="closeMo()">Понятно</button></div>`;
+  openMo();
+}
+
+function togglePromoLogic(btn) {
+  const panel = btn.nextElementSibling;
+  const open = panel.style.display !== 'none';
+  panel.style.display = open ? 'none' : 'block';
+  btn.innerHTML = (open ? '📋 Приоритет и логика ▼' : '📋 Приоритет и логика ▲');
+}
+
 function renderPromosPage() {
   const p = promosData;
   const hh = p.happyHours;
@@ -1674,7 +1708,10 @@ function renderPromosPage() {
 
   document.getElementById('content').innerHTML = `
   <div class="promo-section">
-    <div class="promo-page-title">Акции & скидки</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;flex-wrap:wrap">
+      <div class="promo-page-title" style="margin-bottom:0">Акции & скидки</div>
+      <button class="promo-logic-btn" onclick="showPromoLogicModal()">📋 Приоритет и логика</button>
+    </div>
     <div class="promo-page-sub">Сохраните изменения, затем «Экспорт JSON → 🚀 Экспорт в GitHub» — и акции появятся на сайте у всех</div>
 
     <!-- Счастливые часы -->
@@ -1805,6 +1842,7 @@ function showDailyPromoModal(d) {
       </div>
       <div class="fg"><label>Название *</label><input id="dp-name" value="${escH(d?.name||'')}" placeholder="Пивной вторник"></div>
       <div class="fg"><label>Описание</label><input id="dp-desc" value="${escH(d?.desc||'')}" placeholder="Пиво за полцены!"></div>
+      <div><button type="button" class="promo-logic-btn" style="width:100%;justify-content:center" onclick="togglePromoLogic(this)">📋 Приоритет и логика ▼</button>${promoLogicHtml()}</div>
     </div>
     <div class="mf"><button class="btn" onclick="closeMo()">Отмена</button><button class="btn btn-y" onclick="saveDailyPromo()">Сохранить</button></div>`;
   openMo();
@@ -1995,6 +2033,7 @@ function showItemDealModal(d) {
       <div class="fg"><label>Значение *</label><input id="idl-value" type="number" min="1" value="${d?escH(String(d.value)):''}" oninput="updateDealPreview()" placeholder="напр. 30"></div>
       <div class="fg"><label>Бейдж на карточке (необяз.)</label><input id="idl-label" value="${escH(d?.label||'')}" placeholder="напр. −30% или ХИТ"></div>
       <div id="idl-preview" style="background:#f9f9f7;border-radius:8px;padding:11px 13px;font-size:12.5px;color:#555;line-height:1.5"></div>
+      <div><button type="button" class="promo-logic-btn" style="width:100%;justify-content:center" onclick="togglePromoLogic(this)">📋 Приоритет и логика ▼</button>${promoLogicHtml()}</div>
     </div>
     <div class="mf"><button class="btn" onclick="closeMo()">Отмена</button><button class="btn btn-y" onclick="saveItemDeal()">Сохранить</button></div>`;
   openMo();
