@@ -951,7 +951,7 @@ body.night .sheet-handle{background:#333;}
 body.night .phone-prefix{background:rgba(255,255,255,.05);}
 .addr-row{display:flex;gap:8px;}
 .addr-row input{flex:1;}
-.geo-btn{background:var(--gold-grad);border:none;padding:0 14px;border-radius:11px;cursor:pointer;font-family:'Mabry Pro',sans-serif;font-weight:800;font-size:13px;color:#111;white-space:nowrap;box-shadow:var(--gold-glow);transition:transform .18s var(--ease);}
+.geo-btn{display: none; background:var(--gold-grad);border:none;padding:0 14px;border-radius:11px;cursor:pointer;font-family:'Mabry Pro',sans-serif;font-weight:800;font-size:13px;color:#111;white-space:nowrap;box-shadow:var(--gold-glow);transition:transform .18s var(--ease);}
 .geo-btn:active{transform:scale(.94);}
 
 /* Order button — hero */

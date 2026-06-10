@@ -882,6 +882,17 @@ function renderSheet() {
 </div>
       <div id="otp-area"></div>
       <div id="bonus-banner"></div>
+      <div class="field"><label>Имя *</label><input type="text" id="fname" placeholder="Ваше имя"></div>
+      <div class="field"><label>Адрес доставки *</label>
+<div class="addr-row">
+<input type="text" id="faddr" placeholder="Улица, дом, квартира">
+<button type="button" class="geo-btn" id="geo-btn" onclick="getLocation()">📍 Гео</button>
+</div></div>
+      <div class="field"><label>Дата рождения</label>
+<input type="text" id="fbday" inputmode="numeric" maxlength="10" placeholder="ДД.ММ.ГГГГ" autocomplete="bday">
+<div style="font-size:12px;color:var(--text-muted,#888);margin-top:5px">🎂 Укажите дату рождения — в день рождения подарим подарок и поздравим вас!</div>
+</div>
+      <div class="field"><label>Комментарий</label><textarea id="fcomment" placeholder="Пожелания к заказу..."></textarea></div>
       <div class="field"><label>Промокод</label>
 <div style="display:flex;gap:8px">
 <input type="text" id="fpromo" placeholder="Если есть промокод" autocomplete="off" style="flex:1" oninput="this.value=this.value.toUpperCase()">
@@ -889,17 +900,6 @@ function renderSheet() {
 </div>
 <div id="promo-msg" style="font-size:12px;margin-top:5px"></div>
 </div>
-      <div class="field"><label>Имя *</label><input type="text" id="fname" placeholder="Сначала введите телефон ☝️" disabled></div>
-      <div class="field"><label>Адрес доставки *</label>
-<div class="addr-row">
-<input type="text" id="faddr" placeholder="Сначала введите телефон" disabled>
-<button type="button" class="geo-btn" id="geo-btn" onclick="getLocation()" disabled>📍 Гео</button>
-</div></div>
-      <div class="field"><label>Дата рождения</label>
-<input type="text" id="fbday" inputmode="numeric" maxlength="10" placeholder="ДД.ММ.ГГГГ" autocomplete="bday" disabled>
-<div style="font-size:12px;color:var(--text-muted,#888);margin-top:5px">🎂 Укажите дату рождения — в день рождения подарим подарок и поздравим вас!</div>
-</div>
-      <div class="field"><label>Комментарий</label><textarea id="fcomment" placeholder="Пожелания к заказу..."></textarea></div>
       <div class="field"><label>Способ оплаты</label><div id="pay-methods"></div></div>
     <button class="order-btn" onclick="sendOrderViaBot(this)"><span>Оформить доставку</span><span style="font-size:22px">💬</span></button>
   </div>`;
@@ -1615,10 +1615,15 @@ function buildOrderLines() {
   const faddr = document.getElementById('faddr')?.value?.trim();
   const ftable = document.getElementById('ftable')?.value?.trim();
   const fcomment = document.getElementById('fcomment')?.value?.trim();
+  const fbdayVal = document.getElementById('fbday')?.value?.trim();
+  const payLabels = { gold: 'Kaspi Gold', red: 'Kaspi Red (рассрочка)', card: 'Картой онлайн' };
+  const payLabel = payLabels[window._payMethod] || window._payMethod || 'Kaspi Gold';
   let lines = ['🌟 *ЗАКАЗ CHECHIL*\n'];
   lines.push('📋 *Тип:* Доставка');
   if (fname) lines.push(`👤 *Имя:* ${fname}`);
-  if (fphone) lines.push(`📱 *Телефон:* ${fphone}`);
+  if (fphone) lines.push(`📱 *Телефон:* +7${fphone.replace(/\D/g,'')}`);
+  if (fbdayVal) lines.push(`🎂 *Дата рождения:* ${fbdayVal}`);
+  lines.push(`💳 *Оплата:* ${payLabel}`);
   if (faddr) lines.push(`📍 *Адрес:* ${faddr}`);
   if (ftable) lines.push(`🪑 *Стол:* ${ftable}`);
   const hhOrder = isHappyHour();
@@ -1773,7 +1778,7 @@ function onPhoneInput() {
   if (digits !== window._verifiedPhone) { window._verified = false; window._otpToken = null; }
 
   if (!valid) {
-    setFieldsEnabled(false);
+    setFieldsEnabled(true);
     window._profile = null; window._pointsToUse = 0;
     renderOtpArea('hidden'); renderBonusBanner();
     return;
