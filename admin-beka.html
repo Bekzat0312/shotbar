@@ -355,6 +355,7 @@ textarea{resize:vertical;min-height:60px}
       <button id="tab-bot" onclick="switchTab('bot')">🤖 Бот</button>
       <button id="tab-clients" onclick="switchTab('clients')">👥 Клиенты</button>
       <button id="tab-promocodes" onclick="switchTab('promocodes')">🎟 Промокоды</button>
+      <button id="tab-design" onclick="switchTab('design')">🎨 Дизайн</button>
     </div>
     <div id="cat-list"></div>
     <div class="add-cat-btn" id="add-cat-btn" onclick="openAddCat()">+ Добавить категорию</div>
@@ -943,8 +944,9 @@ function switchTab(tab){
   document.getElementById('tab-bot').classList.toggle('active',tab==='bot');
   document.getElementById('tab-clients').classList.toggle('active',tab==='clients');
   document.getElementById('tab-promocodes').classList.toggle('active',tab==='promocodes');
+  document.getElementById('tab-design').classList.toggle('active',tab==='design');
   document.getElementById('add-item-btn').style.display='none';
-  document.getElementById('add-cat-btn').style.display = (tab==='promos'||tab==='index'||tab==='bot'||tab==='clients'||tab==='promocodes') ? 'none' : '';
+  document.getElementById('add-cat-btn').style.display = (tab==='promos'||tab==='index'||tab==='bot'||tab==='clients'||tab==='promocodes'||tab==='design') ? 'none' : '';
   if (tab === 'promos') {
     document.getElementById('cat-list').innerHTML = '';
     document.getElementById('topbar-title').textContent = 'Акции & скидки';
@@ -977,6 +979,13 @@ function switchTab(tab){
     document.getElementById('cat-list').innerHTML = '';
     document.getElementById('topbar-title').textContent = 'Промокоды';
     renderPromoCodesPage();
+    closeSidebar();
+    return;
+  }
+  if (tab === 'design') {
+    document.getElementById('cat-list').innerHTML = '';
+    document.getElementById('topbar-title').textContent = 'Дизайн & оформление';
+    renderDesignPage();
     closeSidebar();
     return;
   }
@@ -2431,6 +2440,62 @@ function saveIndexSettings() {
   localStorage.setItem(INDEX_SETTINGS_KEY, JSON.stringify(indexSettings));
 }
 
+const THEME_SETTINGS_KEY = 'chechil_theme_settings';
+const DEFAULT_THEME_SETTINGS = {
+  // Дизайн
+  accentColor: '#fecc00',
+  bgColor: '#111111',
+  textColor: '#ffffff',
+  surfaceColor: '#1a1a1a',
+  mutedColor: '#888888',
+  borderRadius: 16,
+  bodyFont: 'Mabry Pro',
+  headingFont: 'Gilroy',
+  customFonts: [],
+  logoUrl: '',
+  applyTo: ['menu', 'delivery', 'index'],
+  // Брендинг
+  siteName: 'CHECHIL',
+  siteTagline: 'Ресторан и бар',
+  siteUrl: 'https://chechil-uralsk.ru',
+  faviconUrl: '',
+  ogImageUrl: 'https://res.cloudinary.com/dggq4pjq2/image/upload/f_auto,q_auto,w_1200,h_630,c_fill/WhatsApp_Image_2026-06-05_at_14.59.20_q6qvrk',
+  // Контакты / Schema.org
+  phone: '+77774757744',
+  address: 'Абулхаир хана 91/4',
+  city: 'Уральск',
+  region: 'Западно-Казахстанская область',
+  country: 'KZ',
+  openingHours: '12:00–02:00',
+  cuisine: 'Казахская кухня, Европейская кухня, Гриль',
+  // SEO по страницам
+  pages: {
+    index: {
+      title: 'CHECHIL — Ресторан и бар в Уральске | Мангал, стейки, пиво',
+      description: 'CHECHIL — ресторан и бар в Уральске. Мангал, стейки, морепродукты, пицца, пиво. Бронирование столов.',
+      keywords: 'Чечил, CHECHIL, ресторан Уральск, бар Уральск, мангал, стейки',
+      ogTitle: 'CHECHIL — Ресторан и бар в Уральске',
+      ogDescription: 'Мангал, стейки, морепродукты, пицца и живое пиво. Бронируйте стол в WhatsApp.',
+    },
+    menu: {
+      title: 'CHECHIL — Меню ресторана в Уральске',
+      description: 'CHECHIL — ресторан и бар в Уральске. Мангал, стейки, морепродукты, пицца, паста. Смотрите полное меню онлайн.',
+      keywords: 'CHECHIL, меню ресторана, мангал, стейки, шашлык, пицца, паста',
+      ogTitle: 'CHECHIL — Меню ресторана',
+      ogDescription: 'Мангал, стейки, морепродукты, пицца и бар. Полное меню ресторана CHECHIL.',
+    },
+    delivery: {
+      title: 'CHECHIL — Доставка еды в Уральске',
+      description: 'CHECHIL — доставка еды по Уральску. Мангал, стейки, морепродукты, пицца, паста.',
+      keywords: 'CHECHIL, доставка еды Уральск, меню доставки, заказ еды',
+      ogTitle: 'CHECHIL — Доставка и меню',
+      ogDescription: 'Мангал, стейки, морепродукты, пицца и бар. Заказ доставки онлайн.',
+    },
+  },
+};
+let themeSettings = (()=>{ try { const s = JSON.parse(localStorage.getItem(THEME_SETTINGS_KEY)||'null'); return s ? {...DEFAULT_THEME_SETTINGS, ...s} : {...DEFAULT_THEME_SETTINGS}; } catch(e){ return {...DEFAULT_THEME_SETTINGS}; } })();
+function saveThemeSettings() { localStorage.setItem(THEME_SETTINGS_KEY, JSON.stringify(themeSettings)); }
+
 function renderIndexPage() {
   const s = indexSettings;
   document.getElementById('content').innerHTML = `
@@ -2709,8 +2774,485 @@ function saveIndexPage() {
   notify('✅ Настройки главной сохранены');
 }
 
+// ─── Вкладка «Дизайн» ───────────────────────────────────────────────────────
+function renderDesignPage() {
+  const t = themeSettings;
+  const content = document.getElementById('content');
+
+  const colorRow = (id, label, val) =>
+    `<div style="display:flex;align-items:center;gap:10px;margin-bottom:11px">
+      <input type="color" id="ds-${id}" value="${escH(val)}"
+        style="width:42px;height:36px;padding:2px;border:1px solid #ddd;border-radius:8px;cursor:pointer;background:#fff;flex-shrink:0"
+        oninput="document.getElementById('ds-${id}-txt').value=this.value;dsUpdatePreview()">
+      <input type="text" id="ds-${id}-txt" value="${escH(val)}" maxlength="9"
+        style="width:88px;padding:7px 9px;border:1px solid #e0e0e0;border-radius:8px;font-size:13px;font-family:monospace;flex-shrink:0"
+        oninput="if(/^#[0-9a-fA-F]{3,8}$/.test(this.value)){document.getElementById('ds-${id}').value=this.value;dsUpdatePreview()}">
+      <span style="font-size:13px;font-weight:500">${label}</span>
+    </div>`;
+
+  const builtinFonts = ['Mabry Pro','Gilroy','Montserrat','Inter','system-ui'];
+  const allFonts = [...builtinFonts, ...(t.customFonts||[]).map(f=>f.name)];
+  const fontOpts = (cur) => allFonts.map(f =>
+    `<option value="${escH(f)}" ${cur===f?'selected':''}>${escH(f)}${(t.customFonts||[]).find(c=>c.name===f)?' ✦':''}</option>`
+  ).join('');
+
+  const customFontsList = (t.customFonts||[]).length
+    ? (t.customFonts||[]).map((f,i) => `
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f5f4ef;border-radius:8px;margin-bottom:6px">
+        <span style="flex:1;font-size:13px">📄 <b>${escH(f.name)}</b> · вес ${f.weight||400}</span>
+        <a href="${escH(f.url)}" target="_blank" style="font-size:11px;color:#888;text-decoration:none" title="Открыть">↗</a>
+        <button onclick="removeCustomFont(${i})" style="background:none;border:none;cursor:pointer;color:#e24b4a;font-size:15px;line-height:1;padding:2px 4px" title="Удалить">✕</button>
+      </div>`).join('')
+    : '<div style="font-size:12px;color:#aaa;padding:4px 0">Нет загруженных шрифтов</div>';
+
+  content.innerHTML = `
+  <div class="promo-section">
+    <div class="promo-page-title">🎨 Дизайн & оформление</div>
+    <div class="promo-page-sub">Настройка цветов, шрифтов и логотипа. После сохранения нажмите «Экспорт JSON → 🚀 Экспорт в GitHub»</div>
+
+    <!-- Цвета -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">🎨</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Цвета</div>
+          <div class="promo-card-sub">Общая цветовая схема для всех страниц сайта</div>
+        </div>
+      </div>
+      <div class="promo-fields" style="gap:0;padding-top:4px">
+        ${colorRow('accent', 'Акцентный цвет (жёлтый/золото)', t.accentColor||'#fecc00')}
+        ${colorRow('bg', 'Фон страницы', t.bgColor||'#111111')}
+        ${colorRow('text', 'Основной текст', t.textColor||'#ffffff')}
+        ${colorRow('surface', 'Карточки / поверхности', t.surfaceColor||'#1a1a1a')}
+        ${colorRow('muted', 'Приглушённый текст', t.mutedColor||'#888888')}
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:2px;margin-bottom:14px">
+        <span style="font-size:13px;font-weight:500">Скругление углов</span>
+        <input type="number" id="ds-radius" value="${t.borderRadius!=null?t.borderRadius:16}" min="0" max="40"
+          style="width:64px;padding:7px 9px;border:1px solid #e0e0e0;border-radius:8px;font-size:13px;text-align:center">
+        <span style="font-size:12px;color:#888">px</span>
+      </div>
+      <!-- Превью -->
+      <div id="ds-color-preview" style="border-radius:12px;overflow:hidden;display:flex;height:72px;gap:0">
+        <div id="dsp-bg" style="flex:2;background:${t.bgColor||'#111'};display:flex;align-items:center;justify-content:center;font-size:12px;color:${t.textColor||'#fff'}">Фон</div>
+        <div id="dsp-surface" style="flex:2;background:${t.surfaceColor||'#1a1a1a'};display:flex;align-items:center;justify-content:center;font-size:12px;color:${t.textColor||'#fff'}">Карточка</div>
+        <div id="dsp-accent" style="flex:1;background:${t.accentColor||'#fecc00'};display:flex;align-items:center;justify-content:center;font-size:12px;color:#111;font-weight:700">Акцент</div>
+      </div>
+    </div>
+
+    <!-- Шрифты -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">🔤</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Шрифты</div>
+          <div class="promo-card-sub">Встроенные или свои — загрузи woff2 / woff / ttf / otf</div>
+        </div>
+      </div>
+      <div class="promo-fields">
+        <div class="fr">
+          <div>
+            <label>Основной текст</label>
+            <select id="ds-bodyFont" style="width:100%;padding:9px 11px;border:1px solid #ddd;border-radius:8px;font-size:13px">
+              ${fontOpts(t.bodyFont||'Mabry Pro')}
+            </select>
+          </div>
+          <div>
+            <label>Заголовки</label>
+            <select id="ds-headingFont" style="width:100%;padding:9px 11px;border:1px solid #ddd;border-radius:8px;font-size:13px">
+              ${fontOpts(t.headingFont||'Gilroy')}
+            </select>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px">Загруженные шрифты <span style="font-weight:400;color:#aaa;font-size:11px">(✦ — доступны в списке выше)</span></div>
+        <div id="ds-custom-fonts">${customFontsList}</div>
+        <label style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:8px 14px;background:#f5f4ef;border:1px dashed #bbb;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:500">
+          📤 Загрузить шрифт
+          <input type="file" accept=".woff2,.woff,.ttf,.otf" style="display:none" onchange="uploadCustomFont(this)">
+        </label>
+        <div style="font-size:11px;color:#aaa;margin-top:5px">Требуется настроенный Cloudinary · Поддерживаются woff2/woff/ttf/otf</div>
+      </div>
+    </div>
+
+    <!-- Логотип -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">🖼️</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Логотип</div>
+          <div class="promo-card-sub">Заменяет логотип на страницах меню и доставки</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div id="ds-logo-prv" style="width:100px;height:64px;background:#f5f4ef;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;border:1px solid #e0e0e0">
+          ${t.logoUrl?`<img src="${escH(t.logoUrl)}" style="max-width:100%;max-height:100%;object-fit:contain">`:'<span style="font-size:28px">🏷️</span>'}
+        </div>
+        <div style="flex:1;min-width:200px">
+          <label style="display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;padding:7px 12px;background:#f5f4ef;border:1px solid #ddd;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:500">
+            📤 Загрузить логотип
+            <input type="file" accept="image/*" style="display:none" onchange="uploadDesignLogo(this)">
+          </label>
+          <div style="font-size:11.5px;color:#888;margin-bottom:6px">или вставьте URL:</div>
+          <input id="ds-logoUrl" value="${escH(t.logoUrl||'')}" placeholder="https://..." style="width:100%;padding:7px 9px;border:1px solid #e0e0e0;border-radius:8px;font-size:13px" oninput="dsPreviewLogo(this.value)">
+        </div>
+      </div>
+    </div>
+
+    <!-- Брендинг -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">🏷️</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Брендинг</div>
+          <div class="promo-card-sub">Название, слоган, сайт и иконки — меняются по всему сайту</div>
+        </div>
+      </div>
+      <div class="promo-fields">
+        <div class="fr">
+          <div>
+            <label>Название заведения</label>
+            <input id="ds-siteName" value="${escH(t.siteName||'CHECHIL')}" placeholder="CHECHIL" style="font-weight:700">
+          </div>
+          <div>
+            <label>Слоган / подзаголовок</label>
+            <input id="ds-siteTagline" value="${escH(t.siteTagline||'')}" placeholder="Ресторан и бар">
+          </div>
+        </div>
+        <div>
+          <label>URL сайта (для Schema.org и OG)</label>
+          <input id="ds-siteUrl" value="${escH(t.siteUrl||'')}" placeholder="https://example.com">
+        </div>
+        <div>
+          <label>OG-изображение (1200×630 px — для превью в соцсетях и мессенджерах)</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="ds-ogImageUrl" value="${escH(t.ogImageUrl||'')}" placeholder="https://..." style="flex:1" oninput="dsPreviewOg(this.value)">
+            <label style="flex-shrink:0;padding:7px 10px;background:#f5f4ef;border:1px solid #ddd;border-radius:8px;cursor:pointer;font-size:12px;white-space:nowrap">
+              📤 Загрузить<input type="file" accept="image/*" style="display:none" onchange="uploadDesignOgImage(this)">
+            </label>
+          </div>
+          <div id="ds-og-prv" style="margin-top:8px;${t.ogImageUrl?'':'display:none'}">
+            ${t.ogImageUrl?`<img src="${escH(t.ogImageUrl)}" style="width:100%;max-height:120px;object-fit:cover;border-radius:8px">`:''}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Фавикон -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">⭐</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Фавикон и иконка приложения</div>
+          <div class="promo-card-sub">Иконка во вкладке браузера и при добавлении на экран телефона</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div id="ds-fav-prv" style="width:64px;height:64px;background:#f5f4ef;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #e0e0e0;flex-shrink:0">
+          ${t.faviconUrl?`<img src="${escH(t.faviconUrl)}" style="width:32px;height:32px;object-fit:contain">`:'<span style="font-size:24px">⭐</span>'}
+        </div>
+        <div style="flex:1;min-width:200px">
+          <label style="display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;padding:7px 12px;background:#f5f4ef;border:1px solid #ddd;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:500">
+            📤 Загрузить иконку (PNG/SVG, 512×512 px)
+            <input type="file" accept="image/*" style="display:none" onchange="uploadDesignFavicon(this)">
+          </label>
+          <div style="font-size:11.5px;color:#888;margin-bottom:6px">или вставьте URL:</div>
+          <input id="ds-faviconUrl" value="${escH(t.faviconUrl||'')}" placeholder="https://..." style="width:100%" oninput="dsPreviewFavicon(this.value)">
+          <div style="font-size:11px;color:#aaa;margin-top:4px">Лучший размер — 512×512 px PNG. Применяется динамически при загрузке страницы</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Контакты / Schema.org -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">📍</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Контакты и Schema.org</div>
+          <div class="promo-card-sub">Данные для разметки Google: адрес, телефон, часы работы</div>
+        </div>
+      </div>
+      <div class="promo-fields">
+        <div class="fr">
+          <div>
+            <label>Телефон</label>
+            <input id="ds-phone" value="${escH(t.phone||'')}" placeholder="+7...">
+          </div>
+          <div>
+            <label>Часы работы</label>
+            <input id="ds-openingHours" value="${escH(t.openingHours||'')}" placeholder="12:00–02:00">
+          </div>
+        </div>
+        <div>
+          <label>Адрес (улица и номер)</label>
+          <input id="ds-address" value="${escH(t.address||'')}" placeholder="Абулхаир хана 91/4">
+        </div>
+        <div class="fr">
+          <div>
+            <label>Город</label>
+            <input id="ds-city" value="${escH(t.city||'')}" placeholder="Уральск">
+          </div>
+          <div>
+            <label>Регион</label>
+            <input id="ds-region" value="${escH(t.region||'')}" placeholder="Западно-Казахстанская область">
+          </div>
+          <div>
+            <label>Страна (ISO)</label>
+            <input id="ds-country" value="${escH(t.country||'KZ')}" placeholder="KZ" style="max-width:80px">
+          </div>
+        </div>
+        <div>
+          <label>Кухня (через запятую)</label>
+          <input id="ds-cuisine" value="${escH(t.cuisine||'')}" placeholder="Европейская кухня, Гриль">
+        </div>
+      </div>
+    </div>
+
+    <!-- SEO по страницам -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">🔍</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">SEO — заголовки и описания</div>
+          <div class="promo-card-sub">title, description, keywords и OG для каждой страницы</div>
+        </div>
+      </div>
+      ${['index','menu','delivery'].map(pg => {
+        const ps = (t.pages||{})[pg] || {};
+        const icons = {index:'🏠',menu:'🍽️',delivery:'🛵'};
+        const names = {index:'Главная',menu:'Меню',delivery:'Доставка'};
+        return `<div style="margin-bottom:18px">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:#555">${icons[pg]} ${names[pg]}</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div><label>&lt;title&gt;</label><input id="ds-pg-${pg}-title" value="${escH(ps.title||'')}" placeholder="Название страницы — Сайт"></div>
+            <div><label>meta description</label><textarea id="ds-pg-${pg}-desc" rows="2" style="width:100%;padding:7px 9px;border:1px solid #ddd;border-radius:8px;font-size:13px;resize:vertical">${escH(ps.description||'')}</textarea></div>
+            <div><label>meta keywords</label><input id="ds-pg-${pg}-kw" value="${escH(ps.keywords||'')}" placeholder="слово1, слово2, слово3"></div>
+            <div class="fr">
+              <div><label>og:title</label><input id="ds-pg-${pg}-ogtitle" value="${escH(ps.ogTitle||'')}" placeholder="OG заголовок"></div>
+              <div><label>og:description</label><input id="ds-pg-${pg}-ogdesc" value="${escH(ps.ogDescription||'')}" placeholder="OG описание"></div>
+            </div>
+          </div>
+        </div>`;
+      }).join('<div style="border-top:1px solid #f0f0f0;margin-bottom:18px"></div>')}
+    </div>
+
+    <!-- Применить на страницах -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">📱</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Применить на страницах</div>
+          <div class="promo-card-sub">Тема применяется только на отмеченных страницах</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:6px">
+        <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;font-weight:500">
+          <input type="checkbox" id="ds-pg-menu" ${(t.applyTo||[]).includes('menu')?'checked':''}> 🍽️ Меню
+        </label>
+        <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;font-weight:500">
+          <input type="checkbox" id="ds-pg-delivery" ${(t.applyTo||[]).includes('delivery')?'checked':''}> 🛵 Доставка
+        </label>
+        <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;font-weight:500">
+          <input type="checkbox" id="ds-pg-index" ${(t.applyTo||[]).includes('index')?'checked':''}> 🏠 Главная
+        </label>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+      <button class="btn btn-y" onclick="saveDesignPage()">💾 Сохранить настройки дизайна</button>
+      <button class="btn" onclick="dsResetColors()" title="Сбросить цвета к стандартным">↺ Сбросить цвета</button>
+    </div>
+  </div>`;
+}
+
+function dsUpdatePreview() {
+  const g = id => document.getElementById(id);
+  const bg = g('ds-bg')?.value || '#111';
+  const surface = g('ds-surface')?.value || '#1a1a1a';
+  const accent = g('ds-accent')?.value || '#fecc00';
+  const text = g('ds-text')?.value || '#fff';
+  if (g('dsp-bg')) { g('dsp-bg').style.background = bg; g('dsp-bg').style.color = text; }
+  if (g('dsp-surface')) { g('dsp-surface').style.background = surface; g('dsp-surface').style.color = text; }
+  if (g('dsp-accent')) g('dsp-accent').style.background = accent;
+}
+
+function dsPreviewLogo(url) {
+  const prv = document.getElementById('ds-logo-prv');
+  if (!prv) return;
+  prv.innerHTML = url
+    ? `<img src="${escH(url)}" style="max-width:100%;max-height:100%;object-fit:contain" onerror="this.parentElement.innerHTML='<span style=\\'font-size:28px\\'>🏷️</span>'">`
+    : '<span style="font-size:28px">🏷️</span>';
+}
+
+function dsResetColors() {
+  if (!confirm('Сбросить цвета к стандартным?')) return;
+  const d = DEFAULT_THEME_SETTINGS;
+  const set = (id, val) => {
+    const el = document.getElementById('ds-' + id);
+    const txt = document.getElementById('ds-' + id + '-txt');
+    if (el) el.value = val;
+    if (txt) txt.value = val;
+  };
+  set('accent', d.accentColor); set('bg', d.bgColor); set('text', d.textColor);
+  set('surface', d.surfaceColor); set('muted', d.mutedColor);
+  const r = document.getElementById('ds-radius');
+  if (r) r.value = d.borderRadius;
+  dsUpdatePreview();
+}
+
+function saveDesignPage() {
+  const g = id => document.getElementById(id);
+  const v = id => g(id)?.value?.trim() || '';
+  const applyTo = [];
+  if (g('ds-pg-menu')?.checked)     applyTo.push('menu');
+  if (g('ds-pg-delivery')?.checked) applyTo.push('delivery');
+  if (g('ds-pg-index')?.checked)    applyTo.push('index');
+  const pageSeo = {};
+  ['index','menu','delivery'].forEach(pg => {
+    pageSeo[pg] = {
+      title:         v(`ds-pg-${pg}-title`),
+      description:   v(`ds-pg-${pg}-desc`),
+      keywords:      v(`ds-pg-${pg}-kw`),
+      ogTitle:       v(`ds-pg-${pg}-ogtitle`),
+      ogDescription: v(`ds-pg-${pg}-ogdesc`),
+    };
+  });
+  themeSettings = {
+    accentColor:  g('ds-accent')?.value  || DEFAULT_THEME_SETTINGS.accentColor,
+    bgColor:      g('ds-bg')?.value      || DEFAULT_THEME_SETTINGS.bgColor,
+    textColor:    g('ds-text')?.value    || DEFAULT_THEME_SETTINGS.textColor,
+    surfaceColor: g('ds-surface')?.value || DEFAULT_THEME_SETTINGS.surfaceColor,
+    mutedColor:   g('ds-muted')?.value   || DEFAULT_THEME_SETTINGS.mutedColor,
+    borderRadius: parseInt(g('ds-radius')?.value) || 16,
+    bodyFont:     g('ds-bodyFont')?.value  || 'Mabry Pro',
+    headingFont:  g('ds-headingFont')?.value || 'Gilroy',
+    customFonts:  themeSettings.customFonts || [],
+    logoUrl:      v('ds-logoUrl'),
+    applyTo,
+    siteName:     v('ds-siteName')  || 'CHECHIL',
+    siteTagline:  v('ds-siteTagline'),
+    siteUrl:      v('ds-siteUrl'),
+    faviconUrl:   v('ds-faviconUrl'),
+    ogImageUrl:   v('ds-ogImageUrl'),
+    phone:        v('ds-phone'),
+    address:      v('ds-address'),
+    city:         v('ds-city'),
+    region:       v('ds-region'),
+    country:      v('ds-country') || 'KZ',
+    openingHours: v('ds-openingHours'),
+    cuisine:      v('ds-cuisine'),
+    pages:        pageSeo,
+  };
+  saveThemeSettings();
+  notify('✅ Настройки дизайна сохранены — экспортируйте в GitHub чтобы применить на сайте');
+}
+
+function dsPreviewOg(url) {
+  const prv = document.getElementById('ds-og-prv');
+  if (!prv) return;
+  if (url) {
+    prv.style.display = '';
+    prv.innerHTML = `<img src="${escH(url)}" style="width:100%;max-height:120px;object-fit:cover;border-radius:8px" onerror="this.parentElement.style.display='none'">`;
+  } else {
+    prv.style.display = 'none';
+  }
+}
+
+function dsPreviewFavicon(url) {
+  const prv = document.getElementById('ds-fav-prv');
+  if (!prv) return;
+  prv.innerHTML = url
+    ? `<img src="${escH(url)}" style="width:32px;height:32px;object-fit:contain" onerror="this.parentElement.innerHTML='<span style=\\'font-size:24px\\'>⭐</span>'">`
+    : '<span style="font-size:24px">⭐</span>';
+}
+
+async function uploadDesignOgImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+  notify('⏳ Загружаем OG-изображение…');
+  try {
+    const compressed = await compressImage(file, 1200, 300);
+    const url = await uploadBlobToCloudinary(compressed);
+    const el = document.getElementById('ds-ogImageUrl');
+    if (el) el.value = url;
+    dsPreviewOg(url);
+    notify('✅ OG-изображение загружено');
+  } catch(e) { notify('❌ ' + e.message); }
+  input.value = '';
+}
+
+async function uploadDesignFavicon(input) {
+  const file = input.files[0];
+  if (!file) return;
+  notify('⏳ Загружаем иконку…');
+  try {
+    const compressed = await compressImage(file, 512, 100);
+    const url = await uploadBlobToCloudinary(compressed);
+    const el = document.getElementById('ds-faviconUrl');
+    if (el) el.value = url;
+    dsPreviewFavicon(url);
+    notify('✅ Иконка загружена');
+  } catch(e) { notify('❌ ' + e.message); }
+  input.value = '';
+}
+
+async function uploadCustomFont(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const cfg = getCloudinaryCfg();
+  if (!cfg || !cfg.cloudName || !cfg.preset) {
+    alert('Сначала настройте Cloudinary (кнопка ☁️ в топбаре)');
+    input.value = '';
+    return;
+  }
+  notify('⏳ Загружаем шрифт…');
+  try {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('upload_preset', cfg.preset);
+    if (cfg.folder) fd.append('folder', cfg.folder + '/fonts');
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cfg.cloudName)}/raw/upload`, { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok || !data.secure_url) throw new Error(data.error?.message || 'Ошибка загрузки');
+    const name = file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ');
+    if (!themeSettings.customFonts) themeSettings.customFonts = [];
+    themeSettings.customFonts.push({ name, url: data.secure_url, weight: 400 });
+    saveThemeSettings();
+    renderDesignPage();
+    notify('✅ Шрифт загружен: ' + name);
+  } catch(e) {
+    notify('❌ ' + e.message);
+  }
+  input.value = '';
+}
+
+function removeCustomFont(i) {
+  if (!confirm('Удалить шрифт «' + (themeSettings.customFonts[i]?.name || '') + '»?')) return;
+  themeSettings.customFonts.splice(i, 1);
+  saveThemeSettings();
+  renderDesignPage();
+}
+
+async function uploadDesignLogo(input) {
+  const file = input.files[0];
+  if (!file) return;
+  notify('⏳ Загружаем логотип…');
+  try {
+    const compressed = await compressImage(file, 600, 150);
+    const url = await uploadBlobToCloudinary(compressed);
+    const urlInput = document.getElementById('ds-logoUrl');
+    if (urlInput) urlInput.value = url;
+    dsPreviewLogo(url);
+    notify('✅ Логотип загружен');
+  } catch(e) {
+    notify('❌ ' + e.message);
+  }
+  input.value = '';
+}
+
 function buildMenuPayload() {
-  return { kitchen: stripBase64Data(kitchenData), bar: stripBase64Data(barData), promos: promosData, indexSettings };
+  return { kitchen: stripBase64Data(kitchenData), bar: stripBase64Data(barData), promos: promosData, indexSettings, themeSettings };
 }
 function buildMenuJson() {
   return JSON.stringify(buildMenuPayload(), null, 2);
@@ -2855,6 +3397,10 @@ async function bootCMS() {
       if (data.indexSettings && typeof data.indexSettings === 'object') {
         indexSettings = { ...DEFAULT_INDEX_SETTINGS, ...data.indexSettings };
         localStorage.setItem(INDEX_SETTINGS_KEY, JSON.stringify(indexSettings));
+      }
+      if (data.themeSettings && typeof data.themeSettings === 'object') {
+        themeSettings = { ...DEFAULT_THEME_SETTINGS, ...data.themeSettings };
+        localStorage.setItem(THEME_SETTINGS_KEY, JSON.stringify(themeSettings));
       }
     }
   } catch(e) {

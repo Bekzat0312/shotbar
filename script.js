@@ -2,6 +2,76 @@
 let FREE_DELIVERY_MIN = 20000;
 // ===== END CONSTANTS =====
 
+function applyTheme(t) {
+  if (!t) return;
+  const page = window.location.pathname.split('/').pop() || 'index.html';
+  const applyTo = Array.isArray(t.applyTo) ? t.applyTo : ['menu','delivery','index'];
+  const isMenu     = page.includes('menu')     && applyTo.includes('menu');
+  const isDelivery = page.includes('delivery') && applyTo.includes('delivery');
+  if (!isMenu && !isDelivery) return;
+  const pageKey = isMenu ? 'menu' : 'delivery';
+
+  // ── Цвета ──────────────────────────────────────────────────────────────────
+  const root = document.documentElement;
+  if (t.accentColor) root.style.setProperty('--yellow', t.accentColor);
+  if (t.bgColor)     { root.style.setProperty('--black', t.bgColor); document.body.style.background = t.bgColor; }
+  if (t.textColor)   root.style.setProperty('--white', t.textColor);
+  if (t.surfaceColor){ root.style.setProperty('--gray', t.surfaceColor); root.style.setProperty('--gray2', t.surfaceColor); }
+  if (t.mutedColor)  root.style.setProperty('--text-muted', t.mutedColor);
+  if (t.borderRadius != null) root.style.setProperty('--radius', t.borderRadius + 'px');
+
+  // ── Шрифты ────────────────────────────────────────────────────────────────
+  if (t.customFonts && t.customFonts.length) {
+    const style = document.createElement('style');
+    style.textContent = t.customFonts.map(f =>
+      `@font-face{font-family:'${f.name}';src:url('${f.url}');font-weight:${f.weight||400};font-style:normal;font-display:swap}`
+    ).join('\n');
+    document.head.appendChild(style);
+  }
+  if (t.bodyFont) document.body.style.fontFamily = `'${t.bodyFont}', system-ui, sans-serif`;
+
+  // ── Логотип ───────────────────────────────────────────────────────────────
+  if (t.logoUrl)
+    document.querySelectorAll('.header-logo').forEach(el => { el.src = t.logoUrl; });
+
+  // ── Фавикон ───────────────────────────────────────────────────────────────
+  if (t.faviconUrl) {
+    document.querySelectorAll('link[rel*="icon"]').forEach(el => { el.href = t.faviconUrl; });
+  }
+
+  // ── Название сайта ────────────────────────────────────────────────────────
+  const name = t.siteName;
+  if (name) {
+    const metaAppTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (metaAppTitle) metaAppTitle.content = name;
+    const metaOgSite = document.querySelector('meta[property="og:site_name"]');
+    if (metaOgSite) metaOgSite.content = name;
+  }
+
+  // ── OG-изображение ────────────────────────────────────────────────────────
+  if (t.ogImageUrl) {
+    ['meta[property="og:image"]','meta[name="twitter:image"]'].forEach(sel => {
+      const el = document.querySelector(sel);
+      if (el) el.content = t.ogImageUrl;
+    });
+  }
+
+  // ── SEO по странице ───────────────────────────────────────────────────────
+  const ps = (t.pages || {})[pageKey];
+  if (ps) {
+    if (ps.title)         document.title = ps.title;
+    const setMeta = (sel, val) => { const el = document.querySelector(sel); if (el && val) el.content = val; };
+    setMeta('meta[name="description"]',          ps.description);
+    setMeta('meta[name="keywords"]',             ps.keywords);
+    setMeta('meta[property="og:title"]',         ps.ogTitle   || ps.title);
+    setMeta('meta[property="og:description"]',   ps.ogDescription || ps.description);
+    setMeta('meta[name="twitter:title"]',        ps.ogTitle   || ps.title);
+    setMeta('meta[name="twitter:description"]',  ps.ogDescription || ps.description);
+  } else if (name) {
+    document.title = document.title.replace(/CHECHIL/g, name);
+  }
+}
+
 // Фото хранятся в menu.json (поле img) как Cloudinary URL.
 // Пустой объект оставлен для обратной совместимости кода.
 const IMGS = {};
@@ -253,6 +323,10 @@ if (_cms.bar) {
       if (data.promos && typeof data.promos === 'object' && typeof applyCmsPromos === 'function') {
         applyCmsPromos(data.promos);
         console.log('[menu.json] Акции загружены');
+      }
+      // Тема оформления
+      if (data.themeSettings && typeof data.themeSettings === 'object') {
+        applyTheme(data.themeSettings);
       }
       // Меню уже отрисовано — перерисовываем с новыми данными
       if (typeof buildMenu === 'function') {

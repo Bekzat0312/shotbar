@@ -744,6 +744,73 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!res.ok) return;
     const data = await res.json();
     window._promos = data.promos || {}; // для оверлея «Акции»
+
+    // ── Тема оформления ──────────────────────────────────────────────────────
+    const t = data.themeSettings;
+    if (t && (Array.isArray(t.applyTo) ? t.applyTo.includes('index') : true)) {
+      const root = document.documentElement;
+      if (t.accentColor) { root.style.setProperty('--gold', t.accentColor); root.style.setProperty('--gold-2', t.accentColor); }
+      if (t.bgColor)     { root.style.setProperty('--ink', t.bgColor); document.body.style.background = t.bgColor; }
+      if (t.textColor)   root.style.setProperty('--text', t.textColor);
+      if (t.borderRadius != null) root.style.setProperty('--radius', t.borderRadius + 'px');
+      if (t.customFonts && t.customFonts.length) {
+        const st = document.createElement('style');
+        st.textContent = t.customFonts.map(f =>
+          `@font-face{font-family:'${f.name}';src:url('${f.url}');font-weight:${f.weight||400};font-style:normal;font-display:swap}`
+        ).join('\n');
+        document.head.appendChild(st);
+      }
+      if (t.bodyFont) document.body.style.fontFamily = `'${t.bodyFont}', system-ui, sans-serif`;
+      if (t.logoUrl)
+        document.querySelectorAll('.header-logo, [data-logo]').forEach(el => { el.src = t.logoUrl; });
+      if (t.faviconUrl)
+        document.querySelectorAll('link[rel*="icon"]').forEach(el => { el.href = t.faviconUrl; });
+      const sm = (sel, val) => { const el = document.querySelector(sel); if (el && val) el.content = val; };
+      const name = t.siteName;
+      if (name) {
+        sm('meta[name="apple-mobile-web-app-title"]', name);
+        sm('meta[property="og:site_name"]', name);
+        sm('meta[name="twitter:site"]', name);
+      }
+      if (t.ogImageUrl) {
+        sm('meta[property="og:image"]', t.ogImageUrl);
+        sm('meta[name="twitter:image"]', t.ogImageUrl);
+      }
+      const ps = (t.pages || {}).index;
+      if (ps) {
+        if (ps.title)         document.title = ps.title;
+        sm('meta[name="description"]',         ps.description);
+        sm('meta[name="keywords"]',            ps.keywords);
+        sm('meta[property="og:title"]',        ps.ogTitle   || ps.title);
+        sm('meta[property="og:description"]',  ps.ogDescription || ps.description);
+        sm('meta[name="twitter:title"]',       ps.ogTitle   || ps.title);
+        sm('meta[name="twitter:description"]', ps.ogDescription || ps.description);
+      } else if (name) {
+        document.title = document.title.replace(/CHECHIL/g, name);
+      }
+      // Schema.org — обновляем встроенный JSON-LD
+      const schemaEl = document.querySelector('script[type="application/ld+json"]');
+      if (schemaEl) {
+        try {
+          const sc = JSON.parse(schemaEl.textContent);
+          if (name)            sc.name = name;
+          if (t.phone)         sc.telephone = t.phone;
+          if (t.siteUrl)       sc.url = t.siteUrl;
+          if (t.logoUrl)       sc.logo = t.logoUrl;
+          if (t.ogImageUrl)    sc.image = t.ogImageUrl;
+          if (t.address || t.city) {
+            sc.address = sc.address || {};
+            if (t.address)  sc.address.streetAddress   = t.address;
+            if (t.city)     sc.address.addressLocality  = t.city;
+            if (t.region)   sc.address.addressRegion    = t.region;
+            if (t.country)  sc.address.addressCountry   = t.country;
+          }
+          if (t.cuisine) sc.servesCuisine = t.cuisine.split(',').map(x => x.trim()).filter(Boolean);
+          schemaEl.textContent = JSON.stringify(sc, null, 2);
+        } catch(e) { /* не критично */ }
+      }
+    }
+
     const s = data.indexSettings;
     if (!s) return;
 
