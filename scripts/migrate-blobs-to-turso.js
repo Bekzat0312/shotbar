@@ -7,8 +7,6 @@
 //
 // Все переменные можно взять из Netlify → Site → Environment variables.
 
-require('dotenv').config({ path: '.env.local' }); // если есть .env.local
-
 const { getStore }    = require('@netlify/blobs');
 const { createClient } = require('@libsql/client');
 
