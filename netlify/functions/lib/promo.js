@@ -1,6 +1,9 @@
 // Система промокодов CHECHIL. Хранится в Netlify Blobs (tg-promos/all).
-// Промокод: { code, type:'percent'|'fixed', value, minOrder, scope:'all'|'kitchen'|'bar'|'item',
-//             itemSku, firstOrderOnly, maxUses, usedCount, expiresAt, enabled }
+// Промокод: { code, type:'percent'|'fixed', value, minOrder,
+//             scope:'all'|'kitchen'|'bar'|'item'|'category', itemSku, catId,
+//             autoAddSku, autoAddQty, firstOrderOnly, maxUses, usedCount, expiresAt, enabled }
+// scope 'category' — скидка на группу товаров (catId категории меню).
+// autoAddSku — товар, который сам добавляется в корзину при применении кода.
 const blobs = require('./blobs');
 const STORE = 'tg-promos';
 const KEY = 'all';
@@ -22,6 +25,7 @@ function scopeSubtotal(items, promo) {
   if (scope === 'kitchen') return items.filter((i) => String(i.sku).startsWith('k:')).reduce((s, i) => s + i.price * i.qty, 0);
   if (scope === 'bar') return items.filter((i) => String(i.sku).startsWith('b:')).reduce((s, i) => s + i.price * i.qty, 0);
   if (scope === 'item') return items.filter((i) => String(i.sku) === String(promo.itemSku)).reduce((s, i) => s + i.price * i.qty, 0);
+  if (scope === 'category') return items.filter((i) => promo.catId != null && i.catId != null && String(i.catId) === String(promo.catId)).reduce((s, i) => s + i.price * i.qty, 0);
   return items.reduce((s, i) => s + i.price * i.qty, 0);
 }
 
@@ -38,7 +42,7 @@ function evaluate(promo, items, subtotal, ctx) {
 
   const sum = scopeSubtotal(items, promo);
   if (sum <= 0) {
-    return { valid: false, reason: promo.scope === 'item' ? 'Добавьте акционный товар в корзину' : 'Промокод не применим к товарам в корзине' };
+    return { valid: false, reason: (promo.scope === 'item' || promo.scope === 'category') ? 'Добавьте акционный товар в корзину' : 'Промокод не применим к товарам в корзине' };
   }
 
   let discount = promo.type === 'fixed'
@@ -56,7 +60,38 @@ function evaluate(promo, items, subtotal, ctx) {
 
 async function check(code, items, subtotal, ctx) {
   const doc = await all();
-  return evaluate(doc.codes[norm(code)], items || [], subtotal || 0, ctx);
+  const promo = doc.codes[norm(code)];
+  let enriched = (items || []).slice();
+  let sub = subtotal || 0;
+  let autoAdd = null;
+  if (promo) {
+    const menuLib = require('./menu');
+    // Для scope=category добавляем catId позициям корзины
+    if (promo.scope === 'category') {
+      try {
+        const cat = await menuLib.catalog();
+        const bySku = new Map(cat.map((i) => [String(i.sku), i]));
+        enriched = enriched.map((i) => (i.catId != null ? i : { ...i, catId: (bySku.get(String(i.sku)) || {}).catId }));
+      } catch (e) {}
+    }
+    // Акционный товар, который добавляется автоматически при применении кода
+    if (promo.autoAddSku) {
+      try {
+        const prod = await menuLib.findBySku(promo.autoAddSku);
+        if (prod) {
+          const qty = Math.max(1, promo.autoAddQty || 1);
+          autoAdd = { sku: prod.sku, id: prod.id, source: prod.source, name: prod.name, price: prod.price, livePrice: prod.livePrice, qty };
+          if (!enriched.some((i) => String(i.sku) === String(prod.sku))) {
+            enriched.push({ sku: prod.sku, price: prod.price, qty, catId: prod.catId });
+            sub += prod.price * qty;
+          }
+        }
+      } catch (e) {}
+    }
+  }
+  const r = evaluate(promo, enriched, sub, ctx);
+  if (r.valid && autoAdd) r.autoAdd = autoAdd;
+  return r;
 }
 
 // Пометить использование (после успешной оплаты)
@@ -78,8 +113,11 @@ async function upsert(promo) {
     type: promo.type === 'fixed' ? 'fixed' : 'percent',
     value: Math.max(0, Number(promo.value) || 0),
     minOrder: Math.max(0, Number(promo.minOrder) || 0),
-    scope: ['kitchen', 'bar', 'item'].includes(promo.scope) ? promo.scope : 'all',
+    scope: ['kitchen', 'bar', 'item', 'category'].includes(promo.scope) ? promo.scope : 'all',
     itemSku: promo.scope === 'item' ? String(promo.itemSku || '').trim() : '',
+    catId: promo.scope === 'category' && promo.catId != null && promo.catId !== '' ? String(promo.catId) : null,
+    autoAddSku: String(promo.autoAddSku || '').trim(),
+    autoAddQty: Math.max(1, Number(promo.autoAddQty) || 1),
     firstOrderOnly: promo.firstOrderOnly === true,
     maxUses: Math.max(0, Number(promo.maxUses) || 0),
     usedCount: prev.usedCount || 0,

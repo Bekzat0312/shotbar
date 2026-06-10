@@ -102,6 +102,18 @@ const customerTools = [
   {
     type: 'function',
     function: {
+      name: 'set_payment_phone',
+      description: 'Выставить счёт Kaspi на ДРУГОЙ номер телефона (по просьбе клиента — оплатит родственник/друг). Бонусы при этом всё равно начислятся на номер из заказа (set_customer), НЕ на этот. Передай пустую строку, чтобы вернуть оплату на номер заказа.',
+      parameters: {
+        type: 'object',
+        properties: { phone: { type: 'string', description: 'Номер для оплаты Kaspi, например +7 707 ...' } },
+        required: ['phone'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'apply_promo',
       description: 'Применить промокод к заказу. Вызывай когда клиент называет промокод. Вернёт скидку или причину отказа.',
       parameters: {
@@ -291,7 +303,17 @@ async function execute(name, args, ctx) {
           `💬 Chat ID клиента: <code>${ctx.chatId}</code>`
         );
       }
-      return 'Передаю тебя администратору 👨‍💼 Сейчас с тобой свяжутся — обычно это занимает пару минут. Мы уже уведомили менеджера!';
+      return 'Передаю Ваш запрос администратору 👨‍💼 Он свяжется с Вами в ближайшее время (обычно пара минут). Менеджер уже уведомлён.';
+    }
+
+    case 'set_payment_phone': {
+      const raw = String(args.phone || '').trim();
+      if (!raw) { ctx.conv.paymentPhone = null; return 'Хорошо, счёт выставлю на номер из заказа.'; }
+      const digits = raw.replace(/\D/g, '');
+      if (digits.length < 10) return 'Похоже, номер неполный. Уточните номер для оплаты, пожалуйста.';
+      ctx.conv.paymentPhone = raw;
+      const own = (ctx.conv.customer && ctx.conv.customer.phone) || 'номер заказа';
+      return `Счёт Kaspi выставлю на ${raw}. Важно: бонусы за заказ начислятся на ${own} (номер заказа), а не на ${raw}.`;
     }
 
     case 'set_payment_method': {
@@ -307,15 +329,23 @@ async function execute(name, args, ctx) {
     }
 
     case 'apply_promo': {
-      if (!ctx.conv.cart.length) return 'Корзина пуста — нечего применять.';
+      ctx.conv.cart = ctx.conv.cart || [];
       const promoLib = require('./promo');
       const items = await fullPriceItems(ctx.conv.cart);
       const subtotal = cartTotal(items);
       const r = await promoLib.check(args.code, items, subtotal, await promoContext(ctx));
       if (!r.valid) { ctx.conv.promoCode = null; return `Промокод не подошёл: ${r.reason}.`; }
       ctx.conv.promoCode = r.code;
-      const pay = subtotal - r.discount;
-      return `Промокод ${r.code} применён ${r.label} — скидка ${r.discount.toLocaleString('ru-RU')} ₸. Другие акции на товары не суммируются. К оплате ${pay.toLocaleString('ru-RU')} ₸.`;
+      // Акционный товар сам добавляется в корзину
+      let added = '';
+      if (r.autoAdd && r.autoAdd.sku) {
+        const has = ctx.conv.cart.find((c) => String(c.sku) === String(r.autoAdd.sku));
+        if (has) { has.qty = Math.max(has.qty, r.autoAdd.qty || 1); }
+        else ctx.conv.cart.push({ sku: r.autoAdd.sku, name: r.autoAdd.name, price: r.autoAdd.livePrice != null ? r.autoAdd.livePrice : r.autoAdd.price, qty: r.autoAdd.qty || 1 });
+        added = ` 🎁 Добавил в корзину акционный товар: ${r.autoAdd.name}.`;
+      }
+      const pay = cartTotal(await fullPriceItems(ctx.conv.cart)) - r.discount;
+      return `Промокод ${r.code} применён ${r.label} — скидка ${r.discount.toLocaleString('ru-RU')} ₸.${added} Другие акции на товары не суммируются. К оплате ${Math.max(0, pay).toLocaleString('ru-RU')} ₸.`;
     }
 
     case 'use_bonus': {
@@ -431,11 +461,16 @@ async function execute(name, args, ctx) {
       }
 
       // ── Оплата Kaspi (Gold / Red) ──
+      // Счёт можно выставить на ДРУГОЙ номер (conv.paymentPhone), но бонусы и профиль
+      // остаются на номере заказа (order.customer.phone) — см. recordOrder.
+      const payPhone = (ctx.conv.paymentPhone || c.phone || '').replace(/\D/g, '');
+      if (ctx.conv.paymentPhone) order.paymentPhone = ctx.conv.paymentPhone;
+      ctx.conv.paymentPhone = null; // одноразовый override — только на этот счёт
       try {
         const pay = await kaspi.createPayment({
           orderId: order.id, amount: amountToPay,
           description: `Заказ CHECHIL #${order.id}`,
-          phone: (c.phone || '').replace(/\D/g, ''),
+          phone: payPhone,
         });
         order.paymentId = pay.paymentId; order.paymentUrl = pay.url;
         await store.saveOrder(order);

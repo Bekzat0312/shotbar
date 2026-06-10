@@ -488,6 +488,15 @@ body{
   <div class="btn-arrow">›</div>
 </a>
 
+    <a class="btn akcii" id="btn-akcii" href="#akcii" onclick="openAkcii();return false">
+      <div class="btn-icon">🔥</div>
+      <div class="btn-label">
+        <div class="btn-title">Акции</div>
+        <div class="btn-desc">Все действующие предложения</div>
+      </div>
+      <div class="btn-arrow">›</div>
+    </a>
+
     <div class="btn delivery" id="btn-delivery">
       <div class="btn-icon">🛵</div>
       <div class="btn-label">
@@ -545,52 +554,6 @@ body{
       </a>
     </div>
 
-    <div class="section-label">Акции недели</div>
-
-    <div class="promo-carousel-wrap">
-      <div class="promo-carousel" id="promoCarousel">
-
-        <div class="promo-card">
-          <div class="promo-day">Понедельник</div>
-          <div class="promo-title">Крепкий понедельник</div>
-          <div class="promo-desc">Для тех, кто ценит по-настоящему &nbsp; сильный выбор — по цене магазина.</div>
-        </div>
-
-        <div class="promo-card">
-          <div class="promo-day">Вторник</div>
-          <div class="promo-title">Пенный вторник</div>
-          <div class="promo-desc">–50% на всё, что создаёт лёгкость и настроение.</div>
-        </div>
-
-        <div class="promo-card">
-          <div class="promo-day">Среда</div>
-          <div class="promo-title">Коктейльная среда</div>
-          <div class="promo-desc">Яркие вкусы по доступной цене.</div>
-        </div>
-
-        <div class="promo-card">
-          <div class="promo-day">Четверг</div>
-          <div class="promo-title">Изысканный четверг</div>
-          <div class="promo-desc">–50% на напитки, открываемые штопором.</div>
-        </div>
-
-        <div class="promo-card daily">
-          <div class="promo-day">Ежедневно · 13:00 – 18:00</div>
-          <div class="promo-title">Счастливые часы</div>
-          <div class="promo-desc">–20% на основное меню (кроме алкоголя и дискаунтов).</div>
-        </div>
-
-        <div class="promo-card">
-          <div class="promo-day">Вс – Чт · День рождения</div>
-          <div class="promo-title">День именинника</div>
-          <div class="promo-desc">Столько кружек пенного, сколько вам исполнилось лет.</div>
-        </div>
-
-      </div>
-      <div class="promo-dots" id="promoDots"></div>
-      <div class="carousel-hint">← листай →</div>
-    </div>
-
     <div class="badge-row">
       <div class="badge">
         <div class="badge-icon">🕐</div>
@@ -607,6 +570,90 @@ body{
     </div>
 
   </div>
+
+  <!-- ===== АКЦИИ: оверлей со всеми действующими акциями ===== -->
+  <style>
+    .akcii-overlay{ position:fixed; inset:0; z-index:1200; background:rgba(8,8,10,.72); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); opacity:0; pointer-events:none; transition:opacity .28s var(--ease); display:flex; align-items:flex-end; justify-content:center; }
+    .akcii-overlay.open{ opacity:1; pointer-events:auto; }
+    .akcii-sheet{ width:100%; max-width:560px; max-height:90vh; overflow-y:auto; background:linear-gradient(180deg,#15140f,#0d0c0a); border-top-left-radius:24px; border-top-right-radius:24px; border:1px solid rgba(255,204,1,.18); box-shadow:0 -10px 50px rgba(0,0,0,.6); transform:translateY(40px); transition:transform .32s var(--ease); padding:0 16px 28px; }
+    .akcii-overlay.open .akcii-sheet{ transform:translateY(0); }
+    .akcii-head{ position:sticky; top:0; background:linear-gradient(180deg,#15140f,rgba(21,20,15,.96)); padding:18px 4px 12px; display:flex; align-items:center; justify-content:space-between; z-index:2; }
+    .akcii-head h2{ font-family:'Bebas Neue',sans-serif; font-size:27px; letter-spacing:1.5px; color:var(--gold); margin:0; }
+    .akcii-close{ width:36px; height:36px; border-radius:50%; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#fff; font-size:20px; line-height:1; cursor:pointer; flex-shrink:0; }
+    .akcii-sec-label{ font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin:18px 4px 10px; }
+    .akcii-card{ position:relative; display:flex; gap:13px; align-items:flex-start; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:14px 14px; margin-bottom:10px; }
+    .akcii-card.today{ border-color:rgba(255,204,1,.5); background:var(--gold-glass); box-shadow:0 0 22px rgba(255,204,1,.12); }
+    .akcii-card.link{ cursor:pointer; }
+    .akcii-ico{ font-size:26px; line-height:1; flex-shrink:0; width:40px; height:40px; display:flex; align-items:center; justify-content:center; background:rgba(255,204,1,.12); border-radius:11px; }
+    .akcii-body{ flex:1; min-width:0; }
+    .akcii-title{ font-size:15px; font-weight:700; color:#fff; line-height:1.25; }
+    .akcii-desc{ font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.45; }
+    .akcii-badge{ flex-shrink:0; align-self:center; font-size:12px; font-weight:800; color:#1a1407; background:linear-gradient(135deg,#ffd54a,#f3a400); border-radius:8px; padding:5px 9px; }
+    .akcii-today-tag{ display:inline-block; font-size:10px; font-weight:800; letter-spacing:1px; color:#1a1407; background:var(--gold); border-radius:6px; padding:2px 7px; margin-left:7px; vertical-align:middle; }
+    .akcii-empty{ text-align:center; color:var(--muted); padding:40px 16px; font-size:14px; }
+    .btn.akcii{ border-color:rgba(255,120,80,.30); }
+    .btn.akcii .btn-icon{ background:rgba(255,90,60,.20); border-color:rgba(255,120,80,.4); box-shadow:0 0 18px rgba(255,90,60,.3), inset 0 1px 0 rgba(255,255,255,.3); }
+    .btn.akcii .btn-title{ color:#fff; }
+  </style>
+  <div class="akcii-overlay" id="akciiOverlay" onclick="if(event.target===this)closeAkcii()">
+    <div class="akcii-sheet">
+      <div class="akcii-head"><h2>🔥 Акции CHECHIL</h2><button class="akcii-close" onclick="closeAkcii()" aria-label="Закрыть">✕</button></div>
+      <div id="akciiBody"></div>
+    </div>
+  </div>
+  <script>
+    window._promos = window._promos || null;
+    function _akEsc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+    function _akDay(d){ return ({0:'Воскресенье',1:'Понедельник',2:'Вторник',3:'Среда',4:'Четверг',5:'Пятница',6:'Суббота',7:'Воскресенье'})[d]||''; }
+    function _akCard(o){
+      var cls='akcii-card'+(o.today?' today':'')+(o.link?' link':'');
+      var click=o.link?(' onclick="window.open(\''+_akEsc(o.link)+'\',\'_blank\')"'):'';
+      var todayTag=o.today?'<span class="akcii-today-tag">СЕГОДНЯ</span>':'';
+      var badge=o.badge?'<div class="akcii-badge">'+_akEsc(o.badge)+'</div>':'';
+      return '<div class="'+cls+'"'+click+'><div class="akcii-ico">'+_akEsc(o.icon||'🎉')+'</div>'+
+        '<div class="akcii-body"><div class="akcii-title">'+_akEsc(o.title)+todayTag+'</div>'+
+        (o.desc?'<div class="akcii-desc">'+_akEsc(o.desc)+'</div>':'')+'</div>'+badge+'</div>';
+    }
+    function _akSection(label, inner){ return inner?('<div class="akcii-sec-label">'+_akEsc(label)+'</div>'+inner):''; }
+    function buildAkciiHTML(p){
+      p=p||{}; var today=new Date().getDay(); var html='';
+      // Постоянные
+      var perm=[];
+      if(p.happyHours && p.happyHours.enabled) perm.push(_akCard({icon:'⏰',title:(p.happyHours.label||'Счастливые часы'),desc:'Каждый день '+p.happyHours.from+'–'+p.happyHours.to+' · −'+p.happyHours.discount+'% на основное меню (кроме алкоголя и скидок)',badge:'−'+p.happyHours.discount+'%'}));
+      if(p.freeDelivery && p.freeDelivery.enabled) perm.push(_akCard({icon:'🛵',title:'Бесплатная доставка',desc:'При заказе от '+Number(p.freeDelivery.minSum||0).toLocaleString('ru-RU')+' ₸'}));
+      html+=_akSection('Постоянные акции', perm.join(''));
+      // По дням
+      var daily=(p.daily||[]).map(function(d){
+        var isToday=(d.day===today)||(d.day===7&&today===0);
+        return _akCard({icon:d.icon||'🎉',title:d.name||'',desc:_akDay(d.day)+(d.desc?' · '+d.desc:''),badge:d.badge||'',today:isToday});
+      });
+      html+=_akSection('Акции по дням недели', daily.join(''));
+      // Спецпредложения: баннеры + itemDeals
+      var special=[];
+      (p.banners||[]).forEach(function(b){
+        if(b.enabled===false) return;
+        if(b.type && b.type!=='text') return;
+        special.push(_akCard({icon:b.icon||'🎁',title:b.title||'',desc:b.subtitle||'',badge:b.badge||'',link:b.link||''}));
+      });
+      (p.itemDeals||[]).forEach(function(d){
+        var label=d.type==='percent'?('−'+d.value+'%'):(d.type==='price'?(Number(d.value).toLocaleString('ru-RU')+' ₸'):'');
+        special.push(_akCard({icon:'🏷️',title:d.title||d.name||'Спеццена',desc:d.desc||d.scopeLabel||'',badge:label}));
+      });
+      html+=_akSection('Специальные предложения', special.join(''));
+      return html||'<div class="akcii-empty">Сейчас активных акций нет. Загляните позже 🙂</div>';
+    }
+    async function openAkcii(){
+      var ov=document.getElementById('akciiOverlay'); var body=document.getElementById('akciiBody');
+      if(!window._promos){
+        body.innerHTML='<div class="akcii-empty">Загрузка…</div>';
+        try{ var r=await fetch('/menu.json?_='+Date.now()); var d=await r.json(); window._promos=d.promos||{}; }catch(e){ window._promos={}; }
+      }
+      body.innerHTML=buildAkciiHTML(window._promos);
+      ov.classList.add('open'); document.body.style.overflow='hidden';
+    }
+    function closeAkcii(){ document.getElementById('akciiOverlay').classList.remove('open'); document.body.style.overflow=''; }
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeAkcii(); });
+  </script>
 
   <div class="footer">CHECHIL УРАЛЬСК</div>
   <div class="footer-credit">
@@ -686,63 +733,6 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   initBannerSlider();
-
-  /* ── КАРУСЕЛЬ АКЦИЙ ── */
-  var carousel    = document.getElementById('promoCarousel');
-  var dotsWrap    = document.getElementById('promoDots');
-  var cards       = Array.from(carousel.querySelectorAll('.promo-card'));
-  var total       = cards.length;
-  var currentCard = 0;
-  var autoplay    = null;
-
-  cards.forEach(function(_, i) {
-    var dot = document.createElement('div');
-    dot.className = 'promo-dot' + (i === 0 ? ' active' : '');
-    dot.addEventListener('click', function() { goToCard(i); resetAutoplay(); });
-    dotsWrap.appendChild(dot);
-  });
-
-  function getCardWidth() {
-    return cards[0].getBoundingClientRect().width + 12;
-  }
-
-  function updateDots(i) {
-    dotsWrap.querySelectorAll('.promo-dot').forEach(function(d, idx) {
-      d.classList.toggle('active', idx === i);
-    });
-  }
-
-  function goToCard(i) {
-    currentCard = i;
-    carousel.scrollTo({ left: i * getCardWidth(), behavior: 'smooth' });
-    updateDots(i);
-  }
-
-  function startAutoplay() {
-    autoplay = setInterval(function() {
-      goToCard((currentCard + 1) % total);
-    }, 2800);
-  }
-
-  function resetAutoplay() {
-    clearInterval(autoplay);
-    startAutoplay();
-  }
-
-  var scrollTimer;
-  carousel.addEventListener('scroll', function() {
-    clearTimeout(scrollTimer);
-    scrollTimer = setTimeout(function() {
-      var index = Math.round(carousel.scrollLeft / getCardWidth());
-      if (index !== currentCard && index >= 0 && index < total) {
-        currentCard = index;
-        updateDots(index);
-        resetAutoplay();
-      }
-    }, 80);
-  });
-
-  setTimeout(startAutoplay, 600);
 });
 </script>
 
@@ -753,6 +743,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const res = await fetch('/menu.json?_=' + Date.now());
     if (!res.ok) return;
     const data = await res.json();
+    window._promos = data.promos || {}; // для оверлея «Акции»
     const s = data.indexSettings;
     if (!s) return;
 

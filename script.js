@@ -1931,7 +1931,15 @@ async function applyPromo(silent) {
     const data = await r.json();
     if (data.valid) {
       window._promo = { code, discount: data.discount, label: data.label };
-      if (msg) { msg.style.color = '#1a8a3a'; msg.textContent = `✓ ${data.label} · −${data.discount.toLocaleString('ru-RU')} ₸`; }
+      // Акционный товар сам добавляется в корзину при применении кода
+      if (data.autoAdd && data.autoAdd.id != null) {
+        const aid = +data.autoAdd.id, aq = Math.max(1, data.autoAdd.qty || 1);
+        if ((cart[aid] || 0) < aq) { cart[aid] = aq; refreshCard(aid); }
+      }
+      if (msg) {
+        msg.style.color = '#1a8a3a';
+        msg.textContent = `✓ ${data.label} · −${data.discount.toLocaleString('ru-RU')} ₸` + (data.autoAdd ? ` · 🎁 ${data.autoAdd.name} добавлен` : '');
+      }
     } else {
       window._promo = null;
       if (msg) { msg.style.color = '#c0392b'; msg.textContent = '✕ ' + (data.reason || 'не подошёл'); }

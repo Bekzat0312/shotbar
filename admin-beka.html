@@ -1272,12 +1272,12 @@ async function renderPromoCodesPage() {
 
   window._promoList = codes;
   const fmt = (n) => Number(n || 0).toLocaleString('ru-RU');
-  const scopeRu = { all: 'всё меню', kitchen: 'кухня', bar: 'бар', item: 'позиция' };
+  const scopeRu = { all: 'всё меню', kitchen: 'кухня', bar: 'бар', item: 'позиция', category: 'группа' };
   const rows = codes.map(p => `
     <tr style="border-bottom:1px solid #eee;cursor:pointer" onclick="editPromo('${escH(p.code).replace(/'/g,'')}')">
       <td style="padding:9px 8px;font-weight:700">${escH(p.code)} ${p.enabled === false ? '<span style="color:#c00;font-size:11px">(выкл)</span>' : ''}</td>
       <td style="padding:9px 8px">${p.type === 'fixed' ? fmt(p.value) + ' ₸' : p.value + '%'}</td>
-      <td style="padding:9px 8px">${scopeRu[p.scope] || 'всё'}${p.scope === 'item' ? '<div style="font-size:11px;color:#888">' + escH(p.itemName || promoItemName(p.itemSku) || p.itemSku || '') + '</div>' : ''}${p.firstOrderOnly ? '<div style="font-size:11px;color:#b8960a">только 1-й заказ</div>' : ''}</td>
+      <td style="padding:9px 8px">${scopeRu[p.scope] || 'всё'}${p.scope === 'item' ? '<div style="font-size:11px;color:#888">' + escH(p.itemName || promoItemName(p.itemSku) || p.itemSku || '') + '</div>' : ''}${p.scope === 'category' ? '<div style="font-size:11px;color:#888">' + escH(promoCatName(p.catId) || ('кат. ' + p.catId)) + '</div>' : ''}${p.autoAddSku ? '<div style="font-size:11px;color:#1a8a3a">🎁 +' + escH(promoItemName(p.autoAddSku) || p.autoAddSku) + (p.autoAddQty > 1 ? ' ×' + p.autoAddQty : '') + '</div>' : ''}${p.firstOrderOnly ? '<div style="font-size:11px;color:#b8960a">только 1-й заказ</div>' : ''}</td>
       <td style="padding:9px 8px">${p.minOrder ? 'от ' + fmt(p.minOrder) : '—'}</td>
       <td style="padding:9px 8px;text-align:center">${p.usedCount || 0}${p.maxUses ? '/' + p.maxUses : ''}</td>
     </tr>`).join('');
@@ -1289,13 +1289,19 @@ async function renderPromoCodesPage() {
         <div><label style="font-size:12px;font-weight:600">Код *</label><input id="pc-code" placeholder="WELCOME10" oninput="this.value=this.value.toUpperCase()" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
         <div><label style="font-size:12px;font-weight:600">Тип</label><select id="pc-type" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"><option value="percent">Процент %</option><option value="fixed">Фикс. сумма ₸</option></select></div>
         <div><label style="font-size:12px;font-weight:600">Значение (% или ₸)</label><input id="pc-value" type="number" placeholder="10" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
-        <div><label style="font-size:12px;font-weight:600">На что</label><select id="pc-scope" onchange="onPromoScopeChange()" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"><option value="all">Всё меню</option><option value="kitchen">Только кухня</option><option value="bar">Только бар</option><option value="item">Конкретная позиция</option></select></div>
+        <div><label style="font-size:12px;font-weight:600">На что</label><select id="pc-scope" onchange="onPromoScopeChange()" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"><option value="all">Всё меню</option><option value="kitchen">Только кухня</option><option value="bar">Только бар</option><option value="category">Группа товаров (напр. пиццы)</option><option value="item">Конкретная позиция</option></select></div>
         <div id="pc-item-wrap" style="display:none"><label style="font-size:12px;font-weight:600">Позиция</label><select id="pc-item" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px">${promoItemSelectOptions()}</select></div>
+        <div id="pc-cat-wrap" style="display:none"><label style="font-size:12px;font-weight:600">Группа (категория)</label><select id="pc-cat" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px">${promoCatSelectOptions()}</select></div>
         <div><label style="font-size:12px;font-weight:600">Мин. заказ, ₸</label><input id="pc-min" type="number" placeholder="0" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
         <div><label style="font-size:12px;font-weight:600">Лимит использований (0=∞)</label><input id="pc-max" type="number" placeholder="0" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
         <div><label style="font-size:12px;font-weight:600">Действует до (дата)</label><input id="pc-exp" type="date" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
         <div><label style="font-size:12px;font-weight:600">Статус</label><select id="pc-enabled" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"><option value="1">Включён</option><option value="0">Выключен</option></select></div>
       </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:10px">
+        <div><label style="font-size:12px;font-weight:600">🎁 Авто-добавить товар при применении (необязательно)</label><select id="pc-autoadd" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px">${promoItemSelectOptions()}</select></div>
+        <div><label style="font-size:12px;font-weight:600">Кол-во</label><input id="pc-autoadd-qty" type="number" min="1" value="1" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px"></div>
+      </div>
+      <div style="font-size:11px;color:#888;margin-top:5px">Акционный товар сам добавится в корзину, когда клиент введёт код (напр. «пицца в подарок»).</div>
       <label style="display:flex;align-items:center;gap:9px;margin-top:12px;font-size:13px;font-weight:600;color:#333"><input type="checkbox" id="pc-first" style="width:18px;height:18px"> Только для первого заказа клиента</label>
       <div style="display:flex;gap:10px;margin-top:14px">
         <button class="btn btn-y" onclick="savePromo()" style="flex:1;padding:11px">💾 Сохранить</button>
@@ -1323,6 +1329,9 @@ function editPromo(code) {
   document.getElementById('pc-scope').value = p.scope || 'all';
   onPromoScopeChange();
   document.getElementById('pc-item').value = p.itemSku || '';
+  document.getElementById('pc-cat').value = p.catId != null ? String(p.catId) : '';
+  document.getElementById('pc-autoadd').value = p.autoAddSku || '';
+  document.getElementById('pc-autoadd-qty').value = p.autoAddQty || 1;
   document.getElementById('pc-min').value = p.minOrder || 0;
   document.getElementById('pc-max').value = p.maxUses || 0;
   document.getElementById('pc-exp').value = p.expiresAt ? new Date(p.expiresAt).toISOString().slice(0, 10) : '';
@@ -1336,15 +1345,20 @@ function clearPromoForm() {
   document.getElementById('pc-type').value = 'percent';
   document.getElementById('pc-scope').value = 'all';
   document.getElementById('pc-item').value = '';
+  document.getElementById('pc-cat').value = '';
+  document.getElementById('pc-autoadd').value = '';
+  document.getElementById('pc-autoadd-qty').value = '1';
   document.getElementById('pc-enabled').value = '1';
   document.getElementById('pc-first').checked = false;
   onPromoScopeChange();
 }
 
 function onPromoScopeChange() {
-  const wrap = document.getElementById('pc-item-wrap');
   const scope = document.getElementById('pc-scope')?.value || 'all';
-  if (wrap) wrap.style.display = scope === 'item' ? '' : 'none';
+  const iw = document.getElementById('pc-item-wrap');
+  const cw = document.getElementById('pc-cat-wrap');
+  if (iw) iw.style.display = scope === 'item' ? '' : 'none';
+  if (cw) cw.style.display = scope === 'category' ? '' : 'none';
 }
 
 async function savePromo() {
@@ -1356,6 +1370,9 @@ async function savePromo() {
     value: document.getElementById('pc-value').value,
     scope,
     itemSku: scope === 'item' ? document.getElementById('pc-item').value : '',
+    catId: scope === 'category' ? document.getElementById('pc-cat').value : '',
+    autoAddSku: document.getElementById('pc-autoadd').value || '',
+    autoAddQty: document.getElementById('pc-autoadd-qty').value || 1,
     minOrder: document.getElementById('pc-min').value,
     maxUses: document.getElementById('pc-max').value,
     expiresAt: expDate ? new Date(expDate + 'T23:59:59').getTime() : null,
@@ -1364,6 +1381,7 @@ async function savePromo() {
   };
   if (!promo.code) { notify('⚠️ Укажите код'); return; }
   if (promo.scope === 'item' && !promo.itemSku) { notify('⚠️ Выберите позицию для промокода'); return; }
+  if (promo.scope === 'category' && !promo.catId) { notify('⚠️ Выберите группу товаров'); return; }
   try {
     const res = await fetch('/.netlify/functions/promo-admin', {
       method: 'POST', credentials: 'same-origin',
@@ -1668,6 +1686,23 @@ function allItemsFlat() {
 function promoItemName(sku) {
   const it = allItemsFlat().find(x => x.sku === sku);
   return it ? `${it.isBar ? 'Бар' : 'Кухня'} · ${it.name}` : '';
+}
+
+function promoCatSelectOptions(selectedCatId) {
+  let html = '<option value="">— выберите группу —</option>';
+  [['🍽 Кухня', kitchenData], ['🍺 Бар', barData]].forEach(([label, data]) => {
+    (data || []).forEach(cat => {
+      html += `<option value="${escH(String(cat.id))}" ${String(cat.id)===String(selectedCatId)?'selected':''}>${escH(label + ' · ' + cat.name)}</option>`;
+    });
+  });
+  return html;
+}
+function promoCatName(catId) {
+  let name = '';
+  [['Кухня', kitchenData], ['Бар', barData]].forEach(([label, data]) => {
+    (data || []).forEach(cat => { if (String(cat.id) === String(catId)) name = label + ' · ' + cat.name; });
+  });
+  return name;
 }
 
 function promoItemSelectOptions(selectedSku) {
