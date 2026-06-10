@@ -14,12 +14,16 @@ exports.handler = async (event) => {
   const cookies = parseCookies(getCookieHeader(event));
   if (!verifySession(cookies.cms_session)) return json(401, { error: 'unauthorized' });
 
+  let body = {};
+  try { body = JSON.parse(event.body || '{}'); } catch (e) {}
+  const days = Math.max(1, Math.min(365, parseInt(body.days, 10) || 30));
+  const since = Date.now() - days * 24 * 3600 * 1000;
+
   try {
     // 1. Статистика клиентов (параллельные запросы)
-    const custStats = { total: 0, totalOrders: 0, totalSpent: 0, newLast30d: 0 };
+    const custStats = { total: 0, totalOrders: 0, totalSpent: 0, newInPeriod: 0 };
     try {
       const listing = await blobs.store(CUST_STORE).list();
-      const since30d = Date.now() - 30 * 24 * 3600 * 1000;
       const all = await Promise.all(
         (listing.blobs || []).map(b => customers.get(b.key).catch(() => null))
       );
@@ -28,22 +32,21 @@ exports.handler = async (event) => {
         custStats.total++;
         custStats.totalOrders += c.totalOrders || 0;
         custStats.totalSpent  += c.totalSpent  || 0;
-        if (c.createdAt && c.createdAt > since30d) custStats.newLast30d++;
+        if (c.createdAt && c.createdAt > since) custStats.newInPeriod++;
       }
     } catch (e) {}
 
-    // 2. Статистика событий сайта (последние 30 дней)
+    // 2. Статистика событий сайта за выбранный период
     const eventStats = {};
     try {
       const statsStore = blobs.store(STATS_STORE);
       const evListing = await statsStore.list();
-      const since30d = Date.now() - 30 * 24 * 3600 * 1000;
 
       const validBlobs = (evListing.blobs || []).filter(b => {
         const parts = b.key.split('/');
         if (parts.length < 2) return false;
         const dayTs = new Date(parts[1]).getTime();
-        return !isNaN(dayTs) && Date.now() - dayTs <= since30d;
+        return !isNaN(dayTs) && Date.now() - dayTs <= since + 24 * 3600 * 1000;
       });
 
       const vals = await Promise.all(validBlobs.map(b => statsStore.get(b.key).catch(() => '0')));
@@ -59,7 +62,7 @@ exports.handler = async (event) => {
       }
     } catch (e) {}
 
-    return json(200, { custStats, eventStats });
+    return json(200, { custStats, eventStats, days });
   } catch (e) {
     return json(500, { error: e.message });
   }

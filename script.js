@@ -2108,7 +2108,7 @@ async function sendOrderViaBot(btn) {
     const res = await fetch('/.netlify/functions/cart-handoff', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items, customer, pointsUsed: window._pointsToUse || 0, promoCode: (window._promo && window._promo.code) || '', paymentMethod: window._payMethod || 'gold', otpToken: window._otpToken || '' }),
+      body: JSON.stringify({ items, customer, pointsUsed: window._pointsToUse || 0, promoCode: (window._promo && window._promo.code) || '', promoDiscount: (window._promo && window._promo.discount) || 0, paymentMethod: window._payMethod || 'gold', otpToken: window._otpToken || '' }),
     });
     const data = await res.json();
     if (!res.ok || !data.url) throw new Error(data.error || 'сервис недоступен');

@@ -73,7 +73,15 @@ function orderStateNote(conv, isChef) {
   const lines = ['\n\n--- ТЕКУЩЕЕ СОСТОЯНИЕ ЗАКАЗА (актуально, НЕ переспрашивай уже известное) ---'];
   if (conv.cart && conv.cart.length) {
     lines.push('Корзина:');
+    const cartRawTotal = conv.cart.reduce((s, it) => s + it.price * it.qty, 0);
     for (const it of conv.cart) lines.push(`• ${it.name} × ${it.qty} = ${(it.price * it.qty).toLocaleString('ru-RU')} ₸`);
+    const promoDiscount = conv.promoDiscount || 0;
+    if (conv.promoCode && promoDiscount > 0) {
+      lines.push(`Промокод ${conv.promoCode}: −${promoDiscount.toLocaleString('ru-RU')} ₸`);
+      lines.push(`Итого к оплате: ${Math.max(0, cartRawTotal - promoDiscount).toLocaleString('ru-RU')} ₸`);
+    } else {
+      lines.push(`Итого: ${cartRawTotal.toLocaleString('ru-RU')} ₸`);
+    }
   } else {
     lines.push('Корзина пуста.');
   }
@@ -180,6 +188,7 @@ async function startFromHandoff(chatId, token) {
   conv.customer = { ...(conv.customer || {}), ...(h.customer || {}) };
   conv.pointsUsed = Math.max(0, Math.floor(h.pointsUsed || 0));
   conv.promoCode = h.promoCode || null;
+  conv.promoDiscount = Math.max(0, h.promoDiscount || 0);
   conv.paymentMethod = h.paymentMethod || 'gold';
   conv.phoneVerified = !!h.phoneVerified;
   conv.messages.push({ role: 'user', content: '(Клиент пришёл с сайта с уже собранной корзиной)' });
@@ -187,7 +196,7 @@ async function startFromHandoff(chatId, token) {
   await store.delHandoff(token);
 
   const c = conv.customer || {};
-  const cartText = await tools.formatCart(conv.cart);
+  const cartText = await tools.formatCart(conv.cart, conv.promoCode, conv.promoDiscount);
   const lines = ['Здравствуйте! 🌟 Вижу ваш заказ с сайта CHECHIL:', '', cartText];
   const have = [];
   if (c.name) have.push(`👤 ${c.name}`);
@@ -198,7 +207,11 @@ async function startFromHandoff(chatId, token) {
   if (conv.pointsUsed > 0) lines.push('', `⭐ Списываете ${conv.pointsUsed.toLocaleString('ru-RU')} баллов с заказа.`);
   const need = [!c.name && 'имя', !c.phone && 'телефон', !c.address && 'адрес'].filter(Boolean);
   if (need.length) lines.push('', `Чтобы оформить доставку, подскажите: ${need.join(', ')}.`);
-  else lines.push('', 'Всё на месте! Оформляю счёт на оплату Kaspi? Напишите «да» 🟢');
+  else {
+    const pmLabels = { gold: 'Kaspi Gold', red: 'Kaspi Red (рассрочка)', card: 'Картой онлайн' };
+    const pmLabel = pmLabels[conv.paymentMethod] || 'Kaspi Gold';
+    lines.push('', `Всё на месте! Оформляю счёт на оплату ${pmLabel}? Напишите «да» 🟢`);
+  }
   await tg.sendMessage(chatId, lines.join('\n'));
   return true;
 }

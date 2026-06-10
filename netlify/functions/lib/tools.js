@@ -214,13 +214,20 @@ async function fullPriceItems(cart) {
   return items;
 }
 
-async function formatCart(cart) {
+async function formatCart(cart, promoCode = null, promoDiscount = 0) {
   if (!cart.length) return 'Корзина пуста.';
   const lines = cart.map((it) => `• ${it.name} × ${it.qty} = ${(it.price * it.qty).toLocaleString('ru-RU')} ₸`);
   const total = cartTotal(cart);
-  lines.push(`Итого: ${total.toLocaleString('ru-RU')} ₸`);
+  const hasPromo = promoCode && promoDiscount > 0;
+  if (hasPromo) {
+    lines.push(`🎟 Промокод ${promoCode}: −${promoDiscount.toLocaleString('ru-RU')} ₸`);
+    lines.push(`Итого: ${Math.max(0, total - promoDiscount).toLocaleString('ru-RU')} ₸`);
+  } else {
+    lines.push(`Итого: ${total.toLocaleString('ru-RU')} ₸`);
+  }
   const fd = await menu.freeDelivery();
-  if (fd.enabled && total >= fd.minSum) lines.push('Доставка: бесплатно 🎉');
+  const finalTotal = hasPromo ? Math.max(0, total - promoDiscount) : total;
+  if (fd.enabled && finalTotal >= fd.minSum) lines.push('Доставка: бесплатно 🎉');
   return lines.join('\n');
 }
 
@@ -264,18 +271,18 @@ async function execute(name, args, ctx) {
       const existing = ctx.conv.cart.find((c) => c.sku === args.sku);
       if (existing) existing.qty += qty;
       else ctx.conv.cart.push({ sku: it.sku, name: it.name, price: it.price, qty });
-      return `Добавлено: ${it.name} × ${qty}.\n${await formatCart(ctx.conv.cart)}`;
+      return `Добавлено: ${it.name} × ${qty}.\n${await formatCart(ctx.conv.cart, ctx.conv.promoCode, ctx.conv.promoDiscount)}`;
     }
 
     case 'remove_from_cart': {
       const before = ctx.conv.cart.length;
       ctx.conv.cart = ctx.conv.cart.filter((c) => c.sku !== args.sku);
       if (ctx.conv.cart.length === before) return 'Такой позиции в корзине нет.';
-      return `Убрано.\n${await formatCart(ctx.conv.cart)}`;
+      return `Убрано.\n${await formatCart(ctx.conv.cart, ctx.conv.promoCode, ctx.conv.promoDiscount)}`;
     }
 
     case 'view_cart':
-      return await formatCart(ctx.conv.cart);
+      return await formatCart(ctx.conv.cart, ctx.conv.promoCode, ctx.conv.promoDiscount);
 
     case 'set_customer': {
       const c = ctx.conv.customer;
@@ -334,8 +341,9 @@ async function execute(name, args, ctx) {
       const items = await fullPriceItems(ctx.conv.cart);
       const subtotal = cartTotal(items);
       const r = await promoLib.check(args.code, items, subtotal, await promoContext(ctx));
-      if (!r.valid) { ctx.conv.promoCode = null; return `Промокод не подошёл: ${r.reason}.`; }
+      if (!r.valid) { ctx.conv.promoCode = null; ctx.conv.promoDiscount = 0; return `Промокод не подошёл: ${r.reason}.`; }
       ctx.conv.promoCode = r.code;
+      ctx.conv.promoDiscount = r.discount || 0;
       // Акционный товар сам добавляется в корзину
       let added = '';
       if (r.autoAdd && r.autoAdd.sku) {

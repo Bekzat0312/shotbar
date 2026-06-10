@@ -74,10 +74,11 @@ exports.handler = async (event) => {
 
     const pointsUsed = Math.max(0, Math.floor(Number(payload.pointsUsed) || 0));
     const promoCode = String(payload.promoCode || '').trim().toUpperCase().slice(0, 40) || null;
+    const promoDiscount = Math.max(0, Math.floor(Number(payload.promoDiscount) || 0));
     const pm = String(payload.paymentMethod || 'gold').toLowerCase();
     const paymentMethod = ['gold', 'red', 'card'].includes(pm) ? pm : 'gold';
     const token = crypto.randomBytes(5).toString('hex');
-    await store.saveHandoff(token, { cart, customer, pointsUsed, promoCode, paymentMethod, phoneVerified, createdAt: Date.now() });
+    await store.saveHandoff(token, { cart, customer, pointsUsed, promoCode, promoDiscount, paymentMethod, phoneVerified, createdAt: Date.now() });
 
     return json(200, { ok: true, url: `https://t.me/${botUsername}?start=h_${token}` });
   } catch (e) {
