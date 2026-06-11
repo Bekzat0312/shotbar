@@ -578,7 +578,7 @@ body{
     .akcii-sheet{ width:100%; max-width:560px; max-height:90vh; overflow-y:auto; background:linear-gradient(180deg,#15140f,#0d0c0a); border-top-left-radius:24px; border-top-right-radius:24px; border:1px solid rgba(255,204,1,.18); box-shadow:0 -10px 50px rgba(0,0,0,.6); transform:translateY(40px); transition:transform .32s var(--ease); padding:0 16px 28px; }
     .akcii-overlay.open .akcii-sheet{ transform:translateY(0); }
     .akcii-head{ position:sticky; top:0; background:linear-gradient(180deg,#15140f,rgba(21,20,15,.96)); padding:18px 4px 12px; display:flex; align-items:center; justify-content:space-between; z-index:2; }
-    .akcii-head h2{ font-family:'Bebas Neue',sans-serif; font-size:27px; letter-spacing:1.5px; color:var(--gold); margin:0; }
+    .akcii-head h2{ font-family:'mabry pro'; font-size:27px; letter-spacing:1.5px; color:var(--gold); margin:0; }
     .akcii-close{ width:36px; height:36px; border-radius:50%; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#fff; font-size:20px; line-height:1; cursor:pointer; flex-shrink:0; }
     .akcii-sec-label{ font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin:18px 4px 10px; }
     .akcii-card{ position:relative; display:flex; gap:13px; align-items:flex-start; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:14px 14px; margin-bottom:10px; }
@@ -619,7 +619,7 @@ body{
       p=p||{}; var today=new Date().getDay(); var html='';
       // Постоянные
       var perm=[];
-      if(p.happyHours && p.happyHours.enabled) perm.push(_akCard({icon:'⏰',title:(p.happyHours.label||'Счастливые часы'),desc:'Каждый день '+p.happyHours.from+'–'+p.happyHours.to+' · −'+p.happyHours.discount+'% на основное меню (кроме алкоголя и скидок)',badge:'−'+p.happyHours.discount+'%'}));
+      if(p.happyHours && p.happyHours.enabled) perm.push(_akCard({icon:'⏰',title:(p.happyHours.label||'Счастливые часы'),desc:'Каждый день '+p.happyHours.from+'–'+p.happyHours.to+' · −'+p.happyHours.discount+'% на основное меню (кроме алкоголя и дискаутов)',badge:'−'+p.happyHours.discount+'%'}));
       if(p.freeDelivery && p.freeDelivery.enabled) perm.push(_akCard({icon:'🛵',title:'Бесплатная доставка',desc:'При заказе от '+Number(p.freeDelivery.minSum||0).toLocaleString('ru-RU')+' ₸'}));
       html+=_akSection('Постоянные акции', perm.join(''));
       // По дням
