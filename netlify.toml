@@ -42,6 +42,11 @@
     Cache-Control = "no-cache, must-revalidate"
 
 [[headers]]
+  for = "/js/*.js"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+
+[[headers]]
   for = "/style.css"
   [headers.values]
     Cache-Control = "no-cache, must-revalidate"
