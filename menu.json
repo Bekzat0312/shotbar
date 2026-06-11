@@ -3302,6 +3302,20 @@
         "title": "БЕСПЛАТНАЯ ДОСТАВКА",
         "subtitle": "от 25 000 тенге",
         "badge": ""
+      },
+      {
+        "id": 1781200094930,
+        "enabled": true,
+        "type": "text",
+        "pages": [
+          "menu",
+          "delivery"
+        ],
+        "link": "",
+        "icon": "💸",
+        "title": "У НАС ЕСТЬ KASPI RED!",
+        "subtitle": "покупайте выгодно",
+        "badge": ""
       }
     ]
   },
