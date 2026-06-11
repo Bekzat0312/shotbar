@@ -25,16 +25,16 @@
 <meta name="author" content="CHECHIL Restaurant & Bar">
 <link rel="canonical" href="https://chechil-uralsk.ru/delivery">
 <!-- Critical CSS: стили первого экрана инлайн — рендер без блокировки -->
-<link rel="stylesheet" href="style.css?v=20260602" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="style.css?v=20260602"></noscript>
+<link rel="stylesheet" href="style.css?v=20260611" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="style.css?v=20260611"></noscript>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
 html{background:#0d0d0d}
-:root{--yellow:#fecc00;--black:#111;--white:#fff;--gray:#f4f4f4;--gray2:#e8e8e8;--text-muted:#888;--radius:16px}
+:root{--yellow:#fecc00;--black:#111;--white:#fff;--gray:#f4f4f4;--gray2:#e8e8e8;--text-muted:#888;--radius:16px;--nm-bg:#0a0a0a;--nm-bg2:#0d0d0d;--nm-card:#161616;--nm-card2:#1e1e1e;--nm-border:#2a2a2a;--nm-text:#e8e8e8;--nm-muted:#666;--nm-gray:#1a1a1a;--nm-gray2:#252525}
 body{font-family:'Mabry Pro',system-ui,sans-serif;background:var(--black);color:var(--white);min-height:100vh;overflow-x:hidden}
-body.night{--white:#161616;--gray:#1a1a1a;--gray2:#252525;--black:#e8e8e8;background:#0a0a0a}
-body.night #app{background:#0d0d0d}
-body.night .app-header{background:#0a0a0a}
+body.night{--white:var(--nm-card);--gray:var(--nm-gray);--gray2:var(--nm-gray2);--black:var(--nm-text);background:var(--nm-bg)}
+body.night #app{background:var(--nm-bg2)}
+body.night .app-header{background:var(--nm-bg)}
 #app{display:block;min-height:100vh;background:var(--gray);padding-bottom:100px}
 .app-header{background:var(--black);padding:14px 16px 10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(0,0,0,.4)}
 .header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
@@ -56,7 +56,7 @@ body.night .app-header{background:#0a0a0a}
 .search-btn{background:transparent;border:none;color:#fff;cursor:pointer;padding:0 3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;opacity:.85;transition:color .2s,opacity .2s;-webkit-tap-highlight-color:transparent}
 .search-btn.active{color:var(--yellow);opacity:1}
 .search-bar{overflow:hidden;max-height:0;transition:max-height .28s cubic-bezier(.4,0,.2,1),padding .28s;background:var(--black);padding:0 16px}
-body.night .search-bar{background:#0a0a0a}
+body.night .search-bar{background:var(--nm-bg)}
 /* Ночной режим: лупа и текст поиска были тёмными (var(--text-muted)→#666) — делаем светлыми/контрастными */
 body.night .search-btn{color:#f2f2f2;opacity:1}
 body.night .search-wrap{background:rgba(255,255,255,.14)}
@@ -110,7 +110,7 @@ body.night .search-empty-sub{color:#9a9a9a}
     } catch(e) {}
   })();
 </script>
-<script src="script.js?v=20260607b" defer></script>
+<script src="script.js?v=20260611" defer></script>
 <script>
 document.addEventListener('contextmenu', e => {
   e.preventDefault();

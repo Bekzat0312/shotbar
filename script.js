@@ -12,12 +12,44 @@ function applyTheme(t) {
   const pageKey = isMenu ? 'menu' : 'delivery';
 
   // ── Цвета ──────────────────────────────────────────────────────────────────
+  // Меню — одна тёмная палитра, плоские ключи применяются как раньше.
+  // У доставки два режима (день/ночь): цвета берутся из t.modes.{day,night}
+  // и подключаются <style>-тегом, чтобы переключатель body.night продолжал
+  // работать (инлайн-стили перебивали оба режима и ломали дневную тему).
   const root = document.documentElement;
-  if (t.accentColor) root.style.setProperty('--yellow', t.accentColor);
-  if (t.bgColor)     { root.style.setProperty('--black', t.bgColor); document.body.style.background = t.bgColor; }
-  if (t.textColor)   root.style.setProperty('--white', t.textColor);
-  if (t.surfaceColor){ root.style.setProperty('--gray', t.surfaceColor); root.style.setProperty('--gray2', t.surfaceColor); }
-  if (t.mutedColor)  root.style.setProperty('--text-muted', t.mutedColor);
+  if (isMenu) {
+    if (t.accentColor) root.style.setProperty('--yellow', t.accentColor);
+    if (t.bgColor)     { root.style.setProperty('--black', t.bgColor); document.body.style.background = t.bgColor; }
+    if (t.textColor)   root.style.setProperty('--white', t.textColor);
+    if (t.surfaceColor){ root.style.setProperty('--gray', t.surfaceColor); root.style.setProperty('--gray2', t.surfaceColor); }
+    if (t.mutedColor)  root.style.setProperty('--text-muted', t.mutedColor);
+  } else if (t.modes && typeof t.modes === 'object') {
+    const day = t.modes.day || {};
+    const night = t.modes.night || {};
+    let css = '';
+    const dayVars = [];
+    if (day.accentColor)  dayVars.push('--yellow:' + day.accentColor);
+    if (day.textColor)    dayVars.push('--black:' + day.textColor);
+    if (day.cardColor)    dayVars.push('--white:' + day.cardColor);
+    if (day.surfaceColor) dayVars.push('--gray:' + day.surfaceColor, '--gray2:' + day.surfaceColor);
+    if (day.mutedColor)   dayVars.push('--text-muted:' + day.mutedColor);
+    if (dayVars.length) css += ':root{' + dayVars.join(';') + '}';
+    if (day.bgColor) css += 'body:not(.night){background:' + day.bgColor + '}body:not(.night) #app{background:' + day.bgColor + '}';
+    const nightVars = [];
+    if (night.accentColor)  nightVars.push('--yellow:' + night.accentColor);
+    if (night.bgColor)      nightVars.push('--nm-bg:' + night.bgColor, '--nm-bg2:' + night.bgColor);
+    if (night.cardColor)    nightVars.push('--nm-card:' + night.cardColor, '--nm-card2:' + night.cardColor);
+    if (night.textColor)    nightVars.push('--nm-text:' + night.textColor);
+    if (night.surfaceColor) nightVars.push('--nm-gray:' + night.surfaceColor, '--nm-gray2:' + night.surfaceColor);
+    if (night.mutedColor)   nightVars.push('--nm-muted:' + night.mutedColor);
+    if (nightVars.length) css += 'body.night{' + nightVars.join(';') + '}';
+    if (css) {
+      const style = document.createElement('style');
+      style.id = 'cms-theme-colors';
+      style.textContent = css;
+      document.head.appendChild(style);
+    }
+  }
   if (t.borderRadius != null) root.style.setProperty('--radius', t.borderRadius + 'px');
 
   // ── Шрифты ────────────────────────────────────────────────────────────────

@@ -20,6 +20,7 @@ img {
   --radius: 16px;
   /* Night mode vars */
   --nm-bg: #0a0a0a;
+  --nm-bg2: #0d0d0d;
   --nm-card: #161616;
   --nm-card2: #1e1e1e;
   --nm-border: #2a2a2a;
@@ -32,53 +33,53 @@ img {
 /* ===== NIGHT MODE ===== */
 body.night {
   --white: #fff;
-  --gray: #1a1a1a;
-  --gray2: #252525;
-  --text-muted: #666;
+  --gray: var(--nm-gray);
+  --gray2: var(--nm-gray2);
+  --text-muted: var(--nm-muted);
   --black: #000;
-  background: #0a0a0a;
+  background: var(--nm-bg);
 }
-body.night #app { background: #0d0d0d; }
-body.night .menu-card { background: #161616; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
-body.night .card-name { color: #e8e8e8; }
-body.night .card-price { color: #e8e8e8; }
-body.night .card-img { background: #252525; }
-body.night .app-header { background: #0a0a0a; box-shadow: 0 2px 16px rgba(0,0,0,.8); }
-body.night .sec-title { color: #e8e8e8; }
-body.night .sheet { background: #161616; }
-body.night .sheet-title { color: #e8e8e8; }
-body.night .total-row { border-top-color: #333; }
-body.night .total-label { color: #e8e8e8; }
-body.night .total-sum { color: #e8e8e8; }
-body.night .ci-name { color: #e8e8e8; }
+body.night #app { background: var(--nm-bg2); }
+body.night .menu-card { background: var(--nm-card); box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+body.night .card-name { color: var(--nm-text); }
+body.night .card-price { color: var(--nm-text); }
+body.night .card-img { background: var(--nm-gray2); }
+body.night .app-header { background: var(--nm-bg); box-shadow: 0 2px 16px rgba(0,0,0,.8); }
+body.night .sec-title { color: var(--nm-text); }
+body.night .sheet { background: var(--nm-card); }
+body.night .sheet-title { color: var(--nm-text); }
+body.night .total-row { border-top-color: var(--nm-border); }
+body.night .total-label { color: var(--nm-text); }
+body.night .total-sum { color: var(--nm-text); }
+body.night .ci-name { color: var(--nm-text); }
 body.night .field input,
-body.night .field textarea { background: #1e1e1e; border-color: #333; color: #e8e8e8; }
+body.night .field textarea { background: var(--nm-card2); border-color: var(--nm-border); color: var(--nm-text); }
 body.night .field input:focus,
-body.night .field textarea:focus { border-color: var(--yellow); background: #252525; color: #e8e8e8; }
+body.night .field textarea:focus { border-color: var(--yellow); background: var(--nm-gray2); color: var(--nm-text); }
 body.night .field label { color: #aaa; }
 body.night .field input::placeholder,
 body.night .field textarea::placeholder { color: #555; }
-body.night .form-section { color: #e8e8e8; }
-body.night .bar-divider-line { background: #2a2a2a; }
+body.night .form-section { color: var(--nm-text); }
+body.night .bar-divider-line { background: var(--nm-border); }
 body.night .sticky-bar { background: transparent; border-top: none; }
 body.night .sticky-btn { background: var(--yellow); }
 body.night .s-text { color: #111111; }
 body.night .s-sum { color: #111111; }
 body.night .s-badge { background: #111111; color: var(--yellow); }
-body.night .sheet-hdr { border-bottom-color: #2a2a2a; }
-body.night .ci { border-bottom-color: #252525; }
-body.night .cart-close-btn { color: #e8e8e8; }
-body.night .clear-cart-btn { background: #1e1e1e; border-color: #333; color: #888; }
+body.night .sheet-hdr { border-bottom-color: var(--nm-border); }
+body.night .ci { border-bottom-color: var(--nm-gray2); }
+body.night .cart-close-btn { color: var(--nm-text); }
+body.night .clear-cart-btn { background: var(--nm-card2); border-color: var(--nm-border); color: #888; }
 
 /* ===== NIGHT MODE: qty-ctrl (карточки) — числа видны ===== */
-body.night .qty-ctrl span { color: #e8e8e8; }
+body.night .qty-ctrl span { color: var(--nm-text); }
 
 /* ===== NIGHT MODE: ci-qty (корзина) — тёмный фон + светлый текст ===== */
-body.night .ci-qty { background: #1e1e1e; }
-body.night .ci-qty span { color: #e8e8e8; }
+body.night .ci-qty { background: var(--nm-card2); }
+body.night .ci-qty span { color: var(--nm-text); }
 
 /* ===== NIGHT MODE: toast «Добавлено» видно ===== */
-body.night .toast { color: #e8e8e8; }
+body.night .toast { color: var(--nm-text); }
 
 /* ===== NIGHT MODE: промо-полоса (жёлтый фон) — текст тёмный ===== */
 /* В ночи --black=#e8e8e8 → светлый текст на жёлтом = плохо читается */

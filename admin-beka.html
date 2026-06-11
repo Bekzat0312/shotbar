@@ -2859,12 +2859,17 @@ function saveIndexSettings() {
 
 const THEME_SETTINGS_KEY = 'chechil_theme_settings';
 const DEFAULT_THEME_SETTINGS = {
-  // Дизайн
+  // Дизайн (страница «Меню» — одна тёмная палитра)
   accentColor: '#fecc00',
   bgColor: '#111111',
   textColor: '#ffffff',
   surfaceColor: '#1a1a1a',
   mutedColor: '#888888',
+  // Доставка — отдельные палитры для дневного и ночного режимов
+  modes: {
+    day:   { accentColor:'#fecc00', bgColor:'#f6f6f4', cardColor:'#ffffff', surfaceColor:'#f4f4f4', textColor:'#111111', mutedColor:'#888888' },
+    night: { accentColor:'#fecc00', bgColor:'#0a0a0a', cardColor:'#161616', surfaceColor:'#1a1a1a', textColor:'#e8e8e8', mutedColor:'#666666' },
+  },
   borderRadius: 16,
   bodyFont: 'Mabry Pro',
   headingFont: 'Gilroy',
@@ -2910,7 +2915,18 @@ const DEFAULT_THEME_SETTINGS = {
     },
   },
 };
-let themeSettings = (()=>{ try { const s = JSON.parse(localStorage.getItem(THEME_SETTINGS_KEY)||'null'); return s ? {...DEFAULT_THEME_SETTINGS, ...s} : {...DEFAULT_THEME_SETTINGS}; } catch(e){ return {...DEFAULT_THEME_SETTINGS}; } })();
+function mergeThemeSettings(s) {
+  if (!s) return JSON.parse(JSON.stringify(DEFAULT_THEME_SETTINGS));
+  const d = DEFAULT_THEME_SETTINGS;
+  return {
+    ...d, ...s,
+    modes: {
+      day:   { ...d.modes.day,   ...((s.modes||{}).day||{}) },
+      night: { ...d.modes.night, ...((s.modes||{}).night||{}) },
+    },
+  };
+}
+let themeSettings = (()=>{ try { return mergeThemeSettings(JSON.parse(localStorage.getItem(THEME_SETTINGS_KEY)||'null')); } catch(e){ return mergeThemeSettings(null); } })();
 function saveThemeSettings() { localStorage.setItem(THEME_SETTINGS_KEY, JSON.stringify(themeSettings)); }
 
 function renderIndexPage() {
@@ -3227,13 +3243,13 @@ function renderDesignPage() {
     <div class="promo-page-title">🎨 Дизайн & оформление</div>
     <div class="promo-page-sub">Настройка цветов, шрифтов и логотипа. После сохранения нажмите «Экспорт JSON → 🚀 Экспорт в GitHub»</div>
 
-    <!-- Цвета -->
+    <!-- Цвета: страница Меню -->
     <div class="promo-card">
       <div class="promo-card-hdr">
-        <div class="promo-card-icon">🎨</div>
+        <div class="promo-card-icon">🍽️</div>
         <div class="promo-card-info">
-          <div class="promo-card-title">Цвета</div>
-          <div class="promo-card-sub">Общая цветовая схема для всех страниц сайта</div>
+          <div class="promo-card-title">Цвета — страница «Меню»</div>
+          <div class="promo-card-sub">Меню зала (menu.html) — одна тёмная палитра</div>
         </div>
       </div>
       <div class="promo-fields" style="gap:0;padding-top:4px">
@@ -3255,6 +3271,37 @@ function renderDesignPage() {
         <div id="dsp-surface" style="flex:2;background:${t.surfaceColor||'#1a1a1a'};display:flex;align-items:center;justify-content:center;font-size:12px;color:${t.textColor||'#fff'}">Карточка</div>
         <div id="dsp-accent" style="flex:1;background:${t.accentColor||'#fecc00'};display:flex;align-items:center;justify-content:center;font-size:12px;color:#111;font-weight:700">Акцент</div>
       </div>
+    </div>
+
+    <!-- Цвета: Доставка (день / ночь) -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">🛵</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Цвета — Доставка</div>
+          <div class="promo-card-sub">У доставки два режима: дневной (по умолчанию) и ночной 🌙 — настраиваются отдельно</div>
+        </div>
+      </div>
+      ${[
+        { key:'day',   icon:'☀️', name:'Дневной режим', m: (t.modes||{}).day   || {}, d: DEFAULT_THEME_SETTINGS.modes.day },
+        { key:'night', icon:'🌙', name:'Ночной режим',  m: (t.modes||{}).night || {}, d: DEFAULT_THEME_SETTINGS.modes.night },
+      ].map(({key,icon,name,m,d}) => `
+        <div style="margin-bottom:14px">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:#555">${icon} ${name}</div>
+          <div class="promo-fields" style="gap:0;padding-top:0">
+            ${colorRow(key+'-accent',  'Акцентный цвет', m.accentColor||d.accentColor)}
+            ${colorRow(key+'-bg',      'Фон страницы', m.bgColor||d.bgColor)}
+            ${colorRow(key+'-card',    'Карточки блюд', m.cardColor||d.cardColor)}
+            ${colorRow(key+'-surface', 'Поверхности (кнопки, плашки)', m.surfaceColor||d.surfaceColor)}
+            ${colorRow(key+'-text',    'Основной текст', m.textColor||d.textColor)}
+            ${colorRow(key+'-muted',   'Приглушённый текст', m.mutedColor||d.mutedColor)}
+          </div>
+          <div style="border-radius:12px;overflow:hidden;display:flex;height:56px;gap:0;margin-top:6px">
+            <div id="dsp-${key}-bg" style="flex:2;background:${m.bgColor||d.bgColor};display:flex;align-items:center;justify-content:center;font-size:12px;color:${m.textColor||d.textColor}">Фон</div>
+            <div id="dsp-${key}-card" style="flex:2;background:${m.cardColor||d.cardColor};display:flex;align-items:center;justify-content:center;font-size:12px;color:${m.textColor||d.textColor}">Карточка</div>
+            <div id="dsp-${key}-accent" style="flex:1;background:${m.accentColor||d.accentColor};display:flex;align-items:center;justify-content:center;font-size:12px;color:#111;font-weight:700">Акцент</div>
+          </div>
+        </div>`).join('<div style="border-top:1px solid #f0f0f0;margin-bottom:14px"></div>')}
     </div>
 
     <!-- Шрифты -->
@@ -3492,6 +3539,13 @@ function dsUpdatePreview() {
   if (g('dsp-bg')) { g('dsp-bg').style.background = bg; g('dsp-bg').style.color = text; }
   if (g('dsp-surface')) { g('dsp-surface').style.background = surface; g('dsp-surface').style.color = text; }
   if (g('dsp-accent')) g('dsp-accent').style.background = accent;
+  ['day','night'].forEach(key => {
+    const mBg = g(`ds-${key}-bg`)?.value, mCard = g(`ds-${key}-card`)?.value,
+          mAccent = g(`ds-${key}-accent`)?.value, mText = g(`ds-${key}-text`)?.value;
+    if (g(`dsp-${key}-bg`) && mBg) { g(`dsp-${key}-bg`).style.background = mBg; g(`dsp-${key}-bg`).style.color = mText; }
+    if (g(`dsp-${key}-card`) && mCard) { g(`dsp-${key}-card`).style.background = mCard; g(`dsp-${key}-card`).style.color = mText; }
+    if (g(`dsp-${key}-accent`) && mAccent) g(`dsp-${key}-accent`).style.background = mAccent;
+  });
 }
 
 function dsPreviewLogo(url) {
@@ -3513,6 +3567,11 @@ function dsResetColors() {
   };
   set('accent', d.accentColor); set('bg', d.bgColor); set('text', d.textColor);
   set('surface', d.surfaceColor); set('muted', d.mutedColor);
+  ['day','night'].forEach(key => {
+    const md = d.modes[key];
+    set(key+'-accent', md.accentColor); set(key+'-bg', md.bgColor); set(key+'-card', md.cardColor);
+    set(key+'-surface', md.surfaceColor); set(key+'-text', md.textColor); set(key+'-muted', md.mutedColor);
+  });
   const r = document.getElementById('ds-radius');
   if (r) r.value = d.borderRadius;
   dsUpdatePreview();
@@ -3535,12 +3594,24 @@ function saveDesignPage() {
       ogDescription: v(`ds-pg-${pg}-ogdesc`),
     };
   });
+  const modeColors = key => {
+    const md = DEFAULT_THEME_SETTINGS.modes[key];
+    return {
+      accentColor:  g(`ds-${key}-accent`)?.value  || md.accentColor,
+      bgColor:      g(`ds-${key}-bg`)?.value      || md.bgColor,
+      cardColor:    g(`ds-${key}-card`)?.value    || md.cardColor,
+      surfaceColor: g(`ds-${key}-surface`)?.value || md.surfaceColor,
+      textColor:    g(`ds-${key}-text`)?.value    || md.textColor,
+      mutedColor:   g(`ds-${key}-muted`)?.value   || md.mutedColor,
+    };
+  };
   themeSettings = {
     accentColor:  g('ds-accent')?.value  || DEFAULT_THEME_SETTINGS.accentColor,
     bgColor:      g('ds-bg')?.value      || DEFAULT_THEME_SETTINGS.bgColor,
     textColor:    g('ds-text')?.value    || DEFAULT_THEME_SETTINGS.textColor,
     surfaceColor: g('ds-surface')?.value || DEFAULT_THEME_SETTINGS.surfaceColor,
     mutedColor:   g('ds-muted')?.value   || DEFAULT_THEME_SETTINGS.mutedColor,
+    modes: { day: modeColors('day'), night: modeColors('night') },
     borderRadius: parseInt(g('ds-radius')?.value) || 16,
     bodyFont:     g('ds-bodyFont')?.value  || 'Mabry Pro',
     headingFont:  g('ds-headingFont')?.value || 'Gilroy',
@@ -3816,7 +3887,7 @@ async function bootCMS() {
         localStorage.setItem(INDEX_SETTINGS_KEY, JSON.stringify(indexSettings));
       }
       if (data.themeSettings && typeof data.themeSettings === 'object') {
-        themeSettings = { ...DEFAULT_THEME_SETTINGS, ...data.themeSettings };
+        themeSettings = mergeThemeSettings(data.themeSettings);
         localStorage.setItem(THEME_SETTINGS_KEY, JSON.stringify(themeSettings));
       }
     }
