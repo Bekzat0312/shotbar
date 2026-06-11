@@ -5,7 +5,7 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(self)"
-    Content-Security-Policy = "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https:;"
+    Content-Security-Policy = "default-src 'self' 'unsafe-inline' data: blob: https:;"
 # Шрифты — кэш на 1 год (они не меняются)
 [[headers]]
   for = "/fonts/*"

@@ -298,17 +298,6 @@ function loadCMS() {
     const kitchen = rawK ? JSON.parse(rawK) : null;
     const bar     = rawB ? JSON.parse(rawB) : null;
 
-    // Debug: log CMS status to console
-    if (kitchen) {
-      const imgCount = kitchen.reduce((n, cat) => n + cat.items.filter(i => i.img && i.img.trim()).length, 0);
-      console.log(`[CMS] Кухня загружена: ${kitchen.length} категорий, ${imgCount} фото из CMS`);
-    }
-    if (bar) {
-      const imgCount = bar.reduce((n, cat) => n + cat.items.filter(i => i.img && i.img.trim()).length, 0);
-      console.log(`[CMS] Бар загружен: ${bar.length} категорий, ${imgCount} фото из CMS`);
-    }
-    if (!kitchen && !bar) console.log('[CMS] Данные не найдены в localStorage');
-
     return {
       kitchen: (kitchen && Array.isArray(kitchen) && kitchen.length) ? filterHidden(kitchen) : null,
       bar:     (bar     && Array.isArray(bar)     && bar.length)     ? filterHidden(bar)     : null,
@@ -319,11 +308,9 @@ const _cms = loadCMS();
 let MENU = _cms.kitchen || MENU_DEFAULT;
 if (_cms.kitchen) {
   mergeCMSImages(_cms.kitchen);
-  console.log('[CMS] Применены фото кухни из localStorage');
 }
 if (_cms.bar) {
   mergeCMSImages(_cms.bar);
-  console.log('[CMS] Применены фото бара из localStorage');
 }
 // === END CMS INTEGRATION (part 1 of 2) ===
 
@@ -342,38 +329,30 @@ if (_cms.bar) {
         const filtered = filterHidden(kit);
         MENU = filtered;
         mergeCMSImages(filtered);
-        console.log('[menu.json] Кухня загружена: ' + kit.length + ' кат.');
       }
       if (bar && Array.isArray(bar) && bar.length) {
         const filtered = filterHidden(bar);
         window._menuJsonBar = filtered;
         mergeCMSImages(filtered);
         if (typeof BAR_MENU !== 'undefined') BAR_MENU = filtered;
-        console.log('[menu.json] Бар загружен: ' + bar.length + ' кат.');
       }
       if (data.promos && typeof data.promos === 'object' && typeof applyCmsPromos === 'function') {
         applyCmsPromos(data.promos);
-        console.log('[menu.json] Акции загружены');
       }
       if (typeof buildMenu === 'function') { buildCats(); buildMenu(); }
       if (typeof initPromoStrip === 'function') initPromoStrip();
       if (typeof initHappyHoursBanner === 'function') initHappyHoursBanner();
     })
-    .catch(() => {
-      console.log('[menu.json] Файл не найден — используем хардкод/localStorage');
-    });
+    .catch(() => {});
 
   fetch('design.json' + v, { cache: 'no-store' })
     .then(r => r.ok ? r.json() : Promise.reject('no file'))
     .then(data => {
       if (data.themeSettings && typeof data.themeSettings === 'object') {
         applyTheme(data.themeSettings);
-        console.log('[design.json] Тема загружена');
       }
     })
-    .catch(() => {
-      console.log('[design.json] Файл не найден — тема по умолчанию');
-    });
+    .catch(() => {});
 })();
 
 let mode='delivery', cart={}, isCartOpen=false;
@@ -2376,7 +2355,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 // ===== END CLOSED MODAL JS =====
 
-document.addEventListener('DOMContentLoaded',()=>{try{enterMode();}catch(e){console.log(e)}});
+document.addEventListener('DOMContentLoaded',()=>{try{enterMode();}catch(e){console.error(e)}});
 
 (function(){
 function scrollFocused(){

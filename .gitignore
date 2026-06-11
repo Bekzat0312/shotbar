@@ -4,3 +4,5 @@ node_modules/
 .env
 .env.*
 turso-env.txt
+cl-files.txt
+menu.html.bak
