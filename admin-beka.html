@@ -3525,6 +3525,7 @@ function renderDesignPage() {
 
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
       <button class="btn btn-y" onclick="saveDesignPage()">💾 Сохранить настройки дизайна</button>
+      <button class="btn btn-y" onclick="openDesignExport()" style="background:#2a7ae2;border-color:#2a7ae2">🚀 Экспорт дизайна в GitHub</button>
       <button class="btn" onclick="dsResetColors()" title="Сбросить цвета к стандартным">↺ Сбросить цвета</button>
     </div>
   </div>`;
@@ -3740,10 +3741,16 @@ async function uploadDesignLogo(input) {
 }
 
 function buildMenuPayload() {
-  return { kitchen: stripBase64Data(kitchenData), bar: stripBase64Data(barData), promos: promosData, indexSettings, themeSettings };
+  return { kitchen: stripBase64Data(kitchenData), bar: stripBase64Data(barData), promos: promosData, indexSettings };
 }
 function buildMenuJson() {
   return JSON.stringify(buildMenuPayload(), null, 2);
+}
+function buildDesignPayload() {
+  return { themeSettings };
+}
+function buildDesignJson() {
+  return JSON.stringify(buildDesignPayload(), null, 2);
 }
 async function readGitHubJson(res) {
   const data = await res.json().catch(() => ({}));
@@ -3855,6 +3862,67 @@ async function exportJsonToGitHub() {
   }
 }
 
+function openDesignExport() {
+  const gh = getGitHubCfg();
+  document.getElementById('md').innerHTML = `
+    <div class="mh"><h3>🎨 Экспорт design.json</h3><button class="ib" onclick="closeMo()">✕</button></div>
+    <div class="mb">
+      <div style="background:#e8f0fe;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:12.5px;line-height:1.6;color:#1a3a7a">
+        <b>Публикация настроек дизайна:</b><br>
+        Нажмите <b>Экспорт дизайна</b> — обновится <b>design.json</b> в репозитории.<br>
+        Меню и акции <b>не затрагиваются</b>.
+      </div>
+      <div style="border:1px solid #eceae2;border-radius:10px;padding:12px;margin-top:10px">
+        <div style="font-weight:700;font-size:13px;margin-bottom:8px">GitHub</div>
+        <div class="fg"><label>Репозиторий *</label><input id="ds-gh-repo" value="${escH(gh.repo||DEFAULT_GITHUB_REPO)}" placeholder="owner/repo или ссылка GitHub"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="fg"><label>Ветка</label><input id="ds-gh-branch" value="${escH(gh.branch||DEFAULT_GITHUB_BRANCH)}" placeholder="main"></div>
+          <div class="fg"><label>Путь</label><input id="ds-gh-path" value="design.json"></div>
+        </div>
+        <div style="font-size:11px;color:#aaa;margin-top:4px;line-height:1.45">
+          GitHub token хранится в Netlify env <b>GITHUB_TOKEN</b>.
+        </div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn" onclick="(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buildDesignJson()],{type:'application/json'}));a.download='design.json';a.click();notify('✅ design.json скачан')})()">⬇ Скачать</button>
+      <button class="btn btn-y" id="ds-gh-export-btn" style="background:#2a7ae2;border-color:#2a7ae2" onclick="exportDesignToGitHub()">🚀 Экспорт дизайна</button>
+    </div>`;
+  openMo();
+}
+
+async function exportDesignToGitHub() {
+  const btn = document.getElementById('ds-gh-export-btn');
+  const repoValue = document.getElementById('ds-gh-repo').value.trim();
+  const parsed = parseGitHubRepo(repoValue);
+  const branch = document.getElementById('ds-gh-branch').value.trim();
+  const path = (document.getElementById('ds-gh-path').value.trim() || 'design.json').replace(/^\/+/, '');
+  if (!parsed) { alert('Укажите репозиторий в формате owner/repo или ссылку GitHub'); return; }
+
+  saveGitHubCfg({ repo: `${parsed.owner}/${parsed.repo}`, branch, path: 'menu.json' });
+
+  const oldText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Отправляю...';
+  try {
+    const res = await fetch('/.netlify/functions/export-design', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ repo: `${parsed.owner}/${parsed.repo}`, branch, path, content: buildDesignPayload() })
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || !out.ok) throw new Error(out.error || `Сервер вернул ${res.status}`);
+    notify('✅ design.json отправлен в GitHub');
+    alert(`✅ design.json отправлен в GitHub.\n\nNetlify обновит сайт примерно за минуту.`);
+    closeMo();
+  } catch(e) {
+    alert('Не удалось отправить в GitHub:\n' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = oldText;
+  }
+}
+
 function openMo(){ _selDay=null; document.getElementById('mo').classList.add('open'); }
 function closeMo(){ document.getElementById('mo').classList.remove('open'); }
 function closeMoOverlay(e){ if(e.target.id==='mo') closeMo(); }
@@ -3886,14 +3954,22 @@ async function bootCMS() {
         indexSettings = { ...DEFAULT_INDEX_SETTINGS, ...data.indexSettings };
         localStorage.setItem(INDEX_SETTINGS_KEY, JSON.stringify(indexSettings));
       }
-      if (data.themeSettings && typeof data.themeSettings === 'object') {
-        themeSettings = mergeThemeSettings(data.themeSettings);
+    }
+  } catch(e) {
+    console.warn('[CMS] Не удалось загрузить menu.json, используется кэш:', e.message);
+  }
+  // Загружаем дизайн отдельно из design.json
+  try {
+    const dRes = await fetch('/design.json?_=' + Date.now());
+    if (dRes.ok) {
+      const dData = await dRes.json();
+      if (dData.themeSettings && typeof dData.themeSettings === 'object') {
+        themeSettings = mergeThemeSettings(dData.themeSettings);
         localStorage.setItem(THEME_SETTINGS_KEY, JSON.stringify(themeSettings));
       }
     }
   } catch(e) {
-    // Сеть недоступна — работаем с localStorage как раньше
-    console.warn('[CMS] Не удалось загрузить menu.json, используется кэш:', e.message);
+    console.warn('[CMS] Не удалось загрузить design.json:', e.message);
   }
   currentUser = window._initUserData || null;
   applyPermissions();

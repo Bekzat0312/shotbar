@@ -327,12 +327,13 @@ if (_cms.bar) {
 }
 // === END CMS INTEGRATION (part 1 of 2) ===
 
-// === FETCH menu.json — единый источник для всех устройств ===
-// Если в репозитории есть menu.json (экспорт из CMS-админки), он
-// имеет приоритет над localStorage: все посетители видят одно меню.
+// === FETCH menu.json + design.json — единый источник для всех устройств ===
+// Оба файла загружаются параллельно. design.json хранит только themeSettings
+// (отдельно от меню, чтобы экспорт меню не затирал дизайн).
 (function() {
-  const MENU_JSON_URL = 'menu.json';
-  fetch(MENU_JSON_URL + '?v=' + (window._menuV || Date.now()), { cache: 'no-store' })
+  const v = '?v=' + (window._menuV || Date.now());
+
+  const menuPromise = fetch('menu.json' + v, { cache: 'no-store' })
     .then(r => r.ok ? r.json() : Promise.reject('no file'))
     .then(data => {
       const kit = data.kitchen;
@@ -347,28 +348,31 @@ if (_cms.bar) {
         const filtered = filterHidden(bar);
         window._menuJsonBar = filtered;
         mergeCMSImages(filtered);
-        // BAR_MENU объявлен ниже — если уже выполнен, обновляем
         if (typeof BAR_MENU !== 'undefined') BAR_MENU = filtered;
         console.log('[menu.json] Бар загружен: ' + bar.length + ' кат.');
       }
-      // Акции (счастливые часы, бесплатная доставка, акции дня) — единый источник
       if (data.promos && typeof data.promos === 'object' && typeof applyCmsPromos === 'function') {
         applyCmsPromos(data.promos);
         console.log('[menu.json] Акции загружены');
       }
-      // Тема оформления
-      if (data.themeSettings && typeof data.themeSettings === 'object') {
-        applyTheme(data.themeSettings);
-      }
-      // Меню уже отрисовано — перерисовываем с новыми данными
-      if (typeof buildMenu === 'function') {
-        buildCats(); buildMenu();
-      }
+      if (typeof buildMenu === 'function') { buildCats(); buildMenu(); }
       if (typeof initPromoStrip === 'function') initPromoStrip();
       if (typeof initHappyHoursBanner === 'function') initHappyHoursBanner();
     })
     .catch(() => {
       console.log('[menu.json] Файл не найден — используем хардкод/localStorage');
+    });
+
+  fetch('design.json' + v, { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : Promise.reject('no file'))
+    .then(data => {
+      if (data.themeSettings && typeof data.themeSettings === 'object') {
+        applyTheme(data.themeSettings);
+        console.log('[design.json] Тема загружена');
+      }
+    })
+    .catch(() => {
+      console.log('[design.json] Файл не найден — тема по умолчанию');
     });
 })();
 
