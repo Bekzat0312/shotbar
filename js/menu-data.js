@@ -1,10 +1,4 @@
-// ===== STATIC MENU DATA, IMAGES, DEFERRED IMAGE LOADING =====
-
-// Фото хранятся в menu.json (поле img) как Cloudinary URL.
-// Пустой объект оставлен для обратной совместимости кода.
-const IMGS = {};
-
-
+// ===== STATIC MENU DATA, DEFERRED IMAGE LOADING =====
 
 const MENU_DEFAULT = [
   { id:'nabory', name:'Наборы', emoji:'🥩', items:[
@@ -175,37 +169,7 @@ function transparentImgSrc() {
   return 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="108" height="115" viewBox="0 0 108 115"%3E%3C/svg%3E';
 }
 
-// Встроенные фото блюд лежат в cooks/, разбитой на 3 подпапки (1/2/3) —
-// чтобы влезать в лимит GitHub в 100 файлов на одну веб-загрузку.
-// COOKS_SETS задаёт, в какой подпапке какой файл.
-const COOKS_SETS = {
-  "1": ["0-copy.jpeg","10-bbq-1.jpeg","10-bbq-10.jpeg","10-bbq-11.jpeg","10-bbq-2.jpeg","10-bbq-3.jpeg","10-bbq-4.jpeg","10-bbq-5.jpeg","10-bbq-6.jpeg","10-bbq-7.jpeg","10-bbq-8.jpeg","10-bbq-9.jpeg","11-pasta-noodles-1.jpeg","11-pasta-noodles-2.jpeg","11-pasta-noodles-3.jpeg","11-pasta-noodles-4.jpeg","11-pasta-noodles-5.jpeg","11-pasta-noodles-6.jpeg","11-pasta-noodles-7.jpeg","12-pizza-1.jpeg","12-pizza-10.jpeg","12-pizza-11.jpeg","12-pizza-2.jpeg","12-pizza-3.jpeg","12-pizza-4.jpeg","12-pizza-5.jpeg","12-pizza-6.jpeg","12-pizza-7.jpeg","12-pizza-8.jpeg","12-pizza-9.jpeg","13-sweets-1.jpeg","13-sweets-2.jpeg","13-sweets-3.jpeg","13-sweets-4.jpeg","13-sweets-5.jpeg","13-sweets-6.jpeg","2-table-set-1.jpeg","2-table-set-3.jpeg","2-table-set-4-2.jpeg","2-table-set-4.jpeg","2-table-set-5.jpeg","2-table-set-6.jpeg","2-table-set-7.jpeg","2-table-set-8.jpeg","2-table-set-9.jpeg","3-starters-1.jpeg","3-starters-10.jpeg","3-starters-2.jpeg","3-starters-3.jpeg","3-starters-4.jpeg","3-starters-5.jpeg","3-starters-6.jpeg","3-starters-7.jpeg","3-starters-8.jpeg","3-starters-9.jpeg","4-cheese.jpeg","4-minced-meat.jpeg","4-salads-1.jpeg","4-salads-10.jpeg","4-salads-11.jpeg","4-salads-12.jpeg","4-salads-2.jpeg","4-salads-3.jpeg","4-salads-4.jpeg","4-salads-5.jpeg","4-salads-6.jpeg","4-salads-7.jpeg","4-salads-8.jpeg","4-salads-9.jpeg","5-finger-food-1.jpeg","5-finger-food-10.jpeg","5-finger-food-11.jpeg","5-finger-food-12.jpeg","5-finger-food-13.jpeg","5-finger-food-14.jpeg","5-finger-food-15.jpeg","5-finger-food-16.jpeg","5-finger-food-17.jpeg","5-finger-food-18.jpeg","5-finger-food-19.jpeg","5-finger-food-2.jpeg","5-finger-food-3.jpeg","5-finger-food-4.jpeg","5-finger-food-5.jpeg","5-finger-food-6.jpeg","5-finger-food-7.jpeg","5-finger-food-8.jpeg","5-finger-food-9.jpeg","6-soups-skillet-1.jpeg","6-soups-skillet-10.jpeg","6-soups-skillet-2.jpeg","6-soups-skillet-3.jpeg","6-soups-skillet-4.jpeg","6-soups-skillet-5.jpeg","6-soups-skillet-6.jpeg","6-soups-skillet-7.jpeg","6-soups-skillet-8.jpeg","6-soups-skillet-9.jpeg"],
-  "2": ["7-canadian-potato-sauces-1.jpeg","7-canadian-potato-sauces-2.jpeg","7-canadian-potato-sauces-3.jpeg","7-canadian-potato-sauces-4.jpeg","7-canadian-potato-sauces-5.jpeg","7-canadian-potato-sauces-6.jpeg","7-canadian-potato-sauces-7.jpeg","8-the-grill-1.jpeg","8-the-grill-2.jpeg","8-the-grill-3.jpeg","8-the-grill-4.jpeg","8-the-grill-5.jpeg","8-the-grill-6.jpeg","8-the-grill-7.jpeg","8-the-grill-8.jpeg","9-fish-and-co-1.jpeg","9-fish-and-co-10.jpeg","9-fish-and-co-2.jpeg","9-fish-and-co-3.jpeg","9-fish-and-co-4.jpeg","9-fish-and-co-5.jpeg","9-fish-and-co-6.jpeg","9-fish-and-co-7.jpeg","9-fish-and-co-8.jpeg","9-fish-and-co-9.jpeg","alfredo.jpeg","almonds.jpeg","asian-shrimp-mango-chili.jpeg","balinese-chicken-mango.jpeg","bavarian-with-tongue.jpeg","bbq-chicken-roll.jpeg","bbq-set.jpeg","beer-trio.jpeg","belgian.jpeg","bon-fillet-blue-cheese.jpeg","bowl-chicken-teriyaki.jpeg","bowl-tutti-frutti-1.jpeg","bowl-tutti-frutti.jpeg","bowl-with-salmon.jpeg","bowl-with-shrimp.jpeg","bowl-with-tuna.jpeg","bravas-potatoes.jpeg","bread-basket.jpeg","broccoli-wasabi-nuts.jpeg","burger-copy.jpeg","burger.jpeg","caesario-crispy-chicken.jpeg","caesario-crispy-shrimp.jpeg","carbonara.jpeg","chebureki.jpeg","chechil.jpeg","cheese-donuts-2.jpeg","cheese-donuts.jpeg","cheese-nuggets.jpeg","chef-salad.jpeg","cheguli.jpeg","chicken-alfredo.jpeg","chicken-bbq.jpeg","chicken-fillet-nut-pan.jpeg","chicken.jpeg","chocolate.jpeg","cowboy.jpeg","detox.jpeg","extra.jpeg","finger-fish-with-potato.jpeg","for-three-2.jpeg","for-three.jpeg","formaggi.jpeg","fried-chechil.jpeg","fried-shrimp.jpeg","fries.jpeg","fruit-plate.jpeg","gambero.jpeg","garden.jpeg","garlic-bread.jpeg","garlic-mushrooms-cheese.jpeg","garlic-salami-cheese.jpeg","garlic-toast.jpeg","golden-mckennys.jpeg","gourmet.jpeg","grilled-tongue.jpeg","hashbrown-mushroom.jpeg","homemade-herring.jpeg","horse-stroganina.jpeg","horse-sweet-sour.jpeg","ice-cream-copy.jpeg","ice-cream.jpeg","imgl0125.jpeg","imgl0126.jpeg","imgl0152.jpeg","imgl0197.jpeg","imgl01977.jpeg","imgl0214.jpeg","imgl0216.jpeg","imgl0223.jpeg","imgl0235.jpeg","imgl0290.jpeg","imgl0363.jpeg"],
-  "3": ["imgl0384.jpeg","imgl0451.jpeg","imgl0458.jpeg","imgl0477.jpeg","imgl8842.jpeg","imgl8850.jpeg","imgl9135-2.jpeg","imgl9138-2.jpeg","imgl9141-2.jpeg","imgl9150-2.jpeg","imgl9153-2.jpeg","imgl9183-2.jpeg","imgl9185-2.jpeg","imgl9211-2.jpeg","imgl9228.jpeg","imgl9701.jpeg","imgl9935.jpeg","irimshik-with-mango.jpeg","kaz-meat.jpeg","kazy-grill.jpeg","kozhe.jpeg","krasnitsa.jpeg","kuksi.jpeg","kurt.jpeg","large-bbq-set.jpeg","local-fish-and-chips.jpeg","lyaru.jpeg","many-fried.jpeg","meat-chips.jpeg","meat-prisoners.jpeg","meat.jpeg","mussels-blue-cheese.jpeg","mussels-in-tomato.jpeg","mussels-tom-yam.jpeg","my-fish.jpeg","napoleon.jpeg","nicoise-with-tuna-2.jpeg","nicoise-with-tuna.jpeg","okroshka.jpeg","onion-rings.jpeg","pasta-with-salmon.jpeg","pasta-with-tuna.jpeg","peanuts.jpeg","pepper-steak.jpeg","pepperoni-mix.jpeg","philadelphia.jpeg","pickles-and-marinades.jpeg","pistachio.jpeg","plombir.jpeg","portobello.jpeg","potato-wedges.jpeg","pumpkin-cream-soup.jpeg","ramen-with-horse-meat.jpeg","ramen-with-turkey.jpeg","ramen.jpeg","recamore.jpeg","red-hot-chili.jpeg","ribeye.jpeg","ribs-kz.jpeg","salad-grilliatta.jpeg","salad-magre.jpeg","salad-red-and-blue.jpeg","salami-mushrooms.jpeg","salmon-steak.jpeg","salmon-with-dried-tomatoes.jpeg","salted-caramel.jpeg","sausage.jpeg","section-0.jpeg","section-00.jpeg","section-1.jpeg","section-2.jpeg","section-3.jpeg","section-4.jpeg","section-5.jpeg","section-6.jpeg","section-7.jpeg","section-8.jpeg","sedan-eggplant.jpeg","shrimp-on-chile.jpeg","shrimp-smak-2.jpeg","shrimp-smak-3.jpeg","shrimp-smak-honey.jpeg","shrimp-smak.jpeg","smelt-sfs.jpeg","spice-birds.jpeg","stroganoff.jpeg","tataki-with-tuna.jpeg","tom-yam.jpeg","tomatoes-provencal.jpeg","tongue.jpeg","ugolok.jpeg","vegetable-rolls.jpeg","wings-1.jpeg","wings-2.jpeg","wings-3.jpeg","wings-4.jpeg","with-baked-pumpkin.jpeg","with-horse-meat.jpeg"],
-};
-// filename -> "cooks/<N>/" — строим один раз при загрузке
-const COOKS_INDEX = (function() {
-  const idx = {};
-  for (const set in COOKS_SETS) {
-    for (const name of COOKS_SETS[set]) idx[name] = 'cooks/' + set + '/';
-  }
-  return idx;
-})();
-
-// Встроенные фото (IMGS) хранятся как голые имена файлов ("meat.jpeg") — их
-// ищем в нужной подпапке cooks/ по COOKS_INDEX. Фото из CMS приходят как полный
-// URL (https://…) или base64 (data:…) — их оставляем как есть.
-function resolveImg(url) {
-  if (!url) return url;
-  url = String(url).trim();
-  if (!url) return url;
-  // Абсолютный/корневой URL, data/blob, либо уже содержит путь — не трогаем
-  if (/^(https?:|data:|blob:|\/\/|\/)/i.test(url) || url.indexOf('/') !== -1) return url;
-  return (COOKS_INDEX[url] || 'cooks/') + url;
-}
-
 function buildMenuImg(imgUrl, safeName, itemId) {
-  imgUrl = resolveImg(imgUrl);
   if (!imgUrl) return '';
   const srcAttrs = USE_LIGHT_IOS_MODE
     ? `src="${transparentImgSrc()}" data-src="${imgUrl}"`

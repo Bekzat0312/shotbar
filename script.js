@@ -9,16 +9,6 @@ function filterHidden(arr) {
     .map(cat => ({ ...cat, items: cat.items.filter(it => !it.hidden) }))
     .filter(cat => cat.items.length > 0);
 }
-function mergeCMSImages(menuData) {
-  for (const cat of menuData) {
-    for (const item of cat.items) {
-      // CMS image always wins — overwrite even if IMGS already has a value
-      if (item.img && item.img.trim()) {
-        IMGS[item.id] = item.img.trim();
-      }
-    }
-  }
-}
 function loadCMS() {
   try {
     const rawK = localStorage.getItem('chechil_menu');
@@ -34,12 +24,6 @@ function loadCMS() {
 }
 const _cms = loadCMS();
 let MENU = _cms.kitchen || MENU_DEFAULT;
-if (_cms.kitchen) {
-  mergeCMSImages(_cms.kitchen);
-}
-if (_cms.bar) {
-  mergeCMSImages(_cms.bar);
-}
 // === END CMS INTEGRATION (part 1 of 2) ===
 
 // === FETCH menu.json + design.json — единый источник для всех устройств ===
@@ -54,14 +38,11 @@ if (_cms.bar) {
       const kit = data.kitchen;
       const bar = data.bar;
       if (kit && Array.isArray(kit) && kit.length) {
-        const filtered = filterHidden(kit);
-        MENU = filtered;
-        mergeCMSImages(filtered);
+        MENU = filterHidden(kit);
       }
       if (bar && Array.isArray(bar) && bar.length) {
         const filtered = filterHidden(bar);
         window._menuJsonBar = filtered;
-        mergeCMSImages(filtered);
         if (typeof BAR_MENU !== 'undefined') BAR_MENU = filtered;
       }
       if (data.promos && typeof data.promos === 'object' && typeof applyCmsPromos === 'function') {
@@ -167,7 +148,7 @@ function buildMenu() {
 }
 
 function card(it) {
-  const imgUrl = (it.img && it.img.trim()) ? it.img.trim() : IMGS[it.id];
+  const imgUrl = it.img && it.img.trim();
   const safeName = it.name.replace(/'/g, "&#39;");
   const imgHtml = buildMenuImg(imgUrl, safeName, it.id);
   const emoji = it.emoji || '🍽️';
@@ -545,7 +526,7 @@ function renderSheet() {
     // Метка скидки: 🔥 для персональной скидки, ⚡ для кухни в HH, 🔥 для бара в день акции
     const hhActive = hhCart && !(_rule('barPromoBlocksHH') && cartHasBarPromo());
     const saleMark = promoApplied ? '' : (getActiveDeal(it.id) ? ' 🔥' : ((isMain && hhActive) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : '')));
-    const imgUrl = resolveImg((it.img && it.img.trim()) ? it.img.trim() : IMGS[id]);
+    const imgUrl = it.img && it.img.trim();
     html+=`<div class="ci">
       <div class="ci-img">${imgUrl?`<img src="${imgUrl}" alt="${it.name}" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='<span style=\"font-size:24px;display:flex;align-items:center;justify-content:center;height:100%\">${it.emoji||'🍽️'}</span>'">`:'<span style="font-size:24px;display:flex;align-items:center;justify-content:center;height:100%">'+(it.emoji||'🍽️')+'</span>'}</div>
       <div class="ci-info"><div class="ci-name">${it.name}</div><div class="ci-price">${itemPrice.toLocaleString('ru-RU')} ₸ × ${q} = ${sub.toLocaleString('ru-RU')} ₸${saleMark}</div></div>
@@ -984,7 +965,7 @@ function barCard(it) {
   const salePrice = dealSale != null ? dealSale : it.salePrice;
   const saleTag = dealSale != null ? (deal.label || ('−' + Math.round((1 - dealSale / it.price) * 100) + '%')) : 'СКИДКА';
   const emoji = it.emoji || '🍹';
-  const imgUrl = (it.img && it.img.trim()) ? it.img.trim() : IMGS[it.id];
+  const imgUrl = it.img && it.img.trim();
   const safeName = it.name.replace(/'/g, "&#39;");
   const fallbackIcon = it.volume && it.volume.includes('л') && parseFloat(it.volume) >= 0.5 ? '🍾' : emoji;
   const imgHtml = buildMenuImg(imgUrl, safeName, it.id);
