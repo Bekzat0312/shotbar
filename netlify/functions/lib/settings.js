@@ -52,6 +52,12 @@ const DEFAULTS = {
   ADMIN_AI_KEY: '',              // секрет — Groq/DeepSeek/OpenAI API-ключ
   ADMIN_AI_BASE_URL: 'https://api.groq.com/openai/v1',
   ADMIN_AI_MODEL: 'llama-3.3-70b-versatile',
+  // --- GitHub экспорт ---
+  GITHUB_TOKEN: '',              // секрет — Personal Access Token или Fine-grained token
+  GITHUB_REPO: 'Bekzat0312/chechil-full',
+  GITHUB_BRANCH: 'main',
+  GITHUB_MENU_PATH: 'menu.json',
+  GITHUB_DESIGN_PATH: 'design.json',
   // --- бонусная система ---
   BONUS_ENABLED: 'on',
   BONUS_TIER1_MAX: '100000',
@@ -72,6 +78,7 @@ const SECRET_KEYS = [
   'PROVERKACHEKA_API_KEY', 'PROVERKACHEKA_WEBHOOK_SECRET',
   'HALYK_CLIENT_ID', 'HALYK_CLIENT_SECRET',
   'TELEGRAM_GATEWAY_TOKEN', 'ADMIN_AI_KEY',
+  'GITHUB_TOKEN',
 ];
 
 const ALL_KEYS = Object.keys(DEFAULTS);

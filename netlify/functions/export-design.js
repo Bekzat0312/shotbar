@@ -1,8 +1,5 @@
 const { parseCookies, getCookieHeader, verifySession } = require('./lib/session');
-
-const DEFAULT_REPO = 'Bekzat0312/chechil-full';
-const DEFAULT_BRANCH = 'main';
-const DEFAULT_PATH = 'design.json';
+const settings = require('./lib/settings');
 
 function json(statusCode, body) {
   return {
@@ -41,9 +38,10 @@ exports.handler = async (event) => {
     return json(401, { error: 'Не авторизованы. Войдите через GitHub и попробуйте снова.' });
   }
 
-  const token = process.env.GITHUB_TOKEN;
+  await settings.refresh();
+  const token = settings.get('GITHUB_TOKEN') || process.env.GITHUB_TOKEN;
   if (!token) {
-    return json(500, { error: 'В Netlify не задана переменная GITHUB_TOKEN' });
+    return json(500, { error: 'GITHUB_TOKEN не задан. Укажите его в настройках GitHub в админке или в переменных Netlify.' });
   }
 
   let payload;
@@ -53,10 +51,13 @@ exports.handler = async (event) => {
     return json(400, { error: 'Некорректный JSON запроса' });
   }
 
-  const repo = String(payload.repo || DEFAULT_REPO).replace(/\.git$/i, '').replace(/^https:\/\/github\.com\//i, '').replace(/\/+$/, '');
+  const defaultRepo = settings.get('GITHUB_REPO') || 'Bekzat0312/chechil-full';
+  const defaultBranch = settings.get('GITHUB_BRANCH') || 'main';
+  const defaultPath = settings.get('GITHUB_DESIGN_PATH') || 'design.json';
+  const repo = String(payload.repo || defaultRepo).replace(/\.git$/i, '').replace(/^https:\/\/github\.com\//i, '').replace(/\/+$/, '');
   const [owner, name] = repo.split('/');
-  const branch = String(payload.branch || DEFAULT_BRANCH);
-  const path = String(payload.path || DEFAULT_PATH).replace(/^\/+/, '');
+  const branch = String(payload.branch || defaultBranch);
+  const path = String(payload.path || defaultPath).replace(/^\/+/, '');
   const content = payload.content;
 
   if (!owner || !name) return json(400, { error: 'Некорректный репозиторий' });

@@ -4,6 +4,7 @@ const SA_TABS = [
   {id:'promos',label:'🔥 Акции'},{id:'clients',label:'👥 Клиенты'},
   {id:'promocodes',label:'🎟 Промокоды'},{id:'index',label:'🏠 Сайт'},
   {id:'bot',label:'🤖 Бот'},{id:'design',label:'🎨 Дизайн'},
+  {id:'github',label:'🐙 GitHub'},
 ];
 
 async function renderSuperAdminPage() {
