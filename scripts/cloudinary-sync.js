@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Запусти: node cloudinary-sync.js
+// Запусти: node scripts/cloudinary-sync.js
 // Получает реальный список файлов из Cloudinary и обновляет menu.json
 
 const https = require('https');
