@@ -52,6 +52,7 @@ function applyPermissions() {
   if (!currentUser) return;
   const isSuperAdmin = !currentUser.tabs; // tabs=null означает полный доступ
   document.getElementById('sbn-system-section').style.display = isSuperAdmin ? '' : 'none';
+  document.getElementById('tab-balance').style.display = isSuperAdmin ? '' : 'none';
   document.getElementById('tab-superadmin').style.display = isSuperAdmin ? '' : 'none';
   if (isSuperAdmin) {
     switchTab('dashboard');
