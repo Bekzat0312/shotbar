@@ -6,3 +6,13 @@ node_modules/
 turso-env.txt
 cl-files.txt
 menu.html.bak
+
+# Capacitor / Mobile
+www/
+android/.gradle/
+android/app/build/
+android/build/
+ios/App/Pods/
+ios/App/App.xcworkspace/
+*.ipa
+*.apk
