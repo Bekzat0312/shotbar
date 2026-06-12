@@ -99,7 +99,7 @@ async function getByPhone(phone) {
   if (!d) return null;
   try {
     const res = await db().execute({
-      sql: 'SELECT * FROM customers WHERE phone = ? OR phone = ? OR phone = ? LIMIT 1',
+      sql: 'SELECT * FROM customers WHERE phone = ? OR phone = ? OR phone = ? ORDER BY total_orders DESC LIMIT 1',
       args: [d, phone, '+7' + d.slice(1)],
     });
     if (!res.rows.length) return null;
