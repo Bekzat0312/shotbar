@@ -57,7 +57,7 @@ document.addEventListener('keydown', e => {
     body {
         background: linear-gradient(135deg, #f5a623 0%, #f8d35c 100%);
         font-family: 'Mabry Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        min-height: 100vh;
+        min-height: var(--vvh, 100vh);
         display: flex;
         justify-content: center;
         align-items: center;
@@ -308,7 +308,7 @@ src="https://www.facebook.com/tr?id=2143626936474556&ev=PageView&noscript=1"
 <div class="card">
     <div class="beer-header">
         
-        <img class="logo" onclick="window.location.href='index.html'" style="cursor:pointer;" src="CHECHIL_Logo_Ч.png" alt="CHECHIL">
+        <img class="logo" onclick="window.location.href='index.html'" style="cursor:pointer;" src="https://res.cloudinary.com/dggq4pjq2/image/upload/v1781197669/CHECHIL_Logo_%D0%A7_fwghqr.png" alt="CHECHIL">
         <h1>🍻 День пива 🍻</h1>
         <p>Акция только для именинников</p>
     </div>
@@ -476,6 +476,24 @@ src="https://www.facebook.com/tr?id=2143626936474556&ev=PageView&noscript=1"
         });
         ageInput.focus();
     });
+
+    // Подъём страницы при открытии клавиатуры (как в корзине)
+    (function(){
+        function scrollFocused(){
+            const el = document.activeElement;
+            if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) {
+                setTimeout(() => { el.scrollIntoView({ block: 'center', behavior: 'auto' }); }, 300);
+            }
+        }
+        if (window.visualViewport) {
+            function updateVH(){
+                document.documentElement.style.setProperty('--vvh', window.visualViewport.height + 'px');
+            }
+            updateVH();
+            window.visualViewport.addEventListener('resize', () => { updateVH(); scrollFocused(); });
+        }
+        document.addEventListener('focusin', scrollFocused);
+    })();
 </script>
 </body>
 </html>
