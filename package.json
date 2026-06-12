@@ -6,7 +6,7 @@
   "scripts": {
     "tg:set-webhook": "node scripts/set-webhook.js",
     "tg:delete-webhook": "node scripts/set-webhook.js delete",
-    "build:www": "cp index.html style.css script.js menu.json manifest.json www/ && cp -r js fonts www/",
+    "build:www": "node scripts/build-app.js",
     "mobile:sync": "npm run build:www && npx cap sync",
     "mobile:android": "npm run mobile:sync && npx cap open android",
     "mobile:ios": "npm run mobile:sync && npx cap open ios"
