@@ -170,21 +170,6 @@ body.night .fc-link:hover .fc-label { color: rgba(255,255,255,.45); }
   display: flex; align-items: center; gap: 7px; flex-shrink: 0;
 }
 
-/* Kaspi Red badge */
-.kaspi-badge {
-  display: none;
-}
-.kaspi-badge-icon { width: 22px; height: 22px; flex-shrink: 0; }
-.kaspi-badge-words {
-  display: none;
-}
-.kaspi-badge-top {
-  display: none;
-}
-.kaspi-badge-bottom {
-  display: none;
-}
-
 /* Trash button */
 .cart-action-btn {
   width: 36px; height: 36px; border-radius: 10px;

@@ -29,12 +29,16 @@ let MENU = _cms.kitchen || MENU_DEFAULT;
 // === FETCH menu.json + design.json — единый источник для всех устройств ===
 // Оба файла загружаются параллельно. design.json хранит только themeSettings
 // (отдельно от меню, чтобы экспорт меню не затирал дизайн).
+// _menuFetchPending: пока fetch не завершился, enterMode() не вызывает buildMenu,
+// чтобы избежать двойной отрисовки (мерцания при загрузке).
+let _menuFetchPending = true;
 (function() {
   const v = '?v=' + (window._menuV || Date.now());
 
   const menuPromise = fetch('menu.json' + v, { cache: 'no-store' })
     .then(r => r.ok ? r.json() : Promise.reject('no file'))
     .then(data => {
+      _menuFetchPending = false;
       const kit = data.kitchen;
       const bar = data.bar;
       if (kit && Array.isArray(kit) && kit.length) {
@@ -52,7 +56,10 @@ let MENU = _cms.kitchen || MENU_DEFAULT;
       if (typeof initPromoStrip === 'function') initPromoStrip();
       if (typeof initHappyHoursBanner === 'function') initHappyHoursBanner();
     })
-    .catch(() => {});
+    .catch(() => {
+      _menuFetchPending = false;
+      if (typeof buildCats === 'function') { buildCats(); buildMenu(); }
+    });
 
   fetch('design.json' + v, { cache: 'no-store' })
     .then(r => r.ok ? r.json() : Promise.reject('no file'))
@@ -82,7 +89,8 @@ if (USE_LIGHT_IOS_MODE) {
 function enterMode() {
   setTimeout(initPromoStrip, 0);
   setTimeout(initHappyHoursBanner, 0);
-  buildCats(); buildMenu();
+  if (!_menuFetchPending) { buildCats(); buildMenu(); }
+  // else: fetch завершится и сам вызовет buildCats/buildMenu
 }
 
 function buildCats() {
