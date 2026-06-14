@@ -1235,3 +1235,23 @@ html.ios-safari .cat-pill.active {
   transform: none;
 }
 
+/* ===== ACCESSIBILITY ===== */
+.cat-pill:focus-visible,
+.cart-btn:focus-visible,
+.night-toggle:focus-visible,
+.mode-badge:focus-visible,
+.add-btn:focus-visible,
+.qty-ctrl button:focus-visible,
+.cart-close-btn:focus-visible {
+  outline: 2.5px solid var(--yellow);
+  outline-offset: 3px;
+}
+.menu-card:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap;
+}
+

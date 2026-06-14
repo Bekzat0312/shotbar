@@ -411,6 +411,27 @@ body{
   *{ animation-duration:.01ms!important; transition-duration:.01ms!important; }
 }
 
+/* ===== ACCESSIBILITY ===== */
+.skip-link{
+  position:absolute; top:-999px; left:16px;
+  background:var(--gold); color:var(--ink);
+  padding:8px 18px; border-radius:0 0 12px 12px;
+  font-weight:700; font-size:14px; z-index:10001;
+  text-decoration:none; transition:top .15s;
+}
+.skip-link:focus{ top:0; }
+.btn:focus-visible,
+.social-icon:focus-visible,
+.akcii-close:focus-visible,
+.promo-dot:focus-visible{
+  outline:2.5px solid var(--gold);
+  outline-offset:3px;
+}
+.sr-only{
+  position:absolute; width:1px; height:1px;
+  overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap;
+}
+
 /* ===== PRELOADER ===== */
 #preloader{position:fixed;inset:0;z-index:9999;background:#111;display:flex;align-items:center;justify-content:center;transition:opacity .35s}
 #preloader.done{opacity:0;pointer-events:none}
@@ -440,6 +461,7 @@ body{
 </script>
 </head>
 <body>
+<a href="#main-content" class="skip-link">Перейти к содержимому</a>
 <div id="preloader"><div class="preloader-star">⭐</div></div>
 <script>window.addEventListener('load',function(){var p=document.getElementById('preloader');if(p){p.classList.add('done');setTimeout(function(){p.remove();if(typeof window._chechilAnimReady==='function')window._chechilAnimReady();},400);}});</script>
 <div class="bg"></div>
@@ -463,7 +485,7 @@ body{
     </div>
   </div>
 
-  <div class="content">
+  <div class="content" id="main-content">
 
     <div class="section-label">Связаться с нами</div>
 
@@ -475,10 +497,10 @@ body{
         <div class="btn-title">Забронировать стол</div>
         <div class="btn-desc">Ответим в WhatsApp</div>
       </div>
-      <div class="btn-arrow">›</div>
+      <div class="btn-arrow" aria-hidden="true">›</div>
     </a>
    <a class="btn menu" id="btn-menu" href="menu.html">
-  <div class="btn-icon">
+  <div class="btn-icon" aria-hidden="true">
     🍽️
   </div>
   <div class="btn-label">
@@ -489,16 +511,16 @@ body{
 </a>
 
     <a class="btn akcii" id="btn-akcii" href="#akcii" onclick="openAkcii();return false">
-      <div class="btn-icon">🔥</div>
+      <div class="btn-icon" aria-hidden="true">🔥</div>
       <div class="btn-label">
         <div class="btn-title">Акции</div>
         <div class="btn-desc">Все действующие предложения</div>
       </div>
-      <div class="btn-arrow">›</div>
+      <div class="btn-arrow" aria-hidden="true">›</div>
     </a>
 
     <div class="btn delivery" id="btn-delivery">
-      <div class="btn-icon">🛵</div>
+      <div class="btn-icon" aria-hidden="true">🛵</div>
       <div class="btn-label">
         <div class="btn-title">Доставка</div>
         <div class="btn-desc">Скоро запустим</div>
@@ -507,12 +529,12 @@ body{
     </div>
 
     <a class="btn gift" id="btn-quiz" href="quiz.html">
-      <div class="btn-icon">🎁</div>
+      <div class="btn-icon" aria-hidden="true">🎁</div>
       <div class="btn-label">
         <div class="btn-title">Ты именинник? Получи подарок!</div>
         <div class="btn-desc">Дарим пиво по возрасту</div>
       </div>
-      <div class="btn-arrow">›</div>
+      <div class="btn-arrow" aria-hidden="true">›</div>
     </a>
 
     <a class="btn loyalty" id="btn-loyalty" href="https://irc.org.kz/app_stores/2">
@@ -524,7 +546,7 @@ body{
         <div class="btn-desc">Накапливай баллы и экономь</div>
         <span class="loyalty-badge">APP STORE · GOOGLE PLAY</span>
       </div>
-      <div class="btn-arrow">›</div>
+      <div class="btn-arrow" aria-hidden="true">›</div>
     </a>
     <a class="btn" id="btn-2gis" href="https://2gis.kz/uralsk/search/%D1%87%D0%B5%D1%87%D0%B8%D0%BB%20%D1%83%D1%80%D0%B0%D0%BB%D1%8C%D1%81%D0%BA/firm/70000001066441458/51.397679%2C51.238834?m=51.397714%2C51.23881%2F17.61">
       <div class="btn-icon">
@@ -534,37 +556,37 @@ body{
         <div class="btn-title">Как добраться</div>
         <div class="btn-desc">Открыть в картах</div>
       </div>
-      <div class="btn-arrow">›</div>
+      <div class="btn-arrow" aria-hidden="true">›</div>
     </a>
 
     <div class="section-label">Мы в соцсетях</div>
 
     <div class="social-icons">
-      <a class="social-icon" id="social-instagram" style="background:#833AB4" href="https://www.instagram.com/chechil_uralsk/">
+      <a class="social-icon" id="social-instagram" style="background:#833AB4" href="https://www.instagram.com/chechil_uralsk/" aria-label="Instagram CHECHIL" target="_blank" rel="noopener">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
       </a>
-      <a class="social-icon" id="social-tiktok" style="background:#010101" href="https://www.tiktok.com/@chechil_oral?_r=1&_t=ZS-966jaGxMZT2">
+      <a class="social-icon" id="social-tiktok" style="background:#010101" href="https://www.tiktok.com/@chechil_oral?_r=1&_t=ZS-966jaGxMZT2" aria-label="TikTok CHECHIL" target="_blank" rel="noopener">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.73a4.85 4.85 0 01-1.01-.04z"/></svg>
       </a>
-      <a class="social-icon" id="social-youtube" style="background:#FF0000" href="https://youtube.com/@chechil_uralsk">
+      <a class="social-icon" id="social-youtube" style="background:#FF0000" href="https://youtube.com/@chechil_uralsk" aria-label="YouTube CHECHIL" target="_blank" rel="noopener">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
       </a>
-      <a class="social-icon" id="social-threads" style="background:#000" href="https://www.threads.com/@chechil_uralsk?xmt=AQF0AIazac1nlgXQJZDvjbRxj3igDTQ6LjAUtpLyTp12YDQ">
+      <a class="social-icon" id="social-threads" style="background:#000" href="https://www.threads.com/@chechil_uralsk?xmt=AQF0AIazac1nlgXQJZDvjbRxj3igDTQ6LjAUtpLyTp12YDQ" aria-label="Threads CHECHIL" target="_blank" rel="noopener">
         <svg width="22" height="22" viewBox="0 0 192 192" fill="white"><path d="M141.537 88.988a66.667 66.667 0 00-2.518-1.143c-1.482-27.307-16.403-42.94-41.457-43.1h-.34c-14.986 0-27.449 6.396-35.12 18.035l13.779 9.452c5.73-8.695 14.724-10.548 21.348-10.548h.23c8.249.053 14.474 2.452 18.503 7.129 2.932 3.405 4.893 8.111 5.864 14.05-7.314-1.243-15.224-1.626-23.68-1.141-23.82 1.371-39.134 15.264-38.105 34.568.522 9.792 5.4 18.216 13.735 23.719 7.047 4.652 16.124 6.927 25.557 6.412 12.458-.683 22.231-5.436 29.049-14.127 5.178-6.6 8.453-15.153 9.898-25.93 5.937 3.583 10.337 8.298 12.767 13.966 4.132 9.635 4.373 25.468-8.546 38.376-11.319 11.308-24.925 16.2-45.488 16.351-22.809-.169-40.06-7.484-51.275-21.742C35.236 139.966 29.808 120.682 29.605 96c.203-24.682 5.63-43.966 16.133-57.317C56.954 24.425 74.204 17.11 97.013 16.94c22.975.17 40.526 7.52 52.171 21.847 5.71 7.026 10.015 15.86 12.853 26.162l16.147-4.308c-3.44-12.68-8.853-23.606-16.219-32.668C147.036 9.607 125.202.195 97.08 0h-.113C68.884.195 47.294 9.643 32.79 28.08 19.882 44.485 13.224 67.315 13.001 96v.065c.223 28.685 6.88 51.515 19.789 67.92 14.504 18.437 36.094 27.885 64.186 28.08h.113c24.923-.173 42.536-6.708 57.027-21.189 18.963-18.953 18.392-42.702 12.157-57.223-4.388-10.221-12.783-18.498-24.736-23.665zM96.45 129.02c-10.437.578-21.286-4.098-21.82-14.135-.397-7.442 5.296-15.746 22.461-16.735 1.966-.113 3.895-.169 5.79-.169 6.235 0 12.068.606 17.37 1.765-1.978 24.702-13.754 28.713-23.8 29.274z"/></svg>
       </a>
     </div>
 
     <div class="badge-row">
       <div class="badge">
-        <div class="badge-icon">🕐</div>
+        <div class="badge-icon" aria-hidden="true">🕐</div>
         <div class="badge-text">12:00 – 02:00</div>
       </div>
       <div class="badge">
-        <div class="badge-icon">📍</div>
+        <div class="badge-icon" aria-hidden="true">📍</div>
         <div class="badge-text">Уральск, Абулхаир хана 91/4</div>
       </div>
       <div class="badge">
-        <div class="badge-icon">🍺</div>
+        <div class="badge-icon" aria-hidden="true">🍺</div>
         <div class="badge-text">Бар & Гриль</div>
       </div>
     </div>
@@ -595,9 +617,9 @@ body{
     .btn.akcii .btn-icon{ background:rgba(255,90,60,.20); border-color:rgba(255,120,80,.4); box-shadow:0 0 18px rgba(255,90,60,.3), inset 0 1px 0 rgba(255,255,255,.3); }
     .btn.akcii .btn-title{ color:#fff; }
   </style>
-  <div class="akcii-overlay" id="akciiOverlay" onclick="if(event.target===this)closeAkcii()">
-    <div class="akcii-sheet">
-      <div class="akcii-head"><h2>🔥 Акции CHECHIL</h2><button class="akcii-close" onclick="closeAkcii()" aria-label="Закрыть">✕</button></div>
+  <div class="akcii-overlay" id="akciiOverlay" onclick="if(event.target===this)closeAkcii()" role="presentation">
+    <div class="akcii-sheet" role="dialog" aria-modal="true" aria-labelledby="akcii-heading">
+      <div class="akcii-head"><h2 id="akcii-heading"><span aria-hidden="true">🔥</span> Акции CHECHIL</h2><button class="akcii-close" onclick="closeAkcii()" aria-label="Закрыть">✕</button></div>
       <div id="akciiBody"></div>
     </div>
   </div>
@@ -642,7 +664,18 @@ body{
       html+=_akSection('Специальные предложения', special.join(''));
       return html||'<div class="akcii-empty">Сейчас активных акций нет. Загляните позже 🙂</div>';
     }
+    var _akciiTrigger=null, _akciiTrap=null;
+    function _trapFocus(e){
+      if(e.key!=='Tab') return;
+      var sheet=document.querySelector('.akcii-sheet');
+      var els=Array.from(sheet.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')).filter(function(el){return !el.disabled;});
+      if(!els.length) return;
+      var first=els[0], last=els[els.length-1];
+      if(e.shiftKey){ if(document.activeElement===first){ last.focus(); e.preventDefault(); } }
+      else          { if(document.activeElement===last) { first.focus(); e.preventDefault(); } }
+    }
     async function openAkcii(){
+      _akciiTrigger=document.activeElement;
       var ov=document.getElementById('akciiOverlay'); var body=document.getElementById('akciiBody');
       if(!window._promos){
         body.innerHTML='<div class="akcii-empty">Загрузка…</div>';
@@ -650,8 +683,15 @@ body{
       }
       body.innerHTML=buildAkciiHTML(window._promos);
       ov.classList.add('open'); document.body.style.overflow='hidden';
+      setTimeout(function(){ var btn=ov.querySelector('.akcii-close'); if(btn) btn.focus(); },60);
+      if(_akciiTrap) document.removeEventListener('keydown',_akciiTrap);
+      _akciiTrap=_trapFocus; document.addEventListener('keydown',_akciiTrap);
     }
-    function closeAkcii(){ document.getElementById('akciiOverlay').classList.remove('open'); document.body.style.overflow=''; }
+    function closeAkcii(){
+      document.getElementById('akciiOverlay').classList.remove('open'); document.body.style.overflow='';
+      if(_akciiTrap){ document.removeEventListener('keydown',_akciiTrap); _akciiTrap=null; }
+      if(_akciiTrigger){ _akciiTrigger.focus(); _akciiTrigger=null; }
+    }
     document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeAkcii(); });
   </script>
 
@@ -868,7 +908,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const track = document.getElementById('bannerTrack');
       if (track) {
         track.innerHTML = s.indexBanners.map(function(b) {
-          return '<div class="banner-slide"><img src="' + b.url + '" alt="" loading="lazy"></div>';
+          return '<div class="banner-slide"><img src="' + b.url + '" alt="' + (b.alt || 'CHECHIL') + '" loading="lazy"></div>';
         }).join('');
         if (typeof initBannerSlider === 'function') initBannerSlider();
       }
