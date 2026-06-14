@@ -93,8 +93,8 @@ const DEFAULT_THEME_SETTINGS = {
   country: 'KZ',
   openingHours: '12:00–02:00',
   cuisine: 'Казахская кухня, Европейская кухня, Гриль',
-  // Анимации
-  animationsEnabled: true,
+  // Анимации: 'auto' | 'on' | 'off'
+  animationsMode: 'auto',
   // SEO по страницам
   pages: {
     index: {
@@ -716,18 +716,23 @@ function renderDesignPage() {
         </div>
       </div>
       <div class="promo-fields">
-        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;font-weight:600;margin-bottom:8px">
-          <input type="checkbox" id="ds-animations" ${t.animationsEnabled !== false ? 'checked' : ''}
-            style="width:18px;height:18px;cursor:pointer;accent-color:var(--y)">
-          Включить анимации (GSAP)
-        </label>
-        <div style="font-size:12px;color:#666;line-height:1.55">
-          Кнопки главной плавно выезжают снизу, карточки меню — при прокрутке, квиз — масштаб. GSAP (~27 KB gzip) подгружается с CDN только при включённых анимациях.<br>
-          <b>Отключите</b> для максимальной скорости на слабых устройствах.
+        <div>
+          <label>Режим анимаций</label>
+          <select id="ds-animations-mode" style="width:100%;padding:9px 11px;border:1px solid #ddd;border-radius:8px;font-size:13px">
+            <option value="auto" ${(t.animationsMode||'auto')==='auto'?'selected':''}>🤖 Авто — определять по устройству (рекомендуется)</option>
+            <option value="on"   ${t.animationsMode==='on' ?'selected':''}>✅ Всегда включены</option>
+            <option value="off"  ${t.animationsMode==='off'?'selected':''}>🚫 Всегда выключены (прежний вид)</option>
+          </select>
+        </div>
+        <div style="font-size:12px;color:#666;line-height:1.6;margin-top:4px">
+          <b>🤖 Авто</b> — сильный телефон получает анимации, слабый (мало ОЗУ, 2 ядра, режим экономии трафика или 2G) — нет. GSAP в этом случае даже не качается.<br>
+          <b>✅ Всегда включены</b> — анимации на всех устройствах.<br>
+          <b>🚫 Всегда выключены</b> — мгновенно возвращает текущий вид сайта.
         </div>
         <div style="font-size:11px;color:#aaa;margin-top:8px;background:#f9f9f7;border-radius:8px;padding:8px 10px;line-height:1.6">
           🔒 <b>Если CDN недоступен</b> — сайт работает без анимаций, ошибок нет.<br>
-          🔄 <b>Снять галочку</b> → сохранить → экспортировать — немедленно возвращает прежний вид.
+          🔄 Любое изменение применяется после <b>Сохранить</b> → <b>Экспорт дизайна в GitHub</b>.<br>
+          ♿ Системная настройка телефона «уменьшить движение» отключает анимации автоматически в любом режиме.
         </div>
       </div>
     </div>
@@ -861,9 +866,9 @@ function saveDesignPage() {
     region:       v('ds-region'),
     country:      v('ds-country') || 'KZ',
     openingHours: v('ds-openingHours'),
-    cuisine:          v('ds-cuisine'),
-    animationsEnabled: !!(g('ds-animations')?.checked),
-    pages:            pageSeo,
+    cuisine:        v('ds-cuisine'),
+    animationsMode: g('ds-animations-mode')?.value || 'auto',
+    pages:          pageSeo,
   };
   saveThemeSettings();
   notify('✅ Настройки дизайна сохранены — экспортируйте в GitHub чтобы применить на сайте');

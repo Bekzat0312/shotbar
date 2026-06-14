@@ -1,13 +1,16 @@
-/* CHECHIL — Animations Module v1.0
+/* CHECHIL — Animations Module v2.0 (adaptive)
  * Управляется из панели: Дизайн → ✨ Анимации
- * Флаг хранится в design.json → themeSettings.animationsEnabled
- * GSAP грузится с CDN только если анимации включены (~27 KB gzip)
- * Если CDN недоступен — сайт работает без анимаций, без ошибок
+ * Режим хранится в design.json → themeSettings.animationsMode:
+ *   'auto' — определяет мощность устройства и сам решает (по умолчанию)
+ *   'on'   — всегда включены
+ *   'off'  — всегда выключены (прежний вид сайта)
+ * GSAP грузится с CDN ТОЛЬКО если по итогу решено анимировать.
+ * Если CDN недоступен — сайт работает без анимаций, без ошибок.
  */
 (function () {
   'use strict';
 
-  /* Уважаем системную настройку «уменьшить движение» */
+  /* ── 0. Системная настройка «уменьшить движение» — всегда главнее ── */
   if (typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -19,89 +22,100 @@
     return 'index';
   }());
 
-  /* CDN GSAP 3.12.5 — независим от GitHub-репозитория GreenSock:
-   * cdnjs.cloudflare.com кэширует npm-пакет самостоятельно.
-   * Запасной вариант: jsdelivr тоже не зависит от GitHub.      */
-  var GSAP_PRIMARY = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js';
+  /* CDN GSAP 3.12.5 — независим от GitHub-репозитория GreenSock.
+   * Запасной вариант — jsdelivr, тоже не зависит от GitHub. */
+  var GSAP_PRIMARY  = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js';
   var GSAP_FALLBACK = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js';
 
   var _gsap = null;
-  var _enabled = null;   /* null=ещё не знаем, true/false=решено */
   var _preloaderDone = false;
 
-  /* ── Координация: запускаем когда готово всё три ── */
-  function maybeStart() {
-    if (_enabled !== true || !_gsap || !_preloaderDone) return;
-    runAnimations(_gsap);
+  /* ═══════════════════════════════════════════════════════════
+     ОПРЕДЕЛЕНИЕ МОЩНОСТИ УСТРОЙСТВА
+     Консервативно: выключаем только на ЯВНО слабых телефонах,
+     чтобы случайно не лишить анимаций нормальный iPhone/Android.
+  ═══════════════════════════════════════════════════════════ */
+  function deviceIsWeak() {
+    var n = navigator;
+
+    /* 1. Пользователь сам просит экономить трафик (Android/Chromium) */
+    var conn = n.connection || n.webkitConnection || n.mozConnection;
+    if (conn) {
+      if (conn.saveData) return true;
+      if (/2g/.test(conn.effectiveType || '')) return true; // 2g и slow-2g
+    }
+
+    /* 2. Оперативная память (только Chromium/Android, iOS не отдаёт) */
+    if (typeof n.deviceMemory === 'number' && n.deviceMemory <= 2) return true;
+
+    /* 3. Ядра процессора (есть и на iOS Safari). 2 ядра = старый iPhone 6/SE
+          или дешёвый Android */
+    if (typeof n.hardwareConcurrency === 'number' && n.hardwareConcurrency <= 2) return true;
+
+    return false; // во всех остальных случаях считаем устройство нормальным
   }
 
-  /* ── 1. Грузим GSAP с CDN (с fallback) ── */
+  /* Решение: что делать с режимом + устройством → true/false */
+  function shouldAnimate(mode) {
+    if (mode === 'off') return false;
+    if (mode === 'on')  return true;
+    /* 'auto' и всё неизвестное */
+    return !deviceIsWeak();
+  }
+
+  /* ── Координация запуска: ждём и GSAP, и уход прелоадера ── */
+  function maybeStart() {
+    if (_gsap && _preloaderDone) runAnimations(_gsap);
+  }
+
   function loadScript(src, onDone, onFail) {
     var s = document.createElement('script');
-    s.src = src;
-    s.onload  = onDone;
-    s.onerror = onFail;
+    s.src = src; s.onload = onDone; s.onerror = onFail;
     document.head.appendChild(s);
   }
 
-  if (window.gsap) {
-    _gsap = window.gsap;
-  } else {
+  function loadGSAP() {
+    if (window.gsap) { _gsap = window.gsap; maybeStart(); return; }
     loadScript(GSAP_PRIMARY, function () {
-      _gsap = window.gsap;
-      maybeStart();
+      _gsap = window.gsap; maybeStart();
     }, function () {
-      /* primary CDN failed — пробуем fallback */
       loadScript(GSAP_FALLBACK, function () {
-        _gsap = window.gsap;
-        maybeStart();
+        _gsap = window.gsap; maybeStart();
       }, function () { /* оба CDN недоступны — тихо пропускаем */ });
     });
   }
 
-  /* ── 2. Проверяем флаг из design.json ── */
+  /* ── Прелоадер сообщает, что ушёл (см. инлайн-скрипты страниц) ── */
+  window._chechilAnimReady = function () { _preloaderDone = true; maybeStart(); };
+  if (window._chechilPreloaderDone) _preloaderDone = true; // страницы без прелоадера (quiz)
+
+  /* Подстраховка: если прелоадер не дёрнул нас — стартуем по load */
+  window.addEventListener('load', function () {
+    setTimeout(function () { if (!_preloaderDone) { _preloaderDone = true; maybeStart(); } }, 450);
+  });
+
+  /* ── Читаем режим из design.json и только потом грузим GSAP ── */
   fetch('design.json', { cache: 'default' })
     .then(function (r) { return r.ok ? r.json() : {}; })
     .then(function (data) {
-      var ts = data && data.themeSettings;
-      _enabled = !(ts && ts.animationsEnabled === false);
-      maybeStart();
+      var ts = (data && data.themeSettings) || {};
+      /* Совместимость со старым булевым флагом animationsEnabled */
+      var mode = ts.animationsMode;
+      if (!mode) mode = (ts.animationsEnabled === false) ? 'off' : 'auto';
+      if (shouldAnimate(mode)) loadGSAP();
+      /* иначе — ничего не грузим, сайт остаётся в прежнем виде */
     })
     .catch(function () {
-      /* Если design.json недоступен — включаем по умолчанию */
-      _enabled = true;
-      maybeStart();
+      /* design.json недоступен → решаем по устройству (как 'auto') */
+      if (shouldAnimate('auto')) loadGSAP();
     });
-
-  /* ── 3. Ждём, пока прелоадер уйдёт со страницы ── */
-  /* Вызывается из скрипта удаления прелоадера на каждой странице.
-   * На страницах без прелоадера (quiz) флаг может быть выставлен
-   * до загрузки этого скрипта — проверяем сразу. */
-  window._chechilAnimReady = function () {
-    _preloaderDone = true;
-    maybeStart();
-  };
-  if (window._chechilPreloaderDone) {
-    _preloaderDone = true;
-    /* maybeStart() сработает когда _gsap и _enabled тоже готовы */
-  }
-
-  /* Fallback: если страница не имеет прелоадера или скрипт не вызвал нас */
-  window.addEventListener('load', function () {
-    setTimeout(function () {
-      if (!_preloaderDone) {
-        _preloaderDone = true;
-        maybeStart();
-      }
-    }, 450);
-  });
 
   /* ═══════════════════════════════════════════════════════════
      АНИМАЦИИ ПО СТРАНИЦАМ
   ═══════════════════════════════════════════════════════════ */
 
   function runAnimations(gsap) {
-    if (PAGE === 'index')    runIndex(gsap);
+    if (PAGE === 'index')         runIndex(gsap);
     else if (PAGE === 'menu')     runMenu(gsap);
     else if (PAGE === 'quiz')     runQuiz(gsap);
     else if (PAGE === 'delivery') runDelivery(gsap);
@@ -109,63 +123,34 @@
 
   /* ── Главная (index.html) ── */
   function runIndex(gsap) {
-    var tl = gsap.timeline({
-      defaults: { ease: 'power3.out', clearProps: 'all' }
-    });
-
-    /* Героя — мягко вниз */
-    tl.from('.hero', { opacity: 0, y: -16, duration: 0.62 }, 0);
-
-    /* Лейблы секций */
-    tl.from('.section-label', { opacity: 0, y: 8, duration: 0.44, stagger: 0.09 }, 0.14);
-
-    /* Кнопки — снизу, одна за другой */
-    tl.from('.btn', { opacity: 0, y: 20, duration: 0.5, stagger: 0.055 }, 0.18);
-
-    /* Промо-карточки — из правого края */
-    tl.from('.promo-card', {
-      opacity: 0, x: 16, duration: 0.45, stagger: 0.07, ease: 'power2.out'
-    }, 0.36);
-
-    /* Соцсети — масштаб + отскок */
-    tl.from('.social-icon', {
-      opacity: 0, scale: 0.74, duration: 0.44, stagger: 0.06, ease: 'back.out(1.7)'
-    }, 0.50);
-
-    /* Бейджи (время, адрес, бар) */
-    tl.from('.badge', {
-      opacity: 0, y: 10, duration: 0.38, stagger: 0.06, ease: 'power2.out'
-    }, 0.60);
+    var tl = gsap.timeline({ defaults: { ease: 'power3.out', clearProps: 'all' } });
+    tl.from('.hero',          { opacity: 0, y: -16, duration: 0.62 }, 0);
+    tl.from('.section-label', { opacity: 0, y: 8,  duration: 0.44, stagger: 0.09 }, 0.14);
+    tl.from('.btn',           { opacity: 0, y: 20, duration: 0.5,  stagger: 0.055 }, 0.18);
+    tl.from('.promo-card',    { opacity: 0, x: 16, duration: 0.45, stagger: 0.07, ease: 'power2.out' }, 0.36);
+    tl.from('.social-icon',   { opacity: 0, scale: 0.74, duration: 0.44, stagger: 0.06, ease: 'back.out(1.7)' }, 0.50);
+    tl.from('.badge',         { opacity: 0, y: 10, duration: 0.38, stagger: 0.06, ease: 'power2.out' }, 0.60);
   }
 
   /* ── Меню (menu.html) ── */
   function runMenu(gsap) {
-    /* Пилюли категорий появляются чуть позже чем DOM */
     setTimeout(function () {
       var pills = document.querySelectorAll('.cat-pill');
-      if (pills.length) {
-        gsap.from(pills, {
-          opacity: 0, y: -9, scale: 0.9,
-          duration: 0.36, stagger: 0.04,
-          ease: 'back.out(1.4)', clearProps: 'all'
-        });
-      }
+      if (pills.length) gsap.from(pills, {
+        opacity: 0, y: -9, scale: 0.9, duration: 0.36, stagger: 0.04,
+        ease: 'back.out(1.4)', clearProps: 'all'
+      });
     }, 120);
 
-    /* Карточки меню — ленивый вход через IntersectionObserver */
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
-        gsap.from(e.target, {
-          opacity: 0, y: 14, duration: 0.4, ease: 'power2.out', clearProps: 'all'
-        });
+        gsap.from(e.target, { opacity: 0, y: 14, duration: 0.4, ease: 'power2.out', clearProps: 'all' });
         io.unobserve(e.target);
       });
     }, { threshold: 0.07 });
 
-    /* Меню строится асинхронно → опрашиваем пока не появятся карточки */
-    var tries = 0;
-    var observed = new Set();
+    var tries = 0, observed = new Set();
     var poll = setInterval(function () {
       document.querySelectorAll('.menu-card').forEach(function (el) {
         if (!observed.has(el)) { observed.add(el); io.observe(el); }
@@ -176,10 +161,7 @@
 
   /* ── Квиз (quiz.html) ── */
   function runQuiz(gsap) {
-    gsap.from('.card', {
-      opacity: 0, scale: 0.93, y: 22,
-      duration: 0.58, ease: 'power3.out', clearProps: 'all'
-    });
+    gsap.from('.card', { opacity: 0, scale: 0.93, y: 22, duration: 0.58, ease: 'power3.out', clearProps: 'all' });
   }
 
   /* ── Доставка (delivery.html) ── */
@@ -193,9 +175,7 @@
       });
     }, { threshold: 0.07 });
     setTimeout(function () {
-      document.querySelectorAll('.menu-card, .sec-head').forEach(function (el) {
-        io.observe(el);
-      });
+      document.querySelectorAll('.menu-card, .sec-head').forEach(function (el) { io.observe(el); });
     }, 200);
   }
 
