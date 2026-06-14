@@ -23,8 +23,20 @@ function loadCMS() {
   } catch(e) { console.warn('CMS load error', e); return { kitchen: null, bar: null }; }
 }
 const _cms = loadCMS();
-let MENU = _cms.kitchen || MENU_DEFAULT;
+let MENU = _cms.kitchen || [];
 // === END CMS INTEGRATION (part 1 of 2) ===
+
+// Скрывает preloader как только меню отрисовано.
+// window.load остаётся как страховка, но реально срабатывает этот вызов.
+function _hidePreloader() {
+  const p = document.getElementById('preloader');
+  if (!p) return;
+  p.classList.add('done');
+  setTimeout(() => {
+    p.remove();
+    if (typeof window._chechilAnimReady === 'function') window._chechilAnimReady();
+  }, 400);
+}
 
 // === FETCH menu.json + design.json — единый источник для всех устройств ===
 // Оба файла загружаются параллельно. design.json хранит только themeSettings
@@ -55,10 +67,17 @@ let _menuFetchPending = true;
       if (typeof initPromoStrip === 'function') initPromoStrip();
       if (typeof initHappyHoursBanner === 'function') initHappyHoursBanner();
       if (typeof buildMenu === 'function') { buildCats(); buildMenu(); }
+      _hidePreloader();
     })
     .catch(() => {
       _menuFetchPending = false;
-      if (typeof buildCats === 'function') { buildCats(); buildMenu(); }
+      if (MENU.length || BAR_MENU.length) {
+        if (typeof buildCats === 'function') { buildCats(); buildMenu(); }
+      } else {
+        const mc = document.getElementById('menu-content');
+        if (mc) mc.innerHTML = '<div style="padding:52px 16px;text-align:center;color:#888;font-size:14px">Не удалось загрузить меню.<br>Проверьте соединение и обновите страницу.</div>';
+      }
+      _hidePreloader();
     });
 
   fetch('design.json' + v, { cache: 'no-store' })
@@ -923,7 +942,7 @@ function initHappyHoursBanner() {
 
 // === CMS INTEGRATION (part 2 of 2) ===
 // Применяем барное меню из CMS, если оно есть
-let BAR_MENU = window._menuJsonBar || _cms.bar || BAR_MENU_DEFAULT;
+let BAR_MENU = window._menuJsonBar || _cms.bar || [];
 // === END CMS INTEGRATION ===
 
 // ===== TODAY'S PROMO =====
