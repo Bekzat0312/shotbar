@@ -52,9 +52,9 @@ let _menuFetchPending = true;
       if (data.promos && typeof data.promos === 'object' && typeof applyCmsPromos === 'function') {
         applyCmsPromos(data.promos);
       }
-      if (typeof buildMenu === 'function') { buildCats(); buildMenu(); }
       if (typeof initPromoStrip === 'function') initPromoStrip();
       if (typeof initHappyHoursBanner === 'function') initHappyHoursBanner();
+      if (typeof buildMenu === 'function') { buildCats(); buildMenu(); }
     })
     .catch(() => {
       _menuFetchPending = false;
@@ -87,8 +87,8 @@ if (USE_LIGHT_IOS_MODE) {
 }
 
 function enterMode() {
-  setTimeout(initPromoStrip, 0);
-  setTimeout(initHappyHoursBanner, 0);
+  if (typeof initPromoStrip === 'function') initPromoStrip();
+  if (typeof initHappyHoursBanner === 'function') initHappyHoursBanner();
   if (!_menuFetchPending) { buildCats(); buildMenu(); }
   // else: fetch завершится и сам вызовет buildCats/buildMenu
 }

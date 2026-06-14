@@ -6,6 +6,17 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(self)"
     Content-Security-Policy = "default-src 'self' 'unsafe-inline' data: blob: https:;"
+
+# HTML-страницы — браузер всегда проверяет свежесть (304 если не изменилось)
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
 # Шрифты — кэш на 1 год (они не меняются)
 [[headers]]
   for = "/fonts/*"
