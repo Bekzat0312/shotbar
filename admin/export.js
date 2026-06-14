@@ -93,6 +93,8 @@ const DEFAULT_THEME_SETTINGS = {
   country: 'KZ',
   openingHours: '12:00–02:00',
   cuisine: 'Казахская кухня, Европейская кухня, Гриль',
+  // Анимации
+  animationsEnabled: true,
   // SEO по страницам
   pages: {
     index: {
@@ -704,6 +706,32 @@ function renderDesignPage() {
       }).join('<div style="border-top:1px solid #f0f0f0;margin-bottom:18px"></div>')}
     </div>
 
+    <!-- Анимации -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">✨</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Анимации сайта</div>
+          <div class="promo-card-sub">Плавное появление элементов на главной, в меню и квизе</div>
+        </div>
+      </div>
+      <div class="promo-fields">
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;font-weight:600;margin-bottom:8px">
+          <input type="checkbox" id="ds-animations" ${t.animationsEnabled !== false ? 'checked' : ''}
+            style="width:18px;height:18px;cursor:pointer;accent-color:var(--y)">
+          Включить анимации (GSAP)
+        </label>
+        <div style="font-size:12px;color:#666;line-height:1.55">
+          Кнопки главной плавно выезжают снизу, карточки меню — при прокрутке, квиз — масштаб. GSAP (~27 KB gzip) подгружается с CDN только при включённых анимациях.<br>
+          <b>Отключите</b> для максимальной скорости на слабых устройствах.
+        </div>
+        <div style="font-size:11px;color:#aaa;margin-top:8px;background:#f9f9f7;border-radius:8px;padding:8px 10px;line-height:1.6">
+          🔒 <b>Если CDN недоступен</b> — сайт работает без анимаций, ошибок нет.<br>
+          🔄 <b>Снять галочку</b> → сохранить → экспортировать — немедленно возвращает прежний вид.
+        </div>
+      </div>
+    </div>
+
     <!-- Применить на страницах -->
     <div class="promo-card">
       <div class="promo-card-hdr">
@@ -833,8 +861,9 @@ function saveDesignPage() {
     region:       v('ds-region'),
     country:      v('ds-country') || 'KZ',
     openingHours: v('ds-openingHours'),
-    cuisine:      v('ds-cuisine'),
-    pages:        pageSeo,
+    cuisine:          v('ds-cuisine'),
+    animationsEnabled: !!(g('ds-animations')?.checked),
+    pages:            pageSeo,
   };
   saveThemeSettings();
   notify('✅ Настройки дизайна сохранены — экспортируйте в GitHub чтобы применить на сайте');

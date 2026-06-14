@@ -441,7 +441,7 @@ body{
 </head>
 <body>
 <div id="preloader"><div class="preloader-star">⭐</div></div>
-<script>window.addEventListener('load',function(){var p=document.getElementById('preloader');if(p){p.classList.add('done');setTimeout(function(){p.remove()},400);}});</script>
+<script>window.addEventListener('load',function(){var p=document.getElementById('preloader');if(p){p.classList.add('done');setTimeout(function(){p.remove();if(typeof window._chechilAnimReady==='function')window._chechilAnimReady();},400);}});</script>
 <div class="bg"></div>
 <svg class="svg-defs" aria-hidden="true" focusable="false">
   <filter id="liquidGlass" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
@@ -881,6 +881,7 @@ document.addEventListener('DOMContentLoaded', function () {
 // Трекинг: просмотр страницы
 try { navigator.sendBeacon && navigator.sendBeacon('/.netlify/functions/track', JSON.stringify({ event: 'page_view' })); } catch(e) {}
 </script>
+<script src="js/animations.js" defer></script>
 
 </body>
 </html>

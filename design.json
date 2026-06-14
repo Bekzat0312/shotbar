@@ -45,6 +45,7 @@
     "country": "KZ",
     "openingHours": "12:00–02:00",
     "cuisine": "Казахская кухня, Европейская кухня, Гриль",
+    "animationsEnabled": true,
     "pages": {
       "index": {
         "title": "CHECHIL — Ресторан и бар в Уральске | Мангал, стейки, пиво",

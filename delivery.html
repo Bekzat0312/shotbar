@@ -175,7 +175,7 @@ document.addEventListener('keydown', e => {
 </head>
 <body>
 <div id="preloader"><div class="preloader-star">⭐</div></div>
-<script>window.addEventListener('load',function(){var p=document.getElementById('preloader');if(p){p.classList.add('done');setTimeout(function(){p.remove()},400);}});</script>
+<script>window.addEventListener('load',function(){var p=document.getElementById('preloader');if(p){p.classList.add('done');setTimeout(function(){p.remove();if(typeof window._chechilAnimReady==='function')window._chechilAnimReady();},400);}});</script>
 <div id="app">
   <div class="app-header">
     <div class="header-row">
@@ -276,5 +276,6 @@ document.addEventListener('keydown', e => {
     <button class="closed-modal-btn primary" onclick="closeClosedModal()">Посмотреть меню</button>
   </div>
 </div>
+<script src="js/animations.js" defer></script>
 </body>
 </html>
