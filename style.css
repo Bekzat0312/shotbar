@@ -172,6 +172,7 @@ body.night .fc-link:hover .fc-label { color: rgba(255,255,255,.45); }
 
 /* Kaspi Red badge */
 .kaspi-badge {
+  display: none;
   height: 32px; border-radius: 10px;
   display: flex; align-items: center; gap: 5px;
   padding: 0 9px 0 6px;
