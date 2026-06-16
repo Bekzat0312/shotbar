@@ -3314,6 +3314,20 @@
         "title": "У НАС ЕСТЬ KASPI RED!",
         "subtitle": "действует только на доставку!",
         "badge": ""
+      },
+      {
+        "id": 1781595663207,
+        "enabled": true,
+        "type": "text",
+        "pages": [
+          "menu",
+          "delivery"
+        ],
+        "link": "",
+        "icon": "🎁",
+        "title": "БОНУСНАЯ ПРОГРАММА CHECHIL!",
+        "subtitle": "вкусно и выгодно",
+        "badge": "до 10%"
       }
     ],
     "rules": {
