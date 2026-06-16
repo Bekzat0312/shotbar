@@ -38,7 +38,8 @@ function renderPromosPage() {
     </div>`;
   }).join('');
 
-  const bannersHtml = (p.banners || []).map(b => {
+  const bannersList = p.banners || [];
+  const bannersHtml = bannersList.map((b, i) => {
     const where = (Array.isArray(b.pages) ? b.pages : ['menu','delivery']).map(x => x==='menu'?'Меню':'Доставка').join(', ');
     const title = b.type === 'image' ? '🖼 Фото-баннер' : escH(b.title || '(без заголовка)');
     return `
@@ -49,6 +50,8 @@ function renderPromosPage() {
         <div class="daily-promo-desc">${where}${b.enabled === false ? ' · выкл' : ''}</div>
       </div>
       <div class="daily-promo-acts">
+        <button class="ib" onclick="moveBanner(${b.id},-1)" title="Выше" ${i===0?'disabled style="opacity:.3"':''}>⬆️</button>
+        <button class="ib" onclick="moveBanner(${b.id},1)" title="Ниже" ${i===bannersList.length-1?'disabled style="opacity:.3"':''}>⬇️</button>
         <button class="ib" onclick="openEditBanner(${b.id})" title="Редактировать">✏️</button>
         <button class="ib danger" onclick="deleteBanner(${b.id})" title="Удалить">🗑</button>
       </div>
@@ -588,6 +591,16 @@ function deleteBanner(id) {
   const b = promosData.banners.find(x=>x.id===id);
   if (!confirm(`Удалить баннер «${b?.title || 'фото'}»?`)) return;
   promosData.banners = promosData.banners.filter(x=>x.id!==id);
+  savePromos(promosData);
+  renderPromosPage();
+}
+
+function moveBanner(id, dir) {
+  const list = promosData.banners;
+  const i = list.findIndex(x => x.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
   savePromos(promosData);
   renderPromosPage();
 }
