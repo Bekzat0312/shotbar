@@ -5,7 +5,7 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(self)"
-    Content-Security-Policy = "default-src 'self' 'unsafe-inline' data: blob: https:;"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://res.cloudinary.com https://www.googletagmanager.com https://www.google-analytics.com; connect-src 'self' https://api.cloudinary.com https://www.google-analytics.com https://analytics.google.com https://www.googletagmanager.com; font-src 'self' data: https://fonts.gstatic.com; frame-src 'self'; object-src 'none'; base-uri 'self';"
 
 # HTML-страницы — браузер всегда проверяет свежесть (304 если не изменилось)
 [[headers]]
@@ -69,7 +69,7 @@
     Cache-Control = "no-store"
 
 [build]
-  command = "node scripts/inject-version.js"
+  command = "node scripts/inject-version.js && node scripts/inject-menu-schema.js"
   publish = "."
 
 [functions]

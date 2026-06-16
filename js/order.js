@@ -73,16 +73,17 @@ function onPhoneInput() {
       window._profile = data;
       window._pointsToUse = 0;
 
-      // Номер в базе (found) ИЛИ ранее подтверждён → подтверждать не нужно.
-      const known = !!(data.found || data.verified || window._verified);
-      const needOtp = data.otpEnabled && !known;
+      // Только подтверждённый код (сейчас или ранее, до 60 дней) открывает автозаполнение —
+      // одного факта «номер уже заказывал» недостаточно, иначе ПДн можно собрать перебором номеров.
+      const verified = !!(data.verified || window._verified);
+      const needOtp = data.otpEnabled && !verified;
       if (needOtp) {
         setFieldsEnabled(false);
         renderOtpArea('initial');
       } else {
         setFieldsEnabled(true);
         autofillProfile();
-        renderOtpArea(known && data.otpEnabled ? 'done' : 'hidden');
+        renderOtpArea(verified && data.otpEnabled ? 'done' : 'hidden');
       }
       renderBonusBanner();
       renderPayMethods();
@@ -148,8 +149,16 @@ async function verifyOtp() {
     const data = await r.json();
     if (data.ok) {
       window._verified = true; window._otpToken = data.token; window._verifiedPhone = digits;
-      if (window._profile) window._profile.verified = true;
-      renderOtpArea('done'); setFieldsEnabled(true); autofillProfile();
+      // Первый ответ customer-lookup не содержал ПДн (номер ещё не был подтверждён) —
+      // перезапрашиваем профиль с токеном, чтобы получить имя/адрес/баланс для автозаполнения.
+      try {
+        const r2 = await fetch('/.netlify/functions/customer-lookup', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: digits, otpToken: data.token }),
+        });
+        window._profile = await r2.json();
+      } catch (e) {}
+      renderOtpArea('done'); setFieldsEnabled(true); autofillProfile(); renderBonusBanner();
     } else { if (msg) { msg.style.color = '#c0392b'; msg.textContent = '✕ ' + (data.reason || 'неверный код'); } }
   } catch (e) { if (msg) msg.textContent = 'Ошибка сети'; }
 }

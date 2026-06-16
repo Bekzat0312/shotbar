@@ -3,6 +3,7 @@
 const customers = require('./lib/customers');
 const bonus = require('./lib/bonus');
 const settings = require('./lib/settings');
+const otp = require('./lib/otp');
 
 function json(code, body) {
   return {
@@ -28,22 +29,28 @@ exports.handler = async (event) => {
     }
 
     const p = await customers.getByPhone(ten);
-    const lifetime = p ? p.totalSpent : 0;
-    const balance = p ? p.bonusBalance : 0;
+
+    // ПДн (имя/адрес/дата рождения/бонусный баланс) отдаём только подтверждённому
+    // владельцу номера — иначе любой может перебором номеров собрать базу гостей.
+    const tokenOk = payload.otpToken ? otp.verifyToken(payload.otpToken, ten) : false;
+    const verified = !!(p && p.phoneVerified) || tokenOk || await otp.isVerified(ten);
+
+    const lifetime = verified && p ? p.totalSpent : 0;
+    const balance = verified && p ? p.bonusBalance : 0;
 
     return json(200, {
       found: !!p,
-      name: (p && p.name) || '',
-      address: (p && p.address) || '',
+      name: verified ? ((p && p.name) || '') : '',
+      address: verified ? ((p && p.address) || '') : '',
       bonusBalance: Math.floor(balance || 0),
-      bonusExpiresAt: (p && p.bonusExpiresAt) || null,
+      bonusExpiresAt: verified ? ((p && p.bonusExpiresAt) || null) : null,
       cashbackPercent: bonus.cashbackPercent(lifetime),
       redeemMaxPct: bonus.cfg().redeemMaxPct,
       bonusEnabled: bonus.cfg().enabled,
       redSurchargePct: parseFloat(settings.get('KASPI_RED_SURCHARGE_PCT')) || 0,
       cardEnabled: String(settings.get('HALYK_ENABLED') || 'off') === 'on',
-      birthday: (p && p.birthday) || '',
-      verified: !!(p && p.phoneVerified) || await require('./lib/otp').isVerified(ten),
+      birthday: verified ? ((p && p.birthday) || '') : '',
+      verified,
       otpEnabled: String(settings.get('OTP_ENABLED') || 'off') === 'on',
     });
   } catch (e) {

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
 <title>CHECHIL — Меню ресторана в Уральске</title>
 <!-- Preconnect: CDN шрифтов и Cloudinary — уменьшает TTFB на iOS/Instagram -->
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
@@ -159,8 +159,8 @@ body.night .app-header{background:#0a0a0a}
       <a href="/"><img class="header-logo" src="https://res.cloudinary.com/dggq4pjq2/image/upload/v1781197669/CHECHIL_Logo_%D0%A7_fwghqr.png" alt="CHECHIL"></a>
       <div style="flex:1;text-align:center;color:#fff;font-size:13px;font-weight:700;opacity:.9;">🍽️ Меню</div>
       <button class="mode-badge" id="mode-badge"><span id="mode-icon">🍽️</span><span id="mode-label">Меню</span></button>
-      <button class="night-toggle" id="night-toggle" onclick="toggleNight()" title="Ночной режим">🌙</button>
-      <button class="cart-btn" onclick="openCart()" id="cart-btn">🛒<span class="cart-count" id="cart-count">0</span></button>
+      <button class="night-toggle" id="night-toggle" onclick="toggleNight()" title="Ночной режим" aria-label="Ночной режим">🌙</button>
+      <button class="cart-btn" onclick="openCart()" id="cart-btn" aria-label="Корзина">🛒<span class="cart-count" id="cart-count">0</span></button>
     </div>
     <div class="app-promo-strip hidden" id="promo-strip">
       <span class="aps-icon" id="aps-icon">🥃</span>
@@ -208,16 +208,16 @@ body.night .app-header{background:#0a0a0a}
   <div class="sheet-hdr" style="position:relative;display:flex;align-items:center;gap:8px">
     <div class="sheet-title" id="sheet-title" style="flex:1">🛒 Корзина</div>
     <div class="sheet-hdr-actions">
-<button class="cart-action-btn trash" onclick="clearCart()" title="Очистить корзину">🗑</button>
-      <button class="cart-action-btn" onclick="closeCart()" title="Закрыть">✕</button>
+<button class="cart-action-btn trash" onclick="clearCart()" title="Очистить корзину" aria-label="Очистить корзину">🗑</button>
+      <button class="cart-action-btn" onclick="closeCart()" title="Закрыть" aria-label="Закрыть">✕</button>
     </div>
   </div>
   <div class="sheet-body" id="sheet-body"></div>
 </div>
 <div class="toast" id="toast"></div>
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-  <button class="lb-close" onclick="closeLightbox()">✕</button>
-  <img id="lb-img" src="" alt="">
+  <button class="lb-close" onclick="closeLightbox()" aria-label="Закрыть изображение">✕</button>
+  <img id="lb-img" alt="">
   <div class="lb-name" id="lb-name"></div>
 </div>
 <div id="closed-modal-overlay" class="closed-modal-overlay" style="display:none">

@@ -6,10 +6,15 @@ const https = require('https');
 const fs = require('fs');
 const path = require('path');
 
-const CLOUD_NAME = 'dggq4pjq2';
-const API_KEY = '835961683917681';
-const API_SECRET = 't7FnNhdnb_VnMWiIKg3iMrT8A_Q';
+const CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME || 'dggq4pjq2';
+const API_KEY = process.env.CLOUDINARY_API_KEY;
+const API_SECRET = process.env.CLOUDINARY_API_SECRET;
 const FOLDER = 'chechil';
+
+if (!API_KEY || !API_SECRET) {
+  console.error('Задайте CLOUDINARY_API_KEY и CLOUDINARY_API_SECRET в окружении (.env, не в коде).');
+  process.exit(1);
+}
 const CLOUD_BASE = `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/${FOLDER}/`;
 const MENU_PATH = path.join(__dirname, 'menu.json');
 

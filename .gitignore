@@ -6,6 +6,7 @@ node_modules/
 turso-env.txt
 cl-files.txt
 menu.html.bak
+.idea/
 
 # Capacitor / Mobile
 www/

@@ -4,8 +4,14 @@ const blobs = require('./blobs');
 const STORE = 'admin-users';
 const KEY = 'list';
 
-function hashPassword(password, salt) {
+// Легаси-хеш (одна SHA-256 итерация) — оставлен только для проверки старых записей,
+// новые пароли всегда хешируются через scrypt (hashPasswordScrypt).
+function hashPasswordLegacy(password, salt) {
   return crypto.createHash('sha256').update(salt + ':' + password).digest('hex');
+}
+
+function hashPasswordScrypt(password, salt) {
+  return crypto.scryptSync(password, salt, 64).toString('hex');
 }
 
 function generateSalt() {
@@ -29,12 +35,13 @@ async function create({ username, password, tabs }) {
     throw new Error('Администратор с таким логином уже существует');
   }
   const salt = generateSalt();
-  const hash = hashPassword(password, salt);
+  const hash = hashPasswordScrypt(password, salt);
   const user = {
     id: crypto.randomBytes(8).toString('hex'),
     username,
     hash,
     salt,
+    scheme: 'scrypt',
     tabs: Array.isArray(tabs) ? tabs : [],
     createdAt: Date.now(),
   };
@@ -55,7 +62,9 @@ async function verify(username, password) {
   const users = await list();
   const user = users.find(u => u.username.toLowerCase() === username.toLowerCase());
   if (!user) return null;
-  const expected = hashPassword(password, user.salt);
+
+  const isLegacy = user.scheme !== 'scrypt';
+  const expected = isLegacy ? hashPasswordLegacy(password, user.salt) : hashPasswordScrypt(password, user.salt);
   let match = false;
   try {
     match = crypto.timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(user.hash, 'hex'));
@@ -63,6 +72,14 @@ async function verify(username, password) {
     return null;
   }
   if (!match) return null;
+
+  // Прозрачно переводим старые SHA-256 записи на scrypt при успешном входе.
+  if (isLegacy) {
+    user.hash = hashPasswordScrypt(password, user.salt);
+    user.scheme = 'scrypt';
+    await blobs.store(STORE).setJSON(KEY, users).catch(() => {});
+  }
+
   return { id: user.id, username: user.username, tabs: user.tabs };
 }
 

@@ -21,15 +21,20 @@ function intlPhone(d) {
 
 function enabled() { return String(settings.get('OTP_ENABLED') || 'off') === 'on'; }
 function channel() { return String(settings.get('OTP_CHANNEL') || 'test'); }
-function secret() { return settings.get('TG_WEBHOOK_SECRET') || process.env.SESSION_SECRET || 'chechil-otp-secret'; }
+// Без реального секрета в env подписанный токен бесполезен — фейлимся закрыто
+// (как в lib/session.js), а не откатываемся на захардкоженную строку: иначе
+// любой мог бы подделать токен «телефон подтверждён» и обойти OTP-защиту.
+function secret() { return settings.get('TG_WEBHOOK_SECRET') || process.env.SESSION_SECRET || ''; }
 
 // ── Подписанный токен «телефон подтверждён» (живёт 30 мин — на оформление) ──
 function signToken(phoneDigits) {
+  if (!secret()) return '';
   const payload = Buffer.from(phoneDigits + '|' + (Date.now() + 30 * 60000)).toString('base64url');
   const sig = crypto.createHmac('sha256', secret()).update(payload).digest('base64url');
   return payload + '.' + sig;
 }
 function verifyToken(token, phone) {
+  if (!secret() || !token) return false;
   try {
     const d = normPhone(phone);
     const [payload, sig] = String(token).split('.');

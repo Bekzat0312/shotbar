@@ -2,6 +2,10 @@
 let FREE_DELIVERY_MIN = 20000;
 // ===== END CONSTANTS =====
 
+// Экранирование текста из menu.json перед вставкой через innerHTML — названия/описания
+// задаёт админ через CMS, но кавычка или "<" в названии не должна ломать вёрстку.
+function escH(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
 // === CMS INTEGRATION ===
 function filterHidden(arr) {
   return arr
@@ -145,7 +149,7 @@ function buildMenu() {
     sec.id = 'sec-' + cat.id;
     const hasPromo = cat.promoDay && cat.promoDay === todayDay;
     const suffix = hasPromo ? ' 🔥' : '';
-    sec.innerHTML = `<div class="sec-head"><span class="sec-title">${cat.name}</span><span class="sec-count">${cat.items.length} ${countText}${suffix}</span></div><div class="cards-grid">${sortByPriceDesc(cat.items).map(it => renderer(it)).join('')}</div>`;
+    sec.innerHTML = `<div class="sec-head"><span class="sec-title">${escH(cat.name)}</span><span class="sec-count">${cat.items.length} ${countText}${suffix}</span></div><div class="cards-grid">${sortByPriceDesc(cat.items).map(it => renderer(it)).join('')}</div>`;
     menuContent.appendChild(sec);
     initDeferredMenuImages(sec);
     return sec;
@@ -176,7 +180,7 @@ function buildMenu() {
 
 function card(it) {
   const imgUrl = it.img && it.img.trim();
-  const safeName = it.name.replace(/'/g, "&#39;");
+  const safeName = escH(it.name);
   const imgHtml = buildMenuImg(imgUrl, safeName, it.id);
   const emoji = it.emoji || '🍽️';
   const inCart = cart[it.id] || 0;
@@ -203,7 +207,7 @@ function card(it) {
     ${saleTag}
     <div class="card-img" onclick="(function(d){var i=d.querySelector('img');if(i)openLightbox(i.dataset.src||i.src,i.alt);})(this);event.stopPropagation();">${imgHtml}<span class="fallback" style="display:${imgUrl?'none':'flex'}">${emoji}</span></div>
     <div class="card-body">
-      <div><div class="card-name">${it.name}</div>${it.desc?`<div class="card-desc">${it.desc}</div>`:''}</div>
+      <div><div class="card-name">${escH(it.name)}</div>${it.desc?`<div class="card-desc">${escH(it.desc)}</div>`:''}</div>
       <div class="card-bottom">
         ${priceHtml}
         ${btn}
@@ -554,9 +558,10 @@ function renderSheet() {
     const hhActive = hhCart && !(_rule('barPromoBlocksHH') && cartHasBarPromo());
     const saleMark = promoApplied ? '' : (getActiveDeal(it.id) ? ' 🔥' : ((isMain && hhActive) ? ' ⚡' : ((!isMain && it.saleDay === todayDay && it.salePrice) ? ' 🔥' : '')));
     const imgUrl = it.img && it.img.trim();
+    const safeItName = escH(it.name);
     html+=`<div class="ci">
-      <div class="ci-img">${imgUrl?`<img src="${imgUrl}" alt="${it.name}" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='<span style=\"font-size:24px;display:flex;align-items:center;justify-content:center;height:100%\">${it.emoji||'🍽️'}</span>'">`:'<span style="font-size:24px;display:flex;align-items:center;justify-content:center;height:100%">'+(it.emoji||'🍽️')+'</span>'}</div>
-      <div class="ci-info"><div class="ci-name">${it.name}</div><div class="ci-price">${itemPrice.toLocaleString('ru-RU')} ₸ × ${q} = ${sub.toLocaleString('ru-RU')} ₸${saleMark}</div></div>
+      <div class="ci-img">${imgUrl?`<img src="${imgUrl}" alt="${safeItName}" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='<span style=\"font-size:24px;display:flex;align-items:center;justify-content:center;height:100%\">${it.emoji||'🍽️'}</span>'">`:'<span style="font-size:24px;display:flex;align-items:center;justify-content:center;height:100%">'+(it.emoji||'🍽️')+'</span>'}</div>
+      <div class="ci-info"><div class="ci-name">${safeItName}</div><div class="ci-price">${itemPrice.toLocaleString('ru-RU')} ₸ × ${q} = ${sub.toLocaleString('ru-RU')} ₸${saleMark}</div></div>
       <div class="ci-qty"><button onclick="chg(${id},-1,event)">−</button><span>${q}</span><button onclick="chg(${id},1,event)">+</button></div>
     </div>`;
   }
@@ -993,7 +998,7 @@ function barCard(it) {
   const saleTag = dealSale != null ? (deal.label || ('−' + Math.round((1 - dealSale / it.price) * 100) + '%')) : 'СКИДКА';
   const emoji = it.emoji || '🍹';
   const imgUrl = it.img && it.img.trim();
-  const safeName = it.name.replace(/'/g, "&#39;");
+  const safeName = escH(it.name);
   const fallbackIcon = it.volume && it.volume.includes('л') && parseFloat(it.volume) >= 0.5 ? '🍾' : emoji;
   const imgHtml = buildMenuImg(imgUrl, safeName, it.id);
 
@@ -1020,8 +1025,8 @@ function barCard(it) {
     </div>
     <div class="card-body">
       <div>
-        <div class="card-name">${it.name}</div>
-        ${it.desc ? `<div class="card-desc">${it.desc}</div>` : ''}
+        <div class="card-name">${escH(it.name)}</div>
+        ${it.desc ? `<div class="card-desc">${escH(it.desc)}</div>` : ''}
       </div>
       <div class="card-bottom">
         ${priceHtml}
@@ -1199,6 +1204,7 @@ function openLightbox(src, name) {
   const img = document.getElementById('lb-img');
   const nm = document.getElementById('lb-name');
   img.src = src;
+  img.alt = name || '';
   nm.textContent = name || '';
   lb.classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -1207,6 +1213,7 @@ function openLightbox(src, name) {
 function closeLightbox() {
   document.getElementById('lightbox').classList.remove('open');
   document.body.style.overflow = '';
+  document.getElementById('lb-img').removeAttribute('src');
 }
 
 // Close on Escape

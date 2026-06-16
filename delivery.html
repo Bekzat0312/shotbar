@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
 <title>CHECHIL — Ресторан & Бар в Уральске | Меню с доставкой</title>
 <!-- Preconnect: CDN шрифтов и Cloudinary — уменьшает TTFB на iOS/Instagram -->
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
@@ -180,11 +180,11 @@ document.addEventListener('keydown', e => {
     <div class="header-row">
       <a href="/"><img class="header-logo" src="https://res.cloudinary.com/dggq4pjq2/image/upload/v1781197669/logo_obc9sc.png" alt="CHECHIL"></a><div class="header-title">Соберите свой заказ 👇</div>
       <button class="mode-badge" id="mode-badge" ><span id="mode-icon">🛵</span><span id="mode-label">Доставка</span></button>
-      <button class="night-toggle" id="night-toggle" onclick="toggleNight()" title="Ночной режим">🌙</button>
+      <button class="night-toggle" id="night-toggle" onclick="toggleNight()" title="Ночной режим" aria-label="Ночной режим">🌙</button>
       <button class="search-btn" id="search-btn" onclick="toggleSearch()" title="Поиск по меню" aria-label="Поиск">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
       </button>
-      <button class="cart-btn" onclick="openCart()" id="cart-btn">🛒<span class="cart-count" id="cart-count">0</span></button>
+      <button class="cart-btn" onclick="openCart()" id="cart-btn" aria-label="Корзина">🛒<span class="cart-count" id="cart-count">0</span></button>
     </div>
   <div class="search-bar" id="search-bar">
     <div class="search-wrap">
@@ -240,16 +240,16 @@ document.addEventListener('keydown', e => {
   <div class="sheet-hdr" style="position:relative;display:flex;align-items:center;gap:8px">
     <div class="sheet-title" id="sheet-title" style="flex:1">🛒 Корзина</div>
     <div class="sheet-hdr-actions">
-<button class="cart-action-btn trash" onclick="clearCart()" title="Очистить корзину">🗑</button>
-      <button class="cart-action-btn" onclick="closeCart()" title="Закрыть">✕</button>
+<button class="cart-action-btn trash" onclick="clearCart()" title="Очистить корзину" aria-label="Очистить корзину">🗑</button>
+      <button class="cart-action-btn" onclick="closeCart()" title="Закрыть" aria-label="Закрыть">✕</button>
     </div>
   </div>
   <div class="sheet-body" id="sheet-body"></div>
 </div>
 <div class="toast" id="toast"></div>
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-  <button class="lb-close" onclick="closeLightbox()">✕</button>
-  <img id="lb-img" src="" alt="">
+  <button class="lb-close" onclick="closeLightbox()" aria-label="Закрыть изображение">✕</button>
+  <img id="lb-img" alt="">
   <div class="lb-name" id="lb-name"></div>
 </div>
 <div id="closed-modal-overlay" class="closed-modal-overlay" style="display:none">
