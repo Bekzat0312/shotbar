@@ -112,7 +112,7 @@ async function renderBotPage() {
       fld('PROVERKACHEKA_API_URL','API URL','по умолчанию https://pay.proverkacheka.kz/api') +
       sec('PROVERKACHEKA_API_KEY','API-ключ (X-API-Key)','из кабинета pay.proverkacheka.kz') +
       sec('PROVERKACHEKA_WEBHOOK_SECRET','Секрет вебхука','для проверки подписи оплаты (вебхук на /.netlify/functions/kaspi-callback)') +
-      fld('KASPI_RED_SURCHARGE_PCT','Наценка Kaspi Red, %','+% к заказу при оплате в рассрочку (Red)'))}
+      `<div style="font-size:12px;color:#999">Наценка Kaspi Red перенесена во вкладку «Акции»</div>`)}
     ${card('🟢 Halyk ePay (карты Visa/MC + авария)',
       selField('HALYK_ENABLED','Оплата картой',[{v:'off',t:'Выключена'},{v:'on',t:'Включена'}],'второй способ оплаты + аварийный, если Kaspi не сработал (Gold)') +
       selField('HALYK_TEST','Режим',[{v:'on',t:'🧪 Тест (test-epay)'},{v:'off',t:'Боевой (homebank)'}],'тестовые vs боевые эндпоинты ePay') +
@@ -131,15 +131,6 @@ async function renderBotPage() {
       fld('RKEEPER_COUNTRY','Страна','') +
       fld('RKEEPER_TZ_OFFSET','Часовой пояс (UTC+)','Уральск = 5') +
       fld('RKEEPER_DELIVERY_MIN','Плановая доставка через, мин',''))}
-    ${card('⭐ Бонусная система (кэшбэк)',
-      selField('BONUS_ENABLED','Бонусы',[{v:'on',t:'Включены'},{v:'off',t:'Выключены'}],'') +
-      fld('BONUS_TIER1_PCT','Базовый кэшбэк, %','новый клиент') +
-      fld('BONUS_TIER1_MAX','Порог 2 уровня, ₸','потрачено за всё время для следующего %') +
-      fld('BONUS_TIER2_PCT','Кэшбэк 2 уровня, %','') +
-      fld('BONUS_TIER2_MAX','Порог 3 уровня, ₸','напр. 300000 — постоянный максимум') +
-      fld('BONUS_TIER3_PCT','Кэшбэк 3 уровня (макс), %','') +
-      fld('BONUS_REDEEM_MAX_PCT','Можно оплатить баллами, % от чека','напр. 50 — половину чека') +
-      fld('BONUS_TTL_DAYS','Баллы сгорают через, дней','напр. 60 — два месяца'))}
     ${card('🛵 Прочее',
       selField('BOT_DEBUG','Режим отладки',[{v:'',t:'Выкл'},{v:'on',t:'🐞 Вкл — слать текст ошибок в чат'}],'включи на время настройки — бот будет присылать реальную причину ошибки') +
       fld('MENU_URL','URL меню','порог бесплатной доставки настраивается во вкладке «Акции»'))}
@@ -151,8 +142,7 @@ async function renderBotPage() {
   _renderNotifyPaidList();
 }
 
-const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','NOTIFY_PAID_CHAT_IDS','ADMIN_CHAT_ID','ADMIN_USERNAMES','MENU_LINK','OTP_ENABLED','OTP_CHANNEL','TELEGRAM_GATEWAY_TOKEN','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','ADMIN_AI_BASE_URL','ADMIN_AI_MODEL','ADMIN_AI_KEY','PROVERKACHEKA_API_URL','PROVERKACHEKA_API_KEY','PROVERKACHEKA_WEBHOOK_SECRET','KASPI_RED_SURCHARGE_PCT','HALYK_ENABLED','HALYK_TEST','HALYK_CLIENT_ID','HALYK_CLIENT_SECRET','HALYK_TERMINAL_ID','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL',
-'BONUS_ENABLED','BONUS_TIER1_MAX','BONUS_TIER1_PCT','BONUS_TIER2_MAX','BONUS_TIER2_PCT','BONUS_TIER3_PCT','BONUS_REDEEM_MAX_PCT','BONUS_TTL_DAYS'];
+const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','NOTIFY_PAID_CHAT_IDS','ADMIN_CHAT_ID','ADMIN_USERNAMES','MENU_LINK','OTP_ENABLED','OTP_CHANNEL','TELEGRAM_GATEWAY_TOKEN','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','ADMIN_AI_BASE_URL','ADMIN_AI_MODEL','ADMIN_AI_KEY','PROVERKACHEKA_API_URL','PROVERKACHEKA_API_KEY','PROVERKACHEKA_WEBHOOK_SECRET','HALYK_ENABLED','HALYK_TEST','HALYK_CLIENT_ID','HALYK_CLIENT_SECRET','HALYK_TERMINAL_ID','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL'];
 const BOT_SECRET_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','LLM_API_KEY','RKEEPER_SID','PROVERKACHEKA_API_KEY','PROVERKACHEKA_WEBHOOK_SECRET','HALYK_CLIENT_ID','HALYK_CLIENT_SECRET','TELEGRAM_GATEWAY_TOKEN','ADMIN_AI_KEY'];
 
 async function saveBotSettings() {

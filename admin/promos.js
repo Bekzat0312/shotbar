@@ -1,7 +1,14 @@
-function renderPromosPage() {
+async function renderPromosPage() {
   const p = promosData;
   const hh = p.happyHours;
   const fd = p.freeDelivery;
+
+  let op = {};
+  try {
+    const res = await fetch('/.netlify/functions/settings-get', { credentials: 'same-origin' });
+    if (res.ok) { const d = await res.json(); op = d.operational || {}; }
+  } catch (e) { /* настройки бота недоступны — показываем поля пустыми */ }
+  const bonusEnabled = op.BONUS_ENABLED !== 'off';
 
   const dailyHtml = p.daily.map(d => `
     <div class="daily-promo-item">
@@ -108,6 +115,52 @@ function renderPromosPage() {
       <button class="promo-save-btn" onclick="saveFreeDelivery()">Сохранить</button>
     </div>
 
+    <!-- Наценка Kaspi Red -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">💳</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Наценка Kaspi Red</div>
+          <div class="promo-card-sub">+% к заказу при оплате в рассрочку (Kaspi Red)</div>
+        </div>
+      </div>
+      <div class="promo-fields">
+        <div><label>Наценка, %</label><input id="kr-pct" value="${escH(op.KASPI_RED_SURCHARGE_PCT||'')}" placeholder="7"></div>
+      </div>
+      <button class="promo-save-btn" onclick="saveKaspiRedSurcharge()">Сохранить</button>
+    </div>
+
+    <!-- Бонусная система -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">⭐</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Бонусная система (кэшбэк)</div>
+          <div class="promo-card-sub">Кэшбэк баллами с покупок, уровни и сгорание баллов</div>
+        </div>
+        <label class="promo-toggle" title="${bonusEnabled?'Выключить':'Включить'}">
+          <input type="checkbox" id="bn-enabled" ${bonusEnabled?'checked':''} onchange="toggleBonusEnabled(this.checked)">
+          <span class="promo-toggle-slider"></span>
+        </label>
+      </div>
+      <div class="promo-fields">
+        <div class="fr">
+          <div><label>Базовый кэшбэк, %</label><input id="bn-tier1-pct" value="${escH(op.BONUS_TIER1_PCT||'')}" placeholder="5"></div>
+          <div><label>Порог 2 уровня, ₸</label><input id="bn-tier1-max" value="${escH(op.BONUS_TIER1_MAX||'')}" placeholder="100000"></div>
+        </div>
+        <div class="fr">
+          <div><label>Кэшбэк 2 уровня, %</label><input id="bn-tier2-pct" value="${escH(op.BONUS_TIER2_PCT||'')}" placeholder="7"></div>
+          <div><label>Порог 3 уровня, ₸</label><input id="bn-tier2-max" value="${escH(op.BONUS_TIER2_MAX||'')}" placeholder="300000"></div>
+        </div>
+        <div class="fr">
+          <div><label>Кэшбэк 3 уровня (макс), %</label><input id="bn-tier3-pct" value="${escH(op.BONUS_TIER3_PCT||'')}" placeholder="10"></div>
+          <div><label>Можно оплатить баллами, % от чека</label><input id="bn-redeem-max" value="${escH(op.BONUS_REDEEM_MAX_PCT||'')}" placeholder="50"></div>
+        </div>
+        <div><label>Баллы сгорают через, дней</label><input id="bn-ttl" value="${escH(op.BONUS_TTL_DAYS||'')}" placeholder="60"></div>
+      </div>
+      <button class="promo-save-btn" onclick="saveBonusSystem()">Сохранить</button>
+    </div>
+
     <!-- Ежедневные акции -->
     <div class="promo-card">
       <div class="promo-card-hdr">
@@ -172,6 +225,56 @@ function saveFreeDelivery() {
   const minSum = parseInt(document.getElementById('fd-min').value) || 0;
   promosData.freeDelivery = { ...promosData.freeDelivery, minSum };
   savePromos(promosData);
+}
+
+// ─── Наценка Kaspi Red (серверные настройки бота) ───
+async function saveKaspiRedSurcharge() {
+  const pct = document.getElementById('kr-pct').value.trim();
+  try {
+    const res = await fetch('/.netlify/functions/settings-save', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ KASPI_RED_SURCHARGE_PCT: pct }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Ошибка сохранения');
+    notify('✅ Наценка Kaspi Red сохранена');
+  } catch (e) { notify('⚠️ ' + e.message); }
+}
+
+// ─── Бонусная система (серверные настройки бота) ───
+async function toggleBonusEnabled(enabled) {
+  try {
+    const res = await fetch('/.netlify/functions/settings-save', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ BONUS_ENABLED: enabled ? 'on' : 'off' }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Ошибка сохранения');
+    notify('✅ Сохранено');
+  } catch (e) { notify('⚠️ ' + e.message); }
+}
+async function saveBonusSystem() {
+  const payload = {
+    BONUS_TIER1_PCT: document.getElementById('bn-tier1-pct').value.trim(),
+    BONUS_TIER1_MAX: document.getElementById('bn-tier1-max').value.trim(),
+    BONUS_TIER2_PCT: document.getElementById('bn-tier2-pct').value.trim(),
+    BONUS_TIER2_MAX: document.getElementById('bn-tier2-max').value.trim(),
+    BONUS_TIER3_PCT: document.getElementById('bn-tier3-pct').value.trim(),
+    BONUS_REDEEM_MAX_PCT: document.getElementById('bn-redeem-max').value.trim(),
+    BONUS_TTL_DAYS: document.getElementById('bn-ttl').value.trim(),
+  };
+  try {
+    const res = await fetch('/.netlify/functions/settings-save', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Ошибка сохранения');
+    notify('✅ Бонусная система сохранена');
+  } catch (e) { notify('⚠️ ' + e.message); }
 }
 
 // ─── Ежедневные акции: модалка ───
