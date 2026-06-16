@@ -43,15 +43,15 @@ document.addEventListener('keydown', e => {
         <div style="flex:1;height:1px;background:#eee"></div>
       </div>
       <div class="fg">
-        <label>Логин</label>
-        <input type="text" id="sub-login" placeholder="Логин сотрудника" autocomplete="username">
+        <label for="sub-login">Логин</label>
+        <input type="text" id="sub-login" placeholder="Логин сотрудника" autocomplete="username" aria-describedby="login-err">
       </div>
       <div class="fg">
-        <label>Пароль</label>
-        <input type="password" id="sub-password" placeholder="Пароль" autocomplete="current-password" onkeydown="if(event.key==='Enter')subadminLogin()">
+        <label for="sub-password">Пароль</label>
+        <input type="password" id="sub-password" placeholder="Пароль" autocomplete="current-password" onkeydown="if(event.key==='Enter')subadminLogin()" aria-describedby="login-err">
       </div>
-      <button class="btn-login" onclick="subadminLogin()" style="margin-top:2px">Войти как сотрудник</button>
-      <div class="login-err" id="login-err"></div>
+      <button type="button" class="btn-login" onclick="subadminLogin()" style="margin-top:2px">Войти как сотрудник</button>
+      <div class="login-err" id="login-err" role="alert" aria-live="assertive"></div>
     </div>
   </div>
 </div>
@@ -68,24 +68,24 @@ document.addEventListener('keydown', e => {
       </div>
       <button class="logout-btn" onclick="logout()">Выйти</button>
     </div>
-    <div class="sb-nav">
-      <div class="sbn-item" id="tab-dashboard" onclick="switchTab('dashboard')"><span class="sbn-em">📊</span> Дашборд</div>
+    <nav class="sb-nav" aria-label="Разделы CMS">
+      <button type="button" class="sbn-item" id="tab-dashboard" onclick="switchTab('dashboard')"><span class="sbn-em" aria-hidden="true">📊</span> Дашборд</button>
       <div class="sbn-section" id="sbn-sec-menu">Меню</div>
-      <div class="sbn-item active" id="tab-kitchen" onclick="switchTab('kitchen')"><span class="sbn-em">🍽</span> Кухня</div>
-      <div class="sbn-item" id="tab-bar" onclick="switchTab('bar')"><span class="sbn-em">🍺</span> Бар</div>
+      <button type="button" class="sbn-item active" id="tab-kitchen" onclick="switchTab('kitchen')"><span class="sbn-em" aria-hidden="true">🍽</span> Кухня</button>
+      <button type="button" class="sbn-item" id="tab-bar" onclick="switchTab('bar')"><span class="sbn-em" aria-hidden="true">🍺</span> Бар</button>
       <div class="sbn-section" id="sbn-sec-mkt">Маркетинг</div>
-      <div class="sbn-item" id="tab-promos" onclick="switchTab('promos')"><span class="sbn-em">🔥</span> Акции</div>
-      <div class="sbn-item" id="tab-clients" onclick="switchTab('clients')"><span class="sbn-em">👥</span> Клиенты</div>
-      <div class="sbn-item" id="tab-promocodes" onclick="switchTab('promocodes')"><span class="sbn-em">🎟</span> Промокоды</div>
+      <button type="button" class="sbn-item" id="tab-promos" onclick="switchTab('promos')"><span class="sbn-em" aria-hidden="true">🔥</span> Акции</button>
+      <button type="button" class="sbn-item" id="tab-clients" onclick="switchTab('clients')"><span class="sbn-em" aria-hidden="true">👥</span> Клиенты</button>
+      <button type="button" class="sbn-item" id="tab-promocodes" onclick="switchTab('promocodes')"><span class="sbn-em" aria-hidden="true">🎟</span> Промокоды</button>
       <div class="sbn-section" id="sbn-sec-settings">Настройки</div>
-      <div class="sbn-item" id="tab-index" onclick="switchTab('index')"><span class="sbn-em">🏠</span> Сайт</div>
-      <div class="sbn-item" id="tab-bot" onclick="switchTab('bot')"><span class="sbn-em">🤖</span> Бот</div>
-      <div class="sbn-item" id="tab-design" onclick="switchTab('design')"><span class="sbn-em">🎨</span> Дизайн</div>
-      <div class="sbn-item" id="tab-github" onclick="switchTab('github')"><span class="sbn-em">🐙</span> GitHub</div>
+      <button type="button" class="sbn-item" id="tab-index" onclick="switchTab('index')"><span class="sbn-em" aria-hidden="true">🏠</span> Сайт</button>
+      <button type="button" class="sbn-item" id="tab-bot" onclick="switchTab('bot')"><span class="sbn-em" aria-hidden="true">🤖</span> Бот</button>
+      <button type="button" class="sbn-item" id="tab-design" onclick="switchTab('design')"><span class="sbn-em" aria-hidden="true">🎨</span> Дизайн</button>
+      <button type="button" class="sbn-item" id="tab-github" onclick="switchTab('github')"><span class="sbn-em" aria-hidden="true">🐙</span> GitHub</button>
       <div class="sbn-section" id="sbn-system-section" style="display:none">Система</div>
-      <div class="sbn-item" id="tab-balance" onclick="switchTab('balance')" style="display:none"><span class="sbn-em">💰</span> Баланс</div>
-      <div class="sbn-item" id="tab-superadmin" onclick="switchTab('superadmin')" style="display:none"><span class="sbn-em">🔐</span> Суперадмин</div>
-    </div>
+      <button type="button" class="sbn-item" id="tab-balance" onclick="switchTab('balance')" style="display:none"><span class="sbn-em" aria-hidden="true">💰</span> Баланс</button>
+      <button type="button" class="sbn-item" id="tab-superadmin" onclick="switchTab('superadmin')" style="display:none"><span class="sbn-em" aria-hidden="true">🔐</span> Суперадмин</button>
+    </nav>
     <div id="cat-list"></div>
     <div class="add-cat-btn" id="add-cat-btn" onclick="openAddCat()">+ Добавить категорию</div>
   </div>
@@ -107,7 +107,7 @@ document.addEventListener('keydown', e => {
   </div>
 </div>
 </div>
-<div class="mo" id="mo" onclick="closeMoOverlay(event)"><div class="md" id="md"></div></div>
+<div class="mo" id="mo" onclick="closeMoOverlay(event)" role="dialog" aria-modal="true" aria-label="Окно редактирования"><div class="md" id="md"></div></div>
 
 <script>
 // =====================
@@ -179,6 +179,38 @@ document.addEventListener('keydown', e => {
 
   window.addEventListener('load', init);
 })();
+
+// Фокус-ловушка для модалки #mo (открывается из export.js/superadmin.js/menu-editor.js
+// напрямую через classList.add('open')) — следим за классом, а не оборачиваем каждый вызов.
+(function () {
+  const mo = document.getElementById('mo');
+  if (!mo) return;
+  let trigger = null;
+  function handler(e) {
+    if (e.key === 'Escape') { if (typeof closeMo === 'function') closeMo(); return; }
+    if (e.key !== 'Tab') return;
+    const els = Array.from(mo.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])'))
+      .filter(el => !el.disabled && el.offsetParent !== null);
+    if (!els.length) return;
+    const first = els[0], last = els[els.length - 1];
+    if (e.shiftKey) { if (document.activeElement === first) { last.focus(); e.preventDefault(); } }
+    else { if (document.activeElement === last) { first.focus(); e.preventDefault(); } }
+  }
+  new MutationObserver(function () {
+    const isOpen = mo.classList.contains('open');
+    if (isOpen) {
+      trigger = document.activeElement;
+      document.addEventListener('keydown', handler);
+      setTimeout(function () {
+        const first = mo.querySelector('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])');
+        if (first) first.focus();
+      }, 60);
+    } else {
+      document.removeEventListener('keydown', handler);
+      if (trigger) { trigger.focus(); trigger = null; }
+    }
+  }).observe(mo, { attributes: true, attributeFilter: ['class'] });
+})();
 </script>
 <script src="admin/data.js"></script>
 <script src="admin/ui.js"></script>
@@ -222,8 +254,9 @@ document.addEventListener('keydown', e => {
     <div class="ai-example" onclick="aiQuickSend(this)">Измени цену рибая на 6200</div>
   </div>
   <div id="ai-input-row">
+    <label for="ai-input" class="sr-only">Сообщение ИИ-агенту</label>
     <textarea id="ai-input" placeholder="Напиши команду…" rows="1" onkeydown="aiInputKey(event)" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px'"></textarea>
-    <button id="ai-send" onclick="sendAiMsg()">↑</button>
+    <button type="button" id="ai-send" onclick="sendAiMsg()" aria-label="Отправить">↑</button>
   </div>
 </div>
 

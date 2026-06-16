@@ -107,8 +107,12 @@ document.addEventListener('keydown', e => {
     .question {
         font-size: 1.7rem;
         font-weight: 700;
-        margin-bottom: 20px;
+        margin: 0 0 20px;
         color: #1f2937;
+    }
+    .sr-only {
+        position: absolute; width: 1px; height: 1px;
+        overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap;
     }
     .input-group {
         display: flex;
@@ -314,17 +318,18 @@ src="https://www.facebook.com/tr?id=2143626936474556&ev=PageView&noscript=1"
         <p>Акция только для именинников</p>
     </div>
     <div class="content">
-        <div class="question">
+        <h2 class="question" id="ageQuestion">
             Сколько полных лет исполняется?
-        </div>
+        </h2>
         <div class="input-group">
-            <input type="number" id="ageInput" class="age-input" placeholder="Например, 25" min="18" max="99" step="1" inputmode="numeric">
+            <label for="ageInput" class="sr-only">Сколько полных лет исполняется?</label>
+            <input type="number" id="ageInput" class="age-input" placeholder="Например, 25" min="18" max="99" step="1" inputmode="numeric" aria-describedby="errorMsg" aria-required="true" required>
             <button id="submitBtn" class="submit-btn">Получить подарок →</button>
         </div>
-        <div id="errorMsg" class="error-msg">
+        <div id="errorMsg" class="error-msg" role="alert" aria-live="assertive">
             ⚠️ Укажите возраст от 21 до 99 лет (акция для совершеннолетних).
         </div>
-        <div id="resultBox" class="result">
+        <div id="resultBox" class="result" aria-live="polite">
             <div id="resultText" class="result-text"></div>
             <div class="result-sub">
                 🎉 Предъявите удостоверение личности официанту.<br>

@@ -23,14 +23,14 @@
 <body>
   <div class="card">
     <img class="logo" src="https://res.cloudinary.com/dggq4pjq2/image/upload/v1781197669/logo_obc9sc.png" alt="CHECHIL" onerror="this.style.display='none'">
-    <div id="loading"><div class="star">⭐</div><p class="muted" style="margin-top:14px">Готовим оплату…</p></div>
-    <div id="ready" style="display:none">
+    <div id="loading" role="status" aria-live="polite"><div class="star" aria-hidden="true">⭐</div><p class="muted" style="margin-top:14px">Готовим оплату…</p></div>
+    <div id="ready" style="display:none" aria-live="polite">
       <h1>Оплата картой</h1>
       <div class="sum" id="sum">—</div>
       <p class="muted">Visa / Mastercard через Halyk ePay. Данные карты вводятся в защищённой форме банка.</p>
       <button class="btn" id="payBtn">Оплатить картой</button>
     </div>
-    <div class="err" id="err"></div>
+    <div class="err" id="err" role="alert" aria-live="assertive"></div>
   </div>
 <script>
 (async function(){

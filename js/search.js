@@ -10,7 +10,7 @@ function openSearch() {
   const bar = document.getElementById('search-bar');
   const btn = document.getElementById('search-btn');
   if (bar) bar.classList.add('open');
-  if (btn) btn.classList.add('active');
+  if (btn) { btn.classList.add('active'); btn.setAttribute('aria-expanded', 'true'); }
   setTimeout(function() {
     const inp = document.getElementById('search-inp');
     if (inp) inp.focus();
@@ -24,7 +24,7 @@ function closeSearch() {
   const inp = document.getElementById('search-inp');
   const clr = document.getElementById('search-clear');
   if (bar) bar.classList.remove('open');
-  if (btn) btn.classList.remove('active');
+  if (btn) { btn.classList.remove('active'); btn.setAttribute('aria-expanded', 'false'); }
   if (inp) inp.value = '';
   if (clr) clr.classList.remove('vis');
   buildCats();
@@ -96,7 +96,7 @@ function _renderSearchResults(q) {
   const n = results.length;
   const label = n === 1 ? 'позиция' : n < 5 ? 'позиции' : 'позиций';
   const html = results.map(function(r) { return r.isBar ? barCard(r.it) : card(r.it); }).join('');
-  mc.innerHTML = '<div class="search-results-hdr">Найдено: ' + n + ' ' + label + '</div><div class="search-results-grid">' + html + '</div>';
+  mc.innerHTML = '<h2 class="search-results-hdr" aria-live="polite">Найдено: ' + n + ' ' + label + '</h2><div class="search-results-grid">' + html + '</div>';
   // Lazy-load картинки в результатах поиска
   mc.querySelectorAll('img[data-src]').forEach(function(img) { img.src = img.dataset.src; img.removeAttribute('data-src'); });
   // Применить стоп-лист

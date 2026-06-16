@@ -122,8 +122,8 @@ function buildCats() {
   _activeCatIndex = 0;
   scroll.innerHTML = allCats.map((c, i) => {
     const hasPromo = c.promoDay && c.promoDay === todayDay;
-    const badge = hasPromo ? '🔥' : '';
-    return `<button class="cat-pill ${i===0?'active':''}" onclick="scrollToSec('${c.id}',this)">${c.emoji}${badge} ${c.name}</button>`;
+    const badge = hasPromo ? '<span aria-hidden="true">🔥</span>' : '';
+    return `<button class="cat-pill ${i===0?'active':''}" onclick="scrollToSec('${c.id}',this)" aria-current="${i===0?'true':'false'}"><span aria-hidden="true">${c.emoji}</span>${badge} ${escH(c.name)}</button>`;
   }).join('');
 }
 
@@ -149,7 +149,7 @@ function buildMenu() {
     sec.id = 'sec-' + cat.id;
     const hasPromo = cat.promoDay && cat.promoDay === todayDay;
     const suffix = hasPromo ? ' 🔥' : '';
-    sec.innerHTML = `<div class="sec-head"><span class="sec-title">${escH(cat.name)}</span><span class="sec-count">${cat.items.length} ${countText}${suffix}</span></div><div class="cards-grid">${sortByPriceDesc(cat.items).map(it => renderer(it)).join('')}</div>`;
+    sec.innerHTML = `<div class="sec-head"><h2 class="sec-title">${escH(cat.name)}</h2><span class="sec-count">${cat.items.length} ${countText}${suffix}</span></div><div class="cards-grid">${sortByPriceDesc(cat.items).map(it => renderer(it)).join('')}</div>`;
     menuContent.appendChild(sec);
     initDeferredMenuImages(sec);
     return sec;
@@ -185,8 +185,8 @@ function card(it) {
   const emoji = it.emoji || '🍽️';
   const inCart = cart[it.id] || 0;
   const btn = inCart > 0
-    ? `<div class="qty-ctrl" id="qc-${it.id}"><button onclick="chg(${it.id},-1,event)">−</button><span id="qn-${it.id}">${inCart}</span><button onclick="chg(${it.id},1,event)">+</button></div>`
-    : `<button class="add-btn" id="ab-${it.id}" onclick="add(${it.id},event)">+</button>`;
+    ? `<div class="qty-ctrl" id="qc-${it.id}" aria-live="polite"><button onclick="chg(${it.id},-1,event)" aria-label="Убрать «${safeName}» из корзины">−</button><span id="qn-${it.id}">${inCart}</span><button onclick="chg(${it.id},1,event)" aria-label="Добавить ещё «${safeName}»">+</button></div>`
+    : `<button class="add-btn" id="ab-${it.id}" onclick="add(${it.id},event)" aria-label="Добавить «${safeName}» в корзину, ${it.price.toLocaleString('ru-RU')} ₸">+</button>`;
   const deal = getActiveDeal(it.id);
   const hh = isHappyHour();
   const wt = it.weight ? `<div class="card-wt">${it.weight}</div>` : '';
@@ -194,20 +194,20 @@ function card(it) {
   if (deal) {
     const sale = dealPrice(it, deal);
     const pct = Math.round((1 - sale / it.price) * 100);
-    saleTag = `<div class="sale-tag">${deal.label ? deal.label : '−' + pct + '%'}</div>`;
-    priceHtml = `<div><span class="price-old">${it.price.toLocaleString('ru-RU')} ₸</span><span class="price-sale">${sale.toLocaleString('ru-RU')} ₸ <span class="sale-fire">🔥</span></span>${wt}</div>`;
+    saleTag = `<div class="sale-tag" aria-hidden="true">${deal.label ? deal.label : '−' + pct + '%'}</div>`;
+    priceHtml = `<div><span class="price-old">${it.price.toLocaleString('ru-RU')} ₸</span><span class="price-sale">${sale.toLocaleString('ru-RU')} ₸ <span class="sale-fire" aria-hidden="true">🔥</span></span>${wt}</div>`;
   } else if (hh) {
     const salePrice = Math.round(it.price * (1 - getHappyHourDiscount()));
-    saleTag = `<div class="sale-tag">−${Math.round(getHappyHourDiscount()*100)}%</div>`;
-    priceHtml = `<div><span class="price-old">${it.price.toLocaleString('ru-RU')} ₸</span><span class="price-sale">${salePrice.toLocaleString('ru-RU')} ₸ <span class="sale-fire">⚡</span></span>${wt}</div>`;
+    saleTag = `<div class="sale-tag" aria-hidden="true">−${Math.round(getHappyHourDiscount()*100)}%</div>`;
+    priceHtml = `<div><span class="price-old">${it.price.toLocaleString('ru-RU')} ₸</span><span class="price-sale">${salePrice.toLocaleString('ru-RU')} ₸ <span class="sale-fire" aria-hidden="true">⚡</span></span>${wt}</div>`;
   } else {
     priceHtml = `<div><div class="card-price">${it.price.toLocaleString('ru-RU')}<span>₸</span></div>${wt}</div>`;
   }
   return `<div class="menu-card" id="card-${it.id}" data-sku="k:${it.id}" style="position:relative">
     ${saleTag}
-    <div class="card-img" onclick="(function(d){var i=d.querySelector('img');if(i)openLightbox(i.dataset.src||i.src,i.alt);})(this);event.stopPropagation();">${imgHtml}<span class="fallback" style="display:${imgUrl?'none':'flex'}">${emoji}</span></div>
+    <button type="button" class="card-img" aria-label="Открыть фото: ${safeName}" onclick="(function(d){var i=d.querySelector('img');if(i)openLightbox(i.dataset.src||i.src,i.alt);})(this);event.stopPropagation();">${imgHtml}<span class="fallback" aria-hidden="true" style="display:${imgUrl?'none':'flex'}">${emoji}</span></button>
     <div class="card-body">
-      <div><div class="card-name">${escH(it.name)}</div>${it.desc?`<div class="card-desc">${escH(it.desc)}</div>`:''}</div>
+      <div><h3 class="card-name">${escH(it.name)}</h3>${it.desc?`<div class="card-desc">${escH(it.desc)}</div>`:''}</div>
       <div class="card-bottom">
         ${priceHtml}
         ${btn}
@@ -234,25 +234,30 @@ function chg(id, d, e) {
 }
 
 function refreshCard(id) {
-  // Check bar items first
-  let barItem = null;
-  for (const cat of BAR_MENU) { barItem = cat.items.find(i => i.id === id); if (barItem) break; }
-  
+  let it = null;
+  for (const cat of MENU) { it = cat.items.find(i => i.id === id); if (it) break; }
+  if (!it) for (const cat of BAR_MENU) { it = cat.items.find(i => i.id === id); if (it) break; }
+  const safeName = it ? escH(it.name) : '';
+
   const c2 = document.getElementById('card-' + id);
   if (!c2) return;
   const bottom = c2.querySelector('.card-bottom');
   const old = bottom.querySelector('.add-btn,.qty-ctrl');
   if (old) old.remove();
   const inCart = cart[id] || 0;
-  const div = document.createElement('div');
+  let el;
   if (inCart > 0) {
-    div.className = 'qty-ctrl'; div.id = 'qc-' + id;
-    div.innerHTML = `<button onclick="chg(${id},-1,event)">−</button><span id="qn-${id}">${inCart}</span><button onclick="chg(${id},1,event)">+</button>`;
+    el = document.createElement('div');
+    el.className = 'qty-ctrl'; el.id = 'qc-' + id; el.setAttribute('aria-live', 'polite');
+    el.innerHTML = `<button onclick="chg(${id},-1,event)" aria-label="Убрать «${safeName}» из корзины">−</button><span id="qn-${id}">${inCart}</span><button onclick="chg(${id},1,event)" aria-label="Добавить ещё «${safeName}»">+</button>`;
   } else {
-    div.className = 'add-btn'; div.id = 'ab-' + id; div.textContent = '+';
-    div.onclick = (e) => add(id, e);
+    el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'add-btn'; el.id = 'ab-' + id; el.textContent = '+';
+    el.setAttribute('aria-label', `Добавить «${safeName}» в корзину${it ? ', ' + it.price.toLocaleString('ru-RU') + ' ₸' : ''}`);
+    el.onclick = (e) => add(id, e);
   }
-  bottom.appendChild(div);
+  bottom.appendChild(el);
 }
 
 function qty() { return Object.values(cart).reduce((a,b)=>a+b,0); }
@@ -384,6 +389,29 @@ function removeStickyDeliveryRing() {
 function updateDeliveryRing() {}
 function removeDeliveryRing() {}
 
+// ===== ФОКУС-ЛОВУШКА ДЛЯ МОДАЛОК (корзина, лайтбокс, "закрыто") =====
+let _focusTrapHandler = null;
+let _focusTrapTrigger = null;
+function trapFocus(container) {
+  _focusTrapTrigger = document.activeElement;
+  function handler(e) {
+    if (e.key !== 'Tab') return;
+    const els = Array.from(container.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])'))
+      .filter(el => !el.disabled && el.offsetParent !== null);
+    if (!els.length) return;
+    const first = els[0], last = els[els.length - 1];
+    if (e.shiftKey) { if (document.activeElement === first) { last.focus(); e.preventDefault(); } }
+    else { if (document.activeElement === last) { first.focus(); e.preventDefault(); } }
+  }
+  if (_focusTrapHandler) document.removeEventListener('keydown', _focusTrapHandler);
+  _focusTrapHandler = handler;
+  document.addEventListener('keydown', handler);
+}
+function releaseFocusTrap() {
+  if (_focusTrapHandler) { document.removeEventListener('keydown', _focusTrapHandler); _focusTrapHandler = null; }
+  if (_focusTrapTrigger) { _focusTrapTrigger.focus(); _focusTrapTrigger = null; }
+}
+
 let _scrollY = 0;
 function openCart() {
   isCartOpen = true;
@@ -393,8 +421,11 @@ function openCart() {
   document.body.style.top = -_scrollY + 'px';
   document.body.classList.add('scroll-locked');
   document.getElementById('overlay').classList.add('open');
-  document.getElementById('sheet').classList.add('open');
+  const sheet = document.getElementById('sheet');
+  sheet.classList.add('open');
   renderSheet();
+  trapFocus(sheet);
+  setTimeout(() => { const btn = sheet.querySelector('.cart-action-btn:not(.trash)'); if (btn) btn.focus(); }, 60);
 }
 
 function closeCart() {
@@ -408,6 +439,7 @@ function closeCart() {
   document.body.classList.remove('scroll-locked');
   document.body.style.top = '';
   window.scrollTo(0, _scrollY);
+  releaseFocusTrap();
 }
 
 // ===== KEYBOARD HANDLING FOR SHEET (Instagram, Safari, Chrome) =====
@@ -560,9 +592,9 @@ function renderSheet() {
     const imgUrl = it.img && it.img.trim();
     const safeItName = escH(it.name);
     html+=`<div class="ci">
-      <div class="ci-img">${imgUrl?`<img src="${imgUrl}" alt="${safeItName}" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='<span style=\"font-size:24px;display:flex;align-items:center;justify-content:center;height:100%\">${it.emoji||'🍽️'}</span>'">`:'<span style="font-size:24px;display:flex;align-items:center;justify-content:center;height:100%">'+(it.emoji||'🍽️')+'</span>'}</div>
+      <div class="ci-img">${imgUrl?`<img src="${imgUrl}" alt="${safeItName}" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='<span aria-hidden=\"true\" style=\"font-size:24px;display:flex;align-items:center;justify-content:center;height:100%\">${it.emoji||'🍽️'}</span>'">`:'<span aria-hidden="true" style="font-size:24px;display:flex;align-items:center;justify-content:center;height:100%">'+(it.emoji||'🍽️')+'</span>'}</div>
       <div class="ci-info"><div class="ci-name">${safeItName}</div><div class="ci-price">${itemPrice.toLocaleString('ru-RU')} ₸ × ${q} = ${sub.toLocaleString('ru-RU')} ₸${saleMark}</div></div>
-      <div class="ci-qty"><button onclick="chg(${id},-1,event)">−</button><span>${q}</span><button onclick="chg(${id},1,event)">+</button></div>
+      <div class="ci-qty" aria-live="polite"><button onclick="chg(${id},-1,event)" aria-label="Убрать «${safeItName}» из корзины">−</button><span>${q}</span><button onclick="chg(${id},1,event)" aria-label="Добавить ещё «${safeItName}»">+</button></div>
     </div>`;
   }
   if(!keys.length) {
@@ -573,32 +605,32 @@ function renderSheet() {
   const totalHtml=`<div class="total-row"><span class="total-label">Итого</span><span class="total-sum">${t.toLocaleString('ru-RU')} ₸</span></div>${buildFreeDeliveryBar(t)}`;
   const formHtml = `<div class="order-form">
     <div class="form-section">Оформить заказ</div>
-      <div class="field"><label>Телефон *</label>
+      <div class="field"><label for="fphone">Телефон *</label>
 <div class="phone-wrap">
-<span class="phone-prefix">+7</span>
-<input type="tel" id="fphone" placeholder="777 123 45 67" maxlength="10" inputmode="numeric">
+<span class="phone-prefix" aria-hidden="true">+7</span>
+<input type="tel" id="fphone" placeholder="777 123 45 67" maxlength="10" inputmode="numeric" required aria-required="true" autocomplete="tel-national">
 </div>
 </div>
       <div id="otp-area"></div>
       <div id="bonus-banner"></div>
-      <div class="field"><label>Имя *</label><input type="text" id="fname" placeholder="Ваше имя"></div>
-      <div class="field"><label>Адрес доставки *</label>
-<input type="text" id="faddr" placeholder="Улица, дом, квартира">
+      <div class="field"><label for="fname">Имя *</label><input type="text" id="fname" placeholder="Ваше имя" required aria-required="true" autocomplete="name"></div>
+      <div class="field"><label for="faddr">Адрес доставки *</label>
+<input type="text" id="faddr" placeholder="Улица, дом, квартира" required aria-required="true" autocomplete="street-address">
 </div>
-      <div class="field"><label>Дата рождения</label>
-<input type="text" id="fbday" inputmode="numeric" maxlength="10" placeholder="ДД.ММ.ГГГГ" autocomplete="bday">
-<div style="font-size:12px;color:var(--text-muted,#888);margin-top:5px">🎂 Укажите дату рождения — в день рождения подарим подарок и поздравим вас!</div>
+      <div class="field"><label for="fbday">Дата рождения</label>
+<input type="text" id="fbday" inputmode="numeric" maxlength="10" placeholder="ДД.ММ.ГГГГ" autocomplete="bday" aria-describedby="fbday-hint">
+<div id="fbday-hint" style="font-size:12px;color:var(--text-muted,#888);margin-top:5px">🎂 Укажите дату рождения — в день рождения подарим подарок и поздравим вас!</div>
 </div>
-      <div class="field"><label>Комментарий</label><textarea id="fcomment" placeholder="Пожелания к заказу..."></textarea></div>
-      <div class="field"><label>Промокод</label>
+      <div class="field"><label for="fcomment">Комментарий</label><textarea id="fcomment" placeholder="Пожелания к заказу..."></textarea></div>
+      <div class="field"><label for="fpromo">Промокод</label>
 <div style="display:flex;gap:8px">
-<input type="text" id="fpromo" placeholder="Если есть промокод" autocomplete="off" style="flex:1" oninput="this.value=this.value.toUpperCase()">
+<input type="text" id="fpromo" placeholder="Если есть промокод" autocomplete="off" style="flex:1" oninput="this.value=this.value.toUpperCase()" aria-describedby="promo-msg">
 <button type="button" class="geo-btn" onclick="applyPromo()">Применить</button>
 </div>
-<div id="promo-msg" style="font-size:12px;margin-top:5px"></div>
+<div id="promo-msg" style="font-size:12px;margin-top:5px" aria-live="polite"></div>
 </div>
-      <div class="field"><label>Способ оплаты</label><div id="pay-methods"></div></div>
-    <button class="order-btn" onclick="sendOrderViaBot(this)"><span>Оформить доставку</span><span style="font-size:22px">💬</span></button>
+      <div class="field"><label id="pay-methods-label">Способ оплаты</label><div id="pay-methods" role="group" aria-labelledby="pay-methods-label"></div></div>
+    <button class="order-btn" onclick="sendOrderViaBot(this)"><span>Оформить доставку</span><span aria-hidden="true" style="font-size:22px">💬</span></button>
   </div>`;
   document.getElementById('sheet-body').innerHTML = html + totalHtml + formHtml;
   setTimeout(()=>{
@@ -630,8 +662,9 @@ let _isProgrammaticScroll = false;
 let _programmaticScrollTimer = null;
 
 function scrollToSec(id, btn) {
-  document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.cat-pill').forEach(p=>{p.classList.remove('active');p.setAttribute('aria-current','false');});
   btn.classList.add('active');
+  btn.setAttribute('aria-current', 'true');
   _activeCatIndex = Array.prototype.indexOf.call(btn.parentElement.children, btn);
   const el = document.getElementById('sec-' + id);
   if (!el) return;
@@ -667,8 +700,8 @@ function _updateActiveCat() {
   }
   idx = Math.min(idx, pills.length - 1);
   if (idx !== _activeCatIndex) {
-    if (pills[_activeCatIndex]) pills[_activeCatIndex].classList.remove('active');
-    if (pills[idx]) { pills[idx].classList.add('active'); pills[idx].scrollIntoView({ block: 'nearest', inline: 'center' }); }
+    if (pills[_activeCatIndex]) { pills[_activeCatIndex].classList.remove('active'); pills[_activeCatIndex].setAttribute('aria-current', 'false'); }
+    if (pills[idx]) { pills[idx].classList.add('active'); pills[idx].setAttribute('aria-current', 'true'); pills[idx].scrollIntoView({ block: 'nearest', inline: 'center' }); }
     _activeCatIndex = idx;
   }
 }
@@ -1015,17 +1048,17 @@ function barCard(it) {
 
   const inCart = cart[it.id] || 0;
   const btn = inCart > 0
-    ? `<div class="qty-ctrl" id="qc-${it.id}"><button onclick="chg(${it.id},-1,event)">−</button><span id="qn-${it.id}">${inCart}</span><button onclick="chg(${it.id},1,event)">+</button></div>`
-    : `<button class="add-btn" id="ab-${it.id}" onclick="add(${it.id},event)">+</button>`;
-  
+    ? `<div class="qty-ctrl" id="qc-${it.id}" aria-live="polite"><button onclick="chg(${it.id},-1,event)" aria-label="Убрать «${safeName}» из корзины">−</button><span id="qn-${it.id}">${inCart}</span><button onclick="chg(${it.id},1,event)" aria-label="Добавить ещё «${safeName}»">+</button></div>`
+    : `<button class="add-btn" id="ab-${it.id}" onclick="add(${it.id},event)" aria-label="Добавить «${safeName}» в корзину, ${it.price.toLocaleString('ru-RU')} ₸">+</button>`;
+
   return `<div class="menu-card" id="card-${it.id}" data-sku="b:${it.id}" style="position:relative">
-    ${onSale ? `<div class="sale-tag">${saleTag}</div>` : ''}
+    ${onSale ? `<div class="sale-tag" aria-hidden="true">${saleTag}</div>` : ''}
     <div class="card-img" style="background:#1a1a1a;font-size:38px;display:flex;align-items:center;justify-content:center;color:#fecc00">
-      ${imgHtml}<span class="fallback" style="display:${imgUrl?'none':'flex'}">${fallbackIcon}</span>
+      ${imgHtml}<span class="fallback" aria-hidden="true" style="display:${imgUrl?'none':'flex'}">${fallbackIcon}</span>
     </div>
     <div class="card-body">
       <div>
-        <div class="card-name">${escH(it.name)}</div>
+        <h3 class="card-name">${escH(it.name)}</h3>
         ${it.desc ? `<div class="card-desc">${escH(it.desc)}</div>` : ''}
       </div>
       <div class="card-bottom">
@@ -1208,17 +1241,26 @@ function openLightbox(src, name) {
   nm.textContent = name || '';
   lb.classList.add('open');
   document.body.style.overflow = 'hidden';
+  trapFocus(lb);
+  setTimeout(() => { const btn = lb.querySelector('.lb-close'); if (btn) btn.focus(); }, 60);
 }
 
 function closeLightbox() {
-  document.getElementById('lightbox').classList.remove('open');
+  const lb = document.getElementById('lightbox');
+  if (!lb.classList.contains('open')) return;
+  lb.classList.remove('open');
   document.body.style.overflow = '';
   document.getElementById('lb-img').removeAttribute('src');
+  releaseFocusTrap();
 }
 
-// Close on Escape
+// Close on Escape: лайтбокс → корзина → модалка "закрыто", в порядке приоритета
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeLightbox();
+  if (e.key !== 'Escape') return;
+  if (document.getElementById('lightbox').classList.contains('open')) { closeLightbox(); return; }
+  if (isCartOpen) { closeCart(); return; }
+  const closedOverlay = document.getElementById('closed-modal-overlay');
+  if (closedOverlay && closedOverlay.style.display !== 'none') closeClosedModal();
 });
 
 // ===== CLEAR CART =====
@@ -1278,13 +1320,18 @@ function closeClosedModal() {
     overlay.style.opacity = '0';
     overlay.style.transition = 'opacity .25s';
     setTimeout(() => { overlay.style.display = 'none'; }, 250);
+    releaseFocusTrap();
   }
 }
 
 document.addEventListener('DOMContentLoaded', function() {
   if (!isRestaurantOpen()) {
     const overlay = document.getElementById('closed-modal-overlay');
-    if (overlay) overlay.style.display = 'flex';
+    if (overlay) {
+      overlay.style.display = 'flex';
+      trapFocus(overlay);
+      setTimeout(() => { const btn = overlay.querySelector('.closed-modal-btn'); if (btn) btn.focus(); }, 60);
+    }
   }
 });
 // ===== END CLOSED MODAL JS =====
