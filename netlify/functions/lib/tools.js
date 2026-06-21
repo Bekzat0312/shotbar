@@ -407,7 +407,10 @@ async function execute(name, args, ctx) {
       if (ctx.conv.promoCode) {
         try {
           const r = await promoLib.check(ctx.conv.promoCode, fullItems, fullSub, await promoContext(ctx));
-          if (r.valid) { promoValid = true; promoDiscount = r.discount; promoCode = r.code; promoLabel = r.label; }
+          if (r.valid) {
+            const reserved = await promoLib.reserveUse(r.code);
+            if (reserved) { promoValid = true; promoDiscount = r.discount; promoCode = r.code; promoLabel = r.label; }
+          }
         } catch (e) {}
       }
       // С промокодом — полные цены; без — живые (с акциями)

@@ -1,6 +1,6 @@
 // Управление базой клиентов из админки (список / добавить-изменить / удалить).
 // Доступ только при действующей сессии (вход через GitHub OAuth).
-const { parseCookies, getCookieHeader, verifySession } = require('./lib/session');
+const { parseCookies, getCookieHeader, requireAdmin, isSameOrigin } = require('./lib/session');
 const blobs = require('./lib/blobs');
 const customers = require('./lib/customers');
 const settings = require('./lib/settings');
@@ -11,7 +11,8 @@ function json(code, body) {
 
 exports.handler = async (event) => {
   const cookies = parseCookies(getCookieHeader(event));
-  if (!verifySession(cookies.cms_session)) return json(401, { error: 'unauthorized' });
+  if (!requireAdmin(cookies.cms_session)) return json(401, { error: 'unauthorized' });
+  if (!isSameOrigin(event)) return json(403, { error: 'forbidden' });
   await settings.refresh();
 
   let body = {};

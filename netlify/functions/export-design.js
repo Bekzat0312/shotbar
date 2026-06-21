@@ -1,4 +1,4 @@
-const { parseCookies, getCookieHeader, verifySession } = require('./lib/session');
+const { parseCookies, getCookieHeader, requireAdmin, isSameOrigin } = require('./lib/session');
 const settings = require('./lib/settings');
 
 function json(statusCode, body) {
@@ -33,10 +33,10 @@ exports.handler = async (event) => {
   }
 
   const cookies = parseCookies(getCookieHeader(event));
-  const session = verifySession(cookies.cms_session);
-  if (!session) {
+  if (!requireAdmin(cookies.cms_session)) {
     return json(401, { error: 'Не авторизованы. Войдите через GitHub и попробуйте снова.' });
   }
+  if (!isSameOrigin(event)) return json(403, { error: 'forbidden' });
 
   await settings.refresh();
   const token = settings.get('GITHUB_TOKEN') || process.env.GITHUB_TOKEN;

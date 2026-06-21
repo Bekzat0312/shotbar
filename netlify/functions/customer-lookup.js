@@ -33,7 +33,7 @@ exports.handler = async (event) => {
     // ПДн (имя/адрес/дата рождения/бонусный баланс) отдаём только подтверждённому
     // владельцу номера — иначе любой может перебором номеров собрать базу гостей.
     const tokenOk = payload.otpToken ? otp.verifyToken(payload.otpToken, ten) : false;
-    const verified = !!(p && p.phoneVerified) || tokenOk || await otp.isVerified(ten);
+    const verified = tokenOk || await otp.isVerified(ten);
 
     const lifetime = verified && p ? p.totalSpent : 0;
     const balance = verified && p ? p.bonusBalance : 0;

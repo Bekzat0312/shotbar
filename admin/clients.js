@@ -216,7 +216,7 @@ async function deleteClient(chatId, e) {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Ошибка');
-    notify(`«${name}» удалён из базы`);
+    notify(`«${escH(name)}» удалён из базы`);
     loadClients();
   } catch (err) { notify('⚠️ ' + err.message); }
 }

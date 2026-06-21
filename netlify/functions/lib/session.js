@@ -2,7 +2,7 @@
 // Используется функциями github-callback, me, logout и export-menu.
 const crypto = require('crypto');
 
-const SECRET = process.env.SESSION_SECRET || process.env.GITHUB_CLIENT_SECRET || '';
+const SECRET = process.env.SESSION_SECRET || '';
 const MAX_AGE = 7 * 24 * 60 * 60; // 7 дней, в секундах
 
 function sign(data) {
@@ -73,10 +73,29 @@ function clearCookie(name) {
   return `${name}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`;
 }
 
+// Проверяет сессию и блокирует субадминов. Возвращает объект сессии или null.
+function requireAdmin(token) {
+  const s = verifySession(token);
+  if (!s) return null;
+  if (s.role === 'subadmin') return null;
+  return s;
+}
+
+// Проверяет, что запрос пришёл с того же домена (защита от CSRF).
+function isSameOrigin(event) {
+  const origin = ((event.headers || {}).origin || '').toLowerCase();
+  if (!origin) return true;
+  const host = ((event.headers || {})['x-forwarded-host'] || (event.headers || {}).host || '').toLowerCase();
+  if (!host) return true;
+  return origin === 'https://' + host || origin === 'http://' + host;
+}
+
 module.exports = {
   MAX_AGE,
   createSession,
   verifySession,
+  requireAdmin,
+  isSameOrigin,
   parseCookies,
   getCookieHeader,
   getSiteUrl,

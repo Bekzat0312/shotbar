@@ -196,7 +196,7 @@ async function recordOrder(chatId, order) {
       : (order.amountToPay != null ? Math.max(0, Math.round(order.amountToPay)) : Math.max(0, total - spent));
 
     earned = bonus.accrue(realPaid, c.totalSpent);
-    if (earned > 0) c.bonusLots.push({ amount: earned, earnedAt: Date.now() });
+    if (earned > 0) c.bonusLots.push({ amount: earned, earnedAt: Date.now(), orderId: String(orderId) });
 
     c.totalOrders += 1;
     c.totalSpent += realPaid;
@@ -287,4 +287,17 @@ function fmtSum(n) {
   return Number(n || 0).toLocaleString('ru-RU') + ' ₸';
 }
 
-module.exports = { get, getByPhone, save, ensure, recordOrder, remove, list, statsAll, fmtDate, fmtSum, normPhone, empty };
+// Откат бонусов при отмене заказа в 5-минутном окне.
+async function reverseOrderBonus(chatId, orderId) {
+  if (!orderId) return;
+  const oid = String(orderId);
+  let c = await get(chatId);
+  if (!c || !c.orderIds.includes(oid)) return;
+  c.bonusLots = c.bonusLots.filter((l) => l.orderId !== oid);
+  c.orderIds = c.orderIds.filter((id) => id !== oid);
+  c.totalOrders = Math.max(0, c.totalOrders - 1);
+  refreshBalance(c);
+  await save(c);
+}
+
+module.exports = { get, getByPhone, save, ensure, recordOrder, reverseOrderBonus, remove, list, statsAll, fmtDate, fmtSum, normPhone, empty };

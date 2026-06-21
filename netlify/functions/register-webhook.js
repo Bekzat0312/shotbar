@@ -1,6 +1,7 @@
 // Регистрация вебхука Telegram кнопкой из админки. Только при действующей сессии.
 // Берёт токен и секрет из настроек, ставит вебхук на текущий домен.
-const { parseCookies, getCookieHeader, verifySession, getSiteUrl } = require('./lib/session');
+const { parseCookies, getCookieHeader, requireAdmin, isSameOrigin, getSiteUrl } = require('./lib/session');
+const crypto = require('crypto');
 const settings = require('./lib/settings');
 
 function json(code, body) {
@@ -9,12 +10,19 @@ function json(code, body) {
 
 exports.handler = async (event) => {
   const cookies = parseCookies(getCookieHeader(event));
-  if (!verifySession(cookies.cms_session)) return json(401, { error: 'unauthorized' });
+  if (!requireAdmin(cookies.cms_session)) return json(401, { error: 'unauthorized' });
+  if (!isSameOrigin(event)) return json(403, { error: 'forbidden' });
 
   await settings.refresh(true);
   const token = settings.get('TG_BOT_TOKEN');
   if (!token) return json(400, { error: 'Сначала укажите TG_BOT_TOKEN в настройках бота' });
-  const secret = settings.get('TG_WEBHOOK_SECRET');
+
+  // Генерируем секрет при первой регистрации — он нужен для fail-close в tg-webhook
+  let secret = settings.get('TG_WEBHOOK_SECRET');
+  if (!secret) {
+    secret = crypto.randomBytes(32).toString('hex');
+    await settings.save({ TG_WEBHOOK_SECRET: secret });
+  }
 
   const site = getSiteUrl(event).replace(/\/+$/, '');
   const url = `${site}/.netlify/functions/tg-webhook`;
@@ -23,8 +31,8 @@ exports.handler = async (event) => {
     url,
     allowed_updates: ['message', 'edited_message', 'callback_query'],
     drop_pending_updates: true,
+    secret_token: secret,
   };
-  if (secret) body.secret_token = secret;
 
   try {
     const r = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {

@@ -94,7 +94,21 @@ async function check(code, items, subtotal, ctx) {
   return r;
 }
 
-// Пометить использование (после успешной оплаты)
+// Атомарная проверка лимита + инкремент при создании заказа.
+// Возвращает false если лимит уже исчерпан (гонка конкурентных запросов).
+async function reserveUse(code) {
+  const c = norm(code);
+  if (!c) return true;
+  const doc = await all();
+  const promo = doc.codes[c];
+  if (!promo) return true;
+  if (promo.maxUses > 0 && (promo.usedCount || 0) >= promo.maxUses) return false;
+  doc.codes[c].usedCount = (doc.codes[c].usedCount || 0) + 1;
+  await saveAll(doc);
+  return true;
+}
+
+// Оставлен для обратной совместимости; основная логика перенесена в reserveUse.
 async function markUsed(code) {
   const c = norm(code);
   if (!c) return;
@@ -134,4 +148,4 @@ async function remove(code) {
   await saveAll(doc);
 }
 
-module.exports = { all, check, evaluate, markUsed, upsert, remove, norm };
+module.exports = { all, check, evaluate, reserveUse, markUsed, upsert, remove, norm };

@@ -331,6 +331,7 @@ async function handleCancel(chatId) {
     order.status = 'cancelled';
     order.cancelledAt = Date.now();
     await store.saveOrder(order);
+    try { await customers.reverseOrderBonus(chatId, order.id); } catch (e) {}
     await tg.sendMessage(chatId,
       `✅ Заказ <b>#${tg.esc(order.id)}</b> отменён.\nЕсли оплата прошла — администратор вернёт средства. Спасибо за понимание 🙏`);
     const adminChat = settings.get('ADMIN_CHAT_ID') || settings.get('KITCHEN_CHAT_ID');
@@ -387,11 +388,11 @@ exports.handler = async (event) => {
   await settings.refresh();
 
   // Защита вебхука секретом (Telegram шлёт его в заголовке).
+  // Если секрет не задан — отклоняем все входящие запросы (fail-close).
   const secret = settings.get('TG_WEBHOOK_SECRET');
-  if (secret) {
-    const got = (event.headers || {})['x-telegram-bot-api-secret-token'];
-    if (got !== secret) return { statusCode: 401, body: 'unauthorized' };
-  }
+  if (!secret) return { statusCode: 403, body: 'webhook secret not configured' };
+  const got = (event.headers || {})['x-telegram-bot-api-secret-token'];
+  if (got !== secret) return { statusCode: 401, body: 'unauthorized' };
 
   let update;
   try { update = JSON.parse(event.body || '{}'); } catch (e) { return { statusCode: 200, body: 'ok' }; }

@@ -1,5 +1,5 @@
 // Агрегированная статистика для дашборда в админке.
-const { parseCookies, getCookieHeader, verifySession } = require('./lib/session');
+const { parseCookies, getCookieHeader, requireAdmin, isSameOrigin } = require('./lib/session');
 const blobs = require('./lib/blobs');
 const customers = require('./lib/customers');
 
@@ -11,7 +11,8 @@ function json(code, body) {
 
 exports.handler = async (event) => {
   const cookies = parseCookies(getCookieHeader(event));
-  if (!verifySession(cookies.cms_session)) return json(401, { error: 'unauthorized' });
+  if (!requireAdmin(cookies.cms_session)) return json(401, { error: 'unauthorized' });
+  if (!isSameOrigin(event)) return json(403, { error: 'forbidden' });
 
   let body = {};
   try { body = JSON.parse(event.body || '{}'); } catch (e) {}

@@ -93,7 +93,7 @@ async function checkStatus(paymentId) {
 // HMAC-SHA256 от сырого тела с секретом PROVERKACHEKA_WEBHOOK_SECRET.
 function verifySignature(rawBody, signatureHeader) {
   const secret = settings.get('PROVERKACHEKA_WEBHOOK_SECRET');
-  if (!secret) return true; // секрет не задан — пропускаем (но лучше задать)
+  if (!secret) return false;
   if (!signatureHeader) return false;
   const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(rawBody, 'utf8').digest('hex');
   try {

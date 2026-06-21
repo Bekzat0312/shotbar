@@ -1,6 +1,6 @@
 // Прокси к LLM для AI-агента меню в админке.
 // Ключ хранится на сервере (Netlify Blobs) — в браузер не попадает.
-const { parseCookies, getCookieHeader, verifySession } = require('./lib/session');
+const { parseCookies, getCookieHeader, requireAdmin, isSameOrigin } = require('./lib/session');
 const settings = require('./lib/settings');
 
 exports.handler = async (event) => {
@@ -8,8 +8,11 @@ exports.handler = async (event) => {
     return { statusCode: 405, body: JSON.stringify({ error: 'Method not allowed' }) };
   }
   const cookies = parseCookies(getCookieHeader(event));
-  if (!verifySession(cookies.cms_session)) {
+  if (!requireAdmin(cookies.cms_session)) {
     return { statusCode: 401, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ error: 'unauthorized' }) };
+  }
+  if (!isSameOrigin(event)) {
+    return { statusCode: 403, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ error: 'forbidden' }) };
   }
 
   await settings.refresh(true);

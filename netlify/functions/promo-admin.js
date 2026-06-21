@@ -1,5 +1,5 @@
 // Управление промокодами из админки (list / save / delete). Только при сессии.
-const { parseCookies, getCookieHeader, verifySession } = require('./lib/session');
+const { parseCookies, getCookieHeader, requireAdmin, isSameOrigin } = require('./lib/session');
 const promo = require('./lib/promo');
 const settings = require('./lib/settings');
 
@@ -9,7 +9,8 @@ function json(code, body) {
 
 exports.handler = async (event) => {
   const cookies = parseCookies(getCookieHeader(event));
-  if (!verifySession(cookies.cms_session)) return json(401, { error: 'unauthorized' });
+  if (!requireAdmin(cookies.cms_session)) return json(401, { error: 'unauthorized' });
+  if (!isSameOrigin(event)) return json(403, { error: 'forbidden' });
   await settings.refresh();
 
   let body = {}; try { body = JSON.parse(event.body || '{}'); } catch (e) {}

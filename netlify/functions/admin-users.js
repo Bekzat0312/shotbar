@@ -1,4 +1,4 @@
-const { parseCookies, getCookieHeader, verifySession } = require('./lib/session');
+const { parseCookies, getCookieHeader, verifySession, isSameOrigin } = require('./lib/session');
 const adminUsers = require('./lib/adminUsers');
 const crypto = require('crypto');
 
@@ -8,6 +8,9 @@ exports.handler = async (event) => {
   // Только суперадмин (owner через GitHub OAuth или старые сессии без role)
   if (!session || session.role === 'subadmin') {
     return { statusCode: 401, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ error: 'unauthorized' }) };
+  }
+  if (!isSameOrigin(event)) {
+    return { statusCode: 403, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ error: 'forbidden' }) };
   }
 
   if (event.httpMethod === 'GET') {
