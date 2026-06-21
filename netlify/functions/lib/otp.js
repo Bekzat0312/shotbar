@@ -57,11 +57,18 @@ async function sendCode(phone) {
     return { ok: false, reason: 'Код уже отправлен, подождите минуту' };
   }
 
+  const ch = channel();
+
+  // На проде test-канал запрещён: он возвращает код прямо в браузер и полностью
+  // обходит OTP. Требуем настроить реальный канал доставки (Telegram Gateway).
+  if (ch === 'test' && process.env.CONTEXT === 'production') {
+    return { ok: false, reason: 'OTP в тестовом режиме недоступен на проде — настройте Telegram Gateway' };
+  }
+
   const code = String(crypto.randomInt(100000, 1000000)); // 6 цифр, криптостойкий ГСЧ
   const rec = { code, expiresAt: Date.now() + 5 * 60000, attempts: 0, sentAt: Date.now() };
   await blobs.store(STORE).setJSON('code:' + d, rec);
 
-  const ch = channel();
   if (ch === 'telegram_gateway') {
     const token = settings.get('TELEGRAM_GATEWAY_TOKEN');
     if (!token) return { ok: false, reason: 'TELEGRAM_GATEWAY_TOKEN не задан' };
