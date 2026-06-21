@@ -61,6 +61,7 @@ async function renderDashboard(days) {
         ${periodBtns}
         ${calBtn}
         <button class="btn btn-sm" onclick="renderDashboard()" style="margin-left:4px">↻</button>
+        <button onclick="_exportReport(this)" style="${baseStyle}background:var(--y);color:var(--dk);font-weight:700;margin-left:4px">⬇ CSV</button>
       </div>
     </div>
     <div id="dash-body"><div style="text-align:center;padding:40px;color:#aaa;font-size:13px">Загрузка…</div></div>
@@ -331,4 +332,46 @@ function _dpApply() {
   _dashPeriod = -1;
   document.getElementById('_dp_popup')?.remove();
   renderDashboard();
+}
+
+// ── Экспорт отчёта ──────────────────────────────────────────────────────────
+
+async function _exportReport(btn) {
+  const orig = btn.textContent;
+  btn.textContent = '⏳ …';
+  btn.disabled = true;
+
+  try {
+    const payload = _dashFrom !== null
+      ? { from: _dashFrom, to: _dashTo }
+      : { days: _dashPeriod === 0 ? 1 : _dashPeriod, todayOnly: _dashPeriod === 0 };
+
+    const res = await fetch('/.netlify/functions/report-export', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) throw new Error('Ошибка сервера: ' + res.status);
+
+    const blob = await res.blob();
+    const disposition = res.headers.get('content-disposition') || '';
+    const nameMatch = disposition.match(/filename="([^"]+)"/);
+    const filename = nameMatch ? nameMatch[1] : 'chechil-report.csv';
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    alert('Не удалось выгрузить отчёт: ' + e.message);
+  } finally {
+    btn.textContent = orig;
+    btn.disabled = false;
+  }
 }
