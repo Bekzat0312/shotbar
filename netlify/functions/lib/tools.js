@@ -418,11 +418,14 @@ async function execute(name, args, ctx) {
       const orderLines = promoValid ? fullLines : liveLines;
       const afterPromo = Math.max(0, subtotal - promoDiscount);
 
-      // Списание баллов — серверная перепроверка (не больше баланса и ≤50% от суммы после промо)
+      // Списание баллов — серверная перепроверка (не больше баланса и ≤50% от суммы после промо).
+      // Баланс берём из профиля по chatId — именно с него recordOrder спишет баллы.
+      // Раньше брали getByPhone(c.phone): скидку считали с баланса по номеру, а списывали
+      // с профиля chatId — зная чужой номер с баллами, можно было получить скидку «из воздуха».
       let pointsUsed = 0;
       const wantPoints = Math.max(0, Math.floor(ctx.conv.pointsUsed || 0));
       if (wantPoints > 0) {
-        const prof = await customers.getByPhone(c.phone);
+        const prof = await customers.get(ctx.chatId);
         const balance = prof ? prof.bonusBalance : 0;
         pointsUsed = Math.min(wantPoints, bonus.maxRedeemable(afterPromo, balance));
       }

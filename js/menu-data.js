@@ -4,11 +4,25 @@ function transparentImgSrc() {
   return 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="108" height="115" viewBox="0 0 108 115"%3E%3C/svg%3E';
 }
 
+// Экранирование значения для вставки в HTML-атрибут (защита от инъекции через ").
+function escAttr(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+// Разрешаем только безопасные схемы URL картинки (никаких javascript:/data: извне).
+function safeImgUrl(u) {
+  const s = String(u || '').trim();
+  if (/^https?:\/\//i.test(s) || s.startsWith('/') || s.startsWith('./')) return escAttr(s);
+  return '';
+}
+
 function buildMenuImg(imgUrl, safeName, itemId) {
-  if (!imgUrl) return '';
+  const url = safeImgUrl(imgUrl);
+  if (!url) return '';
   const srcAttrs = USE_LIGHT_IOS_MODE
-    ? `src="${transparentImgSrc()}" data-src="${imgUrl}"`
-    : `src="${imgUrl}"`;
+    ? `src="${transparentImgSrc()}" data-src="${url}"`
+    : `src="${url}"`;
   return `<img ${srcAttrs} alt="${safeName}" loading="lazy" decoding="async" fetchpriority="low" width="108" height="115" onerror="handleMenuImageError(this, ${itemId})">`;
 }
 

@@ -57,7 +57,7 @@ async function sendCode(phone) {
     return { ok: false, reason: 'Код уже отправлен, подождите минуту' };
   }
 
-  const code = String(Math.floor(100000 + Math.random() * 900000)); // 6 цифр
+  const code = String(crypto.randomInt(100000, 1000000)); // 6 цифр, криптостойкий ГСЧ
   const rec = { code, expiresAt: Date.now() + 5 * 60000, attempts: 0, sentAt: Date.now() };
   await blobs.store(STORE).setJSON('code:' + d, rec);
 

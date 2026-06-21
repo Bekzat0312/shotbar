@@ -14,12 +14,6 @@ function json(code, body) {
   };
 }
 
-// Номер уже есть в базе клиентов? (ordered/added ранее → подтверждать заново не нужно)
-async function customerKnown(phone) {
-  try { return !!(await require('./lib/customers').getByPhone(phone)); }
-  catch (e) { return false; }
-}
-
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
 
@@ -56,19 +50,17 @@ exports.handler = async (event) => {
       birthday: /^\d{4}-\d{2}-\d{2}$/.test(bday) ? bday : '',
     };
 
-    // Подтверждение телефона: если OTP включён — пропускаем, если выполнено ЛЮБОЕ:
-    //  1) валидный свежий токен из текущей сессии,
-    //  2) номер уже подтверждался ранее (отметка живёт 60 дней),
-    //  3) номер уже есть в базе клиентов («если номер в базе есть — подтверждать не нужно»).
-    // Раньше принимался только токен (п.1) — поэтому вернувшийся клиент, которому
-    // сайт показывал «✅ подтверждён», на оформлении получал «номер не подтверждён».
+    // Подтверждение телефона: если OTP включён — требуем доказательство владения номером:
+    //  1) валидный свежий токен из текущей сессии, ЛИБО
+    //  2) номер уже подтверждался кодом ранее (отметка живёт 60 дней).
+    // Само наличие номера в базе клиентов НЕ является подтверждением владения —
+    // иначе любой, кто знает чужой номер, обходит OTP и оформляет заказ от его имени.
     const otp = require('./lib/otp');
     let phoneVerified = false;
     if (otp.enabled()) {
       phoneVerified =
         otp.verifyToken(payload.otpToken || '', customer.phone) ||
-        (await otp.isVerified(customer.phone)) ||
-        (await customerKnown(customer.phone));
+        (await otp.isVerified(customer.phone));
       if (!phoneVerified) return json(400, { error: 'Подтвердите номер телефона кодом', needOtp: true });
     }
 

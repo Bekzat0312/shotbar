@@ -925,8 +925,12 @@ document.addEventListener('DOMContentLoaded', function () {
     if (Array.isArray(s.indexBanners) && s.indexBanners.length > 0) {
       const track = document.getElementById('bannerTrack');
       if (track) {
+        var escA = function(v){ return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+        var safeUrl = function(u){ var x = String(u || '').trim(); return (/^https?:\/\//i.test(x) || x.charAt(0) === '/') ? escA(x) : ''; };
         track.innerHTML = s.indexBanners.map(function(b) {
-          return '<div class="banner-slide"><img src="' + b.url + '" alt="' + (b.alt || 'CHECHIL') + '" loading="lazy"></div>';
+          var u = safeUrl(b.url);
+          if (!u) return '';
+          return '<div class="banner-slide"><img src="' + u + '" alt="' + escA(b.alt || 'CHECHIL') + '" loading="lazy"></div>';
         }).join('');
         if (typeof initBannerSlider === 'function') initBannerSlider();
       }
