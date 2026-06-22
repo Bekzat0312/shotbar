@@ -67,16 +67,18 @@ async function sendViaDirectGateway(d, code) {
   if (!token) return { ok: false, reason: 'DIRECT_GATEWAY_TOKEN не задан' };
   const sender = settings.get('DIRECT_GATEWAY_SENDER') || 'Chechil';
   try {
+    // API принимает массив; destination — только цифры, без '+'
+    const destination = intlPhone(d).replace('+', '');
     const res = await fetch('https://direct.i-dgtl.ru/api/v1/message', {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: 'Basic ' + token },
-      body: JSON.stringify({
+      body: JSON.stringify([{
         channelType: 'TELEGRAM_GATEWAY',
         senderName: sender,
-        destination: intlPhone(d),
+        destination,
         content: code,
         ttl: 300,
-      }),
+      }]),
     });
     if (!res.ok) {
       const text = await res.text().catch(() => '');
