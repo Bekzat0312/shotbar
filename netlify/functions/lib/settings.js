@@ -69,15 +69,17 @@ const DEFAULTS = {
   BONUS_TTL_DAYS: '60',
   // --- подтверждение телефона (OTP) ---
   OTP_ENABLED: 'off',
-  OTP_CHANNEL: 'test',               // test | telegram_gateway
-  TELEGRAM_GATEWAY_TOKEN: '',        // секрет
+  OTP_CHANNEL: 'test',               // test | telegram_gateway | direct_gateway
+  TELEGRAM_GATEWAY_TOKEN: '',        // секрет — gateway.telegram.org
+  DIRECT_GATEWAY_TOKEN: '',          // секрет — direct.i-dgtl.ru (Basic auth)
+  DIRECT_GATEWAY_SENDER: 'Chechil', // имя отправителя для direct.i-dgtl.ru
 };
 
 const SECRET_KEYS = [
   'TG_BOT_TOKEN', 'TG_WEBHOOK_SECRET', 'LLM_API_KEY', 'RKEEPER_SID',
   'PROVERKACHEKA_API_KEY', 'PROVERKACHEKA_WEBHOOK_SECRET',
   'HALYK_CLIENT_ID', 'HALYK_CLIENT_SECRET',
-  'TELEGRAM_GATEWAY_TOKEN', 'ADMIN_AI_KEY',
+  'TELEGRAM_GATEWAY_TOKEN', 'DIRECT_GATEWAY_TOKEN', 'ADMIN_AI_KEY',
   'GITHUB_TOKEN',
 ];
 

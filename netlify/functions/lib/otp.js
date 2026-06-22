@@ -46,6 +46,48 @@ function verifyToken(token, phone) {
   } catch (e) { return false; }
 }
 
+// ── Провайдеры доставки ──
+async function sendViaTelegramGateway(d, code) {
+  const token = settings.get('TELEGRAM_GATEWAY_TOKEN');
+  if (!token) return { ok: false, reason: 'TELEGRAM_GATEWAY_TOKEN не задан' };
+  try {
+    const res = await fetch('https://gatewayapi.telegram.org/sendVerificationMessage', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
+      body: JSON.stringify({ phone_number: intlPhone(d), code }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!data.ok) { console.error('[otp] tg-gateway:', JSON.stringify(data).slice(0, 200)); return { ok: false, reason: 'Не удалось отправить код' }; }
+    return { ok: true, channel: 'telegram', requestId: data.result && data.result.request_id };
+  } catch (e) { console.error('[otp] tg-gateway error:', e.message); return { ok: false, reason: 'Ошибка отправки кода' }; }
+}
+
+async function sendViaDirectGateway(d, code) {
+  const token = settings.get('DIRECT_GATEWAY_TOKEN');
+  if (!token) return { ok: false, reason: 'DIRECT_GATEWAY_TOKEN не задан' };
+  const sender = settings.get('DIRECT_GATEWAY_SENDER') || 'Chechil';
+  try {
+    const res = await fetch('https://direct.i-dgtl.ru/api/v1/message', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Basic ' + token },
+      body: JSON.stringify({
+        channelType: 'TELEGRAM_GATEWAY',
+        senderName: sender,
+        destination: intlPhone(d),
+        content: code,
+        ttl: 300,
+      }),
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => '');
+      console.error('[otp] direct-gateway HTTP', res.status, text.slice(0, 200));
+      return { ok: false, reason: 'Не удалось отправить код (direct)' };
+    }
+    const data = await res.json().catch(() => ({}));
+    return { ok: true, channel: 'telegram_direct', messageId: data.messageId || data.id };
+  } catch (e) { console.error('[otp] direct-gateway error:', e.message); return { ok: false, reason: 'Ошибка отправки кода (direct)' }; }
+}
+
 // ── Создать и отправить код ──
 async function sendCode(phone) {
   const d = normPhone(phone);
@@ -70,18 +112,16 @@ async function sendCode(phone) {
   await blobs.store(STORE).setJSON('code:' + d, rec);
 
   if (ch === 'telegram_gateway') {
-    const token = settings.get('TELEGRAM_GATEWAY_TOKEN');
-    if (!token) return { ok: false, reason: 'TELEGRAM_GATEWAY_TOKEN не задан' };
-    try {
-      const res = await fetch('https://gatewayapi.telegram.org/sendVerificationMessage', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
-        body: JSON.stringify({ phone_number: intlPhone(d), code }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!data.ok) { console.error('[otp] gateway:', JSON.stringify(data).slice(0, 200)); return { ok: false, reason: 'Не удалось отправить код' }; }
-      return { ok: true, channel: 'telegram', requestId: data.result && data.result.request_id };
-    } catch (e) { return { ok: false, reason: 'Ошибка отправки кода' }; }
+    const r = await sendViaTelegramGateway(d, code);
+    if (r.ok) return r;
+    // Автофоллбэк на direct.i-dgtl.ru если основной канал упал
+    const fallback = await sendViaDirectGateway(d, code);
+    if (fallback.ok) return fallback;
+    return r; // возвращаем исходную ошибку gateway.telegram.org
+  }
+
+  if (ch === 'direct_gateway') {
+    return sendViaDirectGateway(d, code);
   }
 
   // test-режим — код не отправляется, возвращаем для проверки на сайте

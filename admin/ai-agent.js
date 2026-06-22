@@ -124,20 +124,33 @@ async function fetchCurrentMenuJson(){
 
 // ── Сводка меню для промпта ──────────────────────────────────────────────────
 function buildMenuSummary(){
-  // Только кухня + первые 5 категорий бара для экономии токенов
-  const kitchSummary = kitchenData.map(c => {
+  const fmt = (c, prefix) => {
+    if (!c.items?.length) return `[${c.id}]${c.hidden?'[скрыта]':''}: (пусто)`;
     const items = c.items.map(i =>
-      `id=${i.id}:"${i.name}" ₸${i.price}${i.hidden?' [скрыт]':''}`
+      `${prefix}:${i.id}:"${i.name}" ₸${i.price}${i.hidden?' [скрыт]':''}${i.salePrice?` (акц₸${i.salePrice} д${i.saleDay})':''}`
     ).join(', ');
     return `[${c.id}]${c.hidden?'[скрыта]':''}: ${items}`;
-  }).join('\n');
-  const barSummary = barData.slice(0,3).map(c => {
-    const items = c.items.slice(0,5).map(i =>
-      `id=${i.id}:"${i.name}" ₸${i.price}${i.salePrice?`(акц₸${i.salePrice}д${i.saleDay})`:''}`
-    ).join(', ');
-    return `[${c.id}]: ${items}...`;
-  }).join('\n');
-  return 'КУХНЯ:\n' + kitchSummary + '\nБАР (сокращённо):\n' + barSummary;
+  };
+  return 'КУХНЯ (sku=k:ID):\n' + (kitchenData||[]).map(c=>fmt(c,'k')).join('\n') +
+         '\nБАР (sku=b:ID):\n' + (barData||[]).map(c=>fmt(c,'b')).join('\n');
+}
+
+function formatStatsHtml(d){
+  if (!d) return '<div style="color:red;font-size:12px">Нет данных</div>';
+  if (d.error) return `<div style="color:red;font-size:12px">Ошибка: ${escH(d.error)}</div>`;
+  const cs = d.custStats || {};
+  const ev = d.eventStats || {};
+  const evRows = Object.entries(ev).map(([k,v])=>
+    `<tr><td style="padding:3px 8px">${escH(k)}</td><td style="padding:3px 8px;text-align:right"><b>${v.total||0}</b></td></tr>`
+  ).join('');
+  return `<div style="font-size:12px;margin-top:6px">
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:6px">
+      <span>👤 Клиентов: <b>${cs.total||0}</b> (новых: ${cs.new||0})</span>
+      <span>🛒 Всего заказов: <b>${cs.totalOrders||0}</b></span>
+      <span>💰 Сумма: <b>₸${Number(cs.totalSpent||0).toLocaleString('ru-RU')}</b></span>
+    </div>
+    ${evRows?`<table style="border-collapse:collapse;font-size:11.5px"><tr style="background:rgba(0,0,0,.06)"><th style="padding:3px 8px;text-align:left">Событие</th><th style="padding:3px 8px;text-align:right">Кол-во</th></tr>${evRows}</table>`:''}
+  </div>`;
 }
 
 function buildPromosSummary(){
@@ -248,13 +261,42 @@ Happy Hours и доставка:
 - {"type":"remove_custom_promo","id":"уникальный_ключ"}
 - {"type":"toggle_custom_promo","id":"уникальный_ключ","active":false}
 
+Категории меню:
+- {"type":"add_category","source":"kitchen","cat":{"id":"deserty","name":"Десерты","emoji":"🍰"}} — source: kitchen | bar
+- {"type":"delete_category","id":"deserty"} — удаляет категорию и ВСЕ позиции в ней!
+- {"type":"rename_category","id":"deserty","name":"Тёплые десерты"}
+
+Стоп-лист (временная блокировка позиций; sku = k:ID кухня, b:ID бар):
+- {"type":"get_stops"} — показать текущий стоп-лист
+- {"type":"add_stop","sku":"k:60","note":"нет рыбы"} — добавить позицию в стоп
+- {"type":"remove_stop","sku":"k:60"} — убрать из стопа
+- {"type":"clear_stops"} — очистить весь стоп-лист
+
+Промокоды:
+- {"type":"list_promo_codes"} — показать все промокоды
+- {"type":"save_promo_code","promo":{"code":"SUMMER20","type":"percent","value":20,"minOrder":5000,"scope":"all","maxUses":100,"firstOrderOnly":false,"enabled":true}}
+  type: percent (% от суммы) | fixed (фиксированная ₸)
+  scope: all | kitchen | bar | item (itemSku="k:60") | category (catId="grill")
+  maxUses: 0 = без ограничений; expiresAt: timestamp мс или null
+- {"type":"delete_promo_code","code":"SUMMER20"}
+- {"type":"toggle_promo_code","code":"SUMMER20","enabled":false}
+
+Статистика:
+- {"type":"get_stats","days":7} — статистика за N дней (7, 14, 30, 90...)
+- {"type":"get_stats_today"} — только сегодня
+
+Клиенты (база Telegram):
+- {"type":"search_clients","query":"Аня Коваль"} — поиск по имени или номеру
+- {"type":"get_clients_count"} — общее число клиентов
+
 ФОРМАТ ОТВЕТА (строго JSON без markdown):
 {"message":"Краткое объяснение что сделано","actions":[...]}
 
 Правила:
 - Если команда неоднозначна — уточни в message, actions оставь []
 - Пиши по-русски, будь кратким
-- Для произвольных акций придумай уникальный id из латиницы_snake_case`;
+- Для произвольных акций придумай уникальный id из латиницы_snake_case
+- get_stops/list_promo_codes/get_stats/search_clients — данные покажутся администратору автоматически`;
 }
 
 // ── Отправка сообщения ───────────────────────────────────────────────────────
@@ -309,14 +351,16 @@ async function sendAiMsg(){
 
     if (acts.length){
       backupTs = createBackup(text.slice(0,60));
-      const labels = await executeAiActions(acts);
+      const { labels, resultBlocks } = await executeAiActions(acts);
       save();
       savePromos(promosData);
       renderSidebar();
       renderContent();
       aiAutoExport(text.slice(0,80));
       typing.style.display = 'none';
-      aiAddMsg('bot', escH(parsed.message||''), labels, backupTs);
+      const msgHtml = escH(parsed.message||'') +
+        (resultBlocks.length ? '<div style="margin-top:8px;border-top:1px solid rgba(255,255,255,.15);padding-top:8px">' + resultBlocks.join('') + '</div>' : '');
+      aiAddMsg('bot', msgHtml, labels, backupTs);
     } else {
       typing.style.display = 'none';
       aiAddMsg('bot', escH(parsed.message||'Готово'));
@@ -331,6 +375,7 @@ async function sendAiMsg(){
 // ── Выполнение действий ──────────────────────────────────────────────────────
 async function executeAiActions(actions){
   const labels = [];
+  const resultBlocks = [];
   const allCats = ()=> [...kitchenData, ...barData];
   const findItem = id => { let r; allCats().forEach(c=>c.items.forEach(i=>{ if(i.id===id||i.id===+id) r=i; })); return r; };
   const findCat  = id => allCats().find(c=>c.id===id);
@@ -485,9 +530,230 @@ async function executeAiActions(actions){
         if(a.url) { indexSettings.loyaltyUrl = a.url; saveIndexSettings(); labels.push(`Лояльность: ${a.url}`); } break;
       case 'set_index_gis':
         if(a.url) { indexSettings.gisUrl = a.url; saveIndexSettings(); labels.push(`2GIS: ${a.url}`); } break;
+
+      // ── Категории ──
+      case 'add_category':{
+        const src = (a.source||'kitchen').toLowerCase();
+        const nc = { id:String(a.cat?.id||''), name:String(a.cat?.name||''), items:[], hidden:false };
+        if(a.cat?.emoji) nc.emoji = a.cat.emoji;
+        if(!nc.id||!nc.name) break;
+        if(src==='bar') barData.push(nc); else kitchenData.push(nc);
+        labels.push(`Добавлена категория «${nc.name}»`);
+        break;
+      }
+      case 'delete_category':{
+        const before = kitchenData.length + barData.length;
+        kitchenData = kitchenData.filter(c=>c.id!==a.id);
+        barData = barData.filter(c=>c.id!==a.id);
+        if(kitchenData.length+barData.length < before) labels.push(`Категория ${a.id} удалена`);
+        break;
+      }
+      case 'rename_category':{
+        const cat = [...kitchenData,...barData].find(c=>c.id===a.id);
+        if(cat){ cat.name=a.name; labels.push(`Категория → «${a.name}»`); }
+        break;
+      }
+
+      // ── Стоп-лист ──
+      case 'get_stops':{
+        try {
+          const r = await fetch('/.netlify/functions/stops-admin', { credentials:'same-origin' });
+          const d = await r.json();
+          const items = Object.entries(d.items||{});
+          const tbl = items.length
+            ? `<table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:6px">
+                <tr style="background:rgba(0,0,0,.06)"><th style="padding:3px 8px;text-align:left">SKU</th><th style="padding:3px 8px;text-align:left">Заметка</th></tr>
+                ${items.map(([sku,note])=>`<tr style="border-top:1px solid rgba(0,0,0,.08)"><td style="padding:3px 8px"><code>${escH(sku)}</code></td><td style="padding:3px 8px">${escH(note||'—')}</td></tr>`).join('')}
+              </table>${d.notes?`<div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:4px">Заметка: ${escH(d.notes)}</div>`:''}`
+            : '<div style="font-size:12px;opacity:.7;margin-top:4px">Стоп-лист пуст ✅</div>';
+          resultBlocks.push(`<div style="margin-top:8px"><b>🛑 Стоп-лист:</b>${tbl}</div>`);
+          labels.push('Стоп-лист загружен');
+        } catch(e){ labels.push('⚠️ Ошибка стоп-листа'); }
+        break;
+      }
+      case 'add_stop':{
+        try {
+          const r = await fetch('/.netlify/functions/stops-admin', {
+            method:'POST', credentials:'same-origin',
+            headers:{'content-type':'application/json'},
+            body:JSON.stringify({action:'add',sku:a.sku,note:a.note||''})
+          });
+          if(!r.ok) throw new Error();
+          labels.push(`Стоп: ${a.sku}${a.note?' ('+a.note+')':''}`);
+        } catch(e){ labels.push('⚠️ Ошибка стоп-листа'); }
+        break;
+      }
+      case 'remove_stop':{
+        try {
+          const r = await fetch('/.netlify/functions/stops-admin', {
+            method:'POST', credentials:'same-origin',
+            headers:{'content-type':'application/json'},
+            body:JSON.stringify({action:'remove',sku:a.sku})
+          });
+          if(!r.ok) throw new Error();
+          labels.push(`Убран из стопа: ${a.sku}`);
+        } catch(e){ labels.push('⚠️ Ошибка стоп-листа'); }
+        break;
+      }
+      case 'clear_stops':{
+        try {
+          const r = await fetch('/.netlify/functions/stops-admin', {
+            method:'POST', credentials:'same-origin',
+            headers:{'content-type':'application/json'},
+            body:JSON.stringify({action:'clear'})
+          });
+          if(!r.ok) throw new Error();
+          labels.push('Стоп-лист очищен');
+        } catch(e){ labels.push('⚠️ Ошибка стоп-листа'); }
+        break;
+      }
+
+      // ── Промокоды ──
+      case 'list_promo_codes':{
+        try {
+          const r = await fetch('/.netlify/functions/promo-admin', {
+            method:'POST', credentials:'same-origin',
+            headers:{'content-type':'application/json'},
+            body:JSON.stringify({action:'list'})
+          });
+          const d = await r.json();
+          const codes = d.codes||[];
+          const tbl = codes.length
+            ? `<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px">
+                <tr style="background:rgba(0,0,0,.06)"><th style="padding:3px 6px;text-align:left">Код</th><th style="padding:3px 6px;text-align:left">Скидка</th><th style="padding:3px 6px;text-align:left">Мин.заказ</th><th style="padding:3px 6px;text-align:right">Исп.</th><th style="padding:3px 6px">Статус</th></tr>
+                ${codes.map(c=>`<tr style="border-top:1px solid rgba(0,0,0,.08)">
+                  <td style="padding:3px 6px"><b>${escH(c.code)}</b></td>
+                  <td style="padding:3px 6px">${c.type==='percent'?`−${c.value}%`:`−${c.value}₸`} (${escH(c.scope||'all')})</td>
+                  <td style="padding:3px 6px">${c.minOrder?`₸${Number(c.minOrder).toLocaleString('ru')}`:'-'}</td>
+                  <td style="padding:3px 6px;text-align:right">${c.usedCount||0}${c.maxUses?'/'+c.maxUses:''}</td>
+                  <td style="padding:3px 6px;text-align:center">${c.enabled!==false?'✅':'❌'}</td>
+                </tr>`).join('')}
+              </table>`
+            : '<div style="font-size:12px;opacity:.7;margin-top:4px">Промокодов нет</div>';
+          resultBlocks.push(`<div style="margin-top:8px"><b>🎟 Промокоды (${codes.length}):</b>${tbl}</div>`);
+          labels.push(`Промокодов: ${codes.length}`);
+        } catch(e){ labels.push('⚠️ Ошибка загрузки промокодов'); }
+        break;
+      }
+      case 'save_promo_code':{
+        try {
+          const r = await fetch('/.netlify/functions/promo-admin', {
+            method:'POST', credentials:'same-origin',
+            headers:{'content-type':'application/json'},
+            body:JSON.stringify({action:'save',promo:a.promo})
+          });
+          const d = await r.json();
+          if(!r.ok) throw new Error(d.error||'Ошибка');
+          labels.push(`Промокод ${a.promo?.code} сохранён`);
+        } catch(e){ labels.push('⚠️ '+escH(e.message)); }
+        break;
+      }
+      case 'delete_promo_code':{
+        try {
+          const r = await fetch('/.netlify/functions/promo-admin', {
+            method:'POST', credentials:'same-origin',
+            headers:{'content-type':'application/json'},
+            body:JSON.stringify({action:'delete',code:a.code})
+          });
+          if(!r.ok) throw new Error();
+          labels.push(`Промокод ${a.code} удалён`);
+        } catch(e){ labels.push('⚠️ Ошибка удаления промокода'); }
+        break;
+      }
+      case 'toggle_promo_code':{
+        try {
+          const lr = await fetch('/.netlify/functions/promo-admin', {
+            method:'POST', credentials:'same-origin',
+            headers:{'content-type':'application/json'},
+            body:JSON.stringify({action:'list'})
+          });
+          const ld = await lr.json();
+          const existing = (ld.codes||[]).find(c=>c.code===String(a.code||'').toUpperCase());
+          if(!existing){ labels.push(`⚠️ Промокод ${a.code} не найден`); break; }
+          existing.enabled = a.enabled !== false;
+          const r = await fetch('/.netlify/functions/promo-admin', {
+            method:'POST', credentials:'same-origin',
+            headers:{'content-type':'application/json'},
+            body:JSON.stringify({action:'save',promo:existing})
+          });
+          if(!r.ok) throw new Error();
+          labels.push(`Промокод ${a.code}: ${existing.enabled?'вкл':'выкл'}`);
+        } catch(e){ labels.push('⚠️ Ошибка изменения промокода'); }
+        break;
+      }
+
+      // ── Статистика ──
+      case 'get_stats':{
+        try {
+          const days = Math.max(1,Math.min(90,+(a.days)||7));
+          const r = await fetch('/.netlify/functions/stats-admin', {
+            method:'POST', credentials:'same-origin',
+            headers:{'content-type':'application/json'},
+            body:JSON.stringify({days})
+          });
+          const d = await r.json();
+          resultBlocks.push(`<div style="margin-top:8px"><b>📊 Статистика за ${days} дн.:</b>${formatStatsHtml(d)}</div>`);
+          labels.push(`Статистика за ${days} дн.`);
+        } catch(e){ labels.push('⚠️ Ошибка статистики'); }
+        break;
+      }
+      case 'get_stats_today':{
+        try {
+          const r = await fetch('/.netlify/functions/stats-admin', {
+            method:'POST', credentials:'same-origin',
+            headers:{'content-type':'application/json'},
+            body:JSON.stringify({todayOnly:true})
+          });
+          const d = await r.json();
+          resultBlocks.push(`<div style="margin-top:8px"><b>📊 Статистика за сегодня:</b>${formatStatsHtml(d)}</div>`);
+          labels.push('Статистика за сегодня');
+        } catch(e){ labels.push('⚠️ Ошибка статистики'); }
+        break;
+      }
+
+      // ── Клиенты ──
+      case 'search_clients':{
+        try {
+          const r = await fetch('/.netlify/functions/customers-admin', {
+            method:'POST', credentials:'same-origin',
+            headers:{'content-type':'application/json'},
+            body:JSON.stringify({action:'list',search:a.query||'',pageSize:10})
+          });
+          const d = await r.json();
+          const clients = d.customers||[];
+          const tbl = clients.length
+            ? `<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px">
+                <tr style="background:rgba(0,0,0,.06)"><th style="padding:3px 6px;text-align:left">Имя</th><th style="padding:3px 6px;text-align:left">Телефон</th><th style="padding:3px 6px;text-align:right">Заказов</th><th style="padding:3px 6px;text-align:right">Сумма</th></tr>
+                ${clients.slice(0,10).map(c=>`<tr style="border-top:1px solid rgba(0,0,0,.08)">
+                  <td style="padding:3px 6px">${escH(c.name||'—')}</td>
+                  <td style="padding:3px 6px">${escH(c.phone||'—')}</td>
+                  <td style="padding:3px 6px;text-align:right">${c.totalOrders||0}</td>
+                  <td style="padding:3px 6px;text-align:right">${c.totalSpent?'₸'+Number(c.totalSpent).toLocaleString('ru'):'—'}</td>
+                </tr>`).join('')}
+              </table>${d.total>10?`<div style="font-size:11px;opacity:.6;margin-top:4px">Всего: ${d.total}</div>`:''}`
+            : '<div style="font-size:12px;opacity:.7;margin-top:4px">Клиенты не найдены</div>';
+          resultBlocks.push(`<div style="margin-top:8px"><b>👥 Клиенты (найдено: ${d.total||clients.length}):</b>${tbl}</div>`);
+          labels.push(`Найдено: ${d.total||clients.length}`);
+        } catch(e){ labels.push('⚠️ Ошибка поиска клиентов'); }
+        break;
+      }
+      case 'get_clients_count':{
+        try {
+          const r = await fetch('/.netlify/functions/customers-admin', {
+            method:'POST', credentials:'same-origin',
+            headers:{'content-type':'application/json'},
+            body:JSON.stringify({action:'list',pageSize:1})
+          });
+          const d = await r.json();
+          const total = d.total||0;
+          resultBlocks.push(`<div style="margin-top:8px"><b>👥 Клиентов в базе: ${total}</b></div>`);
+          labels.push(`Клиентов: ${total}`);
+        } catch(e){ labels.push('⚠️ Ошибка'); }
+        break;
+      }
     }
   }
-  return labels;
+  return { labels, resultBlocks };
 }
 
 // ── FAB появляется после логина ──────────────────────────────────────────────
