@@ -105,8 +105,9 @@ async function sendViaNotiSend(d, code) {
     const res = await fetch(url.toString());
     const data = await res.json().catch(() => ({}));
     if (data.status !== 'success') {
+      const detail = data.message || data.error || '';
       console.error('[otp] notisend:', JSON.stringify(data).slice(0, 200));
-      return { ok: false, reason: 'Не удалось отправить код (NotiSend)' };
+      return { ok: false, reason: 'NotiSend: ' + (detail || 'неизвестная ошибка') };
     }
     return { ok: true, channel: 'notisend', messageId: data.messages_id && data.messages_id[0] };
   } catch (e) {
