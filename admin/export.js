@@ -284,13 +284,15 @@ function renderIndexPage() {
         </div>
       </div>
       <div id="is-banners-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
-        ${(s.indexBanners||[{url:'1.png'},{url:'2.png'},{url:'3.png'}]).map((b,i)=>`
+        ${(s.indexBanners||[{url:'1.png'},{url:'2.png'},{url:'3.png'}]).map((b,i,arr)=>`
         <div class="daily-promo-item" id="is-banner-row-${i}" style="gap:10px">
           <img src="${escH(b.url)}" style="width:60px;height:36px;object-fit:cover;border-radius:6px;border:.5px solid rgba(0,0,0,.1);flex-shrink:0" onerror="this.style.background='#f5f4ef'">
           <div style="flex:1;min-width:0">
-            <input value="${escH(b.url)}" style="width:100%;padding:6px 10px;border:.5px solid rgba(0,0,0,.12);border-radius:6px;font-size:12px;font-family:inherit" 
+            <input value="${escH(b.url)}" style="width:100%;padding:6px 10px;border:.5px solid rgba(0,0,0,.12);border-radius:6px;font-size:12px;font-family:inherit"
               id="is-banner-url-${i}" placeholder="URL или путь к файлу" oninput="updateBannerPreview(${i})">
           </div>
+          <button class="ib" onclick="moveIndexBannerRow(${i},-1)" title="Выше" ${i===0?'disabled style="opacity:.3"':''}>⬆️</button>
+          <button class="ib" onclick="moveIndexBannerRow(${i},1)" title="Ниже" ${i===arr.length-1?'disabled style="opacity:.3"':''}>⬇️</button>
           <label class="ib" title="Загрузить фото" style="cursor:pointer">📤<input type="file" accept="image/*" style="display:none" onchange="uploadIndexBannerImg(this,${i})"></label>
           <button class="ib" onclick="pickBannerImg(${i})" title="Выбрать из Cloudinary">☁️</button>
           <button class="ib danger" onclick="removeBannerRow(${i})" title="Удалить">🗑</button>
@@ -324,6 +326,8 @@ function addBannerRow() {
       <input value="" style="width:100%;padding:6px 10px;border:.5px solid rgba(0,0,0,.12);border-radius:6px;font-size:12px;font-family:inherit"
         id="is-banner-url-${i}" placeholder="URL или путь к файлу" oninput="updateBannerPreview(${i})">
     </div>
+    <button class="ib" onclick="moveIndexBannerRow(${i},-1)" title="Выше">⬆️</button>
+    <button class="ib" onclick="moveIndexBannerRow(${i},1)" title="Ниже">⬇️</button>
     <label class="ib" title="Загрузить фото" style="cursor:pointer">📤<input type="file" accept="image/*" style="display:none" onchange="uploadIndexBannerImg(this,${i})"></label>
     <button class="ib" onclick="pickBannerImg(${i})" title="Выбрать из Cloudinary">☁️</button>
     <button class="ib danger" onclick="removeBannerRow(${i})" title="Удалить">🗑</button>`;
@@ -334,6 +338,20 @@ function removeBannerRow(i) {
   const row = document.getElementById('is-banner-row-' + i);
   if (row) row.remove();
   notify('Баннер удалён — нажмите 💾 Сохранить');
+}
+
+function moveIndexBannerRow(i, dir) {
+  const j = i + dir;
+  const inp1 = document.getElementById('is-banner-url-' + i);
+  const inp2 = document.getElementById('is-banner-url-' + j);
+  if (!inp1 || !inp2) return;
+  const row1 = document.getElementById('is-banner-row-' + i);
+  const row2 = document.getElementById('is-banner-row-' + j);
+  [inp1.value, inp2.value] = [inp2.value, inp1.value];
+  const img1 = row1 ? row1.querySelector('img') : null;
+  const img2 = row2 ? row2.querySelector('img') : null;
+  if (img1 && img2) [img1.src, img2.src] = [img2.src, img1.src];
+  notify('Порядок изменён — нажмите 💾 Сохранить');
 }
 
 function updateBannerPreview(i) {

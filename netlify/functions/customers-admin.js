@@ -4,6 +4,7 @@ const { parseCookies, getCookieHeader, requireAdmin, isSameOrigin } = require('.
 const blobs = require('./lib/blobs');
 const customers = require('./lib/customers');
 const settings = require('./lib/settings');
+const store = require('./lib/store');
 
 function json(code, body) {
   return { statusCode: code, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }, body: JSON.stringify(body) };
@@ -56,6 +57,18 @@ exports.handler = async (event) => {
         try { await blobs.store('tg-conversations').delete(chatId); } catch (e) {}
       }
       return json(200, { ok: true });
+    }
+
+    if (action === 'get_orders') {
+      const chatId = String(body.chatId || '').trim();
+      if (!chatId) return json(400, { error: 'Укажите chatId' });
+      const c = await customers.get(chatId);
+      if (!c || !(c.orderIds || []).length) return json(200, { orders: [] });
+      const fetched = await Promise.all(c.orderIds.map(id => store.getOrder(id).catch(() => null)));
+      const orders = fetched
+        .filter(Boolean)
+        .sort((a, b) => (b.paidAt || b.createdAt || 0) - (a.paidAt || a.createdAt || 0));
+      return json(200, { orders });
     }
 
     return json(400, { error: 'unknown action' });

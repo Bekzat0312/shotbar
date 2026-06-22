@@ -141,6 +141,12 @@ async function loadClients() {
   listEl.innerHTML = list.map(c => {
     const id = escH(String(c.chatId)).replace(/'/g,'');
     const sub = [c.phone ? escH(c.phone) : '', c.birthday ? '🎂 ' + escH(clBdayToText(c.birthday)) : ''].filter(Boolean).join(' · ') || '—';
+    let expiryTag = '';
+    if (c.bonusBalance > 0 && c.bonusExpiresAt) {
+      const daysLeft = Math.ceil((c.bonusExpiresAt - Date.now()) / 86400000);
+      if (daysLeft <= 7) expiryTag = `<span style="color:#e24b4a;font-size:10px;font-weight:700"> ⏳${daysLeft}д</span>`;
+      else if (daysLeft <= 14) expiryTag = `<span style="color:#b8960a;font-size:10px"> ⏳${daysLeft}д</span>`;
+    }
     return `<div class="cl-card" onclick="editClient('${id}')">
       <div class="cl-main">
         <div class="cl-name">${escH(c.name || '—')}</div>
@@ -148,7 +154,7 @@ async function loadClients() {
       </div>
       <div class="cl-meta">
         <div class="cl-spent">${fmt(c.totalSpent)} ₸</div>
-        <div>${c.totalOrders || 0} зак. · <span class="cl-bonus">${fmt(c.bonusBalance)} б.</span></div>
+        <div>${c.totalOrders || 0} зак. · <span class="cl-bonus">${fmt(c.bonusBalance)} б.${expiryTag}</span></div>
       </div>
       <button class="ib danger" onclick="deleteClient('${id}',event)" title="Удалить клиента">🗑</button>
     </div>`;
@@ -167,13 +173,112 @@ async function loadClients() {
 function editClient(chatId) {
   const c = (window._clientsList || []).find(x => String(x.chatId) === String(chatId));
   if (!c) return;
+  showClientProfile(c);
+}
+
+function fillEditFormFromModal(chatId) {
+  const c = (window._clientsList || []).find(x => String(x.chatId) === String(chatId));
+  if (!c) return;
   document.getElementById('cl-chatId').value = c.chatId || '';
   document.getElementById('cl-name').value = c.name || '';
   document.getElementById('cl-phone').value = c.phone || '';
   document.getElementById('cl-balance').value = c.bonusBalance || 0;
   document.getElementById('cl-birthday').value = clBdayToText(c.birthday);
   document.getElementById('cl-address').value = c.address || '';
+  closeMo();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showClientProfile(c) {
+  const fmt = n => Number(n || 0).toLocaleString('ru-RU');
+  const id = String(c.chatId || '').replace(/'/g, '');
+
+  let expiryHtml = '';
+  if (c.bonusBalance > 0 && c.bonusExpiresAt) {
+    const daysLeft = Math.ceil((c.bonusExpiresAt - Date.now()) / 86400000);
+    if (daysLeft <= 0) {
+      expiryHtml = `<div style="font-size:11px;color:#e24b4a;margin-top:3px">⚠️ срок истёк</div>`;
+    } else {
+      const color = daysLeft <= 7 ? '#e24b4a' : daysLeft <= 14 ? '#b8960a' : '#888';
+      expiryHtml = `<div style="font-size:11px;color:${color};margin-top:3px">⏳ сгорают через ${daysLeft} дн.</div>`;
+    }
+  }
+
+  document.getElementById('md').innerHTML = `
+    <div class="mh">
+      <h3 style="font-size:15px">${escH(c.name || 'Клиент')}</h3>
+      <button class="ib" onclick="closeMo()">✕</button>
+    </div>
+    <div class="mb" style="padding-top:4px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+        <div style="background:#f5f4ef;border-radius:10px;padding:10px 12px">
+          <div style="font-size:11px;color:#888;margin-bottom:4px">Статистика</div>
+          <div style="font-size:16px;font-weight:800;color:#222">${c.totalOrders || 0} заказов</div>
+          <div style="font-size:13px;font-weight:700;color:#444;margin-top:2px">${fmt(c.totalSpent)} ₸</div>
+        </div>
+        <div style="background:#f5f4ef;border-radius:10px;padding:10px 12px">
+          <div style="font-size:11px;color:#888;margin-bottom:4px">Бонусный баланс</div>
+          <div style="font-size:16px;font-weight:800;color:#a8810a">${fmt(c.bonusBalance)} б.</div>
+          ${expiryHtml}
+        </div>
+      </div>
+      <div style="font-size:13px;display:flex;flex-direction:column;gap:5px;margin-bottom:14px;color:#555">
+        ${c.phone ? `<div>📞 ${escH(c.phone)}</div>` : ''}
+        ${c.birthday ? `<div>🎂 ${escH(clBdayToText(c.birthday))}</div>` : ''}
+        ${c.address ? `<div>📍 ${escH(c.address)}</div>` : ''}
+        <div style="color:#bbb;font-size:11px">chatId: ${escH(String(c.chatId))}</div>
+      </div>
+      <div style="font-weight:700;font-size:13px;margin-bottom:8px;color:#222">История заказов</div>
+      <div id="cl-orders-list"><div style="color:#aaa;font-size:13px;text-align:center;padding:14px">Загрузка…</div></div>
+    </div>
+    <div class="mf">
+      <button class="btn" onclick="closeMo()">Закрыть</button>
+      <button class="btn btn-y" onclick="fillEditFormFromModal('${id}')">✏️ Редактировать</button>
+    </div>`;
+  openMo();
+  loadClientOrders(c.chatId);
+}
+
+async function loadClientOrders(chatId) {
+  const box = document.getElementById('cl-orders-list');
+  if (!box) return;
+  try {
+    const res = await fetch('/.netlify/functions/customers-admin', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'get_orders', chatId }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Ошибка');
+    const orders = data.orders || [];
+    if (!orders.length) {
+      box.innerHTML = '<div style="color:#aaa;font-size:13px;text-align:center;padding:14px">Заказов нет</div>';
+      return;
+    }
+    const fmt = n => Number(n || 0).toLocaleString('ru-RU');
+    const fmtDate = ts => {
+      if (!ts) return '—';
+      const d = new Date(ts);
+      return d.toLocaleDateString('ru-RU', { day:'2-digit', month:'2-digit', year:'2-digit' })
+           + ' ' + d.toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit' });
+    };
+    const statusMap = { paid:'✅', sent_to_kitchen:'🍳', pending:'⏳', rkeeper_failed:'⚠️', sent_to_kitchen_test:'🧪' };
+    box.innerHTML = orders.map(o => {
+      const items = (o.items || []).map(it => escH(it.name) + (it.qty > 1 ? ` ×${it.qty}` : '')).join(', ');
+      const total = o.total || o.amountToPay || 0;
+      const status = statusMap[o.status] || '•';
+      return `<div style="border:1px solid #eee;border-radius:10px;padding:9px 12px;margin-bottom:5px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+          <div style="font-size:11.5px;color:#888">${fmtDate(o.paidAt || o.createdAt)} ${status}</div>
+          <div style="font-weight:700;font-size:13px">${fmt(total)} ₸${o.pointsUsed ? `<span style="color:#a8810a;font-weight:400;font-size:11px"> −${fmt(o.pointsUsed)}б.</span>` : ''}</div>
+        </div>
+        <div style="font-size:12px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${items}">${items || '—'}</div>
+        ${o.promoCode ? `<div style="font-size:11px;color:#3b6d11;margin-top:2px">🎟 ${escH(o.promoCode)}</div>` : ''}
+      </div>`;
+    }).join('');
+  } catch (e) {
+    if (box) box.innerHTML = `<div style="color:#c00;font-size:13px;text-align:center;padding:8px">⚠️ ${escH(e.message)}</div>`;
+  }
 }
 
 function clearClientForm() {
