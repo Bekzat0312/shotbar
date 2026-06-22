@@ -98,8 +98,10 @@ async function renderBotPage() {
       fld('MENU_LINK','Ссылка на меню','бот даёт её вместо перечисления меню — экономит токены'))}
     ${card('🔐 Подтверждение телефона (OTP)',
       selField('OTP_ENABLED','Проверка номера кодом',[{v:'off',t:'Выключена'},{v:'on',t:'Включена (защита от фейков)'}],'при заказе с сайта клиент вводит код — защищает акции (пицца на 1-й заказ) от левых номеров') +
-      selField('OTP_CHANNEL','Канал отправки',[{v:'test',t:'🧪 Тест (код показывается на сайте)'},{v:'telegram_gateway',t:'Telegram Gateway (реальный код в ТГ)'}],'') +
-      sec('TELEGRAM_GATEWAY_TOKEN','Токен Telegram Gateway','из gateway.telegram.org (для реальной отправки кодов)'))}
+      selField('OTP_CHANNEL','Канал отправки',[{v:'test',t:'🧪 Тест (код показывается на сайте)'},{v:'telegram_gateway',t:'Telegram Gateway (gateway.telegram.org)'},{v:'direct_gateway',t:'Direct Gateway (direct.i-dgtl.ru)'}],'при telegram_gateway автоматический фоллбэк на Direct Gateway если основной недоступен') +
+      sec('TELEGRAM_GATEWAY_TOKEN','Токен Telegram Gateway','из gateway.telegram.org') +
+      sec('DIRECT_GATEWAY_TOKEN','Токен Direct Gateway','из кабинета direct.i-dgtl.ru (Basic auth)') +
+      fld('DIRECT_GATEWAY_SENDER','Имя отправителя (Direct)','senderName в API direct.i-dgtl.ru, напр. Chechil'))}
     ${card('🧠 ИИ бота (LLM)',
       fld('LLM_BASE_URL','API URL','DeepSeek: https://api.deepseek.com · Grok: https://api.x.ai/v1') +
       fld('LLM_MODEL','Модель','напр. deepseek-chat или grok-2-latest') +
@@ -142,8 +144,8 @@ async function renderBotPage() {
   _renderNotifyPaidList();
 }
 
-const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','NOTIFY_PAID_CHAT_IDS','ADMIN_CHAT_ID','ADMIN_USERNAMES','MENU_LINK','OTP_ENABLED','OTP_CHANNEL','TELEGRAM_GATEWAY_TOKEN','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','ADMIN_AI_BASE_URL','ADMIN_AI_MODEL','ADMIN_AI_KEY','PROVERKACHEKA_API_URL','PROVERKACHEKA_API_KEY','PROVERKACHEKA_WEBHOOK_SECRET','HALYK_ENABLED','HALYK_TEST','HALYK_CLIENT_ID','HALYK_CLIENT_SECRET','HALYK_TERMINAL_ID','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL'];
-const BOT_SECRET_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','LLM_API_KEY','RKEEPER_SID','PROVERKACHEKA_API_KEY','PROVERKACHEKA_WEBHOOK_SECRET','HALYK_CLIENT_ID','HALYK_CLIENT_SECRET','TELEGRAM_GATEWAY_TOKEN','ADMIN_AI_KEY'];
+const BOT_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','BOT_USERNAME','CHEF_IDS','KITCHEN_CHAT_ID','NOTIFY_PAID_CHAT_IDS','ADMIN_CHAT_ID','ADMIN_USERNAMES','MENU_LINK','OTP_ENABLED','OTP_CHANNEL','TELEGRAM_GATEWAY_TOKEN','DIRECT_GATEWAY_TOKEN','DIRECT_GATEWAY_SENDER','LLM_BASE_URL','LLM_MODEL','LLM_API_KEY','ADMIN_AI_BASE_URL','ADMIN_AI_MODEL','ADMIN_AI_KEY','PROVERKACHEKA_API_URL','PROVERKACHEKA_API_KEY','PROVERKACHEKA_WEBHOOK_SECRET','HALYK_ENABLED','HALYK_TEST','HALYK_CLIENT_ID','HALYK_CLIENT_SECRET','HALYK_TERMINAL_ID','RKEEPER_TEST_MODE','RKEEPER_SID','RKEEPER_OBJECT_ID','RKEEPER_API_URL','RKEEPER_ITEM_MAP','RKEEPER_ORDER_TYPE','RKEEPER_PAY_TYPE','RKEEPER_CITY','RKEEPER_COUNTRY','RKEEPER_TZ_OFFSET','RKEEPER_DELIVERY_MIN','BOT_DEBUG','MENU_URL'];
+const BOT_SECRET_KEYS = ['TG_BOT_TOKEN','TG_WEBHOOK_SECRET','LLM_API_KEY','RKEEPER_SID','PROVERKACHEKA_API_KEY','PROVERKACHEKA_WEBHOOK_SECRET','HALYK_CLIENT_ID','HALYK_CLIENT_SECRET','TELEGRAM_GATEWAY_TOKEN','DIRECT_GATEWAY_TOKEN','ADMIN_AI_KEY'];
 
 async function saveBotSettings() {
   const payload = {};
