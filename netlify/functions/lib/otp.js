@@ -90,6 +90,31 @@ async function sendViaDirectGateway(d, code) {
   } catch (e) { console.error('[otp] direct-gateway error:', e.message); return { ok: false, reason: 'Ошибка отправки кода (direct)' }; }
 }
 
+async function sendViaNotiSend(d, code) {
+  const apikey = settings.get('NOTISEND_API_KEY');
+  if (!apikey) return { ok: false, reason: 'NOTISEND_API_KEY не задан' };
+  const project = settings.get('NOTISEND_PROJECT') || 'chechil_oral';
+  // NotiSend принимает номер без '+': 7XXXXXXXXXX
+  const recipient = intlPhone(d).replace('+', '');
+  try {
+    const url = new URL('https://sms.notisend.ru/api/message/send');
+    url.searchParams.set('project', project);
+    url.searchParams.set('recipients', recipient);
+    url.searchParams.set('message', code);
+    url.searchParams.set('apikey', apikey);
+    const res = await fetch(url.toString());
+    const data = await res.json().catch(() => ({}));
+    if (data.status !== 'success') {
+      console.error('[otp] notisend:', JSON.stringify(data).slice(0, 200));
+      return { ok: false, reason: 'Не удалось отправить код (NotiSend)' };
+    }
+    return { ok: true, channel: 'notisend', messageId: data.messages_id && data.messages_id[0] };
+  } catch (e) {
+    console.error('[otp] notisend error:', e.message);
+    return { ok: false, reason: 'Ошибка отправки кода (NotiSend)' };
+  }
+}
+
 // ── Создать и отправить код ──
 async function sendCode(phone) {
   const d = normPhone(phone);
@@ -124,6 +149,10 @@ async function sendCode(phone) {
 
   if (ch === 'direct_gateway') {
     return sendViaDirectGateway(d, code);
+  }
+
+  if (ch === 'notisend') {
+    return sendViaNotiSend(d, code);
   }
 
   // test-режим — код не отправляется, возвращаем для проверки на сайте
