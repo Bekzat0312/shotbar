@@ -3360,13 +3360,13 @@
     "quizMaxAge": 99,
     "indexBanners": [
       {
-        "url": "https://res.cloudinary.com/dggq4pjq2/image/upload/v1781197669/1_tv1bts.png"
+        "url": "/img/1_tv1bts.png"
       },
       {
-        "url": "https://res.cloudinary.com/dggq4pjq2/image/upload/v1781197669/3_r8smns.png"
+        "url": "/img/3_r8smns.png"
       },
       {
-        "url": "https://res.cloudinary.com/dggq4pjq2/image/upload/v1781197669/2_q7klmc.png"
+        "url": "/img/2_q7klmc.png"
       }
     ]
   }
