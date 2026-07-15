@@ -3264,18 +3264,6 @@
     "itemDeals": [],
     "banners": [
       {
-        "id": 1780328600277,
-        "enabled": true,
-        "type": "text",
-        "pages": [
-          "delivery"
-        ],
-        "icon": "🍕",
-        "title": "ПИЦЦА В ПОДАРОК НА ПЕРВЫЙ ЗАКАЗ!",
-        "subtitle": "промокод WELCOME",
-        "badge": ""
-      },
-      {
         "id": 1781199589037,
         "enabled": true,
         "type": "text",
@@ -3287,47 +3275,6 @@
         "title": "БЕСПЛАТНАЯ ДОСТАВКА",
         "subtitle": "от 25 000 тенге",
         "badge": ""
-      },
-      {
-        "id": 1781200094930,
-        "enabled": true,
-        "type": "text",
-        "pages": [
-          "delivery"
-        ],
-        "link": "",
-        "icon": "💸",
-        "title": "У НАС ЕСТЬ KASPI RED!",
-        "subtitle": "действует только на доставку!",
-        "badge": ""
-      },
-      {
-        "id": 1781595663207,
-        "enabled": true,
-        "type": "text",
-        "pages": [
-          "menu",
-          "delivery"
-        ],
-        "link": "",
-        "icon": "🎁",
-        "title": "БОНУСНАЯ ПРОГРАММА CHECHIL!",
-        "subtitle": "вкусно и выгодно",
-        "badge": "до 10%"
-      },
-      {
-        "id": 1781015166592,
-        "enabled": true,
-        "type": "text",
-        "pages": [
-          "menu",
-          "delivery"
-        ],
-        "link": "https://chechil-uralsk.ru/quiz.html",
-        "icon": "🎂",
-        "title": "АКЦИЯ ДЛЯ ИМЕНИННИКОВ!",
-        "subtitle": "получи столько пенного, сколько тебе лет! акция только для зала",
-        "badge": ">"
       }
     ],
     "rules": {
