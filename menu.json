@@ -3292,7 +3292,7 @@
     "deliveryUrl": "delivery.html",
     "deliveryTitle": "Доставка",
     "deliveryDesc": "Заказ на дом",
-    "menuUrl": "",
+    "menuUrl": "index.html",
     "menuTitle": "Меню",
     "menuDesc": "Книга удовольствий",
     "quizEnabled": true,
