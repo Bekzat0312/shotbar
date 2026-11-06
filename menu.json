@@ -12,7 +12,7 @@
           "price": 27994,
           "hidden": false,
           "weight": "1800/450/140г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/v1780924056/chechil/lqnyvssaaq89d3rvrboo.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/01.%20%D0%9C%D1%8F%D1%81%D0%BD%D1%8B%D0%B5%20%D0%BF%D0%BB%D0%B5%D0%BD%D0%BD%D0%B8%D0%BA%D0%B8.webp"
         },
         {
           "id": 2,
@@ -21,7 +21,7 @@
           "price": 22994,
           "hidden": false,
           "weight": "700/700/140г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/v1780924156/chechil/wl8q7dnscjz4wxht5gxb.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/02.%20%D0%9D%D0%B0%D0%B1%D0%BE%D1%80%20%D0%BD%D0%B0%20%D1%82%D1%80%D0%BE%D0%B8%D1%85.webp"
         },
         {
           "id": 3,
@@ -29,7 +29,7 @@
           "desc": "Колбаски из говядины, баранины, конины и курицы с картофелем и хрустящим салатом",
           "price": 14994,
           "weight": "800/800/120/140г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/4-minced-meat_mlk2h9.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/06.%20%D0%9D%D0%B0%D0%B1%D0%BE%D1%80%204%20%D1%84%D0%B0%D1%80%D1%88%D0%B0.webp"
         },
         {
           "id": 4,
@@ -37,7 +37,7 @@
           "desc": "Обжаренный картофель, тушёное мясо баранины, говядины с овощами",
           "price": 14494,
           "hidden": false,
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/v1780847024/chechil/sl2lauvqwe4kztmxcjlm.jpg"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/05.%20%D0%9D%D0%B0%D0%B1%D0%BE%D1%80%20%D0%A1%D1%82%D0%B5%D0%BF%D0%BD%D0%BE%D0%B5%20%D0%B6%D0%B0%D1%80%D0%BA%D0%BE%D0%B5.webp"
         },
         {
           "id": 5,
@@ -45,7 +45,7 @@
           "desc": "Баранья рулька, колбаска из конины, стейк из говядины, чикен-стейки, луковые кольца, картофельные дольки",
           "price": 22294,
           "hidden": false,
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/v1780847682/chechil/hjiquarrcztukrgbxndx.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/04.%20%D0%9D%D0%B0%D0%B1%D0%BE%D1%80%20%D0%AE%D0%B6%D0%B0%D0%BD%D0%B5.webp"
         },
         {
           "id": 6,
@@ -53,19 +53,21 @@
           "desc": "Аппетитные крылья в соусах: медовый барбекю, терияки, буффало и кочудян",
           "price": 10994,
           "weight": "1800/80г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/spice-birds_e6ivfp.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/07.%20%D0%9D%D0%B0%D0%B1%D0%BE%D1%80%20Spice%20Birds.webp"
         },
         {
           "id": 7,
           "name": "Hot Chart",
           "desc": "Куриные наггетсы, луковые кольца, крылья дьяболо, сухарики к пиву, начос и картофельные шарики",
-          "price": 8994
+          "price": 8994,
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/08.%20%D0%9D%D0%B0%D0%B1%D0%BE%D1%80%20Hot%20Chart.webp"
         },
         {
           "id": 8,
           "name": "Хочу всё",
           "desc": "Мини чебуреки с мясом, сырные наггетсы, луковые кольца, крылья BBQ, жареные колбаски",
-          "price": 9994
+          "price": 9994,
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/09.%20%D0%9D%D0%B0%D0%B1%D0%BE%D1%80%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B2%D1%81%D1%91.webp"
         },
         {
           "id": 9,
@@ -73,22 +75,23 @@
           "desc": "Куриные наггетсы, мини-чебуреки с мясом, картофельные хэшбрауны, сырные наггетсы, луковые кольца",
           "price": 7994,
           "weight": "800/200г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/golden-mckennys_xi285g.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/11.%20%D0%9D%D0%B0%D0%B1%D0%BE%D1%80%20%D0%97%D0%BE%D0%BB%D0%BE%D1%82%D0%BE%20%D0%9C%D0%B0%D0%BA%D0%BA%D0%B5%D0%BD%D1%8B.webp"
         },
         {
           "id": 10,
           "name": "Oktoberfest",
           "desc": "Ассорти из жареных и копчёных колбасок к пиву",
           "price": 7494,
-          "weight": "600/100г"
+          "weight": "600/100г",
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/12.%20%D0%9D%D0%B0%D0%B1%D0%BE%D1%80%20Oktoberfest.webp"
         },
         {
           "id": 11,
-          "name": "Чегули",
+          "name": "Чегупи",
           "desc": "Жареный/копчёный сыр чечил, хрустящие картофельные чипсы, чешские гарлики и мини-чебуречки",
           "price": 5994,
           "weight": "500/70г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/cheguli_f6qv46.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/10.%20%D0%9D%D0%B0%D0%B1%D0%BE%D1%80%20%D0%A7%D0%B5%D0%B3%D1%83%D0%BF%D0%B8.webp"
         },
         {
           "id": 12,
@@ -96,7 +99,7 @@
           "desc": "Аппетитные тигровые креветки в хрустящей панировке и ароматных пряных соусах",
           "price": 14994,
           "weight": "700/120г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/shrimp-on-chile_ll8i7a.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/13.%20%D0%9A%D1%80%D0%B5%D0%B2%D0%B5%D1%82%D0%BA%D0%B8%20%D0%BD%D0%B0%20CHILI.webp"
         },
         {
           "id": 13,
@@ -104,7 +107,7 @@
           "desc": "Микс из жареных дальневосточных и азиатских креветок",
           "price": 14994,
           "weight": "750/50г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/many-fried_lderyu.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/14.%20%D0%9C%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%B6%D0%B0%D1%80%D0%B5%D0%BD%D1%8B%D1%85%20%D0%BA%D1%80%D0%B5%D0%B2%D0%B5%D1%82%D0%BE%D0%BA.webp"
         },
         {
           "id": 14,
@@ -112,14 +115,14 @@
           "desc": "Жареная мойва, кольца кальмара, жареные креветки, рыбные пальчики, рыба в кляре, соусы тар-тар, айоли, сладкий васаби",
           "price": 14994,
           "weight": "1100/200г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/recamore_pqxcct.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/15.%20%D0%9D%D0%B0%D0%B1%D0%BE%D1%80%20%D0%A0%D0%B5%D0%BA%D0%B0%D0%9C%D0%BE%D1%80%D0%B5%D0%9E%D0%BA%D0%B5%D0%B0%D0%BD.webp"
         },
         {
           "id": 15,
           "name": "Утомлённый",
           "desc": "Томлёное мясо говядины, конины, барашка, куриных ножек + овощи и картофель",
           "price": 27994,
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/meat_uykbun.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/03.%20%D0%9D%D0%B0%D0%B1%D0%BE%D1%80%20%D0%A3%D1%82%D0%BE%D0%BC%D0%BB%D1%91%D0%BD%D0%BD%D1%8B%D0%B9.webp"
         }
       ]
     },
@@ -134,7 +137,7 @@
           "desc": "Маринованная сёмга, нежный творожный крем, хрустящие огурцы и руккола с мягкой ржаной булочкой",
           "price": 3694,
           "weight": "100/100/50г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/krasnitsa_qnusf6.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/16.%20%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%B8%D1%86%D0%B0.webp"
         },
         {
           "id": 21,
@@ -142,7 +145,7 @@
           "desc": "Аппетитные кусочки ростбифа, сочные казы и бекон из конины",
           "price": 5794,
           "weight": "300/30г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/kaz-meat_u86rpk.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/17.%20%D0%9A%D0%B0%D0%B7%20%D0%BC%D1%8F%D1%81.webp"
         },
         {
           "id": 22,
@@ -150,7 +153,7 @@
           "desc": "Гауда, благородный блю чиз, мягкий молочный бри и молодой твёрдый сыр с грушей, виноградом и мёдом",
           "price": 4294,
           "weight": "200/150/30г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/4-cheese_rfv92v.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/23.%204%20%D1%81%D1%8B%D1%80%D0%B0.webp"
         },
         {
           "id": 23,
@@ -158,7 +161,7 @@
           "desc": "Собрали всё самое вкусное к напиткам покрепче",
           "price": 4494,
           "weight": "700г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/pickles-and-marinades_oaey0s.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/18.%20%D0%A1%D0%BE%D0%BB%D0%B5%D0%BD%D1%8C%D1%8F%20%D0%B8%20%D0%BC%D0%B0%D1%80%D0%B8%D0%BD%D0%B0%D0%B4%D1%8B.webp"
         },
         {
           "id": 24,
@@ -166,7 +169,7 @@
           "desc": "Запечённые цукини, ароматные баклажаны и сладкий перец со сливочно-творожной начинкой",
           "price": 2794,
           "weight": "420г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/vegetable-rolls_eohrzm.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/20.%20%D0%A0%D0%BE%D0%BB%D0%BB%D1%8B%20%D0%B8%D0%B7%20%D0%BE%D0%B2%D0%BE%D1%89%D0%B5%D0%B9.webp"
         },
         {
           "id": 25,
@@ -174,7 +177,7 @@
           "desc": "Сельдь с обжаренным картофелем, ароматным красным лучком, хрустящими корнишонами и горчичным маслом",
           "price": 2794,
           "weight": "200/200/50г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/homemade-herring_gsymru.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/21.%20%D0%A1%D0%B5%D0%BB%D1%8C%D0%B4%D1%8C%20%D1%81%D0%BE%D0%B1%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BF%D0%BE%D1%81%D0%BE%D0%BB%D0%B0.webp"
         },
         {
           "id": 26,
@@ -182,7 +185,7 @@
           "desc": "Ломтики малосольного копчёного бекона из конины с пикантной аджикой и кусочками ржаного хлеба",
           "price": 3294,
           "weight": "200г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/horse-stroganina_i1eib1.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/22.%20%D0%A1%D1%82%D1%80%D0%BE%D0%B3%D0%B0%D0%BD%D0%B8%D0%BD%D0%B0%20%D0%B8%D0%B7%20%D0%BA%D0%BE%D0%BD%D0%B8%D0%BD%D1%8B.webp"
         },
         {
           "id": 27,
@@ -190,7 +193,7 @@
           "desc": "Набор из свежих овощей и ароматной зелени",
           "price": 2794,
           "weight": "400/50г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/garden_j47xbb.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/19.%20%D0%9E%D0%B3%D0%BE%D1%80%D0%BE%D0%B4.webp"
         }
       ]
     },
@@ -204,8 +207,7 @@
           "name": "Салат Грильята",
           "desc": "Кусочки запечённого ростбифа, микс-салат и овощи гриль под оливково-горчичным соусом",
           "price": 3294,
-          "weight": "340г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/salad-grilliatta_gtz4nd.webp"
+          "weight": "340г"
         },
         {
           "id": 31,
@@ -213,7 +215,7 @@
           "desc": "Отварная свекла, сочная груша и брынза, шпинат с кисло-сладкой заправкой",
           "price": 2294,
           "weight": "370г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/detox_peobx5.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/25.%20%D0%A1%D0%B0%D0%BB%D0%B0%D1%82%20Detox.webp"
         },
         {
           "id": 32,
@@ -221,7 +223,7 @@
           "desc": "Обжаренные в соевом соусе кусочки говядины с цукини, баклажанами, перцем, помидорами и сельдереем",
           "price": 3294,
           "weight": "400г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/stroganoff_uknibu.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/26.%20%D0%A1%D0%B0%D0%BB%D0%B0%D1%82%20%D0%B2%20%D0%BA%D0%B8%D1%82%D0%B0%D0%B9%D1%81%D0%BA%D0%BE%D0%BC%20%D1%81%D1%82%D0%B8%D0%BB%D0%B5.webp"
         },
         {
           "id": 33,
@@ -229,7 +231,7 @@
           "desc": "В ореховом соусе",
           "price": 2594,
           "weight": "230г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/chicken-fillet-nut-pan_nnxmaz.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/28.%20%D0%A1%D0%B0%D0%BB%D0%B0%D1%82%20%D1%81%20%D0%BA%D1%83%D1%80%D0%B8%D1%86%D0%B5%D0%B9%2C%20%D0%B3%D1%80%D0%B8%D0%B1%D0%B0%D0%BC%D0%B8%20%D0%B8%20%D0%BC%D0%B8%D0%BA%D1%81-%D1%81%D0%B0%D0%BB%D0%B0%D1%82%D0%BE%D0%BC.webp"
         },
         {
           "id": 34,
@@ -237,14 +239,14 @@
           "desc": "Насыщенный по вкусу и содержанию салат для ценителей классики",
           "price": 3294,
           "weight": "370г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/nicoise-with-tuna_pmp2ie.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/29.%20%D0%A1%D0%B0%D0%BB%D0%B0%D1%82%20%D0%9D%D0%B8%D1%81%D1%83%D0%B0%D0%B7%20%D1%81%20%D1%82%D1%83%D0%BD%D1%86%D0%BE%D0%BC.webp"
         },
         {
           "id": 35,
           "name": "Салат Седан Баклажан",
           "desc": "Пикантный кисло-сладкий соус и ароматные томаты, обжаренный баклажан",
           "price": 2494,
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/sedan-eggplant_kgdsnn.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/27.%20%D0%A1%D0%B0%D0%BB%D0%B0%D1%82%20%D0%A1%D0%B5%D0%B4%D0%B0%D0%BD%20%D0%B1%D0%B0%D0%BA%D0%BB%D0%B0%D0%B6%D0%B0%D0%BD.webp"
         },
         {
           "id": 36,
@@ -252,7 +254,7 @@
           "desc": "Сочный ростбиф, копёная куриная грудка, обжаренные шампиньоны, маринованные огурчики, хрустящий салат и сладкий перец под соусом провансаль",
           "price": 2994,
           "weight": "380г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/chef-salad_q2uknm.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/30.%20%D0%A1%D0%B0%D0%BB%D0%B0%D1%82%20%D0%BE%D1%82%20%D1%88%D0%B5%D1%84%D0%B0.webp"
         },
         {
           "id": 37,
@@ -260,7 +262,7 @@
           "desc": "Хрустящие креветки, брокколи, зелень, перепелиные яйца, помидоры черри и фирменная заправка",
           "price": 3194,
           "weight": "285г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/caesario-crispy-shrimp_l9v8pl.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/35.%20%D0%A7%D0%B5%D0%B7%D0%B0%D1%80%D0%B8%D0%BE%20%D1%81%20%D1%85%D1%80%D1%83%D1%81%D1%82%D1%8F%D1%89%D0%B8%D0%BC%D0%B8%20%D0%BA%D1%80%D0%B5%D0%B2%D0%B5%D1%82%D0%BA%D0%B0%D0%BC%D0%B8.webp"
         },
         {
           "id": 38,
@@ -268,7 +270,7 @@
           "desc": "Хрустящая курочка, брокколи, зелень, перепелиные яйца, помидоры черри и фирменная заправка",
           "price": 2494,
           "weight": "320г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/caesario-crispy-chicken_cwljvz.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/34.%20%D0%A7%D0%B5%D0%B7%D0%B0%D1%80%D0%B8%D0%BE%20%D1%81%20%D1%85%D1%80%D1%83%D1%81%D1%82%D1%8F%D1%89%D0%B5%D0%B9%20%D0%BA%D1%83%D1%80%D0%BE%D1%87%D0%BA%D0%BE%D0%B9.webp"
         },
         {
           "id": 39,
@@ -276,23 +278,33 @@
           "desc": "Курица в соусе терияки, кусочки манго, шпинат, огурцы, брокколи",
           "price": 2494,
           "weight": "250г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/balinese-chicken-mango_wnvm7v.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/36.%20%D0%A1%D0%B0%D0%BB%D0%B0%D1%82%20%D1%81%20%D0%BA%D1%83%D1%80%D0%B8%D1%86%D0%B5%D0%B9%20%D1%82%D0%B5%D1%80%D0%B8%D1%8F%D0%BA%D0%B8%20%D0%B8%20%D0%BC%D0%B0%D0%BD%D0%B3%D0%BE.webp"
         },
         {
           "id": 40,
           "name": "Хориатики с фокаччо",
           "desc": "Греческая классика: спелые помидоры и огурцы, перец, маслины, солоноватая фета, хрустящие листья, подаём на хлебной лепёшке",
           "price": 3494,
-          "weight": "600г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/tomatoes-provencal_u34mav.webp"
+          "weight": "600г"
         },
         {
           "id": 41,
           "name": "Салат с сёмгой, авокадо и апельсином",
           "desc": "С микс-салатом, томатами черри и слайсами огурца под медово-горчичной заправкой",
           "price": 3494,
-          "weight": "350г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/bowl-with-salmon_brd6zf.webp"
+          "weight": "350г"
+        },
+        {
+          "id": 1793942344575,
+          "name": "Салат с языком по-китайски",
+          "price": 2794,
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/31.%20%D0%A1%D0%B0%D0%BB%D0%B0%D1%82%20%D1%81%20%D1%8F%D0%B7%D1%8B%D0%BA%D0%BE%D0%BC%20%D0%BF%D0%BE-%D0%BA%D0%B8%D1%82%D0%B0%D0%B9%D1%81%D0%BA%D0%B8.webp"
+        },
+        {
+          "id": 1793942344576,
+          "name": "Салат из баклажан с мясом",
+          "price": 2794,
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/32.%20%D0%A1%D0%B0%D0%BB%D0%B0%D1%82%20%D0%B8%D0%B7%20%D0%B1%D0%B0%D0%BA%D0%BB%D0%B0%D0%B6%D0%B0%D0%BD%20%D1%81%20%D0%BC%D1%8F%D1%81%D0%BE%D0%BC.webp"
         }
       ]
     },
@@ -307,7 +319,7 @@
           "desc": "Нутом и овощами",
           "price": 3294,
           "weight": "500г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/ribs-kz_mksi9q.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/37.%20%D0%A1%D1%83%D0%BF%20%D1%81%20%D0%B3%D0%BE%D0%B2%D1%8F%D0%B6%D1%8C%D0%B8%D0%BC%20%D1%80%D0%B5%D0%B1%D1%80%D0%BE%D0%BC.webp"
         },
         {
           "id": 51,
@@ -315,7 +327,7 @@
           "desc": "Суп с морепродуктами и рисом",
           "price": 3494,
           "weight": "500г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/tom-yam_kyqmjk.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/38.%20%D0%A2%D0%BE%D0%BC%20%D0%AF%D0%BC%20%D0%B8%20%D1%81%D1%83%D0%BF%20%D0%A7%D0%B8%D0%BA%D0%B5%D0%BD%20%D0%A2%D0%BE%D0%BC%20%D0%AF%D0%BC.webp"
         },
         {
           "id": 52,
@@ -323,30 +335,28 @@
           "desc": "Ароматный пикантный суп с куриной грудкой, шпинатом, шиитаке и тёплым рисом",
           "price": 2494,
           "weight": "500г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/tom-yam_kyqmjk.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/38.%20%D0%A2%D0%BE%D0%BC%20%D0%AF%D0%BC%20%D0%B8%20%D1%81%D1%83%D0%BF%20%D0%A7%D0%B8%D0%BA%D0%B5%D0%BD%20%D0%A2%D0%BE%D0%BC%20%D0%AF%D0%BC.webp"
         },
         {
           "id": 53,
           "name": "Крем суп Грибное Капучино",
           "desc": "Ароматный, вкусный и согревающий, как утренний кофе",
           "price": 1994,
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/pumpkin-cream-soup_wavuhq.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/39.%20%D0%9A%D1%80%D0%B5%D0%BC-%D1%81%D1%83%D0%BF%20%D0%B3%D1%80%D0%B8%D0%B1%D0%BD%D0%BE%D0%B5%20%D0%BA%D0%B0%D0%BF%D1%83%D1%87%D0%B8%D0%BD%D0%BE.webp"
         },
         {
           "id": 54,
           "name": "Рамен с курицей",
           "desc": "Микс лапши, поджаренного мяса, грибов шиитаке, шпината и яйца",
           "price": 2794,
-          "weight": "500г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/ramen_dk7zcr.webp"
+          "weight": "500г"
         },
         {
           "id": 55,
           "name": "Рамен с говядиной",
           "desc": "Микс лапши, поджаренного мяса, грибов шиитаке, шпината и яйца",
           "price": 3294,
-          "weight": "500г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/ramen_dk7zcr.webp"
+          "weight": "500г"
         }
       ]
     },
@@ -359,8 +369,7 @@
           "id": 60,
           "name": "Овечкин стейк",
           "desc": "Идеально под бокал красного",
-          "price": 5694,
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/ribeye_ya7oo7.webp"
+          "price": 5694
         },
         {
           "id": 61,
@@ -368,7 +377,7 @@
           "desc": "Рибай на кости с прожаркой по вашему желанию",
           "price": 5994,
           "weight": "330/300/70г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/cowboy_s8tbhi.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/61.%20%D0%9A%D0%BE%D0%B2%D0%B1%D0%BE%D0%B9%20%D1%81%D1%82%D0%B5%D0%B9%D0%BA.webp"
         },
         {
           "id": 62,
@@ -376,15 +385,15 @@
           "desc": "Стейк из говядины в пряном перце с обжаренными грибами и картофелем фри",
           "price": 6294,
           "weight": "400/100/30г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/pepper-steak_dmgj9j.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/62.%20%D0%9F%D0%B5%D0%BF%D0%BF%D0%B5%D1%80%20%D1%81%D1%82%D0%B5%D0%B9%D0%BA.webp"
         },
         {
           "id": 63,
-          "name": "Стейк Tamanawk",
+          "name": "Стейк Tamahawk",
           "desc": "Большой стейк с овощами и пеппер соусом",
           "price": 9494,
           "weight": "600/300/70г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/cowboy_s8tbhi.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/64.%20%D0%A1%D1%82%D0%B5%D0%B9%D0%BA%20%D0%A2%D0%B0%D0%BC%D0%B0%D0%B3%D0%B0%D0%B2%D0%BA%20%D0%B8%20%D1%80%D0%B8%D0%B1%D0%B0%D0%B9%20%D1%81%D1%82%D0%B5%D0%B9%D0%BA.webp"
         },
         {
           "id": 64,
@@ -392,7 +401,7 @@
           "desc": "Классический стейк с обжаренной фасолью и сладкой хрустящей кукурузой",
           "price": 5794,
           "weight": "250/300/70г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/ribeye_ya7oo7.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/64.%20%D0%A1%D1%82%D0%B5%D0%B9%D0%BA%20%D0%A2%D0%B0%D0%BC%D0%B0%D0%B3%D0%B0%D0%B2%D0%BA%20%D0%B8%20%D1%80%D0%B8%D0%B1%D0%B0%D0%B9%20%D1%81%D1%82%D0%B5%D0%B9%D0%BA.webp"
         },
         {
           "id": 65,
@@ -400,7 +409,7 @@
           "desc": "Крафтовый бургер на булочке бриошь с двойной котлетой из говядины, беконом из конины, на сырном соусе",
           "price": 3594,
           "weight": "300/100/30г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/burger_c3nhe1.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/63.%20%D0%91%D1%83%D1%80%D0%B3%D0%B5%D1%80%20%D0%B8%20%D0%90%D0%B7%D0%B8%D0%B0%D0%B3%D0%BE%20%D1%81%D1%82%D0%B5%D0%B9%D0%BA.webp"
         },
         {
           "id": 66,
@@ -408,7 +417,37 @@
           "desc": "С картофелем фри, обжаренными овощами, под пикантным соусом",
           "price": 4994,
           "weight": "230/180/70г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/pepper-steak_dmgj9j.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/63.%20%D0%91%D1%83%D1%80%D0%B3%D0%B5%D1%80%20%D0%B8%20%D0%90%D0%B7%D0%B8%D0%B0%D0%B3%D0%BE%20%D1%81%D1%82%D0%B5%D0%B9%D0%BA.webp"
+        },
+        {
+          "id": 1793942344580,
+          "name": "Ростбиф с грибным соусом",
+          "desc": "На 10 персон. Предварительный заказ",
+          "price": 34994
+        },
+        {
+          "id": 1793942344581,
+          "name": "Запечённая сёмга",
+          "desc": "На 12–15 персон. Предварительный заказ",
+          "price": 70000
+        },
+        {
+          "id": 1793942344582,
+          "name": "Томлёная баранья ножка",
+          "desc": "На 15 персон. Предварительный заказ",
+          "price": 49994
+        },
+        {
+          "id": 1793942344583,
+          "name": "Рыбный микс",
+          "desc": "На 8 персон. Предварительный заказ",
+          "price": 27994
+        },
+        {
+          "id": 1793942344584,
+          "name": "Рулет из курицы с грибами",
+          "desc": "На 6 персон. Предварительный заказ",
+          "price": 14994
         }
       ]
     },
@@ -423,7 +462,7 @@
           "desc": "Картофель фри с овощами и куриным филе в соусе терияки",
           "price": 2994,
           "weight": "550г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/bowl-chicken-teriyaki_lvylca.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/50.%20%D0%A2%D0%BE%D1%80%D0%B8%20%D1%82%D0%B5%D1%80%D0%B8%D1%8F%D0%BA%D0%B8.webp"
         },
         {
           "id": 71,
@@ -431,14 +470,14 @@
           "desc": "В сливочно-грибном соусе с цветной капустой в сухарях",
           "price": 4494,
           "weight": "250/100г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/tongue_emrgd8.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/51.%20%D0%A2%D0%BE%D0%BC%D0%BB%D1%91%D0%BD%D1%8B%D0%B9%20%D1%8F%D0%B7%D1%8B%D0%BA%20%D0%B8%20%D1%86%D1%8B%D0%BF%D0%BB%D1%91%D0%BD%D0%BE%D0%BA%20XXL.webp"
         },
         {
           "id": 72,
           "name": "Цыплёнок XXL",
           "desc": "Половина цыплёнка в хрустящей панировке с салатом Цезарь и томатным соусом",
           "price": 4294,
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/chicken_t2cdt4.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/51.%20%D0%A2%D0%BE%D0%BC%D0%BB%D1%91%D0%BD%D1%8B%D0%B9%20%D1%8F%D0%B7%D1%8B%D0%BA%20%D0%B8%20%D1%86%D1%8B%D0%BF%D0%BB%D1%91%D0%BD%D0%BE%D0%BA%20XXL.webp"
         },
         {
           "id": 73,
@@ -446,7 +485,7 @@
           "desc": "Обжаренные кусочки говядины, запечённые в сливочном соусе с ароматным сыром, корнишонами, грибами и картофелем",
           "price": 3494,
           "weight": "450г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/lyaru_oqqwsb.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/54.%20%D0%93%D0%BE%D0%B2%D1%8F%D0%B4%D0%B8%D0%BD%D0%B0%20%D0%BB%D1%8F%20%D0%A0%D1%83.webp"
         },
         {
           "id": 74,
@@ -454,28 +493,28 @@
           "desc": "Обжаренные кусочки курицы, запечённые в сливочном соусе с ароматным сыром, брокколи, грибами и картофелем",
           "price": 3194,
           "weight": "450г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/lyaru_oqqwsb.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/55.%20%D0%9A%D1%83%D1%80%D0%B8%D1%86%D0%B0%20%D0%BB%D1%8F%20%D0%A0%D1%83.webp"
         },
         {
           "id": 75,
-          "name": "Beefштекс",
+          "name": "Бифштекс",
           "desc": "Под сливочным соусом с грибами, беконом из конины и сочи с куркумой",
           "price": 4294,
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/stroganoff_uknibu.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/56.%20%D0%91%D0%B8%D1%84%D1%88%D1%82%D0%B5%D0%BA%D1%81.webp"
         },
         {
           "id": 76,
           "name": "Мясо жарких степей",
           "desc": "Говядина обжаренная с полугорьким перцем, луком и картофелем",
           "price": 3994,
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/meat_uykbun.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/57.%20%D0%9C%D1%8F%D1%81%D0%BE%20%D0%B6%D0%B0%D1%80%D0%BA%D0%B8%D1%85%20%D1%81%D1%82%D0%B5%D0%BF%D0%B5%D0%B9.webp"
         },
         {
           "id": 77,
           "name": "Итальянский пирог",
           "desc": "Слоёная запеканка с начинкой из картофеля, мясного рагу болоньез, сливочного соуса со шпинатом, сыром моцарелла и колбасок Пепперони",
           "price": 3594,
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/imgl0223_hx2lw4.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/58.%20%D0%98%D1%82%D0%B0%D0%BB%D1%8C%D1%8F%D0%BD%D1%81%D0%BA%D0%B8%D0%B9%20%D0%BF%D0%B8%D1%80%D0%BE%D0%B3.webp"
         },
         {
           "id": 78,
@@ -483,7 +522,7 @@
           "desc": "Фарш из говядины с овощами в листьях китайской капусты, с рисом и кисло-сладким соусом",
           "price": 2594,
           "weight": "550г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/stroganoff_uknibu.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/59.%20%D0%93%D0%BE%D0%BB%D1%83%D0%B1%D1%86%D1%8B%20%D0%B8%D0%B7%20%D0%9F%D0%BE%D0%B4%D0%BD%D0%B5%D0%B1%D0%B5%D1%81%D0%BD%D0%BE%D0%B9.webp"
         },
         {
           "id": 79,
@@ -491,7 +530,7 @@
           "desc": "С картофелем и хрустящим салатом",
           "price": 3794,
           "weight": "200/200/100/30г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/sausage_ifu3xy.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/52.%20%D0%9A%D0%BE%D0%BB%D0%B1%D0%B0%D1%81%D0%BA%D0%B8%20%D1%80%D1%83%D1%87%D0%BD%D0%BE%D0%B9%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B.webp"
         },
         {
           "id": 80,
@@ -499,7 +538,7 @@
           "desc": "С картофелем и хрустящим салатом",
           "price": 3994,
           "weight": "200/200/100/30г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/sausage_ifu3xy.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/52.%20%D0%9A%D0%BE%D0%BB%D0%B1%D0%B0%D1%81%D0%BA%D0%B8%20%D1%80%D1%83%D1%87%D0%BD%D0%BE%D0%B9%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B.webp"
         },
         {
           "id": 81,
@@ -507,7 +546,15 @@
           "desc": "С картофелем и хрустящим салатом",
           "price": 3994,
           "weight": "200/200/100/30г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/sausage_ifu3xy.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/52.%20%D0%9A%D0%BE%D0%BB%D0%B1%D0%B0%D1%81%D0%BA%D0%B8%20%D1%80%D1%83%D1%87%D0%BD%D0%BE%D0%B9%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B.webp"
+        },
+        {
+          "id": 1793942344577,
+          "name": "Колбаски ручной работы (курица)",
+          "desc": "С картофелем и хрустящим салатом",
+          "price": 3494,
+          "weight": "200/200/100/30г",
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/52.%20%D0%9A%D0%BE%D0%BB%D0%B1%D0%B0%D1%81%D0%BA%D0%B8%20%D1%80%D1%83%D1%87%D0%BD%D0%BE%D0%B9%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B.webp"
         },
         {
           "id": 82,
@@ -515,7 +562,7 @@
           "desc": "Запечённые шампиньоны, фаршированные копчёной курицей с сыром и сливками в сливочно-шпинатном соусе",
           "price": 3194,
           "weight": "350г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/portobello_rqscp9.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/53.%20%D0%9F%D0%BE%D1%80%D1%82%D0%BE%D0%B1%D0%B5%D0%BB%D0%BB%D0%BE.webp"
         }
       ]
     },
@@ -530,22 +577,22 @@
           "desc": "Жареные куриные крылья под соусом Буффало",
           "price": 3494,
           "weight": "300г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/wings-1_n48lne.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/44.%20%D0%9A%D1%80%D1%8B%D0%BB%D1%8C%D1%8F%20%D0%91%D1%83%D1%84%D1%84%D0%B0%D0%BB%D0%BE%2C%20%D0%9E%D1%81%D1%82%D1%80%D0%B0%D1%8F%20%D0%9B%D1%83%D0%B8%D0%B7%D0%B8%D0%B0%D0%BD%D0%B0%2C%20%D0%BC%D0%B5%D0%B4%D0%BE%D0%B2%D1%8B%D0%B9%20BBQ%20%D0%B8%20%D1%82%D0%B5%D1%80%D0%B8%D1%8F%D0%BA%D0%B8.webp"
         },
         {
           "id": 91,
-          "name": "Острая Пуизиана",
+          "name": "Острая Луизиана",
           "desc": "Жареные куриные крылья в соусе кочудян",
           "price": 3494,
           "weight": "300г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/wings-2_xeaxjk.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/44.%20%D0%9A%D1%80%D1%8B%D0%BB%D1%8C%D1%8F%20%D0%91%D1%83%D1%84%D1%84%D0%B0%D0%BB%D0%BE%2C%20%D0%9E%D1%81%D1%82%D1%80%D0%B0%D1%8F%20%D0%9B%D1%83%D0%B8%D0%B7%D0%B8%D0%B0%D0%BD%D0%B0%2C%20%D0%BC%D0%B5%D0%B4%D0%BE%D0%B2%D1%8B%D0%B9%20BBQ%20%D0%B8%20%D1%82%D0%B5%D1%80%D0%B8%D1%8F%D0%BA%D0%B8.webp"
         },
         {
           "id": 92,
           "name": "Медовый BBQ",
           "price": 3494,
           "weight": "300г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/wings-3_ctnpib.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/44.%20%D0%9A%D1%80%D1%8B%D0%BB%D1%8C%D1%8F%20%D0%91%D1%83%D1%84%D1%84%D0%B0%D0%BB%D0%BE%2C%20%D0%9E%D1%81%D1%82%D1%80%D0%B0%D1%8F%20%D0%9B%D1%83%D0%B8%D0%B7%D0%B8%D0%B0%D0%BD%D0%B0%2C%20%D0%BC%D0%B5%D0%B4%D0%BE%D0%B2%D1%8B%D0%B9%20BBQ%20%D0%B8%20%D1%82%D0%B5%D1%80%D0%B8%D1%8F%D0%BA%D0%B8.webp"
         },
         {
           "id": 93,
@@ -553,88 +600,81 @@
           "desc": "Жареные куриные крылья в соусе терияки",
           "price": 3494,
           "weight": "300г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/wings-4_pl7u6b.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/44.%20%D0%9A%D1%80%D1%8B%D0%BB%D1%8C%D1%8F%20%D0%91%D1%83%D1%84%D1%84%D0%B0%D0%BB%D0%BE%2C%20%D0%9E%D1%81%D1%82%D1%80%D0%B0%D1%8F%20%D0%9B%D1%83%D0%B8%D0%B7%D0%B8%D0%B0%D0%BD%D0%B0%2C%20%D0%BC%D0%B5%D0%B4%D0%BE%D0%B2%D1%8B%D0%B9%20BBQ%20%D0%B8%20%D1%82%D0%B5%D1%80%D0%B8%D1%8F%D0%BA%D0%B8.webp"
         },
         {
           "id": 94,
           "name": "Мини-чебуречки со сметаной",
           "price": 2594,
-          "weight": "250/50г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/chebureki_wf3fqi.webp"
+          "weight": "250/50г"
         },
         {
           "id": 95,
           "name": "Сырные наггетсы",
           "price": 2494,
           "weight": "200/50г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/cheese-nuggets_j0j0wa.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/45.%20%D0%A1%D1%8B%D1%80%D0%BD%D1%8B%D0%B5%20%D0%BD%D0%B0%D0%B3%D0%B3%D0%B5%D1%82%D1%81%D1%8B.webp"
         },
         {
           "id": 96,
           "name": "Картофельные дольки",
           "desc": "Дольки картофеля со сметаной",
           "price": 794,
-          "weight": "200/50г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/potato-wedges_rg0apz.webp"
+          "weight": "200/50г"
         },
         {
           "id": 97,
           "name": "Картофель фри",
           "desc": "Ломтики картофеля с соусом на выбор",
           "price": 1194,
-          "weight": "150/50г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/fries_udcyai.webp"
+          "weight": "150/50г"
         },
         {
           "id": 98,
           "name": "Крылья хрустящий CFC",
           "price": 3494,
           "weight": "450/50г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/wings-1_n48lne.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/42.%20%D0%9A%D1%80%D1%8B%D0%BB%D1%8C%D1%8F%20%D1%85%D1%80%D1%83%D1%81%D1%82%D1%8F%D1%89%D0%B8%D0%B9%20CFC.webp"
         },
         {
           "id": 99,
           "name": "Чечил копчёный",
           "price": 1694,
-          "weight": "125г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/chechil_gkfuur.webp"
+          "weight": "125г"
         },
         {
           "id": 100,
           "name": "Чешские гарлики",
           "desc": "Самая пивная закуска",
           "price": 1494,
-          "weight": "100/50г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/garlic-toast_gyvwje.webp"
+          "weight": "100/50г"
         },
         {
           "id": 101,
           "name": "Луковые кольца с соусом тартар",
           "price": 1094,
-          "weight": "200/30г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/onion-rings_wohxfo.webp"
+          "weight": "200/30г"
         },
         {
           "id": 102,
           "name": "Чечил жареный",
           "desc": "Авторская подача",
           "price": 1894,
-          "weight": "100г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/fried-chechil_lexype.webp"
+          "weight": "100г"
         },
         {
           "id": 103,
           "name": "Пивная тройка (курт, арахис, миндаль)",
           "price": 2794,
           "weight": "100/80/80г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/beer-trio_rdldrk.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/46.%20%D0%9F%D0%B8%D0%B2%D0%BD%D0%B0%D1%8F%20%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0%2C%20%D0%BA%D0%B0%D1%80%D1%82%D0%BE%D1%84%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5%20%D1%87%D0%B8%D0%BF%D1%81%D1%8B%2C%20%D0%B0%D1%80%D0%B0%D1%85%D0%B8%D1%81%20%D0%B8%20%D1%84%D0%B8%D1%81%D1%82%D0%B0%D1%88%D0%BA%D0%B8.webp"
         },
         {
           "id": 104,
           "name": "Чипсы картофельные со сметаной",
           "price": 1494,
           "weight": "120/50г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/bravas-potatoes_lmjocd.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/48.%20%D0%A7%D0%B8%D0%BF%D1%81%D1%8B%20%D0%BA%D0%B0%D1%80%D1%82%D0%BE%D1%84%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5%20%D1%81%D0%BE%20%D1%81%D0%BC%D0%B5%D1%82%D0%B0%D0%BD%D0%BE%D0%B9.webp"
         },
         {
           "id": 500,
@@ -649,14 +689,16 @@
           "name": "Арахис солёный",
           "price": 994,
           "weight": "80г",
-          "emoji": "🥜"
+          "emoji": "🥜",
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/46.%20%D0%9F%D0%B8%D0%B2%D0%BD%D0%B0%D1%8F%20%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0%2C%20%D0%BA%D0%B0%D1%80%D1%82%D0%BE%D1%84%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5%20%D1%87%D0%B8%D0%BF%D1%81%D1%8B%2C%20%D0%B0%D1%80%D0%B0%D1%85%D0%B8%D1%81%20%D0%B8%20%D1%84%D0%B8%D1%81%D1%82%D0%B0%D1%88%D0%BA%D0%B8.webp"
         },
         {
           "id": 502,
           "name": "Фисташки солёные",
           "price": 2194,
           "weight": "135г",
-          "emoji": "🫘"
+          "emoji": "🫘",
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/46.%20%D0%9F%D0%B8%D0%B2%D0%BD%D0%B0%D1%8F%20%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0%2C%20%D0%BA%D0%B0%D1%80%D1%82%D0%BE%D1%84%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5%20%D1%87%D0%B8%D0%BF%D1%81%D1%8B%2C%20%D0%B0%D1%80%D0%B0%D1%85%D0%B8%D1%81%20%D0%B8%20%D1%84%D0%B8%D1%81%D1%82%D0%B0%D1%88%D0%BA%D0%B8.webp"
         },
         {
           "id": 503,
@@ -671,6 +713,12 @@
           "price": 1194,
           "weight": "80г",
           "emoji": "🥖"
+        },
+        {
+          "id": 1793942344578,
+          "name": "Чесночный хлеб с салями и сыром",
+          "price": 1194,
+          "weight": "250г"
         },
         {
           "id": 505,
@@ -691,7 +739,8 @@
           "name": "Брускетт с ростбифом",
           "price": 4994,
           "weight": "800г",
-          "emoji": "🥩"
+          "emoji": "🥩",
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/49.%20%D0%9A%D0%BE%D0%BB%D0%BB%D0%B5%D0%BA%D1%86%D0%B8%D1%8F%20%D0%B1%D1%80%D1%83%D1%81%D0%BA%D0%B5%D1%82%D1%82.webp"
         },
         {
           "id": 511,
@@ -699,7 +748,8 @@
           "desc": "Паста на оливковом масле, свежие черри, сыр фета и соус песто",
           "price": 894,
           "weight": "150г",
-          "emoji": "🫙"
+          "emoji": "🫙",
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/49.%20%D0%9A%D0%BE%D0%BB%D0%BB%D0%B5%D0%BA%D1%86%D0%B8%D1%8F%20%D0%B1%D1%80%D1%83%D1%81%D0%BA%D0%B5%D1%82%D1%82.webp"
         },
         {
           "id": 512,
@@ -707,7 +757,8 @@
           "desc": "Творожный сыр, маринованная сёмга, редис и базилик",
           "price": 1794,
           "weight": "150г",
-          "emoji": "🐟"
+          "emoji": "🐟",
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/49.%20%D0%9A%D0%BE%D0%BB%D0%BB%D0%B5%D0%BA%D1%86%D0%B8%D1%8F%20%D0%B1%D1%80%D1%83%D1%81%D0%BA%D0%B5%D1%82%D1%82.webp"
         },
         {
           "id": 513,
@@ -715,7 +766,8 @@
           "desc": "Творожный сыр, запечённый перец, маслины и вяленые томаты",
           "price": 894,
           "weight": "160г",
-          "emoji": "🫑"
+          "emoji": "🫑",
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/49.%20%D0%9A%D0%BE%D0%BB%D0%BB%D0%B5%D0%BA%D1%86%D0%B8%D1%8F%20%D0%B1%D1%80%D1%83%D1%81%D0%BA%D0%B5%D1%82%D1%82.webp"
         }
       ]
     },
@@ -730,98 +782,92 @@
           "desc": "Излюбленный способ наглядно показать гостю, как проходят наши семейные застолья",
           "price": 29994,
           "weight": "2200/150/100/140г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/large-bbq-set_szr3he.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/75.%20%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B9%20%D1%88%D0%B0%D1%88%D0%BB%D1%8B%D1%87%D0%BD%D1%8B%D0%B9%20%D0%BD%D0%B0%D0%B1%D0%BE%D1%80.webp"
         },
         {
           "id": 111,
           "name": "Шашлычный набор (8 палочек)",
           "price": 14994,
           "weight": "1400/150/50/90г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/bbq-set_oypzje.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/76.%20%D0%A8%D0%B0%D1%88%D0%BB%D1%8B%D1%87%D0%BD%D1%8B%D0%B9%20%D0%BD%D0%B0%D0%B1%D0%BE%D1%80.webp"
         },
         {
           "id": 112,
           "name": "Набор Южный (6 палочек)",
-          "price": 17794,
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/bbq-set_oypzje.webp"
+          "price": 17794
         },
         {
           "id": 113,
           "name": "Шашлык из баранины",
           "price": 3294,
-          "weight": "120г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/bbq-set_oypzje.webp"
+          "weight": "120г"
         },
         {
           "id": 114,
           "name": "Шашлык из корейки барашка",
           "price": 4294,
-          "weight": "200г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/bbq-set_oypzje.webp"
+          "weight": "200г"
         },
         {
           "id": 115,
           "name": "Шашлык из бараньих рёбрышек",
           "price": 3294,
-          "weight": "200г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/bbq-set_oypzje.webp"
+          "weight": "200г"
         },
         {
           "id": 116,
           "name": "Люля-кебаб из баранины",
           "price": 2494,
-          "weight": "180г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/bbq-set_oypzje.webp"
+          "weight": "180г"
         },
         {
           "id": 117,
           "name": "Люля-кебаб из курицы",
           "price": 1994,
-          "weight": "160г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/bbq-set_oypzje.webp"
+          "weight": "160г"
         },
         {
           "id": 118,
           "name": "Шашлык из печени",
           "desc": "Маринованные кусочки печени в тонкой жировой оболочке",
           "price": 1794,
-          "weight": "200г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/bbq-set_oypzje.webp"
+          "weight": "200г"
         },
         {
           "id": 119,
           "name": "Шашлык из шампиньонов",
           "price": 1794,
-          "weight": "110г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/bbq-set_oypzje.webp"
+          "weight": "110г"
         },
         {
           "id": 120,
           "name": "Шашлык Наполеон",
           "price": 2494,
-          "weight": "180г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/napoleon_zapgkx.webp"
+          "weight": "180г"
         },
         {
           "id": 121,
           "name": "Шашлык из курицы",
           "price": 1994,
-          "weight": "210г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/bbq-set_oypzje.webp"
+          "weight": "210г"
         },
         {
           "id": 122,
           "name": "Шашлык из утиной грудки",
           "price": 1694,
-          "weight": "180г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/bbq-set_oypzje.webp"
+          "weight": "180г"
         },
         {
           "id": 123,
           "name": "Шашлык из рыбы",
           "price": 2994,
-          "weight": "180г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/bbq-set_oypzje.webp"
+          "weight": "180г"
+        },
+        {
+          "id": 1793942344579,
+          "name": "Овощи фаршированные на углях",
+          "price": 3294,
+          "weight": "120г"
         }
       ]
     },
@@ -835,8 +881,7 @@
           "name": "Филе сёмги",
           "desc": "В сливочном соусе из вяленых помидор со шпинатом и рисом",
           "price": 4994,
-          "weight": "400г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/salmon-with-dried-tomatoes_kjg6xz.webp"
+          "weight": "400г"
         },
         {
           "id": 131,
@@ -844,7 +889,7 @@
           "desc": "На рисе с брокколи, пармезаном и сливочным соусом со шпинатом",
           "price": 2994,
           "weight": "330г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/my-fish_f9036f.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/66.%20%D0%A4%D0%B8%D0%BB%D0%B5%20%D0%BC%D0%BE%D1%80%D1%81%D0%BA%D0%BE%D0%B3%D0%BE%20%D0%BE%D0%BA%D1%83%D0%BD%D1%8F.webp"
         },
         {
           "id": 132,
@@ -852,14 +897,14 @@
           "desc": "Тигровые креветки в сливочном соусе с кусочками вяленых помидор на запечённом оладушке из цукини",
           "price": 4294,
           "weight": "200/150г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/shrimp-smak_x2sszm.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/67.%20%D0%9A%D1%80%D0%B5%D0%B2%D0%B5%D1%82%D0%BA%D0%B8%20%D0%91%D1%8C%D1%8F%D0%BD%D0%BA%D0%BE.webp"
         },
         {
           "id": 133,
           "name": "Лосось Philo",
           "desc": "Филе лосося в сливочном соусе со шпинатом, запечённое в тесте Фило",
           "price": 4494,
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/salmon-with-dried-tomatoes_kjg6xz.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/68.%20%D0%9B%D0%BE%D1%81%D0%BE%D1%81%D1%8C%20Philo.webp"
         },
         {
           "id": 134,
@@ -867,7 +912,7 @@
           "desc": "Мидии в ароматном сливочном соусе с добавлением дор блю, подаём с ржаной булочкой",
           "price": 4994,
           "weight": "400г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/mussels-blue-cheese_vloz6u.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/69.%20%D0%9C%D0%B8%D0%B4%D0%B8%D0%B8%20%D0%B1%D0%BB%D1%8E%20%D1%87%D0%B8%D0%B7.webp"
         },
         {
           "id": 135,
@@ -875,7 +920,7 @@
           "desc": "Тигровые креветки в хрустящей панировке на миксе листьев салата с соусом на выбор: лайм чили, сладкий васаби, медовый чили, мятный чили",
           "price": 3994,
           "weight": "200/100/30г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/shrimp-smak_x2sszm.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/70.%20%D0%9A%D1%80%D0%B5%D0%B2%D0%B5%D1%82%D0%BA%D0%B8%20Smak.webp"
         },
         {
           "id": 136,
@@ -883,7 +928,7 @@
           "desc": "Рыбные палочки в хрустящей панировке с деревенским картофелем и соусом тар-тар",
           "price": 2694,
           "weight": "150/200/30г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/finger-fish-with-potato_dcj9nk.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/71.%20Finger%20Fish%20and%20Potato.webp"
         },
         {
           "id": 137,
@@ -891,14 +936,14 @@
           "desc": "Обжаренные в чесночном масле тигровые креветки с хрустящим картофелем фри",
           "price": 5794,
           "weight": "300/100г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/asian-shrimp-mango-chili_sjrriu.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/72.%20%D0%90%D0%B7%D0%B8%D0%B0%D1%82%D1%81%D0%BA%D0%B8%D0%B5%20%D0%BA%D1%80%D0%B5%D0%B2%D0%B5%D1%82%D0%BA%D0%B8%20%D1%81%20%D1%81%D0%BE%D1%83%D1%81%D0%BE%D0%BC%20%D1%81%D0%B2%D0%B8%D1%82%20%D1%87%D0%B8%D0%BB%D0%B8.webp"
         },
         {
           "id": 138,
           "name": "Жареные креветки",
           "price": 4494,
           "weight": "250/50г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/fried-shrimp_kngrzg.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/73.%20%D0%96%D0%B0%D1%80%D0%B5%D0%BD%D1%8B%D0%B5%20%D0%BA%D1%80%D0%B5%D0%B2%D0%B5%D1%82%D0%BA%D0%B8.webp"
         },
         {
           "id": 139,
@@ -906,7 +951,7 @@
           "desc": "Кольца кальмара в хрустящей панировке и картофель фри с чесночным соусом",
           "price": 3494,
           "weight": "200/100/30г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/local-fish-and-chips_e8snte.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/74.%20Rings%20and%20Chips%2C%20Fish%20and%20Chips%20%D0%B8%20%D0%BC%D0%BE%D0%B9%D0%B2%D0%B0%20CFC.webp"
         },
         {
           "id": 140,
@@ -914,7 +959,7 @@
           "desc": "Кусочки рыбы с хрустящей корочкой, картофель фри и соус",
           "price": 3594,
           "weight": "300/100/50г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/local-fish-and-chips_e8snte.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/74.%20Rings%20and%20Chips%2C%20Fish%20and%20Chips%20%D0%B8%20%D0%BC%D0%BE%D0%B9%D0%B2%D0%B0%20CFC.webp"
         },
         {
           "id": 141,
@@ -922,7 +967,7 @@
           "desc": "Мойва в хрустящей панировке с соусом Айоли",
           "price": 3294,
           "weight": "200/50г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/smelt-sfs_a9unjx.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/74.%20Rings%20and%20Chips%2C%20Fish%20and%20Chips%20%D0%B8%20%D0%BC%D0%BE%D0%B9%D0%B2%D0%B0%20CFC.webp"
         }
       ]
     },
@@ -937,7 +982,7 @@
           "desc": "Шпинатные феттучини. Нежная рыба, шпинат и соус песто",
           "price": 3294,
           "weight": "400г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/pasta-with-salmon_rlumtr.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/77.%20%D0%9F%D0%B0%D1%81%D1%82%D0%B0%20%D1%81%20%D1%81%D1%91%D0%BC%D0%B3%D0%BE%D0%B9%2C%20%D1%88%D0%BF%D0%B8%D0%BD%D0%B0%D1%82%D0%BD%D1%8B%D0%B5%20%D1%84%D0%B5%D1%82%D1%82%D1%83%D1%87%D0%B8%D0%BD%D0%B8.webp"
         },
         {
           "id": 151,
@@ -945,7 +990,7 @@
           "desc": "Паста с мясным рагу под сыром моцарелла",
           "price": 2694,
           "weight": "400г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/pasta-with-tuna_zqhcxb.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/78.%20%D0%9F%D0%B0%D1%81%D1%82%D0%B0%20Bolognese%20al%20Formaggio.webp"
         },
         {
           "id": 152,
@@ -953,23 +998,21 @@
           "desc": "Папарделли. Любимая паста с ароматным сливочно-грибным рагу и кусочками куриного филе",
           "price": 2694,
           "weight": "500г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/alfredo_o9yoev.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/79.%20%D0%A7%D0%B8%D0%BA%D0%B5%D0%BD%20%D0%90%D0%BB%D1%8C%D1%84%D1%80%D0%B5%D0%B4%D0%BE%20%D0%BF%D0%B0%D0%BF%D0%BF%D0%B0%D1%80%D0%B4%D0%B5%D0%BB%D0%BB%D0%B8.webp"
         },
         {
           "id": 153,
           "name": "Gambero",
           "desc": "Фарфалле. Тигровые креветки, сливочно-чесночный соус со шпинатом и песто из ароматных вяленых томатов",
           "price": 3294,
-          "weight": "450г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/gambero_agkkl3.webp"
+          "weight": "450г"
         },
         {
           "id": 154,
           "name": "Карбонара с беконом из конины",
           "desc": "Пингвини",
-          "price": 3294,
-          "weight": "450г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/carbonara_rikfoh.webp"
+          "price": 5294,
+          "weight": "450г"
         }
       ]
     },
@@ -984,7 +1027,7 @@
           "desc": "Охлаждённая сёмга, сливочный сыр, руккола",
           "price": 3494,
           "weight": "450г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/philadelphia_jvwzv4.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/81.%20%D0%9F%D0%B8%D1%86%D1%86%D0%B0%20%D0%A4%D0%B8%D0%BB%D0%B0%D0%B4%D0%B5%D0%BB%D1%8C%D1%84%D0%B8%D1%8F.webp"
         },
         {
           "id": 161,
@@ -992,7 +1035,7 @@
           "desc": "Для любителей погорячее. Мясной фарш, запечённый перец",
           "price": 3494,
           "weight": "540г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/red-hot-chili_vr6bmy.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/82.%20Red%20Hot%20Chili%20Pizza.webp"
         },
         {
           "id": 162,
@@ -1000,7 +1043,7 @@
           "desc": "Салями, шампиньоны, маслины и оливки",
           "price": 2794,
           "weight": "450г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/salami-mushrooms_jwr1q0.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/83.%20Salame%20and%20Mushrooms.webp"
         },
         {
           "id": 163,
@@ -1008,7 +1051,7 @@
           "desc": "Кусочки сёмги, шпинат, помидоры и стружка тунца",
           "price": 3994,
           "weight": "500г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/tataki-with-tuna_drki1s.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/84.%20%D0%9F%D0%B8%D1%86%D1%86%D0%B0%20Bonito.webp"
         },
         {
           "id": 164,
@@ -1016,7 +1059,7 @@
           "desc": "Копчёная курица, копчёные колбаски, пеперони и грибы",
           "price": 3294,
           "weight": "500г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/chicken-bbq_qfeb66.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/85.%20Chicken%20Pizza%20BBQ.webp"
         },
         {
           "id": 165,
@@ -1024,7 +1067,7 @@
           "desc": "Самая сырная пицца",
           "price": 3294,
           "weight": "350г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/formaggi_ri3jft.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/86.%20%D0%9F%D0%B8%D1%86%D1%86%D0%B0%20%D0%A4%D0%BE%D1%80%D0%BC%D0%B0%D0%B6%D0%B4%D0%B8.webp"
         },
         {
           "id": 166,
@@ -1032,7 +1075,7 @@
           "desc": "Двойной вкус: пикантная салями пепперони и копчёная салями",
           "price": 2994,
           "weight": "420г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/garlic-salami-cheese_ncqweq.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/87.%20Salame%20and%20Salame.webp"
         },
         {
           "id": 167,
@@ -1040,7 +1083,7 @@
           "desc": "Пицца с грибами, сырным соусом и свежим шпинатом",
           "price": 2994,
           "weight": "490г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/garlic-mushrooms-cheese_xyz0n8.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/88.%20%D0%93%D1%80%D0%B8%D0%B1%D0%BE%D0%B5%D0%B4%D0%BE%D0%B2%20%D0%B8%20%D1%88%D0%BF%D0%B8%D0%BD%D0%B0%D1%82.webp"
         },
         {
           "id": 168,
@@ -1048,7 +1091,7 @@
           "desc": "Пицца с обжаренными грибами и фаршем",
           "price": 3494,
           "weight": "420г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/salami-mushrooms_jwr1q0.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/89.%20%D0%9F%D0%B8%D1%86%D1%86%D0%B0%20%D0%B3%D1%80%D0%B8%D0%B1%D1%8B%20%D0%B8%20%D1%84%D0%B0%D1%80%D1%88.webp"
         },
         {
           "id": 169,
@@ -1056,7 +1099,7 @@
           "desc": "Пицца с подкопчённой индейкой, ароматной рукколой, оливковым маслом, фисташками и пармезаном",
           "price": 2994,
           "weight": "420г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/red-hot-chili_vr6bmy.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/90.%20Pizza%20la%20Parma.webp"
         },
         {
           "id": 170,
@@ -1064,14 +1107,15 @@
           "desc": "Хрустящая итальянская лепёшка с соусом из свежего базилика с чесноком и оливковым маслом",
           "price": 794,
           "weight": "250г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/garlic-bread_pzxy9j.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/91.%20%D0%A4%D0%BE%D0%BA%D0%B0%D1%87%D1%87%D0%B0.webp"
         },
         {
           "id": 171,
           "name": "Фокаччо с сыром",
           "price": 1794,
           "weight": "200г",
-          "emoji": "🧀"
+          "emoji": "🧀",
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/92.%20%D0%A4%D0%BE%D0%BA%D0%B0%D1%87%D1%87%D0%B0%20%D1%81%20%D1%81%D1%8B%D1%80%D0%BE%D0%BC.webp"
         }
       ]
     },
@@ -1085,7 +1129,7 @@
           "name": "Чизкейк",
           "price": 1994,
           "weight": "200г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/chocolate_jzcjmm.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/93.%20%D0%A7%D0%B8%D0%B7%D0%BA%D0%B5%D0%B9%D0%BA.webp"
         },
         {
           "id": 181,
@@ -1093,7 +1137,7 @@
           "desc": "Медовые коржи с пропиткой из кокосового молока, сливочно-творожным кремом, покрытые шоколадной глазурью и грецкими орехами",
           "price": 1994,
           "weight": "250г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/chocolate_jzcjmm.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/94.%20%D0%9C%D0%B5%D0%B4%D0%BE%D0%B2%D1%8B%D0%B9%20%D1%82%D0%BE%D1%80%D1%82%20Coco%20Jambo.webp"
         },
         {
           "id": 182,
@@ -1101,7 +1145,7 @@
           "desc": "С карамельным соусом + мороженое на выбор",
           "price": 2294,
           "weight": "350г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/belgian_vcoa6h.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/97.%20%D0%91%D0%B5%D0%BB%D1%8C%D0%B3%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D0%B5%20%D0%B2%D0%B0%D1%84%D0%BB%D0%B8%20%D1%81%20%D0%B1%D0%B0%D0%BD%D0%B0%D0%BD%D0%BE%D0%BC%20%D0%B8%20%D0%BA%D0%B0%D1%80%D0%B0%D0%BC%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%BC%20%D1%81%D0%BE%D1%83%D1%81%D0%BE%D0%BC.webp"
         },
         {
           "id": 183,
@@ -1109,7 +1153,7 @@
           "desc": "Шарик мороженого на выбор",
           "price": 1994,
           "weight": "300г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/chocolate_jzcjmm.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/96.%20%D0%A2%D1%91%D0%BF%D0%BB%D1%8B%D0%B9%20%D1%88%D0%BE%D0%BA%D0%BE%D0%BB%D0%B0%D0%B4%D0%BD%D1%8B%D0%B9%20Mug%20Cake.webp"
         },
         {
           "id": 184,
@@ -1117,15 +1161,14 @@
           "desc": "С вином — настоящее гастрономическое путешествие",
           "price": 3794,
           "weight": "750/50г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/fruit-plate_igyniy.webp"
+          "img": "https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev/img/95.%20%D0%A4%D1%80%D1%83%D0%BA%D1%82%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%BD%D0%B0%D1%80%D0%B5%D0%B7%D0%BA%D0%B0.webp"
         },
         {
           "id": 185,
           "name": "Шарик мороженого",
           "desc": "Шоколад, ваниль, клубника или фисташка",
           "price": 494,
-          "weight": "50г",
-          "img": "https://res.cloudinary.com/dggq4pjq2/image/upload/ice-cream_xz2vo8.webp"
+          "weight": "50г"
         }
       ]
     },
@@ -3292,7 +3335,7 @@
     "deliveryUrl": "delivery.html",
     "deliveryTitle": "Доставка",
     "deliveryDesc": "Заказ на дом",
-    "menuUrl": "index.html",
+    "menuUrl": "menu.html",
     "menuTitle": "Меню",
     "menuDesc": "Книга удовольствий",
     "quizEnabled": true,
