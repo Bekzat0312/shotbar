@@ -145,3 +145,18 @@ Netlify (статика + Functions)
 - **Касса**: r_keeper (RK7 API)
 - **Авторизация**: GitHub OAuth (admin), OTP через Telegram Gateway (клиенты)
 - **Изображения**: Cloudinary (CDN, авто-сжатие)
+
+
+## Реклама → квиз → бронь стола (CAPI + Kaspi + Turso)
+
+Поток: реклама Meta → `quiz.html` (событие **Lead**) → `booking.html` (выбор даты и стола на схеме,
+**ViewContent / InitiateCheckout**) → счёт Kaspi (удержание стола 2 мин) → вебхук → **Purchase** (CAPI).
+
+- Схема зала, депозиты, горизонт брони: `booking-config.json` (поправьте столы под реальный зал).
+- БД: таблицы `bookings` и `guests` в Turso создаются автоматически (имя, телефон, дата рождения).
+- Занятость: стол занят, если есть бронь `paid` или `pending`. Просроченный `pending` разбирается при
+  каждом чтении схемы/статуса: сначала `POST /invoice/{id}/cancel` в Kaspi, и только при успехе стол свободен.
+  Атомарность — `INSERT … WHERE NOT EXISTS`, двойной брони не будет.
+- Вебхук Kaspi тот же `kaspi-callback` (брони ищутся по `paymentId` раньше заказов доставки).
+- CAPI: `META_CAPI_TOKEN` (секрет), `META_PIXEL_ID`, `META_TEST_EVENT_CODE` — env в Netlify или настройки бота.
+  Дедупликация с пикселем по `event_id`; Purchase отправляется сервером после оплаты (+ fbp/fbc/IP/UA, сохранённые при брони).

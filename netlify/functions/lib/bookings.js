@@ -1,0 +1,183 @@
+// Брони столов в Turso. Источник правды о занятости — таблица bookings.
+// Стол занят на дату, если есть бронь status='paid' или status='pending' (удержание 2 мин).
+// Просроченные pending разбирает sweep(): сначала cancel счёта в Kaspi, и только при
+// успешной отмене стол освобождается (чтобы не освободить стол, который клиент уже оплачивает).
+const crypto = require('crypto');
+const { createClient } = require('@libsql/client/http');
+const kaspi = require('./kaspi');
+const config = require('../../../booking-config.json');
+
+let _db = null;
+function db() {
+  if (!_db) {
+    const url = (process.env.TURSO_URL || '').replace(/^libsql:\/\//, 'https://');
+    _db = createClient({ url, authToken: process.env.TURSO_TOKEN });
+  }
+  return _db;
+}
+
+let _ready = null;
+function init() {
+  if (!_ready) {
+    _ready = db().batch([
+      `CREATE TABLE IF NOT EXISTS bookings (
+        id TEXT PRIMARY KEY, date TEXT NOT NULL, table_id TEXT NOT NULL,
+        name TEXT, phone TEXT, birthday TEXT,
+        amount INTEGER, status TEXT NOT NULL, payment_id TEXT,
+        hold_expires_at INTEGER, created_at INTEGER, paid_at INTEGER, last_check_at INTEGER,
+        ip TEXT, ua TEXT, fbp TEXT, fbc TEXT, event_id TEXT, source_url TEXT)`,
+      `CREATE INDEX IF NOT EXISTS idx_bookings_slot ON bookings(date, table_id, status)`,
+      `CREATE INDEX IF NOT EXISTS idx_bookings_payment ON bookings(payment_id)`,
+      `CREATE TABLE IF NOT EXISTS guests (
+        phone TEXT PRIMARY KEY, name TEXT, birthday TEXT, bookings_count INTEGER DEFAULT 0,
+        first_seen INTEGER, last_seen INTEGER)`,
+    ], 'write').catch((e) => { _ready = null; throw e; });
+  }
+  return _ready;
+}
+
+const tableById = (id) => config.tables.find((t) => t.id === id);
+
+// Сегодня по Уральску (UTC+5)
+function todayLocal() {
+  return new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10);
+}
+function validDate(d) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return false;
+  const t = todayLocal();
+  const max = new Date(Date.parse(t) + config.maxAdvanceDays * 86400000).toISOString().slice(0, 10);
+  return d >= t && d <= max && !isNaN(Date.parse(d));
+}
+
+async function getById(id) {
+  await init();
+  const r = await db().execute({ sql: 'SELECT * FROM bookings WHERE id = ?', args: [id] });
+  return r.rows[0] || null;
+}
+async function getByPayment(paymentId) {
+  await init();
+  const r = await db().execute({ sql: 'SELECT * FROM bookings WHERE payment_id = ?', args: [String(paymentId)] });
+  return r.rows[0] || null;
+}
+
+// Атомарно занять стол: INSERT выполняется только если на дату нет paid/pending брони.
+async function claim(b) {
+  await init();
+  const now = Date.now();
+  const r = await db().execute({
+    sql: `INSERT INTO bookings (id,date,table_id,name,phone,birthday,amount,status,hold_expires_at,created_at,ip,ua,fbp,fbc,event_id,source_url)
+          SELECT ?,?,?,?,?,?,?,'pending',?,?,?,?,?,?,?,?
+          WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE date = ? AND table_id = ? AND status IN ('paid','pending'))`,
+    args: [b.id, b.date, b.tableId, b.name, b.phone, b.birthday, b.amount,
+      now + config.holdSeconds * 1000 + 15000, now, b.ip, b.ua, b.fbp, b.fbc, b.eventId, b.url, b.date, b.tableId],
+  });
+  return r.rowsAffected === 1;
+}
+
+async function attachPayment(id, paymentId) {
+  // таймер 2 минуты стартует, когда счёт реально создан
+  await db().execute({
+    sql: 'UPDATE bookings SET payment_id = ?, hold_expires_at = ? WHERE id = ? AND status = ?',
+    args: [String(paymentId), Date.now() + config.holdSeconds * 1000, id, 'pending'],
+  });
+}
+
+async function setStatus(id, status, fromStatus = 'pending') {
+  await init();
+  const r = await db().execute({ sql: 'UPDATE bookings SET status = ? WHERE id = ? AND status = ?', args: [status, id, fromStatus] });
+  return r.rowsAffected === 1;
+}
+
+// Оплата подтверждена. Возвращает { booking, firstTime, lost }.
+// lost=true — деньги пришли, но бронь уже освобождена (нужен ручной возврат).
+async function markPaid(paymentId) {
+  await init();
+  const now = Date.now();
+  const r = await db().execute({
+    sql: `UPDATE bookings SET status='paid', paid_at=? WHERE payment_id=? AND status='pending'`,
+    args: [now, String(paymentId)],
+  });
+  const booking = await getByPayment(paymentId);
+  if (!booking) return { booking: null };
+  if (r.rowsAffected === 1) {
+    await db().execute({
+      sql: `INSERT INTO guests (phone,name,birthday,bookings_count,first_seen,last_seen) VALUES (?,?,?,1,?,?)
+            ON CONFLICT(phone) DO UPDATE SET name=excluded.name, birthday=excluded.birthday,
+              bookings_count=bookings_count+1, last_seen=excluded.last_seen`,
+      args: [booking.phone, booking.name, booking.birthday, now, now],
+    });
+    return { booking, firstTime: true };
+  }
+  return { booking, firstTime: false, lost: booking.status !== 'paid' };
+}
+
+// Разобрать одну просроченную/зависшую бронь. Возвращает актуальную запись.
+async function resolve(b, { force } = {}) {
+  if (b.status !== 'pending') return b;
+  const now = Date.now();
+  const expired = Number(b.hold_expires_at) < now;
+  if (!b.payment_id) {
+    // счёт так и не создался (упала функция) — освобождаем через минуту
+    if (now - Number(b.created_at) > 60000) await setStatus(b.id, 'expired');
+    return getById(b.id);
+  }
+  if (!expired && !force) {
+    // страховка на случай, если вебхук задержался: проверяем статус у Kaspi не чаще раза в 6 с
+    if (now - Number(b.last_check_at || 0) > 6000) {
+      await db().execute({ sql: 'UPDATE bookings SET last_check_at=? WHERE id=?', args: [now, b.id] });
+      const st = await kaspi.checkStatus(b.payment_id);
+      if (st === 'paid') { const r = await markPaid(b.payment_id); if (r.firstTime) await afterPaid(r.booking); }
+      else if (st === 'failed') await setStatus(b.id, 'failed');
+    }
+    return getById(b.id);
+  }
+  // время вышло: отменяем счёт; освобождаем стол только если Kaspi подтвердил отмену
+  const cancelled = await kaspi.cancelPayment(b.payment_id);
+  if (cancelled) { await setStatus(b.id, 'expired'); return getById(b.id); }
+  const st = await kaspi.checkStatus(b.payment_id);
+  if (st === 'paid') { const r = await markPaid(b.payment_id); if (r.firstTime) await afterPaid(r.booking); }
+  else if (st === 'failed') await setStatus(b.id, 'failed');
+  return getById(b.id); // иначе остаётся pending — повторим при следующем sweep
+}
+
+// Разобрать все просроченные брони (вызывается при чтении занятости).
+async function sweep(date) {
+  await init();
+  const args = [Date.now()];
+  let sql = `SELECT * FROM bookings WHERE status='pending' AND hold_expires_at < ?`;
+  if (date) { sql += ' AND date = ?'; args.push(date); }
+  const r = await db().execute({ sql: sql + ' LIMIT 20', args });
+  await Promise.all(r.rows.map((b) => resolve(b).catch((e) => console.error('[bookings] resolve', e.message))));
+}
+
+async function occupancy(date) {
+  await sweep(date);
+  const r = await db().execute({ sql: `SELECT table_id, status FROM bookings WHERE date = ? AND status IN ('paid','pending')`, args: [date] });
+  const map = {};
+  for (const row of r.rows) map[row.table_id] = row.status === 'paid' ? 'booked' : 'held';
+  return map;
+}
+
+// Действия после подтверждённой оплаты: CAPI Purchase + уведомление админу.
+async function afterPaid(b) {
+  const capi = require('./capi');
+  const tg = require('./tg');
+  const settings = require('./settings');
+  const t = tableById(b.table_id) || { label: b.table_id };
+  await Promise.all([
+    capi.send({
+      eventName: 'Purchase', eventId: 'purchase_' + b.id, url: b.source_url,
+      user: { phone: b.phone, name: b.name, birthday: b.birthday, ip: b.ip, ua: b.ua, fbp: b.fbp, fbc: b.fbc },
+      custom: { value: Number(b.amount), currency: 'KZT', content_name: 'table_booking', content_ids: [b.table_id] },
+    }).catch((e) => console.error('[capi]', e.message)),
+    (async () => {
+      const chat = settings.get('ADMIN_CHAT_ID') || settings.get('KITCHEN_CHAT_ID');
+      if (!chat) return;
+      await tg.sendMessage(chat,
+        `🪑 <b>Новая бронь</b> (оплачено ${Number(b.amount).toLocaleString('ru-RU')} ₸)\n` +
+        `📅 ${tg.esc(b.date)} · стол ${tg.esc(t.label)}\n👤 ${tg.esc(b.name)} · ${tg.esc(b.phone)}\n🎂 ${tg.esc(b.birthday)}`);
+    })().catch((e) => console.error('[tg]', e.message)),
+  ]);
+}
+
+module.exports = { config, tableById, validDate, todayLocal, getById, getByPayment, claim, attachPayment, setStatus, markPaid, resolve, sweep, occupancy, afterPaid, newId: () => crypto.randomBytes(12).toString('hex') };

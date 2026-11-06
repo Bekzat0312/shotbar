@@ -77,6 +77,20 @@ async function createPayment({ orderId, amount, description, phone }) {
   };
 }
 
+// Отменить неоплаченный счёт. true — ТОЛЬКО если Kaspi вернул 200 (счёт точно не будет оплачен).
+// Любая другая ситуация (клиент уже платит/оплатил, сеть) → false, статус локально не меняем.
+async function cancelPayment(paymentId) {
+  if (!configured()) return false;
+  try {
+    const res = await fetch(`${base()}/v1/invoice/${encodeURIComponent(paymentId)}/cancel`, { method: 'POST', headers: headers() });
+    if (!res.ok) return false;
+    const data = await res.json().catch(() => ({}));
+    return data.cancelled === true;
+  } catch (e) {
+    return false;
+  }
+}
+
 // Проверить статус оплаты по id счёта. Возвращает 'paid' | 'pending' | 'failed'.
 async function checkStatus(paymentId) {
   if (!configured()) return 'pending';
@@ -115,4 +129,4 @@ function parseCallback(body) {
   };
 }
 
-module.exports = { configured, createPayment, checkStatus, verifySignature, parseCallback, normalizePhone, mapStatus };
+module.exports = { configured, createPayment, cancelPayment, checkStatus, verifySignature, parseCallback, normalizePhone, mapStatus };

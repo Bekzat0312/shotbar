@@ -6,7 +6,7 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(self)"
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev https://res.cloudinary.com https://www.googletagmanager.com https://www.google-analytics.com; connect-src 'self' https://api.cloudinary.com https://www.google-analytics.com https://analytics.google.com https://www.googletagmanager.com; font-src 'self' data: https://fonts.gstatic.com; frame-src 'self'; object-src 'none'; base-uri 'self';"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://pub-f54e0c9d7c6646ebb6484c7fef5a5ebb.r2.dev https://res.cloudinary.com https://www.googletagmanager.com https://www.google-analytics.com https://www.facebook.com; connect-src 'self' https://www.facebook.com https://connect.facebook.net https://api.cloudinary.com https://www.google-analytics.com https://analytics.google.com https://www.googletagmanager.com; font-src 'self' data: https://fonts.gstatic.com; frame-src 'self'; object-src 'none'; base-uri 'self';"
 
 # HTML-страницы — браузер всегда проверяет свежесть (304 если не изменилось)
 [[headers]]
@@ -76,7 +76,7 @@
 [functions]
   directory = "netlify/functions"
   # Бот читает меню из бандла (сайт за Cloudflare 403-ит серверные запросы)
-  included_files = ["menu.json"]
+  included_files = ["menu.json", "booking-config.json"]
 
 [build.environment]
   NODE_VERSION = "18"

@@ -58,6 +58,10 @@ const DEFAULTS = {
   GITHUB_BRANCH: 'main',
   GITHUB_MENU_PATH: 'menu.json',
   GITHUB_DESIGN_PATH: 'design.json',
+  // --- Meta Conversions API ---
+  META_PIXEL_ID: '2143626936474556',
+  META_CAPI_TOKEN: '',              // секрет — Events Manager → Settings → Conversions API
+  META_TEST_EVENT_CODE: '',          // для проверки в Test Events (потом очистить)
   // --- бонусная система ---
   BONUS_ENABLED: 'on',
   BONUS_TIER1_MAX: '100000',
@@ -83,7 +87,7 @@ const SECRET_KEYS = [
   'HALYK_CLIENT_ID', 'HALYK_CLIENT_SECRET',
   'NOTISEND_API_KEY',
   'TELEGRAM_GATEWAY_TOKEN', 'DIRECT_GATEWAY_TOKEN', 'ADMIN_AI_KEY',
-  'GITHUB_TOKEN',
+  'GITHUB_TOKEN', 'META_CAPI_TOKEN',
 ];
 
 const ALL_KEYS = Object.keys(DEFAULTS);

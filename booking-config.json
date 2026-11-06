@@ -1,0 +1,26 @@
+{
+  "_comment": "Схема зала и депозиты. Координаты в единицах viewBox 0 0 100 120. type: table | vip. deposit — сумма предоплаты (₸), засчитывается в счёт. РАССТАВЬТЕ СТОЛЫ ПО РЕАЛЬНОМУ ЗАЛУ.",
+  "holdSeconds": 120,
+  "maxAdvanceDays": 60,
+  "deposit": { "table": 5000, "vip": 20000 },
+  "view": { "w": 100, "h": 120 },
+  "zones": [
+    { "label": "БАР", "x": 6, "y": 4, "w": 88, "h": 8 },
+    { "label": "VIP-зал", "x": 4, "y": 84, "w": 92, "h": 32, "dashed": true }
+  ],
+  "tables": [
+    { "id": "T1", "label": "1", "type": "table", "seats": 4, "x": 8,  "y": 20, "w": 16, "h": 12 },
+    { "id": "T2", "label": "2", "type": "table", "seats": 4, "x": 30, "y": 20, "w": 16, "h": 12 },
+    { "id": "T3", "label": "3", "type": "table", "seats": 4, "x": 54, "y": 20, "w": 16, "h": 12 },
+    { "id": "T4", "label": "4", "type": "table", "seats": 4, "x": 76, "y": 20, "w": 16, "h": 12 },
+    { "id": "T5", "label": "5", "type": "table", "seats": 6, "x": 8,  "y": 40, "w": 20, "h": 12 },
+    { "id": "T6", "label": "6", "type": "table", "seats": 6, "x": 40, "y": 40, "w": 20, "h": 12 },
+    { "id": "T7", "label": "7", "type": "table", "seats": 6, "x": 72, "y": 40, "w": 20, "h": 12 },
+    { "id": "T8", "label": "8", "type": "table", "seats": 4, "x": 8,  "y": 60, "w": 16, "h": 12 },
+    { "id": "T9", "label": "9", "type": "table", "seats": 4, "x": 30, "y": 60, "w": 16, "h": 12 },
+    { "id": "T10", "label": "10", "type": "table", "seats": 4, "x": 54, "y": 60, "w": 16, "h": 12 },
+    { "id": "T11", "label": "11", "type": "table", "seats": 4, "x": 76, "y": 60, "w": 16, "h": 12 },
+    { "id": "V1", "label": "VIP 1", "type": "vip", "seats": 10, "x": 9,  "y": 90, "w": 38, "h": 20 },
+    { "id": "V2", "label": "VIP 2", "type": "vip", "seats": 12, "x": 53, "y": 90, "w": 38, "h": 20 }
+  ]
+}
