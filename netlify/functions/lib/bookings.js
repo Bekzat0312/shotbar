@@ -170,6 +170,7 @@ async function afterPaid(b) {
       user: { phone: b.phone, name: b.name, birthday: b.birthday, ip: b.ip, ua: b.ua, fbp: b.fbp, fbc: b.fbc },
       custom: { value: Number(b.amount), currency: 'KZT', content_name: 'table_booking', content_ids: [b.table_id] },
     }).catch((e) => console.error('[capi]', e.message)),
+    require('./sheets').appendBooking(b, t.label).catch((e) => console.error('[sheets]', e.message)),
     (async () => {
       const chat = settings.get('ADMIN_CHAT_ID') || settings.get('KITCHEN_CHAT_ID');
       if (!chat) return;

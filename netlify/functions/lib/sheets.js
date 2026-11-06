@@ -1,0 +1,23 @@
+// Копия оплаченной брони в Google Таблицу через Apps Script (см. docs/google-sheets-apps-script.gs).
+const settings = require('./settings');
+
+async function appendBooking(b, tableLabel) {
+  await settings.refresh();
+  const url = settings.get('GOOGLE_SHEETS_URL');
+  if (!url) return { skipped: true };
+  const row = [
+    new Date(Number(b.paid_at) || Date.now()).toLocaleString('ru-RU', { timeZone: 'Asia/Oral' }),
+    b.date, tableLabel, b.name, b.phone, b.birthday, Number(b.amount), b.payment_id, b.id,
+  ];
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const res = await fetch(url, {
+      method: 'POST', signal: ctrl.signal, headers: { 'content-type': 'text/plain' },
+      body: JSON.stringify({ secret: settings.get('GOOGLE_SHEETS_SECRET'), row }),
+    });
+    if (!res.ok) throw new Error('Sheets ' + res.status);
+    return { ok: true };
+  } finally { clearTimeout(t); }
+}
+module.exports = { appendBooking };
