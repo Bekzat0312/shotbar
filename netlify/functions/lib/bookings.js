@@ -59,7 +59,7 @@ function cfgInt(key, fallback, min, max) {
   const n = parseInt(require('./settings').get(key), 10);
   return Number.isFinite(n) && n >= min && n <= max ? n : fallback;
 }
-const depositFor = (type) => type === 'vip'
+const depositFor = (type, table) => (table && Number.isFinite(table.deposit)) ? table.deposit : type === 'vip'
   ? cfgInt('BOOKING_DEPOSIT_VIP', config.deposit.vip, 0, 10000000)
   : cfgInt('BOOKING_DEPOSIT_TABLE', config.deposit.table, 0, 10000000);
 const maxDays = () => cfgInt('BOOKING_MAX_DAYS', config.maxAdvanceDays, 1, 365);
@@ -245,7 +245,11 @@ async function adminBook({ date, tableId, name, phone, time }) {
           WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE date = ? AND table_id = ? AND status IN ('paid','pending') AND ${SQL_CONFLICT})`,
     args: [id, date, tableId, name, phone, now, now, 'admin_' + id, time || '', date, tableId, toMin(time)],
   });
-  return r.rowsAffected === 1 ? id : null;
+  if (r.rowsAffected !== 1) return null;
+  const t = tableById(tableId) || { label: tableId };
+  await require('./sheets').appendBooking({ id, date, time: time || '', name, phone, birthday: '', amount: 0, paid_at: now, payment_id: 'admin_' + id }, t.label + ' (админ)')
+    .catch((e) => console.error('[sheets]', e.message));
+  return id;
 }
 // Админ снимает бронь (освобождает стол). Любая paid/pending бронь на дату.
 async function adminRelease(id) {

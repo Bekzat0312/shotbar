@@ -15,7 +15,7 @@ exports.handler = async (event) => {
     const deposit = { table: bookings.depositFor('table'), vip: bookings.depositFor('vip') };
     return json(200, { ok: true, date, today: bookings.todayLocal(), maxDays: bookings.maxDays(), floors: c.floors, deposit, holdSeconds: bookings.holdSeconds(),
       closed, closedDates: bookings.closedDates(), stayMinutes: bookings.STAY_MIN, lastTime: '20:00',
-      tables: c.tables.map((t) => ({ ...t, state: closed ? 'closed' : (occ[t.id] || 'free'), deposit: deposit[t.type], busy: o.busy[t.id] || [] })) });
+      tables: c.tables.map((t) => ({ ...t, state: closed ? 'closed' : (occ[t.id] || 'free'), deposit: bookings.depositFor(t.type, t), busy: o.busy[t.id] || [] })) });
   } catch (e) {
     console.error('[booking-tables]', e.message);
     return json(500, { ok: false, reason: 'db_error' });

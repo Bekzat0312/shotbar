@@ -31,7 +31,7 @@ exports.handler = async (event) => {
   if (!test && !kaspi.configured()) return json(503, { ok: false, reason: 'pay_unavailable', message: 'Оплата временно недоступна' });
 
   const h = event.headers || {};
-  const amount = bookings.depositFor(t.type);
+  const amount = bookings.depositFor(t.type, t);
   const id = bookings.newId();
   try {
     await bookings.sweep(b.date); // освободить просроченные удержания перед проверкой

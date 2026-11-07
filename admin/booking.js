@@ -121,7 +121,7 @@ async function loadBookingList() {
     const sel = document.getElementById('bk-table');
     if (sel) {
       const floors = [...new Set(_bkTables.map(t => t.floor))].sort();
-      sel.innerHTML = floors.map(f => `<optgroup label="${f === 3 ? 'ТИХИЙ ЗАЛ' : f + ' этаж'}">` + _bkTables.filter(t => t.floor === f).map(t =>
+      sel.innerHTML = floors.map(f => `<optgroup label="${f === 3 ? 'ТИХИЙ ЗАЛ' : f === 5 ? 'КАРАОКЕ VIP' : f + ' этаж'}">` + _bkTables.filter(t => t.floor === f).map(t =>
         `<option value="${escH(t.id)}" ${busy.has(t.id) ? 'disabled' : ''}>${t.type === 'vip' ? escH(t.label) : 'Стол ' + escH(t.label)} · ${t.seats} мест${busy.has(t.id) ? ' (занят)' : ''}</option>`).join('') + '</optgroup>').join('');
     }
     const label = id => { const t = _bkTables.find(x => x.id === id); return t ? (t.type === 'vip' ? t.label : 'Стол ' + t.label) : id; };

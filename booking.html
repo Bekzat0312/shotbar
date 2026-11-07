@@ -258,7 +258,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
   // ----- схема -----
   function el(n, a, txt) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; }
   function floorOf(t) { return t.floor || 1; }
-  function floorName(t) { var f = state.data && state.data.floors.filter(function (x) { return x.id === floorOf(t); })[0]; return f && floorOf(t) === 3 ? f.label : floorOf(t) + ' этаж'; }
+  function floorName(t) { var f = state.data && state.data.floors.filter(function (x) { return x.id === floorOf(t); })[0]; return f && floorOf(t) >= 3 ? f.label : floorOf(t) + ' этаж'; }
   function renderFloors() {
     var d = state.data, box = $('floors'); box.innerHTML = '';
     d.floors.forEach(function (f) {
@@ -339,7 +339,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
   function preloadLayout() {
     return fetch('/booking-config.json').then(function (r) { return r.json(); }).then(function (c) {
       if (state.data) return; // реальные данные уже пришли
-      state.data = { floors: c.floors, deposit: c.deposit, tables: c.tables.map(function (t) { return Object.assign({}, t, { state: 'unk', deposit: c.deposit[t.type] }); }) };
+      state.data = { floors: c.floors, deposit: c.deposit, tables: c.tables.map(function (t) { return Object.assign({}, t, { state: 'unk', deposit: t.deposit != null ? t.deposit : c.deposit[t.type] }); }) };
       render();
     }).catch(function () {});
   }
