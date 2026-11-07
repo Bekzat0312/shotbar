@@ -31,7 +31,11 @@ function init() {
       `CREATE TABLE IF NOT EXISTS guests (
         phone TEXT PRIMARY KEY, name TEXT, birthday TEXT, bookings_count INTEGER DEFAULT 0,
         first_seen INTEGER, last_seen INTEGER)`,
-    ], 'write').catch((e) => { _ready = null; throw e; });
+    ], 'write').then(async () => {
+      for (const c of ['time TEXT', 'src TEXT', 'bday_guest TEXT']) {
+        try { await db().execute(`ALTER TABLE bookings ADD COLUMN ${c}`); } catch (e) { /* уже есть */ }
+      }
+    }).catch((e) => { _ready = null; throw e; });
   }
   return _ready;
 }
@@ -80,11 +84,11 @@ async function claim(b) {
   await init();
   const now = Date.now();
   const r = await db().execute({
-    sql: `INSERT INTO bookings (id,date,table_id,name,phone,birthday,amount,status,hold_expires_at,created_at,ip,ua,fbp,fbc,event_id,source_url)
-          SELECT ?,?,?,?,?,?,?,'pending',?,?,?,?,?,?,?,?
+    sql: `INSERT INTO bookings (id,date,table_id,name,phone,birthday,amount,status,hold_expires_at,created_at,ip,ua,fbp,fbc,event_id,source_url,time,src,bday_guest)
+          SELECT ?,?,?,?,?,?,?,'pending',?,?,?,?,?,?,?,?,?,?,?
           WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE date = ? AND table_id = ? AND status IN ('paid','pending'))`,
     args: [b.id, b.date, b.tableId, b.name, b.phone, b.birthday, b.amount,
-      now + holdSeconds() * 1000 + 15000, now, b.ip, b.ua, b.fbp, b.fbc, b.eventId, b.url, b.date, b.tableId],
+      now + holdSeconds() * 1000 + 15000, now, b.ip, b.ua, b.fbp, b.fbc, b.eventId, b.url, b.time || '', b.src || '', b.bdayGuest || '', b.date, b.tableId],
   });
   return r.rowsAffected === 1;
 }
@@ -205,7 +209,7 @@ async function afterPaid(b) {
       if (!chat) return;
       await tg.sendMessage(chat,
         `${test ? '🧪 <b>ТЕСТ</b> · ' : ''}🪑 <b>Новая бронь</b> (оплачено ${Number(b.amount).toLocaleString('ru-RU')} ₸)\n` +
-        `📅 ${tg.esc(b.date)} · стол ${tg.esc(t.label)}\n👤 ${tg.esc(b.name)} · ${tg.esc(b.phone)}\n🎂 ${tg.esc(b.birthday)}`);
+        `📅 ${tg.esc(b.date)}${b.time ? ' ' + tg.esc(b.time) : ''} · стол ${tg.esc(t.label)}\n👤 ${tg.esc(b.name)} · ${tg.esc(b.phone)}\n🎂 ${tg.esc(b.birthday)}${b.bday_guest === 'yes' ? ' · 🎈 именинник в компании' : ''}${b.src ? '\n🔗 ' + tg.esc(b.src) : ''}`);
     })().catch((e) => console.error('[tg]', e.message)),
   ]);
 }

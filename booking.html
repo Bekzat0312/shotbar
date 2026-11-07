@@ -81,6 +81,15 @@ svg{width:100%;height:auto;display:block}
 label{display:block;font-size:.85rem;color:#4b5563;margin:12px 0 5px}
 input{width:100%;padding:14px 16px;font:inherit;font-size:16px;border:2px solid #e5e7eb;border-radius:16px;outline:none}
 input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,166,35,.2)}
+.times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.times button{padding:10px 0;border:2px solid #e5e7eb;border-radius:14px;background:#fff;font:inherit;font-weight:700;cursor:pointer}
+.times button.on{border-color:var(--gold);background:#fff7e6}
+.times button:disabled{opacity:.35;cursor:not-allowed}
+.yn{display:flex;gap:8px}
+.yn button{flex:1;padding:11px 8px;border:2px solid #e5e7eb;border-radius:14px;background:#fff;font:inherit;font-weight:700;cursor:pointer}
+.yn button.on{border-color:var(--gold);background:#fff7e6}
+.promo{background:#fef9e6;border-left:4px solid var(--gold);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:.85rem;line-height:1.45;color:#4b5563;display:none}
+.promo p+p{margin-top:5px}
 .hint{font-size:.78rem;color:#6b7280;margin-top:5px;line-height:1.4}
 .summary{background:#fafafa;border-radius:16px;padding:12px 14px;font-size:.95rem;line-height:1.5}
 .err{color:#c0392b;font-size:.9rem;margin-top:10px;display:none}
@@ -133,6 +142,19 @@ fbq('init','2143626936474556');fbq('track','PageView');
     <section class="step" id="s2">
       <h2>Данные для брони</h2>
       <div class="summary" id="sum"></div>
+      <label>Во сколько придёте?</label>
+      <div class="times" id="times"></div>
+      <div class="hint">Стол держим за вами с этого времени. Мы работаем 12:00–02:00.</div>
+      <div id="bdayAsk" style="display:none">
+        <label>🎂 Есть ли в компании именинник?</label>
+        <div class="yn"><button type="button" id="bdYes">Да</button><button type="button" id="bdNo">Нет</button></div>
+        <div class="promo" id="bdPromo">
+          <p><b>🎈 Акция для именинников</b></p>
+          <p>📅 Действует с воскресенья по четверг, за 6 дней до и 6 дней после дня рождения.</p>
+          <p>🎁 Столько кружек «Чегулёвского» (0,4 л), сколько лет имениннику*, + поздравление от Мишки и десерт.</p>
+          <p>* При среднем чеке от 7 000 ₸ на человека (кухня + бар). Пиво выпивается только в заведении.</p>
+        </div>
+      </div>
       <label for="fName">Имя</label>
       <input id="fName" autocomplete="given-name" maxlength="60" placeholder="Как к вам обращаться">
       <label for="fPhone">Номер телефона с Kaspi</label>
@@ -183,7 +205,22 @@ fbq('init','2143626936474556');fbq('track','PageView');
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var API = '/.netlify/functions/';
-  var state = { floor: 1, date: null, data: null, sel: null, bookingId: null, timer: null, poll: null, refresh: null, hold: 120 };
+  var state = { floor: 1, date: null, data: null, sel: null, bookingId: null, timer: null, poll: null, refresh: null, hold: 120, time: null, bday: '' };
+  // откуда пришли: квиз (?from=quiz или реферер) — не спрашиваем про именинника
+  var SRC = (function () {
+    var v = '';
+    try {
+      var q = new URLSearchParams(location.search);
+      v = q.get('from') || q.get('utm_source') || '';
+      if (!v && document.referrer) {
+        var u = new URL(document.referrer);
+        v = /quiz/i.test(u.pathname) ? 'quiz' : (u.host === location.host ? u.pathname.replace(/^\/|\.html$/g, '') || 'home' : u.host);
+      }
+      if (v) sessionStorage.setItem('chechil_src', v); else v = sessionStorage.getItem('chechil_src') || '';
+    } catch (e) {}
+    return (v || 'direct').slice(0, 60);
+  })();
+  var FROM_QUIZ = SRC === 'quiz';
   var MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
   var DOW = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
   var fmt = function (n) { return Number(n).toLocaleString('ru-RU') + ' ₸'; };
@@ -309,11 +346,36 @@ fbq('init','2143626936474556');fbq('track','PageView');
   // первая загрузка: узнаём «сегодня» с сервера (bad_date → today в ответе нет, поэтому берём локальную дату Уральска)
   function localToday() { return new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10); }
 
+  // ----- время -----
+  function buildTimes() {
+    var box = $('times'), now = new Date(Date.now() + 5 * 3600000), isToday = state.date === now.toISOString().slice(0, 10);
+    var curMin = now.getUTCHours() * 60 + now.getUTCMinutes();
+    box.innerHTML = '';
+    if (state.time && isToday) { var p = state.time.split(':'); if (+p[0] * 60 + +p[1] <= curMin) state.time = null; }
+    for (var m = 12 * 60; m <= 23 * 60 + 30; m += 30) {
+      var label = String(Math.floor(m / 60)).padStart(2, '0') + ':' + (m % 60 ? '30' : '00');
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.disabled = isToday && m <= curMin;
+      if (state.time === label) b.className = 'on';
+      b.onclick = function () { state.time = this.textContent; [].forEach.call(box.children, function (x) { x.classList.toggle('on', x.textContent === state.time); }); };
+      box.appendChild(b);
+    }
+  }
+  function setBday(v) {
+    state.bday = v;
+    $('bdYes').classList.toggle('on', v === 'yes'); $('bdNo').classList.toggle('on', v === 'no');
+    $('bdPromo').style.display = v === 'yes' ? 'block' : 'none';
+  }
+  $('bdYes').onclick = function () { setBday('yes'); };
+  $('bdNo').onclick = function () { setBday('no'); };
+  $('bdayAsk').style.display = FROM_QUIZ ? 'none' : 'block';
+
   // ----- форма -----
   $('toForm').onclick = function () {
     var t = selTable(); if (!t) return;
     $('sum').innerHTML = '📅 ' + dlabel(state.date) + '<br>🪑 ' + (t.type === 'vip' ? t.label : 'Стол ' + t.label) + ' · ' + floorName(t) + ' · до ' + t.seats + ' гостей<br>💰 Депозит ' + fmt(t.deposit);
     $('formErr').style.display = 'none';
+    buildTimes();
     show('s2');
     if (typeof fbq === 'function' && window.chechilTrack) chechilTrack('ViewContent', { content_name: 'table_' + t.id, value: t.deposit, currency: 'KZT' });
   };
@@ -324,6 +386,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
   function formErr(m) { var e = $('formErr'); e.textContent = m; e.style.display = 'block'; }
   $('pay').onclick = function () {
     var name = $('fName').value.trim(), phone = $('fPhone').value.trim(), birth = $('fBirth').value;
+    if (!state.time) return formErr('Выберите время прихода');
     if (name.length < 2) return formErr('Укажите имя');
     if (phone.replace(/\D/g, '').length < 10) return formErr('Введите номер телефона, привязанный к Kaspi');
     if (!birth) return formErr('Укажите дату рождения');
@@ -335,7 +398,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
     // InitiateCheckout: пиксель здесь, CAPI-копию отправит сервер при создании брони (тот же event_id)
     if (window.chechilTrack) chechilTrack('InitiateCheckout', { value: t.deposit, currency: 'KZT', content_name: 'table_booking' }, { eventId: eventId, noServer: true });
     fetch(API + 'booking-create', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
-      date: state.date, tableId: state.sel, name: name, phone: phone, birthday: birth,
+      date: state.date, time: state.time, src: SRC, bdayGuest: FROM_QUIZ ? 'quiz' : state.bday, tableId: state.sel, name: name, phone: phone, birthday: birth,
       eventId: eventId, fbp: window.chechilFb ? chechilFb.fbp() : '', fbc: window.chechilFb ? chechilFb.fbc() : '', url: location.href }) })
       .then(function (r) { return r.json(); }).then(function (d) {
         btn.disabled = false; btn.textContent = 'Оплатить';
@@ -373,7 +436,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
     function stop() { clearInterval(state.timer); clearInterval(state.poll); }
   }
   function success(d) {
-    $('okInfo').innerHTML = '📅 ' + dlabel(d.date) + ' · ' + (d.table && /^VIP/.test(d.table) ? d.table : 'стол ' + d.table) + '<br>Оплачено ' + fmt(d.amount) + '. Ждём вас и готовим поздравление 🎂';
+    $('okInfo').innerHTML = '📅 ' + dlabel(d.date) + (d.time ? ', ' + d.time : '') + ' · ' + (d.table && /^VIP/.test(d.table) ? d.table : 'стол ' + d.table) + '<br>Оплачено ' + fmt(d.amount) + '. Ждём вас и готовим поздравление 🎂';
     if (typeof fbq === 'function') fbq('track', 'Purchase', { value: d.amount, currency: 'KZT', content_name: 'table_booking' }, { eventID: d.purchaseEventId }); // CAPI уже отправил сервер
     show('s4');
   }

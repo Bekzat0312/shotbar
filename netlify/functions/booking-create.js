@@ -15,6 +15,9 @@ exports.handler = async (event) => {
   const name = String(b.name || '').trim().slice(0, 60);
   const phone = kaspi.normalizePhone(b.phone);
   const birthday = String(b.birthday || '');
+  const time = String(b.time || '');
+  const src = String(b.src || '').replace(/[^\w.\-\/]/g, '').slice(0, 60);
+  const bdayGuest = ['yes', 'no', 'quiz'].includes(b.bdayGuest) ? b.bdayGuest : '';
   const t = bookings.tableById(b.tableId);
   const bd = Date.parse(birthday);
   if (!bookings.validDate(b.date) || !t) return json(400, { ok: false, reason: 'bad_request' });
@@ -23,6 +26,7 @@ exports.handler = async (event) => {
   if (!/^8\d{10}$/.test(phone)) return json(400, { ok: false, reason: 'bad_phone', message: 'Введите номер Kaspi в формате 8 7XX XXX XX XX' });
   const age = (Date.now() - bd) / 31557600000;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birthday) || isNaN(bd) || age < 10 || age > 100) return json(400, { ok: false, reason: 'bad_birthday', message: 'Укажите дату рождения' });
+  if (!/^(1\d|2[0-3]):[03]0$/.test(time) || time < '12:00') return json(400, { ok: false, reason: 'bad_time', message: 'Выберите время прихода' });
   const test = settings.get('BOOKING_TEST') === 'on';
   if (!test && !kaspi.configured()) return json(503, { ok: false, reason: 'pay_unavailable', message: 'Оплата временно недоступна' });
 
@@ -34,7 +38,7 @@ exports.handler = async (event) => {
     const got = await bookings.claim({
       id, date: b.date, tableId: t.id, name, phone, birthday, amount,
       ip: capi.clientIp(h), ua: h['user-agent'] || '', fbp: b.fbp || '', fbc: b.fbc || '',
-      eventId: String(b.eventId || ''), url: String(b.url || '').slice(0, 500),
+      time, src, bdayGuest, eventId: String(b.eventId || ''), url: String(b.url || '').slice(0, 500),
     });
     if (!got) return json(409, { ok: false, reason: 'taken', message: 'Этот стол только что заняли. Выберите другой.' });
 

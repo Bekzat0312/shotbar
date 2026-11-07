@@ -14,7 +14,7 @@ exports.handler = async (event) => {
     const t = bookings.tableById(b.table_id) || {};
     const out = b.status === 'paid' ? 'paid' : b.status === 'pending' ? 'pending' : 'released';
     return json(200, { ok: true, status: out, secondsLeft: Math.max(0, Math.ceil((Number(b.hold_expires_at) - Date.now()) / 1000)),
-      date: b.date, table: t.label, amount: Number(b.amount), purchaseEventId: 'purchase_' + b.id });
+      date: b.date, time: b.time || '', table: t.label, amount: Number(b.amount), purchaseEventId: 'purchase_' + b.id });
   } catch (e) {
     console.error('[booking-status]', e.message);
     return json(500, { ok: false });
