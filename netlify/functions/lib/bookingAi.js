@@ -52,9 +52,9 @@ async function ask(text) {
 }
 
 // Возвращает текст ответа или null, если сообщение не обращено к боту.
-async function handle(text) {
+async function handle(text, opts = {}) {
   if (settings.get('BOOKING_TG_AI') === 'off') return null;
-  const body = addressed(text);
+  const body = opts.replyToBot && addressed(text) === null ? String(text || '').trim() : addressed(text);
   if (body === null || !body) return null;
   let p;
   try { p = await ask(body); }
@@ -62,7 +62,7 @@ async function handle(text) {
     console.error('[bookingAi]', e.message);
     return e.message === 'no_key' ? '🤖 ИИ не подключён: добавьте ключ в админке (ИИ-агент меню, ADMIN_AI_KEY). Команды /бронь, /снять, /брони работают без него.' : '🤖 Не получилось понять запрос, попробуйте командой: /бронь 12 15.11 19:00 Иван';
   }
-  if (!p || p.action === 'none' || !['book', 'unbook', 'list'].includes(p.action)) return null;
+  if (!p || p.action === 'none' || !['book', 'unbook', 'list'].includes(p.action)) return '🤖 Не понял, что сделать с бронями. Пример: «бот, сними бронь стола 12 на 21.11 в 14:00» или команда /снять 12 21.11 14:00.';
   const date = /^\d{4}-\d{2}-\d{2}$/.test(p.date || '') ? p.date : '';
   const time = /^\d{1,2}:\d{2}$/.test(p.time || '') ? p.time : '';
   const clean = (s, n) => String(s || '').replace(/[\r\n\/<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);

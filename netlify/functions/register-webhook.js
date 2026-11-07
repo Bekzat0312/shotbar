@@ -42,18 +42,30 @@ exports.handler = async (event) => {
     });
     const data = await r.json().catch(() => ({}));
     if (!data.ok) return json(400, { error: data.description || 'Telegram отклонил вебхук', url });
+    // Отдельный бот броней — свой вебхук, команды броней приходят ему
+    const bTok = settings.get('BOOKING_TG_TOKEN');
+    let bookingBot = null;
+    if (bTok) {
+      const br = await fetch(`https://api.telegram.org/bot${bTok}/setWebhook`, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ url: `${site}/.netlify/functions/booking-tg-webhook`, allowed_updates: ['message', 'edited_message'], drop_pending_updates: true, secret_token: secret }),
+      }).then((r) => r.json()).catch(() => ({}));
+      bookingBot = br.ok ? 'ok' : (br.description || 'ошибка');
+    }
     // Меню команд по нажатию «/» (в меню Telegram допустима только латиница)
     const commands = [
       { command: 'bookings', description: 'Список броней на дату: /bookings 15.11' },
       { command: 'book', description: 'Занять стол: /book 12 15.11 19:00 Иван 8700...' },
       { command: 'unbook', description: 'Снять бронь: /unbook 12 15.11 19:00' },
     ];
-    for (const scope of [{ type: 'default' }, { type: 'all_group_chats' }, { type: 'all_chat_administrators' }]) {
-      await fetch(`https://api.telegram.org/bot${token}/setMyCommands`, {
-        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ commands, scope }),
-      }).catch(() => {});
+    for (const tk of [token, bTok].filter(Boolean)) {
+      for (const scope of [{ type: 'default' }, { type: 'all_group_chats' }, { type: 'all_chat_administrators' }]) {
+        await fetch(`https://api.telegram.org/bot${tk}/setMyCommands`, {
+          method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ commands, scope }),
+        }).catch(() => {});
+      }
     }
-    return json(200, { ok: true, url, description: data.description });
+    return json(200, { ok: true, url, description: data.description, bookingBot });
   } catch (e) {
     return json(500, { error: e.message });
   }

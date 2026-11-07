@@ -62,6 +62,22 @@ async function handle(text) {
   }
 
   const tk = takeTable(words);
+  if (!tk && (cmd === 'снять' || cmd === 'unbook')) {
+    // «/снять 21.11 14:00» — без стола: ищем по дате и времени
+    const dt = words.map(parseDate).find(Boolean);
+    const tw = words.find((w) => /^\d{1,2}[:.]\d{2}$/.test(w) && !parseDate(w));
+    if (dt && tw) {
+      const time = tw.replace('.', ':').replace(/^(\d):/, '0$1:');
+      await bookings.sweep(dt);
+      const rows = (await bookings.listByDate(dt)).filter((r) => r.time === time);
+      if (!rows.length) return `На ${e(dt)} в ${e(time)} броней нет.`;
+      if (rows.length > 1) return `На ${e(dt)} в ${e(time)} несколько броней — укажите стол:\n` + rows.map((r) => `• ${e((bookings.tableById(r.table_id) || { label: r.table_id }).label)} — ${e(r.name || '—')}`).join('\n');
+      const r = rows[0];
+      const paidSite = r.status === 'paid' && !/^(admin_|test_)/.test(String(r.payment_id || ''));
+      await bookings.adminRelease(r.id);
+      return `✅ Бронь снята: стол ${e((bookings.tableById(r.table_id) || { label: r.table_id }).label)}, ${e(dt)} ${e(time)}, ${e(r.name || '—')}.` + (paidSite ? '\n⚠️ Это была оплаченная бронь с сайта — депозит нужно вернуть вручную.' : '');
+    }
+  }
   if (!tk) return HELP + '\n\n⚠️ Не нашёл стол. Укажите номер как на схеме.';
   const dateTok = tk.rest[0];
   const date = parseDate(dateTok);
