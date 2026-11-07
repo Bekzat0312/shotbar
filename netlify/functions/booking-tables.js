@@ -10,7 +10,7 @@ exports.handler = async (event) => {
   try {
     const occ = await bookings.occupancy(date);
     const c = bookings.config;
-    return json(200, { ok: true, date, today: bookings.todayLocal(), maxDays: c.maxAdvanceDays, view: c.view, zones: c.zones, deposit: c.deposit, holdSeconds: c.holdSeconds,
+    return json(200, { ok: true, date, today: bookings.todayLocal(), maxDays: c.maxAdvanceDays, floors: c.floors, deposit: c.deposit, holdSeconds: c.holdSeconds,
       tables: c.tables.map((t) => ({ ...t, state: occ[t.id] || 'free', deposit: c.deposit[t.type] })) });
   } catch (e) {
     console.error('[booking-tables]', e.message);
