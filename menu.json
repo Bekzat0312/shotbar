@@ -3330,7 +3330,7 @@
     "whatsapp": "https://wa.me/77774757744",
     "whatsappTitle": "Забронировать стол",
     "whatsappDesc": "Ответим в WhatsApp",
-    "deliveryEnabled": false,
+    "deliveryEnabled": true,
     "deliveryMode": "soon",
     "deliveryUrl": "delivery.html",
     "deliveryTitle": "Доставка",
