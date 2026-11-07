@@ -8,7 +8,7 @@ function doPost(e) {
   if (d.secret !== SECRET) return ContentService.createTextOutput('forbidden');
   const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Брони') ||
              SpreadsheetApp.getActiveSpreadsheet().insertSheet('Брони');
-  if (sh.getLastRow() === 0) sh.appendRow(['Оплачено', 'Дата брони', 'Стол', 'Имя', 'Телефон', 'Дата рождения', 'Сумма', 'Payment ID', 'ID брони', 'Время брони']);
+  if (sh.getLastRow() === 0) sh.appendRow(['Оплачено', 'Дата и время брони', 'Стол', 'Имя', 'Телефон', 'Дата рождения', 'Сумма', 'Payment ID', 'ID брони']);
   // защита от дублей (Kaspi может повторить вебхук)
   const ids = sh.getLastRow() > 1 ? sh.getRange(2, 9, sh.getLastRow() - 1, 1).getValues().flat() : [];
   if (ids.indexOf(d.row[8]) === -1) sh.appendRow(d.row);
