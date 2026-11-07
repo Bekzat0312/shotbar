@@ -42,6 +42,17 @@ exports.handler = async (event) => {
     });
     const data = await r.json().catch(() => ({}));
     if (!data.ok) return json(400, { error: data.description || 'Telegram отклонил вебхук', url });
+    // Меню команд по нажатию «/» (в меню Telegram допустима только латиница)
+    const commands = [
+      { command: 'bookings', description: 'Список броней на дату: /bookings 15.11' },
+      { command: 'book', description: 'Занять стол: /book 12 15.11 19:00 Иван 8700...' },
+      { command: 'unbook', description: 'Снять бронь: /unbook 12 15.11 19:00' },
+    ];
+    for (const scope of [{ type: 'default' }, { type: 'all_group_chats' }, { type: 'all_chat_administrators' }]) {
+      await fetch(`https://api.telegram.org/bot${token}/setMyCommands`, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ commands, scope }),
+      }).catch(() => {});
+    }
     return json(200, { ok: true, url, description: data.description });
   } catch (e) {
     return json(500, { error: e.message });

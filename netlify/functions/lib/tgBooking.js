@@ -1,6 +1,6 @@
 // Команды админов в Telegram для броней (чтобы не заходить на сайт):
 //   /бронь <стол> <дата> [время] [имя] [телефон]   — занять стол
-//   /снять <стол> <дата>                           — снять бронь
+//   /снять <стол> <дата> [время]                        — снять бронь
 //   /брони [дата]                                  — список броней на дату
 // Дата: 15.11 | 15.11.2026 | 2026-11-15 | сегодня | завтра. Стол — как на схеме (12, VIP 1…).
 const bookings = require('./bookings');
@@ -10,7 +10,8 @@ const CMD = /^\/?(бронь|book|снять|unbook|брони|bookings)(@\w+)?(
 const e = tg.esc;
 const HELP = '🪑 <b>Брони из Telegram</b>\n' +
   '<code>/бронь 12 15.11 19:00 Иван 87001234567</code> — занять стол\n' +
-  '<code>/снять 12 15.11</code> — снять бронь\n' +
+  '<code>/снять 12 15.11 19:00</code> — снять бронь (время нужно, если на столе несколько броней)\n' +
+  'Латиницей: /book, /unbook, /bookings\n' +
   '<code>/брони 15.11</code> — список на дату\n' +
   'Дата: 15.11, 2026-11-15, сегодня, завтра. Время, имя и телефон — по желанию.';
 
@@ -71,11 +72,20 @@ async function handle(text) {
 
   if (cmd === 'снять' || cmd === 'unbook') {
     await bookings.sweep(date);
-    const row = (await bookings.listByDate(date)).find((r) => r.table_id === t.id);
-    if (!row) return `На ${e(date)} стол ${e(t.label)} не забронирован.`;
+    const tm = rest.find((w) => /^\d{1,2}[:.]\d{2}$/.test(w));
+    const time = tm ? tm.replace('.', ':').replace(/^(\d):/, '0$1:') : '';
+    let rows = (await bookings.listByDate(date)).filter((r) => r.table_id === t.id);
+    if (!rows.length) return `На ${e(date)} стол ${e(t.label)} не забронирован.`;
+    if (time) {
+      rows = rows.filter((r) => r.time === time);
+      if (!rows.length) return `На ${e(date)} в ${e(time)} стол ${e(t.label)} не забронирован.`;
+    } else if (rows.length > 1) {
+      return `На столе ${e(t.label)} на ${e(date)} несколько броней — укажите время:\n` + rows.map((r) => `• ${e(r.time || 'без времени')} — ${e(r.name || '—')}`).join('\n') + `\nНапример: <code>/снять ${e(t.label)} ${e(date)} ${e(rows[0].time || '12:00')}</code>`;
+    }
+    const row = rows[0];
     const paidSite = row.status === 'paid' && !String(row.payment_id || '').startsWith('admin_') && !String(row.payment_id || '').startsWith('test_');
     await bookings.adminRelease(row.id);
-    return `✅ Бронь снята: стол ${e(t.label)}, ${e(date)}, ${e(row.name || '—')}.` +
+    return `✅ Бронь снята: стол ${e(t.label)}, ${e(date)}${row.time ? ' ' + e(row.time) : ''}, ${e(row.name || '—')}.` +
       (paidSite ? '\n⚠️ Это была оплаченная бронь с сайта — депозит нужно вернуть вручную.' : '');
   }
 
@@ -87,7 +97,7 @@ async function handle(text) {
   const phone = pi >= 0 ? rest.splice(pi, 1)[0] : '';
   const name = rest.join(' ').slice(0, 60) || 'Бронь админа';
   const id = await bookings.adminBook({ date, tableId: t.id, name, phone, time });
-  if (!id) return `⚠️ Стол ${e(t.label)} на ${e(date)} уже занят.`;
+  if (!id) return `⚠️ Стол ${e(t.label)} на ${e(date)}${time ? ' в ' + e(time) : ''} уже занят (бронь держит стол 2 часа).`;
   return `✅ Забронировано: стол ${e(t.label)}, ${e(date)}${time ? ' ' + e(time) : ''}\n👤 ${e(name)}${phone ? ' · ' + e(phone) : ''}\nНа сайте стол уже отмечен занятым.`;
 }
 
