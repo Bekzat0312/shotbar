@@ -459,6 +459,9 @@ body{
 
   gtag('config', 'G-FGCRZ8RFVY');
 </script>
+<!-- NEWYEAR-THEME: удалить эти 2 строки, чтобы вернуть обычный вид -->
+<link rel="stylesheet" href="newyear-theme.css">
+<script defer src="newyear-theme.js"></script>
 </head>
 <body>
 <a href="#main-content" class="skip-link">Перейти к содержимому</a>
@@ -640,7 +643,7 @@ body{
     function _akDay(d){ return ({0:'Воскресенье',1:'Понедельник',2:'Вторник',3:'Среда',4:'Четверг',5:'Пятница',6:'Суббота',7:'Воскресенье'})[d]||''; }
     function _akCard(o){
       var cls='akcii-card'+(o.today?' today':'')+(o.link?' link':'');
-      var click=o.link?(' onclick="window.open(\''+_akEsc(o.link)+'\',\'_blank\')"'):'';
+      var click=o.link?(o.self?(' onclick="location.href=\''+_akEsc(o.link)+'\'"'):(' onclick="window.open(\''+_akEsc(o.link)+'\',\'_blank\')"')):'';
       var todayTag=o.today?'<span class="akcii-today-tag">СЕГОДНЯ</span>':'';
       var badge=o.badge?'<div class="akcii-badge">'+_akEsc(o.badge)+'</div>':'';
       return '<div class="'+cls+'"'+click+'><div class="akcii-ico">'+_akEsc(o.icon||'🎉')+'</div>'+
@@ -654,6 +657,7 @@ body{
       var perm=[];
       if(p.happyHours && p.happyHours.enabled) perm.push(_akCard({icon:'⏰',title:(p.happyHours.label||'Счастливые часы'),desc:'Каждый день '+p.happyHours.from+'–'+p.happyHours.to+' · −'+p.happyHours.discount+'% на основное меню (кроме алкоголя и дискаутов)',badge:'−'+p.happyHours.discount+'%'}));
       if(p.freeDelivery && p.freeDelivery.enabled) perm.push(_akCard({icon:'🛵',title:'Бесплатная доставка',desc:'При заказе от '+Number(p.freeDelivery.minSum||0).toLocaleString('ru-RU')+' ₸'}));
+      perm.push(_akCard({icon:'🎁',title:'День именинника',desc:'Дарим пиво по возрасту · пройди мини-квиз и получи подарок',badge:'ПОДАРОК',link:'quiz.html',self:true}));
       html+=_akSection('Постоянные акции', perm.join(''));
       // По дням
       var daily=(p.daily||[]).map(function(d){
