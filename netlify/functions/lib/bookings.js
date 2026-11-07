@@ -193,8 +193,6 @@ async function occupancy(date) {
 // Действия после подтверждённой оплаты: CAPI Purchase + уведомление админу.
 async function afterPaid(b) {
   const capi = require('./capi');
-  const tg = require('./tg');
-  const settings = require('./settings');
   const t = tableById(b.table_id) || { label: b.table_id };
   const test = String(b.payment_id || '').startsWith('test_');
   await Promise.all([
@@ -204,13 +202,7 @@ async function afterPaid(b) {
       custom: { value: Number(b.amount), currency: 'KZT', content_name: 'table_booking', content_ids: [b.table_id] },
     }).catch((e) => console.error('[capi]', e.message)),
     require('./sheets').appendBooking(b, t.label + (test ? ' (ТЕСТ)' : '')).catch((e) => console.error('[sheets]', e.message)),
-    (async () => {
-      const chat = settings.get('ADMIN_CHAT_ID') || settings.get('KITCHEN_CHAT_ID');
-      if (!chat) return;
-      await tg.sendMessage(chat,
-        `${test ? '🧪 <b>ТЕСТ</b> · ' : ''}🪑 <b>Новая бронь</b> (оплачено ${Number(b.amount).toLocaleString('ru-RU')} ₸)\n` +
-        `📅 ${tg.esc(b.date)}${b.time ? ' ' + tg.esc(b.time) : ''} · стол ${tg.esc(t.label)}\n👤 ${tg.esc(b.name)} · ${tg.esc(b.phone)}\n🎂 ${tg.esc(b.birthday)}${b.bday_guest === 'yes' ? ' · 🎈 именинник в компании' : ''}${b.src ? '\n🔗 ' + tg.esc(b.src) : ''}`);
-    })().catch((e) => console.error('[tg]', e.message)),
+    require('./bookingNotify').paid(b, t.label, test).catch((e) => console.error('[tg]', e.message)),
   ]);
 }
 

@@ -4,7 +4,7 @@ function switchTab(tab){
   const tabEl = document.getElementById('tab-'+tab);
   if (tabEl) tabEl.classList.add('active');
   document.getElementById('add-item-btn').style.display='none';
-  document.getElementById('add-cat-btn').style.display = (tab==='dashboard'||tab==='promos'||tab==='index'||tab==='bot'||tab==='booking'||tab==='clients'||tab==='promocodes'||tab==='design'||tab==='superadmin'||tab==='balance'||tab==='github') ? 'none' : '';
+  document.getElementById('add-cat-btn').style.display = (tab==='dashboard'||tab==='promos'||tab==='index'||tab==='bot'||tab==='booking'||tab==='bkbot'||tab==='clients'||tab==='promocodes'||tab==='design'||tab==='superadmin'||tab==='balance'||tab==='github') ? 'none' : '';
   if (tab === 'dashboard') {
     document.getElementById('cat-list').innerHTML = '';
     document.getElementById('topbar-title').textContent = 'Дашборд';
@@ -30,6 +30,13 @@ function switchTab(tab){
     document.getElementById('cat-list').innerHTML = '';
     document.getElementById('topbar-title').textContent = 'Брони столов';
     renderBookingPage();
+    closeSidebar();
+    return;
+  }
+  if (tab === 'bkbot') {
+    document.getElementById('cat-list').innerHTML = '';
+    document.getElementById('topbar-title').textContent = 'Бот броней в Telegram';
+    renderBookingBotPage();
     closeSidebar();
     return;
   }

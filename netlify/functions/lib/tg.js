@@ -8,8 +8,8 @@ function token() {
   return t;
 }
 
-async function call(method, payload) {
-  const res = await fetch(API(token(), method), {
+async function call(method, payload, tok) {
+  const res = await fetch(API(tok || token(), method), {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(payload),
@@ -22,7 +22,7 @@ async function call(method, payload) {
 }
 
 // Telegram режет сообщения длиннее 4096 символов — бьём на части.
-async function sendMessage(chatId, text, extra = {}) {
+async function sendMessage(chatId, text, extra = {}, tok) {
   const chunks = [];
   let rest = String(text || '');
   while (rest.length > 4000) {
@@ -34,7 +34,7 @@ async function sendMessage(chatId, text, extra = {}) {
   chunks.push(rest);
   let last;
   for (const c of chunks) {
-    last = await call('sendMessage', { chat_id: chatId, text: c, parse_mode: 'HTML', ...extra });
+    last = await call('sendMessage', { chat_id: chatId, text: c, parse_mode: 'HTML', ...extra }, tok);
   }
   return last;
 }

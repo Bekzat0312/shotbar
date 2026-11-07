@@ -41,7 +41,12 @@ exports.handler = async (event) => {
     }
     if (b.action === 'release') {
       if (!/^[0-9a-f]{24}$/.test(String(b.id || ''))) return json(400, { error: 'Некорректный id' });
+      const prev = await bookings.getById(b.id);
       const ok = await bookings.adminRelease(b.id);
+      if (ok && prev) {
+        const t = bookings.tableById(prev.table_id) || {};
+        await require('./lib/bookingNotify').cancelled({ date: prev.date, table: t.label || prev.table_id, name: prev.name, phone: prev.phone });
+      }
       return json(ok ? 200 : 404, ok ? { ok: true } : { error: 'Бронь не найдена или уже снята' });
     }
     return json(400, { error: 'Неизвестное действие' });

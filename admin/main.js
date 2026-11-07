@@ -59,7 +59,7 @@ function applyPermissions() {
     return;
   }
   if (currentUser.tabs && Array.isArray(currentUser.tabs)) {
-    const allTabs = ['dashboard','kitchen','bar','promos','clients','promocodes','index','bot','booking','design','github','superadmin'];
+    const allTabs = ['dashboard','kitchen','bar','promos','clients','promocodes','index','bot','bkbot','booking','design','github','superadmin'];
     allTabs.forEach(t => {
       const el = document.getElementById('tab-' + t);
       if (el) el.style.display = (t === 'dashboard' || currentUser.tabs.includes(t)) ? '' : 'none';
@@ -67,7 +67,7 @@ function applyPermissions() {
     // Скрыть пустые секции
     const hasMenu = currentUser.tabs.some(t => ['kitchen','bar'].includes(t));
     const hasMkt  = currentUser.tabs.some(t => ['promos','clients','promocodes'].includes(t));
-    const hasSettings = currentUser.tabs.some(t => ['index','bot','booking','design','github'].includes(t));
+    const hasSettings = currentUser.tabs.some(t => ['index','bot','bkbot','booking','design','github'].includes(t));
     document.getElementById('sbn-sec-menu').style.display = hasMenu ? '' : 'none';
     document.getElementById('sbn-sec-mkt').style.display = hasMkt ? '' : 'none';
     document.getElementById('sbn-sec-settings').style.display = hasSettings ? '' : 'none';

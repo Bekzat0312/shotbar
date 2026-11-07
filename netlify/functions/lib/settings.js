@@ -69,6 +69,16 @@ const DEFAULTS = {
   BOOKING_MAX_DAYS: '60',           // на сколько дней вперёд можно бронировать
   BOOKING_HOLD_SECONDS: '120',      // сколько удерживается стол на время оплаты
   BOOKING_CLOSED_DATES: '',         // даты, на которые бронь закрыта (YYYY-MM-DD через запятую)              // on = бронь без оплаты (сразу «оплачено», помечена ТЕСТ)
+  // --- Telegram-бот броней ---
+  BOOKING_TG_TOKEN: '',             // секрет — отдельный бот для броней (если пусто — основной TG_BOT_TOKEN)
+  BOOKING_NOTIFY: 'on',             // слать ли уведомления о бронях
+  BOOKING_CHAT_ID: '',              // основной чат броней (если пусто — чат админов → чат кухни)
+  BOOKING_CHAT_IDS: '',             // доп. получатели через запятую
+  BOOKING_NOTIFY_CANCEL: 'on',      // уведомлять о снятии брони админом
+  BOOKING_MSG_PHONE: 'on',          // в сообщении: телефон
+  BOOKING_MSG_BIRTHDAY: 'on',       // в сообщении: дата рождения и пометка «именинник»
+  BOOKING_MSG_SOURCE: 'on',         // в сообщении: откуда пришёл гость
+  BOOKING_MSG_EXTRA: '',            // произвольная строка в конце сообщения
   // --- Google Таблицы (копия броней) ---
   GOOGLE_SHEETS_URL: '',            // секрет — URL веб-приложения Apps Script
   GOOGLE_SHEETS_SECRET: '',         // секрет — общий с Apps Script
@@ -97,7 +107,7 @@ const SECRET_KEYS = [
   'HALYK_CLIENT_ID', 'HALYK_CLIENT_SECRET',
   'NOTISEND_API_KEY',
   'TELEGRAM_GATEWAY_TOKEN', 'DIRECT_GATEWAY_TOKEN', 'ADMIN_AI_KEY',
-  'GITHUB_TOKEN', 'META_CAPI_TOKEN',
+  'GITHUB_TOKEN', 'META_CAPI_TOKEN', 'BOOKING_TG_TOKEN',
   'GOOGLE_SHEETS_URL', 'GOOGLE_SHEETS_SECRET',
 ];
 

@@ -1,0 +1,53 @@
+// Уведомления о бронях в Telegram. Настраивается во вкладке админки «Бот броней».
+// Бот: BOOKING_TG_TOKEN (если пусто — основной TG_BOT_TOKEN).
+// Получатели: BOOKING_CHAT_ID (или ADMIN_CHAT_ID → KITCHEN_CHAT_ID) + BOOKING_CHAT_IDS.
+const tg = require('./tg');
+const settings = require('./settings');
+
+const on = (k) => settings.get(k) !== 'off';
+
+function recipients() {
+  const main = settings.get('BOOKING_CHAT_ID') || settings.get('ADMIN_CHAT_ID') || settings.get('KITCHEN_CHAT_ID');
+  const extra = String(settings.get('BOOKING_CHAT_IDS') || '').split(/[\s,;]+/).filter(Boolean);
+  return [...new Set([main, ...extra].filter(Boolean).map(String))];
+}
+
+// Отправить текст всем получателям. Возвращает { sent, failed, error? }.
+async function send(text) {
+  const tok = settings.get('BOOKING_TG_TOKEN') || undefined;
+  const chats = recipients();
+  if (!chats.length) return { sent: 0, failed: 0, error: 'Не указан чат для броней' };
+  if (!tok && !settings.get('TG_BOT_TOKEN')) return { sent: 0, failed: 0, error: 'Не задан токен бота' };
+  let sent = 0, failed = 0, error;
+  for (const c of chats) {
+    const r = await tg.sendMessage(c, text, {}, tok).catch((e) => ({ ok: false, description: e.message }));
+    if (r && r.ok) sent++; else { failed++; error = (r && r.description) || 'ошибка отправки'; }
+  }
+  return { sent, failed, error };
+}
+
+function paidText(b, label, test) {
+  const e = tg.esc;
+  let t = `${test ? '🧪 <b>ТЕСТ</b> · ' : ''}🪑 <b>Новая бронь</b> (оплачено ${Number(b.amount).toLocaleString('ru-RU')} ₸)\n` +
+    `📅 ${e(b.date)}${b.time ? ' ' + e(b.time) : ''} · стол ${e(label)}\n👤 ${e(b.name)}`;
+  if (on('BOOKING_MSG_PHONE')) t += ` · ${e(b.phone)}`;
+  if (on('BOOKING_MSG_BIRTHDAY')) t += `\n🎂 ${e(b.birthday)}${b.bday_guest === 'yes' ? ' · 🎈 именинник в компании' : ''}`;
+  if (on('BOOKING_MSG_SOURCE') && b.src) t += `\n🔗 ${e(b.src)}`;
+  const extra = settings.get('BOOKING_MSG_EXTRA');
+  if (extra) t += `\n${e(extra)}`;
+  return t;
+}
+
+async function paid(b, label, test) {
+  if (!on('BOOKING_NOTIFY')) return;
+  const r = await send(paidText(b, label, test));
+  if (r.error) console.error('[bookingNotify]', r.error);
+}
+async function cancelled(info) {
+  if (!on('BOOKING_NOTIFY') || !on('BOOKING_NOTIFY_CANCEL')) return;
+  const e = tg.esc;
+  await send(`❌ <b>Бронь снята админом</b>\n📅 ${e(info.date || '')} · стол ${e(info.table || '')}\n👤 ${e(info.name || '')}${info.phone ? ' · ' + e(info.phone) : ''}`)
+    .catch((err) => console.error('[bookingNotify]', err.message));
+}
+
+module.exports = { send, paid, paidText, cancelled, recipients };
