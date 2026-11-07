@@ -36,6 +36,9 @@ function _bbDraw() {
       sec('BOOKING_TG_TOKEN', 'Токен отдельного бота для броней', 'от @BotFather. Если пусто — используется основной бот заказов (вкладка «Бот»).') ) +
       card('💬 Куда слать брони',
       fld('BOOKING_CHAT_ID', 'Основной чат броней', 'Напишите /id боту в нужной группе — он покажет id (например -100123…). Пусто — берётся «Чат администраторов», затем «Чат кухни».') +
+      `<div style="margin:-4px 0 16px"><button type="button" onclick="findBookingChats()" style="padding:8px 14px;background:#fff;border:1px solid #ddd;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px">🔎 Найти чат</button>
+        <div style="font-size:11px;color:#999;margin-top:4px">Сначала сохраните токен, нажмите «Start» у бота (или добавьте его в группу и напишите там что-нибудь), потом нажмите кнопку.</div>
+        <div id="bb-found" style="margin-top:8px"></div></div>` +
       fld('BOOKING_CHAT_IDS', 'Дополнительные получатели', 'id через запятую — каждый получит копию (например личный id менеджера).') + save);
   } else if (_bbTab === 'msg') {
     body = card('🔔 Когда уведомлять',
@@ -91,4 +94,25 @@ async function testBookingBot() {
     if (d.info) out.innerHTML += `<div style="font-size:12px;color:#777;margin-top:6px">${escH(d.info)}</div>`;
   } catch (e) { out.innerHTML = `<span style="color:#c00">⚠️ ${escH(e.message)}</span>`; }
   btn.disabled = false;
+}
+
+async function findBookingChats() {
+  const box = document.getElementById('bb-found');
+  box.textContent = 'Ищу…';
+  try {
+    const res = await fetch('/.netlify/functions/booking-bot-chats', { method: 'POST', credentials: 'same-origin' });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || 'Ошибка');
+    if (!d.chats.length) { box.innerHTML = '<span style="font-size:13px;color:#c2410c">Пока ничего. Откройте бота в Telegram, нажмите «Start» (или напишите в группе с ботом) и повторите.</span>'; return; }
+    box.innerHTML = d.chats.map(c => `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px">
+      <code style="background:#f5f5f5;padding:4px 8px;border-radius:6px">${escH(c.id)}</code><span style="flex:1">${escH(c.name || '—')} · ${c.type === 'private' ? 'личный' : 'группа'}</span>
+      <button type="button" onclick="bbPickChat('BOOKING_CHAT_ID','${escH(c.id)}')" style="padding:4px 10px;background:#ffe57f;border:1px solid #ffd600;border-radius:6px;cursor:pointer;font-weight:600">Основной</button>
+      <button type="button" onclick="bbPickChat('BOOKING_CHAT_IDS','${escH(c.id)}')" style="padding:4px 10px;background:#fff;border:1px solid #ddd;border-radius:6px;cursor:pointer">+ Доп.</button></div>`).join('');
+  } catch (e) { box.innerHTML = `<span style="font-size:13px;color:#c00">⚠️ ${escH(e.message)}</span>`; }
+}
+function bbPickChat(key, id) {
+  const el = document.getElementById('bb-' + key); if (!el) return;
+  if (key === 'BOOKING_CHAT_IDS') { const ids = el.value.split(/[\s,;]+/).filter(Boolean); if (!ids.includes(id)) ids.push(id); el.value = ids.join(','); }
+  else el.value = id;
+  notify('Подставлено — нажмите «Сохранить»');
 }
