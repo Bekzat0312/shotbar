@@ -20,6 +20,10 @@ function doPost(e) {
   }
   // защита от дублей (Kaspi может повторить вебхук)
   const ids = sh.getLastRow() > 1 ? sh.getRange(2, 9, sh.getLastRow() - 1, 1).getValues().flat() : [];
-  if (ids.indexOf(d.row[8]) === -1) sh.appendRow(d.row);
+  if (ids.indexOf(d.row[8]) === -1) {
+    sh.appendRow(d.row);
+    // «Дата и время брони» — показывать и дату, и время (иначе колонка с типом «дата» прячет время)
+    sh.getRange(sh.getLastRow(), 2).setNumberFormat('dd.MM.yyyy HH:mm');
+  }
   return ContentService.createTextOutput('ok');
 }
