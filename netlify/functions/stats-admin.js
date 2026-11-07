@@ -2,6 +2,7 @@
 const { parseCookies, getCookieHeader, requireAdmin, isSameOrigin } = require('./lib/session');
 const blobs = require('./lib/blobs');
 const customers = require('./lib/customers');
+const bookings = require('./lib/bookings');
 
 const STATS_STORE = 'site-stats';
 
@@ -61,7 +62,10 @@ exports.handler = async (event) => {
       }
     } catch (e) {}
 
-    return json(200, { custStats, eventStats, days });
+    let bookStats = null;
+    try { bookStats = await bookings.statsPeriod(fromTs, toTs); } catch (e) { console.error('[stats-admin] bookings', e.message); }
+
+    return json(200, { custStats, eventStats, bookStats, days });
   } catch (e) {
     return json(500, { error: e.message });
   }

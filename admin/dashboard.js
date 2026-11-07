@@ -70,6 +70,7 @@ async function renderDashboard(days) {
   // ── Фетч данных ──
   let custStats  = { total: 0, totalOrders: 0, totalSpent: 0, newInPeriod: 0 };
   let eventStats = {};
+  let bookStats  = null;
   let periodDays = _dashPeriod;
 
   try {
@@ -86,6 +87,7 @@ async function renderDashboard(days) {
       const d = await res.json();
       custStats  = d.custStats  || custStats;
       eventStats = d.eventStats || {};
+      bookStats  = d.bookStats  || null;
       periodDays = d.days       || _dashPeriod;
     }
   } catch (e) {}
@@ -150,6 +152,14 @@ async function renderDashboard(days) {
       ${card('👁', 'Просмотров index', fmtK(pageViews), hasPvSpark ? '' : 'трекинг только что запущен', hasPvSpark ? sparkLine(periodDays, pvDays, '#fecc00') : '')}
       ${card('💬', 'Кликов WhatsApp', fmtK(waClicks), hasWaSpark ? '' : 'трекинг только что запущен', hasWaSpark ? sparkLine(periodDays, waDays, '#25d366') : '')}
     </div>
+
+    <div style="font-size:11px;font-weight:700;letter-spacing:1.2px;color:#888;text-transform:uppercase;margin-bottom:10px">Брони столов · ${periodLabel}</div>
+    ${bookStats ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:24px">
+      ${card('📅', 'Оплаченных броней', fmt(bookStats.paid), `сайт: ${fmt(bookStats.site)} · админ: ${fmt(bookStats.admin)}`, Object.keys(bookStats.days||{}).length ? sparkLine(periodDays, bookStats.days, '#fecc00') : '')}
+      ${card('🪑', 'Предстоящих', fmt(bookStats.upcoming), 'оплачены, дата не прошла', '')}
+      ${card('💳', 'Депозиты (сайт)', fmt(bookStats.revenue) + ' ₸', 'оплачено онлайн', '')}
+      ${card('⏳', 'Не оплачено', fmt(bookStats.pending + bookStats.cancelled), `ожидают: ${fmt(bookStats.pending)} · отменено: ${fmt(bookStats.cancelled)}`, '')}
+    </div>` : `<div style="font-size:12.5px;color:#999;margin-bottom:24px">Не удалось загрузить данные броней</div>`}
 
     <div style="font-size:11px;font-weight:700;letter-spacing:1.2px;color:#888;text-transform:uppercase;margin-bottom:10px">Меню</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:24px">

@@ -234,6 +234,32 @@ async function listByDate(date) {
   const r = await db().execute({ sql: `SELECT id,table_id,name,phone,amount,status,payment_id,created_at FROM bookings WHERE date=? AND status IN ('paid','pending') ORDER BY created_at`, args: [date] });
   return r.rows;
 }
+// Статистика броней за период (по дате создания). Оплаченные = status 'paid'.
+// Разбивка по источнику: сайт / админ (payment_id admin_*) / тест (test_*).
+async function statsPeriod(fromTs, toTs) {
+  await init();
+  const today = todayLocal();
+  const r = await db().execute({
+    sql: `SELECT date, status, amount, payment_id, created_at FROM bookings WHERE created_at >= ? AND created_at <= ?`,
+    args: [fromTs, toTs],
+  });
+  const out = { created: 0, paid: 0, pending: 0, cancelled: 0, revenue: 0, site: 0, admin: 0, upcoming: 0, days: {} };
+  for (const row of r.rows) {
+    const pid = String(row.payment_id || '');
+    if (pid.startsWith('test_')) continue;
+    out.created++;
+    if (row.status === 'paid') {
+      out.paid++;
+      if (pid.startsWith('admin_')) out.admin++; else { out.site++; out.revenue += Number(row.amount) || 0; }
+      if (row.date >= today) out.upcoming++;
+      const d = new Date(Number(row.created_at)); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      const key = d.toISOString().slice(0, 10);
+      out.days[key] = (out.days[key] || 0) + 1;
+    } else if (row.status === 'pending') out.pending++;
+    else out.cancelled++;
+  }
+  return out;
+}
 const newId = () => crypto.randomBytes(12).toString('hex');
 
-module.exports = { adminBook, adminRelease, listByDate, depositFor, maxDays, holdSeconds, closedDates, isClosed, config, tableById, validDate, todayLocal, getById, getByPayment, claim, attachPayment, setStatus, markPaid, resolve, sweep, occupancy, afterPaid, markPaidTest, clearTest, newId };
+module.exports = { adminBook, adminRelease, listByDate, statsPeriod, depositFor, maxDays, holdSeconds, closedDates, isClosed, config, tableById, validDate, todayLocal, getById, getByPayment, claim, attachPayment, setStatus, markPaid, resolve, sweep, occupancy, afterPaid, markPaidTest, clearTest, newId };
