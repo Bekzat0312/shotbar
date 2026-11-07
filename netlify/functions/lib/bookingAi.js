@@ -28,25 +28,41 @@ book — занять стол, unbook — снять бронь, list — по�
 «завтра», «послезавтра», «в субботу» переводи в дату от сегодняшней.`;
 }
 
+// Если настроенной модели у Groq больше нет (404), берём из /models подходящую текстовую.
+const PREFER = ['openai/gpt-oss-120b', 'llama-3.3-70b-versatile', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant', 'qwen/qwen3-32b'];
+let _fallbackModel = null;
+async function pickModel(base, key, signal) {
+  const r = await fetch(`${base}/models`, { headers: { authorization: `Bearer ${key}` }, signal });
+  const d = await r.json().catch(() => ({}));
+  const ids = ((d && d.data) || []).map((m) => m.id).filter((id) => !/whisper|tts|guard|embed|orpheus|playai|distil/i.test(id));
+  return PREFER.find((m) => ids.includes(m)) || ids[0] || null;
+}
+
 async function ask(text) {
   const key = settings.get('ADMIN_AI_KEY');
   if (!key) throw new Error('no_key');
   const base = String(settings.get('ADMIN_AI_BASE_URL') || 'https://api.groq.com/openai/v1').replace(/\/+$/, '');
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 8000);
-  try {
+  const timer = setTimeout(() => ctrl.abort(), 9000);
+  const call = async (model) => {
     const res = await fetch(`${base}/chat/completions`, {
       method: 'POST', signal: ctrl.signal,
       headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: settings.get('ADMIN_AI_MODEL') || 'llama-3.3-70b-versatile', temperature: 0,
-        messages: [{ role: 'system', content: systemPrompt() }, { role: 'user', content: text.slice(0, 500) }],
-      }),
+      body: JSON.stringify({ model, temperature: 0, messages: [{ role: 'system', content: systemPrompt() }, { role: 'user', content: text.slice(0, 500) }] }),
     });
     const data = await res.json().catch(() => ({}));
+    return { res, data };
+  };
+  try {
+    let model = _fallbackModel || settings.get('ADMIN_AI_MODEL') || 'openai/gpt-oss-120b';
+    let { res, data } = await call(model);
+    if (res.status === 404 || (res.status === 400 && /model/i.test(JSON.stringify(data)))) {
+      const alt = await pickModel(base, key, ctrl.signal);
+      if (alt && alt !== model) { _fallbackModel = alt; ({ res, data } = await call(alt)); }
+    }
     if (!res.ok) throw new Error(`Groq ${res.status}: ${String((data.error && data.error.message) || '').slice(0, 120)}`);
     const out = String(data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || '');
-    const m = out.match(/\{[\s\S]*\}/);
+    const m = out.replace(/<think>[\s\S]*?<\/think>/g, '').match(/\{[\s\S]*\}/);
     return m ? JSON.parse(m[0]) : null;
   } finally { clearTimeout(timer); }
 }
