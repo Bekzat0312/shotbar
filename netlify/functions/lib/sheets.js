@@ -34,6 +34,8 @@ async function removeBooking(id) {
       body: JSON.stringify({ secret: settings.get('GOOGLE_SHEETS_SECRET'), action: 'delete', id }),
     });
     if (!res.ok) throw new Error('Sheets ' + res.status);
+    const txt = await res.text();
+    if (!/^deleted/.test(txt)) throw new Error('Sheets delete: ' + txt.slice(0, 80) + ' (обновите скрипт Apps Script)');
     return { ok: true };
   } finally { clearTimeout(t); }
 }
