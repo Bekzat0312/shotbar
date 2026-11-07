@@ -56,6 +56,10 @@ function _bbDraw() {
       `<div style="font-size:13px;color:#555;margin-bottom:12px;line-height:1.5">Отправит пример брони во все указанные чаты с текущими (сохранёнными) настройками. Сначала нажмите «Сохранить» на других вкладках.</div>
        <button class="btn btn-y" id="bb-test-btn" onclick="testBookingBot()" style="padding:11px 20px">📨 Отправить тест</button>
        <div id="bb-test-res" style="font-size:13px;margin-top:12px"></div>`) +
+      card('🔗 Команды в чате',
+      `<div style="font-size:13px;color:#555;margin-bottom:12px;line-height:1.5">Подключает этого бота к командам <code>/бронь</code>, <code>/снять</code>, <code>/брони</code> и фразам «бот, …», а также меню по «/». Нажмите один раз после сохранения токена (и ещё раз, если бот перестал отвечать).</div>
+       <button class="btn btn-y" id="bb-hook-btn" onclick="hookBookingBot()" style="padding:11px 20px">🔗 Подключить команды</button>
+       <div id="bb-hook-res" style="font-size:13px;margin-top:12px"></div>`) +
       card('ℹ️ Как подключить',
       `<ol style="font-size:13px;line-height:1.7;color:#555;margin:0;padding-left:18px">
         <li>Создайте бота у @BotFather (или используйте основного).</li>
@@ -93,6 +97,18 @@ async function testBookingBot() {
     if (!res.ok) throw new Error(d.error || 'Ошибка');
     out.innerHTML = d.failed ? `<span style="color:#c2410c">Отправлено: ${d.sent}, не удалось: ${d.failed} (${escH(d.error)})</span>` : `<span style="color:#1a8a3a">✓ Отправлено получателям: ${d.sent}</span>`;
     if (d.info) out.innerHTML += `<div style="font-size:12px;color:#777;margin-top:6px">${escH(d.info)}</div>`;
+  } catch (e) { out.innerHTML = `<span style="color:#c00">⚠️ ${escH(e.message)}</span>`; }
+  btn.disabled = false;
+}
+
+async function hookBookingBot() {
+  const btn = document.getElementById('bb-hook-btn'), out = document.getElementById('bb-hook-res');
+  btn.disabled = true; out.textContent = 'Подключаю…';
+  try {
+    const res = await fetch('/.netlify/functions/booking-bot-hook', { method: 'POST', credentials: 'same-origin' });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || 'Ошибка');
+    out.innerHTML = `<span style="color:#1a8a3a">✓ Подключено: ${escH(d.url)}</span>` + (d.error ? `<div style="color:#c2410c;font-size:12px">Telegram: ${escH(d.error)}</div>` : '');
   } catch (e) { out.innerHTML = `<span style="color:#c00">⚠️ ${escH(e.message)}</span>`; }
   btn.disabled = false;
 }
