@@ -35,6 +35,7 @@ h2{font-size:1.1rem;margin:0 0 10px}
 svg{width:100%;height:auto;display:block}
 .t{cursor:pointer}
 .t rect{stroke-width:1.6;transition:fill .15s}
+.t rect{fill-opacity:.82}
 .t.free rect{fill:var(--free);stroke:var(--freeb)}
 .t.held rect{fill:var(--held);stroke:var(--heldb);stroke-dasharray:5 3}
 .t.booked rect{fill:var(--booked);stroke:var(--bookedb)}
@@ -46,7 +47,7 @@ svg{width:100%;height:auto;display:block}
 .t .lbl{font-weight:700;fill:#1f2937}
 .t .seats{fill:#4b5563}
 .zone{fill-opacity:.32;stroke:#fff;stroke-width:2;stroke-linejoin:round}
-.zlbl{fill:#3b4a3f;text-anchor:middle;font-family:inherit;letter-spacing:1px;font-weight:700;opacity:.7}
+.zlbl{fill:#1f2937;text-anchor:middle;font-family:inherit;font-weight:700;pointer-events:none}
 .pick{margin:14px 0 4px;padding:12px 14px;border-radius:16px;background:#fff7e6;border:1px solid #f3d99a;font-size:.95rem;min-height:48px}
 .row{display:flex;gap:10px;margin-top:12px}
 .btn{flex:1;border:none;border-radius:60px;padding:15px 18px;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer;text-align:center;text-decoration:none;display:block}
@@ -208,14 +209,9 @@ fbq('init','2143626936474556');fbq('track','PageView');
     renderFloors();
     var W = fl.view.w, fs = W * 0.03, fsSeats = W * 0.018;
     var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + fl.view.h, role: 'img', 'aria-label': 'Схема зала, ' + fl.label });
-    fl.zones.forEach(function (z) {
-      svg.appendChild(el('polygon', { points: z.points, fill: z.color, class: 'zone' }));
-      if (z.label) {
-        var xs = z.points.split(' ').map(function (p) { return p.split(',').map(Number); });
-        var x0 = Math.min.apply(null, xs.map(function (p) { return p[0]; })), x1 = Math.max.apply(null, xs.map(function (p) { return p[0]; }));
-        var y0 = Math.min.apply(null, xs.map(function (p) { return p[1]; })), y1 = Math.max.apply(null, xs.map(function (p) { return p[1]; }));
-        svg.appendChild(el('text', { x: (x0 + x1) / 2, y: (y0 + y1) / 2, class: 'zlbl', style: 'font-size:' + fs * 1.3 + 'px' }, z.label));
-      }
+    svg.appendChild(el('image', { href: fl.image, x: 0, y: 0, width: W, height: fl.view.h, preserveAspectRatio: 'none' }));
+    (fl.labels || []).forEach(function (l) {
+      svg.appendChild(el('text', { x: l.x, y: l.y + l.size * 0.35, class: 'zlbl', style: 'font-size:' + l.size + 'px' }, l.text));
     });
     d.tables.filter(function (t) { return floorOf(t) === fl.id; }).forEach(function (t) {
       var g = el('g', { class: 't ' + t.type + ' ' + t.state + (state.sel === t.id ? ' sel' : ''), tabindex: t.state === 'free' ? 0 : -1, role: 'button', 'aria-label': 'Стол ' + t.label + ', ' + (t.state === 'free' ? 'свободен' : 'занят') });
