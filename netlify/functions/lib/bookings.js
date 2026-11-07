@@ -207,15 +207,15 @@ async function afterPaid(b) {
 }
 
 // Админ вручную ставит стол на бронь (звонок/гость на месте) — сразу «оплачено», в гостях не учитывается.
-async function adminBook({ date, tableId, name, phone }) {
+async function adminBook({ date, tableId, name, phone, time }) {
   await init();
   const id = newId();
   const now = Date.now();
   const r = await db().execute({
-    sql: `INSERT INTO bookings (id,date,table_id,name,phone,birthday,amount,status,created_at,paid_at,payment_id)
-          SELECT ?,?,?,?,?,'',0,'paid',?,?,?
+    sql: `INSERT INTO bookings (id,date,table_id,name,phone,birthday,amount,status,created_at,paid_at,payment_id,time)
+          SELECT ?,?,?,?,?,'',0,'paid',?,?,?,?
           WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE date = ? AND table_id = ? AND status IN ('paid','pending'))`,
-    args: [id, date, tableId, name, phone, now, now, 'admin_' + id, date, tableId],
+    args: [id, date, tableId, name, phone, now, now, 'admin_' + id, time || '', date, tableId],
   });
   return r.rowsAffected === 1 ? id : null;
 }
@@ -227,7 +227,7 @@ async function adminRelease(id) {
 }
 async function listByDate(date) {
   await init();
-  const r = await db().execute({ sql: `SELECT id,table_id,name,phone,amount,status,payment_id,created_at FROM bookings WHERE date=? AND status IN ('paid','pending') ORDER BY created_at`, args: [date] });
+  const r = await db().execute({ sql: `SELECT id,table_id,name,phone,amount,status,payment_id,created_at,time FROM bookings WHERE date=? AND status IN ('paid','pending') ORDER BY created_at`, args: [date] });
   return r.rows;
 }
 // Статистика броней за период (по дате создания). Оплаченные = status 'paid'.

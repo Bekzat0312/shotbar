@@ -40,7 +40,8 @@ function _bbDraw() {
   } else if (_bbTab === 'msg') {
     body = card('🔔 Когда уведомлять',
       tog('BOOKING_NOTIFY', 'Новая оплаченная бронь', 'Главный переключатель: выключите — в Telegram ничего о бронях не придёт.') +
-      tog('BOOKING_NOTIFY_CANCEL', 'Бронь снята админом', 'Сообщение, когда бронь снимают в админке.')) +
+      tog('BOOKING_NOTIFY_CANCEL', 'Бронь снята админом', 'Сообщение, когда бронь снимают в админке.') +
+      tog('BOOKING_TG_COMMANDS', 'Команды броней в чате', 'Админы могут писать боту в чате персонала: <code>/бронь 12 15.11 19:00 Иван 8700…</code>, <code>/снять 12 15.11</code>, <code>/брони 15.11</code>. Работает в чате броней, администраторов и кухни, через основного бота (с вебхуком).')) +
       card('📝 Что показывать в сообщении',
       tog('BOOKING_MSG_PHONE', 'Телефон гостя', '') +
       tog('BOOKING_MSG_BIRTHDAY', 'Дата рождения и «именинник в компании»', '') +
@@ -62,7 +63,7 @@ function _bbDraw() {
   document.getElementById('content').innerHTML = `<div style="max-width:720px;margin:0 auto">${bar}${body}</div>`;
 }
 
-const BB_KEYS = ['BOOKING_TG_TOKEN', 'BOOKING_CHAT_ID', 'BOOKING_CHAT_IDS', 'BOOKING_NOTIFY', 'BOOKING_NOTIFY_CANCEL', 'BOOKING_MSG_PHONE', 'BOOKING_MSG_BIRTHDAY', 'BOOKING_MSG_SOURCE', 'BOOKING_MSG_EXTRA'];
+const BB_KEYS = ['BOOKING_TG_TOKEN', 'BOOKING_CHAT_ID', 'BOOKING_CHAT_IDS', 'BOOKING_NOTIFY', 'BOOKING_NOTIFY_CANCEL', 'BOOKING_TG_COMMANDS', 'BOOKING_MSG_PHONE', 'BOOKING_MSG_BIRTHDAY', 'BOOKING_MSG_SOURCE', 'BOOKING_MSG_EXTRA'];
 async function saveBookingBot() {
   const payload = {};
   for (const k of BB_KEYS) {

@@ -423,11 +423,16 @@ exports.handler = async (event) => {
   }
 
   // ── Группа персонала (кухня/админы): «готов» без слеша или ответом на заказ ──
-  const staffGroups = [settings.get('KITCHEN_CHAT_ID'), settings.get('ADMIN_CHAT_ID')]
+  const staffGroups = [settings.get('KITCHEN_CHAT_ID'), settings.get('ADMIN_CHAT_ID'), settings.get('BOOKING_CHAT_ID')]
     .filter(Boolean).map(String);
   const isStaffGroup = staffGroups.includes(String(chatId));
 
   try {
+    // Брони из Telegram (только группы персонала): /бронь, /снять, /брони
+    if (isStaffGroup && settings.get('BOOKING_TG_COMMANDS') !== 'off') {
+      const bkReply = await require('./lib/tgBooking').handle(text);
+      if (bkReply) { await tg.sendMessage(chatId, bkReply); return { statusCode: 200, body: 'ok' }; }
+    }
     // /ready <orderId> или «готов <orderId>» / «готов» в ответ на заказ / просто «готов»
     const wantsReady = text.startsWith('/ready') || text.startsWith('/done') || /\bготов[оа]?\b/i.test(text);
     if (wantsReady && (isChef || isStaffGroup)) {

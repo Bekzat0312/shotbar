@@ -1,0 +1,94 @@
+// Команды админов в Telegram для броней (чтобы не заходить на сайт):
+//   /бронь <стол> <дата> [время] [имя] [телефон]   — занять стол
+//   /снять <стол> <дата>                           — снять бронь
+//   /брони [дата]                                  — список броней на дату
+// Дата: 15.11 | 15.11.2026 | 2026-11-15 | сегодня | завтра. Стол — как на схеме (12, VIP 1…).
+const bookings = require('./bookings');
+const tg = require('./tg');
+
+const CMD = /^\/?(бронь|book|снять|unbook|брони|bookings)(@\w+)?(?=\s|$)/i;
+const e = tg.esc;
+const HELP = '🪑 <b>Брони из Telegram</b>\n' +
+  '<code>/бронь 12 15.11 19:00 Иван 87001234567</code> — занять стол\n' +
+  '<code>/снять 12 15.11</code> — снять бронь\n' +
+  '<code>/брони 15.11</code> — список на дату\n' +
+  'Дата: 15.11, 2026-11-15, сегодня, завтра. Время, имя и телефон — по желанию.';
+
+const iso = (d) => d.toISOString().slice(0, 10);
+function parseDate(tok) {
+  const t = String(tok || '').toLowerCase();
+  const today = bookings.todayLocal();
+  if (t === 'сегодня') return today;
+  if (t === 'завтра') return iso(new Date(Date.parse(today) + 86400000));
+  let m = t.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return t;
+  m = t.match(/^(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?$/);
+  if (!m) return null;
+  let y = m[3] ? Number(m[3]) : Number(today.slice(0, 4));
+  if (y < 100) y += 2000;
+  let d = `${y}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+  if (!m[3] && d < today) d = `${y + 1}-${d.slice(5)}`; // без года и уже прошло → следующий год
+  return isNaN(Date.parse(d)) ? null : d;
+}
+// Стол — самое длинное совпадение подписи с началом списка слов («VIP 1», «12»).
+function takeTable(words) {
+  const tables = bookings.config.tables;
+  for (let n = Math.min(3, words.length); n >= 1; n--) {
+    const cand = words.slice(0, n).join(' ').toLowerCase();
+    const t = tables.find((x) => x.label.toLowerCase() === cand || x.id.toLowerCase() === cand || ('т' + x.label).toLowerCase() === cand);
+    if (t) return { table: t, rest: words.slice(n) };
+  }
+  return null;
+}
+
+// Возвращает текст ответа или null, если это не команда броней.
+async function handle(text) {
+  const m = String(text || '').trim().match(CMD);
+  if (!m) return null;
+  const cmd = m[1].toLowerCase();
+  const words = String(text).trim().slice(m[0].length).trim().split(/\s+/).filter(Boolean);
+
+  if (cmd === 'брони' || cmd === 'bookings') {
+    const date = words.length ? parseDate(words[0]) : bookings.todayLocal();
+    if (!date) return HELP;
+    await bookings.sweep(date);
+    const rows = await bookings.listByDate(date);
+    if (!rows.length) return `📅 ${e(date)} — броней нет.`;
+    return `📅 <b>${e(date)}</b> · броней: ${rows.length}\n` + rows.map((r) => {
+      const t = bookings.tableById(r.table_id) || { label: r.table_id };
+      return `• ${e(t.label)} — ${e(r.name || '—')}${r.phone ? ' · ' + e(r.phone) : ''}${r.time ? ' · ' + e(r.time) : ''}${r.status === 'pending' ? ' (ждёт оплаты)' : ''}`;
+    }).join('\n');
+  }
+
+  const tk = takeTable(words);
+  if (!tk) return HELP + '\n\n⚠️ Не нашёл стол. Укажите номер как на схеме.';
+  const dateTok = tk.rest[0];
+  const date = parseDate(dateTok);
+  if (!date) return HELP + '\n\n⚠️ Не понял дату.';
+  if (date < bookings.todayLocal()) return '⚠️ Дата в прошлом.';
+  let rest = tk.rest.slice(1);
+  const t = tk.table;
+
+  if (cmd === 'снять' || cmd === 'unbook') {
+    await bookings.sweep(date);
+    const row = (await bookings.listByDate(date)).find((r) => r.table_id === t.id);
+    if (!row) return `На ${e(date)} стол ${e(t.label)} не забронирован.`;
+    const paidSite = row.status === 'paid' && !String(row.payment_id || '').startsWith('admin_') && !String(row.payment_id || '').startsWith('test_');
+    await bookings.adminRelease(row.id);
+    return `✅ Бронь снята: стол ${e(t.label)}, ${e(date)}, ${e(row.name || '—')}.` +
+      (paidSite ? '\n⚠️ Это была оплаченная бронь с сайта — депозит нужно вернуть вручную.' : '');
+  }
+
+  // бронь
+  let time = '';
+  const ti = rest.findIndex((w) => /^\d{1,2}[:.]\d{2}$/.test(w));
+  if (ti >= 0) { const [h, mi] = rest[ti].split(/[:.]/); time = `${String(h).padStart(2, '0')}:${mi}`; rest.splice(ti, 1); }
+  const pi = rest.findIndex((w) => w.replace(/\D/g, '').length >= 10);
+  const phone = pi >= 0 ? rest.splice(pi, 1)[0] : '';
+  const name = rest.join(' ').slice(0, 60) || 'Бронь админа';
+  const id = await bookings.adminBook({ date, tableId: t.id, name, phone, time });
+  if (!id) return `⚠️ Стол ${e(t.label)} на ${e(date)} уже занят.`;
+  return `✅ Забронировано: стол ${e(t.label)}, ${e(date)}${time ? ' ' + e(time) : ''}\n👤 ${e(name)}${phone ? ' · ' + e(phone) : ''}\nНа сайте стол уже отмечен занятым.`;
+}
+
+module.exports = { handle, HELP };
