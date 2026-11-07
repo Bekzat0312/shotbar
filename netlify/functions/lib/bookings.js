@@ -38,16 +38,31 @@ function init() {
 
 const tableById = (id) => config.tables.find((t) => t.id === id);
 
+// Настройки из админки (Blobs) поверх booking-config.json. Нужен settings.refresh() до вызова.
+function cfgInt(key, fallback, min, max) {
+  const n = parseInt(require('./settings').get(key), 10);
+  return Number.isFinite(n) && n >= min && n <= max ? n : fallback;
+}
+const depositFor = (type) => type === 'vip'
+  ? cfgInt('BOOKING_DEPOSIT_VIP', config.deposit.vip, 0, 10000000)
+  : cfgInt('BOOKING_DEPOSIT_TABLE', config.deposit.table, 0, 10000000);
+const maxDays = () => cfgInt('BOOKING_MAX_DAYS', config.maxAdvanceDays, 1, 365);
+const holdSeconds = () => cfgInt('BOOKING_HOLD_SECONDS', config.holdSeconds, 30, 900);
+const closedDates = () => String(require('./settings').get('BOOKING_CLOSED_DATES') || '')
+  .split(/[\s,;]+/).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
+
 // Сегодня по Уральску (UTC+5)
 function todayLocal() {
   return new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10);
 }
+// Дата в пределах окна бронирования (не в прошлом, не дальше maxDays).
 function validDate(d) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return false;
   const t = todayLocal();
-  const max = new Date(Date.parse(t) + config.maxAdvanceDays * 86400000).toISOString().slice(0, 10);
+  const max = new Date(Date.parse(t) + maxDays() * 86400000).toISOString().slice(0, 10);
   return d >= t && d <= max && !isNaN(Date.parse(d));
 }
+const isClosed = (d) => closedDates().includes(d);
 
 async function getById(id) {
   await init();
@@ -69,7 +84,7 @@ async function claim(b) {
           SELECT ?,?,?,?,?,?,?,'pending',?,?,?,?,?,?,?,?
           WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE date = ? AND table_id = ? AND status IN ('paid','pending'))`,
     args: [b.id, b.date, b.tableId, b.name, b.phone, b.birthday, b.amount,
-      now + config.holdSeconds * 1000 + 15000, now, b.ip, b.ua, b.fbp, b.fbc, b.eventId, b.url, b.date, b.tableId],
+      now + holdSeconds() * 1000 + 15000, now, b.ip, b.ua, b.fbp, b.fbc, b.eventId, b.url, b.date, b.tableId],
   });
   return r.rowsAffected === 1;
 }
@@ -78,7 +93,7 @@ async function attachPayment(id, paymentId) {
   // таймер 2 минуты стартует, когда счёт реально создан
   await db().execute({
     sql: 'UPDATE bookings SET payment_id = ?, hold_expires_at = ? WHERE id = ? AND status = ?',
-    args: [String(paymentId), Date.now() + config.holdSeconds * 1000, id, 'pending'],
+    args: [String(paymentId), Date.now() + holdSeconds() * 1000, id, 'pending'],
   });
 }
 
@@ -195,4 +210,30 @@ async function afterPaid(b) {
   ]);
 }
 
-module.exports = { config, tableById, validDate, todayLocal, getById, getByPayment, claim, attachPayment, setStatus, markPaid, resolve, sweep, occupancy, afterPaid, markPaidTest, clearTest, newId: () => crypto.randomBytes(12).toString('hex') };
+// Админ вручную ставит стол на бронь (звонок/гость на месте) — сразу «оплачено», в гостях не учитывается.
+async function adminBook({ date, tableId, name, phone }) {
+  await init();
+  const id = newId();
+  const now = Date.now();
+  const r = await db().execute({
+    sql: `INSERT INTO bookings (id,date,table_id,name,phone,birthday,amount,status,created_at,paid_at,payment_id)
+          SELECT ?,?,?,?,?,'',0,'paid',?,?,?
+          WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE date = ? AND table_id = ? AND status IN ('paid','pending'))`,
+    args: [id, date, tableId, name, phone, now, now, 'admin_' + id, date, tableId],
+  });
+  return r.rowsAffected === 1 ? id : null;
+}
+// Админ снимает бронь (освобождает стол). Любая paid/pending бронь на дату.
+async function adminRelease(id) {
+  await init();
+  const r = await db().execute({ sql: `UPDATE bookings SET status='cancelled' WHERE id=? AND status IN ('paid','pending')`, args: [id] });
+  return r.rowsAffected === 1;
+}
+async function listByDate(date) {
+  await init();
+  const r = await db().execute({ sql: `SELECT id,table_id,name,phone,amount,status,payment_id,created_at FROM bookings WHERE date=? AND status IN ('paid','pending') ORDER BY created_at`, args: [date] });
+  return r.rows;
+}
+const newId = () => crypto.randomBytes(12).toString('hex');
+
+module.exports = { adminBook, adminRelease, listByDate, depositFor, maxDays, holdSeconds, closedDates, isClosed, config, tableById, validDate, todayLocal, getById, getByPayment, claim, attachPayment, setStatus, markPaid, resolve, sweep, occupancy, afterPaid, markPaidTest, clearTest, newId };

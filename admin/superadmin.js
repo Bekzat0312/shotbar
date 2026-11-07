@@ -3,7 +3,7 @@ const SA_TABS = [
   {id:'kitchen',label:'🍽 Кухня'},{id:'bar',label:'🍺 Бар'},
   {id:'promos',label:'🔥 Акции'},{id:'clients',label:'👥 Клиенты'},
   {id:'promocodes',label:'🎟 Промокоды'},{id:'index',label:'🏠 Сайт'},
-  {id:'bot',label:'🤖 Бот'},{id:'design',label:'🎨 Дизайн'},
+  {id:'bot',label:'🤖 Бот'},{id:'booking',label:'🪑 Брони'},{id:'design',label:'🎨 Дизайн'},
   {id:'github',label:'🐙 GitHub'},
 ];
 

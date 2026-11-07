@@ -63,7 +63,12 @@ const DEFAULTS = {
   META_CAPI_TOKEN: '',              // секрет — Events Manager → Settings → Conversions API
   META_TEST_EVENT_CODE: '',          // для проверки в Test Events (потом очистить)
   // --- тест броней ---
-  BOOKING_TEST: 'off',              // on = бронь без оплаты (сразу «оплачено», помечена ТЕСТ)
+  BOOKING_TEST: 'off',
+  BOOKING_DEPOSIT_TABLE: '5000',    // депозит за обычный стол, ₸
+  BOOKING_DEPOSIT_VIP: '20000',     // депозит за VIP, ₸
+  BOOKING_MAX_DAYS: '60',           // на сколько дней вперёд можно бронировать
+  BOOKING_HOLD_SECONDS: '120',      // сколько удерживается стол на время оплаты
+  BOOKING_CLOSED_DATES: '',         // даты, на которые бронь закрыта (YYYY-MM-DD через запятую)              // on = бронь без оплаты (сразу «оплачено», помечена ТЕСТ)
   // --- Google Таблицы (копия броней) ---
   GOOGLE_SHEETS_URL: '',            // секрет — URL веб-приложения Apps Script
   GOOGLE_SHEETS_SECRET: '',         // секрет — общий с Apps Script

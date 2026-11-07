@@ -18,6 +18,7 @@ exports.handler = async (event) => {
   const t = bookings.tableById(b.tableId);
   const bd = Date.parse(birthday);
   if (!bookings.validDate(b.date) || !t) return json(400, { ok: false, reason: 'bad_request' });
+  if (bookings.isClosed(b.date)) return json(400, { ok: false, reason: 'closed', message: 'На эту дату бронирование закрыто' });
   if (name.length < 2) return json(400, { ok: false, reason: 'bad_name', message: 'Укажите имя' });
   if (!/^8\d{10}$/.test(phone)) return json(400, { ok: false, reason: 'bad_phone', message: 'Введите номер Kaspi в формате 8 7XX XXX XX XX' });
   const age = (Date.now() - bd) / 31557600000;
@@ -26,7 +27,7 @@ exports.handler = async (event) => {
   if (!test && !kaspi.configured()) return json(503, { ok: false, reason: 'pay_unavailable', message: 'Оплата временно недоступна' });
 
   const h = event.headers || {};
-  const amount = bookings.config.deposit[t.type];
+  const amount = bookings.depositFor(t.type);
   const id = bookings.newId();
   try {
     await bookings.sweep(b.date); // освободить просроченные удержания перед проверкой
@@ -40,7 +41,7 @@ exports.handler = async (event) => {
     if (test) { // тестовый режим из админки: без оплаты
       const pb = await bookings.markPaidTest(id);
       await bookings.afterPaid(pb);
-      return json(200, { ok: true, id, amount, test: true, expiresAt: Date.now() + bookings.config.holdSeconds * 1000 });
+      return json(200, { ok: true, id, amount, test: true, expiresAt: Date.now() + bookings.holdSeconds() * 1000 });
     }
 
     let pay;
@@ -58,7 +59,7 @@ exports.handler = async (event) => {
       user: { phone, name, birthday, ip: capi.clientIp(h), ua: h['user-agent'], fbp: b.fbp, fbc: b.fbc },
       custom: { value: amount, currency: 'KZT', content_name: 'table_booking' } }).catch((e) => console.error('[capi]', e.message));
 
-    return json(200, { ok: true, id, amount, expiresAt: Date.now() + bookings.config.holdSeconds * 1000 });
+    return json(200, { ok: true, id, amount, expiresAt: Date.now() + bookings.holdSeconds() * 1000 });
   } catch (e) {
     console.error('[booking-create]', e.message);
     return json(500, { ok: false, reason: 'server_error', message: 'Ошибка сервера, попробуйте ещё раз.' });

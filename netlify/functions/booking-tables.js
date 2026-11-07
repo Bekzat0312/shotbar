@@ -8,10 +8,13 @@ exports.handler = async (event) => {
   if (!bookings.validDate(date)) return json(400, { ok: false, reason: 'bad_date' });
   await settings.refresh();
   try {
-    const occ = await bookings.occupancy(date);
+    const closed = bookings.isClosed(date);
+    const occ = closed ? {} : await bookings.occupancy(date);
     const c = bookings.config;
-    return json(200, { ok: true, date, today: bookings.todayLocal(), maxDays: c.maxAdvanceDays, floors: c.floors, deposit: c.deposit, holdSeconds: c.holdSeconds,
-      tables: c.tables.map((t) => ({ ...t, state: occ[t.id] || 'free', deposit: c.deposit[t.type] })) });
+    const deposit = { table: bookings.depositFor('table'), vip: bookings.depositFor('vip') };
+    return json(200, { ok: true, date, today: bookings.todayLocal(), maxDays: bookings.maxDays(), floors: c.floors, deposit, holdSeconds: bookings.holdSeconds(),
+      closed, closedDates: bookings.closedDates(),
+      tables: c.tables.map((t) => ({ ...t, state: closed ? 'closed' : (occ[t.id] || 'free'), deposit: deposit[t.type] })) });
   } catch (e) {
     console.error('[booking-tables]', e.message);
     return json(500, { ok: false, reason: 'db_error' });

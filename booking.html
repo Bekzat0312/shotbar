@@ -24,6 +24,7 @@ h2{font-size:1.1rem;margin:0 0 10px}
 .dates button{flex:0 0 auto;min-width:58px;padding:8px 6px;border:2px solid #e5e7eb;border-radius:16px;background:#fff;font:inherit;cursor:pointer;scroll-snap-align:start;line-height:1.25}
 .dates button small{display:block;color:#6b7280;font-size:.72rem;text-transform:uppercase}
 .dates button b{font-size:1.15rem}
+.dates button.closed{opacity:.45;text-decoration:line-through}
 .dates button.on{border-color:var(--gold);background:#fff7e6}
 .legend{display:flex;gap:14px;font-size:.78rem;color:#4b5563;margin:4px 2px 8px;flex-wrap:wrap}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px;border:2px solid}
@@ -41,6 +42,8 @@ svg{width:100%;height:auto;display:block}
 .t.booked rect{fill:#e5e7eb;stroke:#9ca3af}
 .t.held,.t.booked{cursor:not-allowed}
 .t.unk rect{fill:#f1f1f1;stroke:#d1d5db}
+.t.closed rect{fill:#f3f4f6;stroke:#d1d5db}
+.t.closed{cursor:not-allowed}
 .t.unk{cursor:progress}
 .t.unk .lbl{fill:#9ca3af}
 .t.booked .lbl,.t.held .lbl{fill:#6b7280}
@@ -183,14 +186,15 @@ fbq('init','2143626936474556');fbq('track','PageView');
   function dlabel(d) { var x = new Date(d + 'T00:00:00'); return x.getDate() + ' ' + MON[x.getMonth()] + ', ' + DOW[x.getDay()]; }
 
   // ----- даты -----
-  function buildDates(today, days) {
+  function buildDates(today, days, closed) {
     var box = $('dates'); box.innerHTML = '';
     var base = new Date(today + 'T00:00:00');
-    for (var i = 0; i < Math.min(days, 30) + 1; i++) {
+    for (var i = 0; i < Math.min(days, 90) + 1; i++) {
       var d = new Date(base.getTime() + i * 86400000);
       var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       var b = document.createElement('button');
       b.dataset.d = iso;
+      if ((closed || []).indexOf(iso) >= 0) b.className = 'closed';
       b.innerHTML = '<small>' + (i === 0 ? 'сегодня' : DOW[d.getDay()]) + '</small><b>' + d.getDate() + '</b><small>' + MON[d.getMonth()] + '</small>';
       b.onclick = function () { state.date = this.dataset.d; state.sel = null; markDate(); loadMap(true); };
       box.appendChild(b);
@@ -198,6 +202,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
     markDate();
   }
   function markDate() { [].forEach.call($('dates').children, function (b) { b.classList.toggle('on', b.dataset.d === state.date); }); }
+  function markClosed(list) { [].forEach.call($('dates').children, function (b) { b.classList.toggle('closed', (list || []).indexOf(b.dataset.d) >= 0); }); }
 
   // ----- схема -----
   function el(n, a, txt) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; }
@@ -231,13 +236,13 @@ fbq('init','2143626936474556');fbq('track','PageView');
       }
     });
     d.tables.filter(function (t) { return floorOf(t) === fl.id; }).forEach(function (t) {
-      var g = el('g', { class: 't ' + t.type + ' ' + t.state + (state.sel === t.id ? ' sel' : ''), tabindex: t.state === 'free' ? 0 : -1, role: 'button', 'aria-label': 'Стол ' + t.label + ', ' + (t.state === 'free' ? 'свободен' : t.state === 'unk' ? 'загрузка' : 'занят') });
+      var g = el('g', { class: 't ' + t.type + ' ' + t.state + (state.sel === t.id ? ' sel' : ''), tabindex: t.state === 'free' ? 0 : -1, role: 'button', 'aria-label': 'Стол ' + t.label + ', ' + (t.state === 'free' ? 'свободен' : t.state === 'unk' ? 'загрузка' : t.state === 'closed' ? 'бронь закрыта' : 'занят') });
       var bw = t.type === 'vip' ? 70 : 38, bh = t.type === 'vip' ? 38 : 32, cx = t.x + t.w / 2, cy = t.y + t.h / 2;
       g.appendChild(el('rect', { x: cx - bw / 2, y: cy - bh / 2, width: bw, height: bh, rx: 8 }));
       g.appendChild(el('text', { x: cx, y: cy + fs * 0.36, class: 'lbl', style: 'font-size:' + fs * (t.type === 'vip' ? 0.9 : 1) + 'px' }, t.label));
       var pick = function () {
         if (t.state === 'unk') return toast('Загружаем занятость столов…');
-        if (t.state !== 'free') return toast(t.state === 'held' ? 'Этот стол сейчас оплачивает другой гость' : 'Стол уже занят на эту дату');
+        if (t.state !== 'free') return toast(t.state === 'closed' ? 'На эту дату бронирование закрыто' : t.state === 'held' ? 'Этот стол сейчас оплачивает другой гость' : 'Стол уже занят на эту дату');
         state.sel = t.id; render(); updatePick();
       };
       g.addEventListener('click', pick);
@@ -262,7 +267,9 @@ fbq('init','2143626936474556');fbq('track','PageView');
         throw new Error(d.reason);
       }
       if (!state.date || state.date !== d.date) { state.date = d.date; }
-      if (!$('dates').children.length) { buildDates(d.today, d.maxDays); }
+      if (!$('dates').children.length) { buildDates(d.today, d.maxDays, d.closedDates); }
+      markClosed(d.closedDates);
+      if (d.closed && !state.closedShown) { state.closedShown = true; toast('На эту дату бронирование закрыто'); } else if (!d.closed) { state.closedShown = false; }
       markDate();
       state.data = d; state.hold = d.holdSeconds;
       var t = selTable();
