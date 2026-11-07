@@ -79,6 +79,7 @@ const DEFAULTS = {
   BOOKING_MSG_BIRTHDAY: 'on',       // в сообщении: дата рождения и пометка «именинник»
   BOOKING_MSG_SOURCE: 'on',         // в сообщении: откуда пришёл гость
   BOOKING_TG_COMMANDS: 'on',        // команды /бронь /снять /брони в чате персонала
+  BOOKING_TG_AI: 'on',              // ИИ-разбор фраз «бот, забронируй…» в чате персонала
   BOOKING_MSG_EXTRA: '',            // произвольная строка в конце сообщения
   // --- Google Таблицы (копия броней) ---
   GOOGLE_SHEETS_URL: '',            // секрет — URL веб-приложения Apps Script

@@ -432,6 +432,9 @@ exports.handler = async (event) => {
     if (isStaffGroup && settings.get('BOOKING_TG_COMMANDS') !== 'off') {
       const bkReply = await require('./lib/tgBooking').handle(text);
       if (bkReply) { await tg.sendMessage(chatId, bkReply); return { statusCode: 200, body: 'ok' }; }
+      // «бот, забронируй 12 стол на завтра в 18» — разбирает бесплатная ИИ-модель
+      const aiReply = await require('./lib/bookingAi').handle(text);
+      if (aiReply) { await tg.sendMessage(chatId, aiReply); return { statusCode: 200, body: 'ok' }; }
     }
     // /ready <orderId> или «готов <orderId>» / «готов» в ответ на заказ / просто «готов»
     const wantsReady = text.startsWith('/ready') || text.startsWith('/done') || /\bготов[оа]?\b/i.test(text);
