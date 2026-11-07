@@ -28,9 +28,10 @@ h2{font-size:1.1rem;margin:0 0 10px}
 .dates button.on{border-color:var(--gold);background:#fff7e6}
 .legend{display:flex;gap:14px;font-size:.78rem;color:#4b5563;margin:4px 2px 8px;flex-wrap:wrap}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px;border:2px solid}
-.floors{display:flex;gap:8px;margin:0 0 8px}
-.floors button{flex:1;padding:10px 8px;border:2px solid #e5e7eb;border-radius:14px;background:#fff;font:inherit;font-weight:700;cursor:pointer;line-height:1.2}
+.floors{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.floors button{flex:1 1 30%;padding:10px 8px;border:2px solid #e5e7eb;border-radius:14px;background:#fff;font:inherit;font-weight:700;cursor:pointer;line-height:1.2}
 .floors button small{display:block;font-weight:400;color:#6b7280;font-size:.72rem;margin-top:2px}
+.floors button:disabled{opacity:.45;cursor:not-allowed;background:#f3f4f6}
 .floors button.on{border-color:var(--gold);background:#fff7e6}
 .map{background:#faf7f0;border-radius:20px;padding:6px;border:1px solid #efe6d2;position:relative}
 .map.loading{opacity:.5}
@@ -265,14 +266,14 @@ fbq('init','2143626936474556');fbq('track','PageView');
       var cnt = d.tables.some(function (t) { return t.state === 'unk'; }) ? '…' : free;
       var b = document.createElement('button');
       b.className = f.id === state.floor ? 'on' : '';
-      b.innerHTML = f.label + '<small>свободно: ' + cnt + '</small>';
-      b.onclick = function () { state.floor = f.id; render(); };
+      b.innerHTML = f.label + '<small>' + (f.disabled ? (f.note || 'скоро') : 'свободно: ' + cnt) + '</small>';
+      if (f.disabled) b.disabled = true; else b.onclick = function () { state.floor = f.id; render(); };
       box.appendChild(b);
     });
   }
   function render() {
     var d = state.data; if (!d) return;
-    var fl = d.floors.filter(function (f) { return f.id === state.floor; })[0] || d.floors[0];
+    var fl = d.floors.filter(function (f) { return f.id === state.floor && !f.disabled; })[0] || d.floors.filter(function (f) { return !f.disabled; })[0];
     state.floor = fl.id;
     renderFloors();
     var W = fl.view.w, fs = W * 0.036;
