@@ -44,7 +44,7 @@ async function ask(text) {
       }),
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(`LLM ${res.status}`);
+    if (!res.ok) throw new Error(`Groq ${res.status}: ${String((data.error && data.error.message) || '').slice(0, 120)}`);
     const out = String(data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || '');
     const m = out.match(/\{[\s\S]*\}/);
     return m ? JSON.parse(m[0]) : null;
@@ -60,7 +60,7 @@ async function handle(text, opts = {}) {
   try { p = await ask(body); }
   catch (e) {
     console.error('[bookingAi]', e.message);
-    return e.message === 'no_key' ? '🤖 ИИ не подключён: добавьте ключ в админке (ИИ-агент меню, ADMIN_AI_KEY). Команды /бронь, /снять, /брони работают без него.' : '🤖 Не получилось понять запрос, попробуйте командой: /бронь 12 15.11 19:00 Иван';
+    return e.message === 'no_key' ? '🤖 ИИ не подключён: добавьте ключ в админке (ИИ-агент меню, ADMIN_AI_KEY). Команды /бронь, /снять, /брони работают без него.' : `🤖 Не получилось понять запрос (${tg.esc(e.name === 'AbortError' ? 'ИИ не ответил за 8 с' : e.message)}). Попробуйте командой: /бронь 12 15.11 19:00 Иван`;
   }
   if (!p || p.action === 'none' || !['book', 'unbook', 'list'].includes(p.action)) return '🤖 Не понял, что сделать с бронями. Пример: «бот, сними бронь стола 12 на 21.11 в 14:00» или команда /снять 12 21.11 14:00.';
   const date = /^\d{4}-\d{2}-\d{2}$/.test(p.date || '') ? p.date : '';
