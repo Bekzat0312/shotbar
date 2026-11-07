@@ -3305,21 +3305,7 @@
       }
     ],
     "itemDeals": [],
-    "banners": [
-      {
-        "id": 1781199589037,
-        "enabled": true,
-        "type": "text",
-        "pages": [
-          "delivery"
-        ],
-        "link": "",
-        "icon": "🛵",
-        "title": "БЕСПЛАТНАЯ ДОСТАВКА",
-        "subtitle": "от 25 000 тенге",
-        "badge": ""
-      }
-    ],
+    "banners": [],
     "rules": {
       "barPromoBlocksHH": false,
       "hhBlocksFreeDelivery": true,
