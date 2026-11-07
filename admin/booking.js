@@ -48,7 +48,7 @@ async function renderBookingPage() {
        </div>
        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
          <select id="bk-table" style="${inp};min-width:150px"></select>
-         <input id="bk-time" type="time" step="1800" title="Время прихода (стол держится 2 часа; пусто — на весь день)" style="${inp};width:110px">
+         <input id="bk-time" type="time" step="7200" title="Время прихода (стол держится 2 часа; пусто — на весь день)" style="${inp};width:110px">
         <input id="bk-name" placeholder="Имя гостя" maxlength="60" style="${inp};flex:1;min-width:130px">
          <input id="bk-phone" placeholder="Телефон" maxlength="30" style="${inp};width:150px">
          <button type="button" class="btn btn-y" onclick="bookingAdd()" style="padding:8px 16px">+ Забронировать</button>

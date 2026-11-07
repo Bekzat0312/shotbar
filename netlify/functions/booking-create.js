@@ -26,7 +26,7 @@ exports.handler = async (event) => {
   if (!/^8\d{10}$/.test(phone)) return json(400, { ok: false, reason: 'bad_phone', message: 'Введите номер Kaspi в формате 8 7XX XXX XX XX' });
   const age = (Date.now() - bd) / 31557600000;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birthday) || isNaN(bd) || age < 10 || age > 100) return json(400, { ok: false, reason: 'bad_birthday', message: 'Укажите дату рождения' });
-  if (!bookings.validTime(time)) return json(400, { ok: false, reason: 'bad_time', message: 'Бронь принимается на время с 12:00 до 20:00' });
+  if (!bookings.validTime(time)) return json(400, { ok: false, reason: 'bad_time', message: 'Выберите время: 12:00, 14:00, 16:00, 18:00 или 20:00' });
   const test = settings.get('BOOKING_TEST') === 'on';
   if (!test && !kaspi.configured()) return json(503, { ok: false, reason: 'pay_unavailable', message: 'Оплата временно недоступна' });
 

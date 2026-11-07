@@ -42,7 +42,7 @@ function init() {
 
 // Бронь держит стол STAY_MIN минут с прихода. Приём броней: 12:00–20:00 (позже гость сидит до закрытия).
 const STAY_MIN = 120;
-const SLOT_FIRST = 12 * 60, SLOT_LAST = 20 * 60, SLOT_STEP = 30;
+const SLOT_FIRST = 12 * 60, SLOT_LAST = 20 * 60, SLOT_STEP = 120;
 const toMin = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); return m ? +m[1] * 60 + +m[2] : null; };
 const fromMin = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const validTime = (t) => { const m = toMin(t); return m !== null && m >= SLOT_FIRST && m <= SLOT_LAST && (m - SLOT_FIRST) % SLOT_STEP === 0; };
