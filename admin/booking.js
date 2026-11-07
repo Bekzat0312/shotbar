@@ -48,7 +48,8 @@ async function renderBookingPage() {
        </div>
        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
          <select id="bk-table" style="${inp};min-width:150px"></select>
-         <input id="bk-name" placeholder="Имя гостя" maxlength="60" style="${inp};flex:1;min-width:130px">
+         <input id="bk-time" type="time" step="1800" title="Время прихода (стол держится 2 часа; пусто — на весь день)" style="${inp};width:110px">
+        <input id="bk-name" placeholder="Имя гостя" maxlength="60" style="${inp};flex:1;min-width:130px">
          <input id="bk-phone" placeholder="Телефон" maxlength="30" style="${inp};width:150px">
          <button type="button" class="btn btn-y" onclick="bookingAdd()" style="padding:8px 16px">+ Забронировать</button>
        </div>
@@ -116,7 +117,7 @@ async function loadBookingList() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Ошибка');
     _bkTables = data.tables;
-    const busy = new Set(data.bookings.map(b => b.tableId));
+    const busy = new Set(data.bookings.filter(b => !b.time).map(b => b.tableId));
     const sel = document.getElementById('bk-table');
     if (sel) {
       const floors = [...new Set(_bkTables.map(t => t.floor))].sort();
@@ -129,7 +130,7 @@ async function loadBookingList() {
       ? `<div style="font-weight:600;font-size:13px;margin-bottom:6px">Брони на ${escH(_bkDate.split('-').reverse().join('.'))}: ${data.bookings.length}</div>` + data.bookings.map(b =>
         `<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #f0f0f0;font-size:13px">
           <b style="min-width:80px">${escH(label(b.tableId))}</b>
-          <span style="flex:1">${escH(b.name || '—')} ${b.phone ? '· ' + escH(b.phone) : ''}<br><span style="font-size:11px;color:#999">${src[b.source]} · ${b.status === 'pending' ? 'ждёт оплаты' : b.amount ? Number(b.amount).toLocaleString('ru-RU') + ' ₸' : 'без оплаты'}</span></span>
+          <span style="flex:1">${b.time ? '<b>' + escH(b.time) + '</b> · ' : ''}${escH(b.name || '—')} ${b.phone ? '· ' + escH(b.phone) : ''}<br><span style="font-size:11px;color:#999">${src[b.source]} · ${b.status === 'pending' ? 'ждёт оплаты' : b.amount ? Number(b.amount).toLocaleString('ru-RU') + ' ₸' : 'без оплаты'}</span></span>
           <button type="button" onclick="bookingRelease('${escH(b.id)}', ${b.source === 'site' && b.status === 'paid' ? 'true' : 'false'})" style="background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;padding:4px 10px;cursor:pointer;color:#dc2626;font-weight:600">Снять</button>
         </div>`).join('')
       : '<div style="font-size:12px;color:#aaa">На эту дату броней нет</div>';
@@ -139,7 +140,7 @@ async function loadBookingList() {
 async function bookingAdd() {
   const tableId = document.getElementById('bk-table').value;
   if (!tableId) return notify('⚠️ Выберите свободный стол');
-  const body = { action: 'add', date: _bkDate, tableId, name: document.getElementById('bk-name').value, phone: document.getElementById('bk-phone').value };
+  const body = { action: 'add', date: _bkDate, tableId, name: document.getElementById('bk-name').value, phone: document.getElementById('bk-phone').value, time: document.getElementById('bk-time').value };
   try {
     const res = await fetch('/.netlify/functions/booking-admin', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const data = await res.json();

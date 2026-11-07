@@ -40,6 +40,18 @@ function init() {
   return _ready;
 }
 
+// Бронь держит стол STAY_MIN минут с прихода. Приём броней: 12:00–20:00 (позже гость сидит до закрытия).
+const STAY_MIN = 120;
+const SLOT_FIRST = 12 * 60, SLOT_LAST = 20 * 60, SLOT_STEP = 30;
+const toMin = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); return m ? +m[1] * 60 + +m[2] : null; };
+const fromMin = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const validTime = (t) => { const m = toMin(t); return m !== null && m >= SLOT_FIRST && m <= SLOT_LAST && (m - SLOT_FIRST) % SLOT_STEP === 0; };
+// Брони без времени (старые / админские) блокируют стол на весь день.
+const conflicts = (a, b) => a === null || b === null || Math.abs(a - b) < STAY_MIN;
+// SQL-условие пересечения новой брони (минуты = ?) с уже существующими.
+const SQL_MIN = "(CAST(substr(time,1,2) AS INTEGER)*60 + CAST(substr(time,4,2) AS INTEGER))";
+const SQL_CONFLICT = `(time IS NULL OR time = '' OR ABS(${SQL_MIN} - ?) < ${STAY_MIN})`;
+
 const tableById = (id) => config.tables.find((t) => t.id === id);
 
 // Настройки из админки (Blobs) поверх booking-config.json. Нужен settings.refresh() до вызова.
@@ -86,9 +98,9 @@ async function claim(b) {
   const r = await db().execute({
     sql: `INSERT INTO bookings (id,date,table_id,name,phone,birthday,amount,status,hold_expires_at,created_at,ip,ua,fbp,fbc,event_id,source_url,time,src,bday_guest)
           SELECT ?,?,?,?,?,?,?,'pending',?,?,?,?,?,?,?,?,?,?,?
-          WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE date = ? AND table_id = ? AND status IN ('paid','pending'))`,
+          WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE date = ? AND table_id = ? AND status IN ('paid','pending') AND ${SQL_CONFLICT})`,
     args: [b.id, b.date, b.tableId, b.name, b.phone, b.birthday, b.amount,
-      now + holdSeconds() * 1000 + 15000, now, b.ip, b.ua, b.fbp, b.fbc, b.eventId, b.url, b.time || '', b.src || '', b.bdayGuest || '', b.date, b.tableId],
+      now + holdSeconds() * 1000 + 15000, now, b.ip, b.ua, b.fbp, b.fbc, b.eventId, b.url, b.time || '', b.src || '', b.bdayGuest || '', b.date, b.tableId, toMin(b.time)],
   });
   return r.rowsAffected === 1;
 }
@@ -182,12 +194,28 @@ async function sweep(date) {
   await Promise.all(r.rows.map((b) => resolve(b).catch((e) => console.error('[bookings] resolve', e.message))));
 }
 
+// Занятость на дату: busy[table] = занятые часы прихода (слот недоступен, если |слот - бронь| < 2 ч);
+// state[table] = 'booked'/'held', только если свободных слотов за день не осталось.
 async function occupancy(date) {
   await sweep(date);
-  const r = await db().execute({ sql: `SELECT table_id, status FROM bookings WHERE date = ? AND status IN ('paid','pending')`, args: [date] });
-  const map = {};
-  for (const row of r.rows) map[row.table_id] = row.status === 'paid' ? 'booked' : 'held';
-  return map;
+  const r = await db().execute({ sql: `SELECT table_id, status, time FROM bookings WHERE date = ? AND status IN ('paid','pending')`, args: [date] });
+  const rows = {};
+  for (const row of r.rows) (rows[row.table_id] = rows[row.table_id] || []).push({ t: toMin(row.time), paid: row.status === 'paid' });
+  const now = new Date(Date.now() + 5 * 3600000);
+  const nowMin = date === todayLocal() ? now.getUTCHours() * 60 + now.getUTCMinutes() : -1;
+  const state = {}, busy = {};
+  for (const [id, list] of Object.entries(rows)) {
+    const slots = [];
+    let freeLeft = 0, allPending = true;
+    for (let m = SLOT_FIRST; m <= SLOT_LAST; m += SLOT_STEP) {
+      const hit = list.filter((x) => conflicts(x.t, m));
+      if (hit.length) { slots.push(fromMin(m)); if (hit.some((x) => x.paid)) allPending = false; }
+      else if (m > nowMin) freeLeft++;
+    }
+    busy[id] = slots;
+    if (!freeLeft) state[id] = allPending ? 'held' : 'booked';
+  }
+  return { state, busy };
 }
 
 // Действия после подтверждённой оплаты: CAPI Purchase + уведомление админу.
@@ -214,8 +242,8 @@ async function adminBook({ date, tableId, name, phone, time }) {
   const r = await db().execute({
     sql: `INSERT INTO bookings (id,date,table_id,name,phone,birthday,amount,status,created_at,paid_at,payment_id,time)
           SELECT ?,?,?,?,?,'',0,'paid',?,?,?,?
-          WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE date = ? AND table_id = ? AND status IN ('paid','pending'))`,
-    args: [id, date, tableId, name, phone, now, now, 'admin_' + id, time || '', date, tableId],
+          WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE date = ? AND table_id = ? AND status IN ('paid','pending') AND ${SQL_CONFLICT})`,
+    args: [id, date, tableId, name, phone, now, now, 'admin_' + id, time || '', date, tableId, toMin(time)],
   });
   return r.rowsAffected === 1 ? id : null;
 }
@@ -227,7 +255,7 @@ async function adminRelease(id) {
 }
 async function listByDate(date) {
   await init();
-  const r = await db().execute({ sql: `SELECT id,table_id,name,phone,amount,status,payment_id,created_at,time FROM bookings WHERE date=? AND status IN ('paid','pending') ORDER BY created_at`, args: [date] });
+  const r = await db().execute({ sql: `SELECT id,table_id,name,phone,amount,status,payment_id,created_at,time FROM bookings WHERE date=? AND status IN ('paid','pending') ORDER BY CASE WHEN time IS NULL OR time = '' THEN 1 ELSE 0 END, time, created_at`, args: [date] });
   return r.rows;
 }
 // Статистика броней за период (по дате создания). Оплаченные = status 'paid'.
@@ -258,4 +286,4 @@ async function statsPeriod(fromTs, toTs) {
 }
 const newId = () => crypto.randomBytes(12).toString('hex');
 
-module.exports = { adminBook, adminRelease, listByDate, statsPeriod, depositFor, maxDays, holdSeconds, closedDates, isClosed, config, tableById, validDate, todayLocal, getById, getByPayment, claim, attachPayment, setStatus, markPaid, resolve, sweep, occupancy, afterPaid, markPaidTest, clearTest, newId };
+module.exports = { validTime, STAY_MIN, SLOT_FIRST, SLOT_LAST, SLOT_STEP, adminBook, adminRelease, listByDate, statsPeriod, depositFor, maxDays, holdSeconds, closedDates, isClosed, config, tableById, validDate, todayLocal, getById, getByPayment, claim, attachPayment, setStatus, markPaid, resolve, sweep, occupancy, afterPaid, markPaidTest, clearTest, newId };

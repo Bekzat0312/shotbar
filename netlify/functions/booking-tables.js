@@ -9,12 +9,13 @@ exports.handler = async (event) => {
   await settings.refresh();
   try {
     const closed = bookings.isClosed(date);
-    const occ = closed ? {} : await bookings.occupancy(date);
+    const o = closed ? { state: {}, busy: {} } : await bookings.occupancy(date);
+    const occ = o.state;
     const c = bookings.config;
     const deposit = { table: bookings.depositFor('table'), vip: bookings.depositFor('vip') };
     return json(200, { ok: true, date, today: bookings.todayLocal(), maxDays: bookings.maxDays(), floors: c.floors, deposit, holdSeconds: bookings.holdSeconds(),
-      closed, closedDates: bookings.closedDates(),
-      tables: c.tables.map((t) => ({ ...t, state: closed ? 'closed' : (occ[t.id] || 'free'), deposit: deposit[t.type] })) });
+      closed, closedDates: bookings.closedDates(), stayMinutes: bookings.STAY_MIN, lastTime: '20:00',
+      tables: c.tables.map((t) => ({ ...t, state: closed ? 'closed' : (occ[t.id] || 'free'), deposit: deposit[t.type], busy: o.busy[t.id] || [] })) });
   } catch (e) {
     console.error('[booking-tables]', e.message);
     return json(500, { ok: false, reason: 'db_error' });

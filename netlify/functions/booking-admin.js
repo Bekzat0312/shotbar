@@ -21,7 +21,7 @@ exports.handler = async (event) => {
         tables: bookings.config.tables.map((t) => ({ id: t.id, label: t.label, type: t.type, floor: t.floor || 1, seats: t.seats })),
         bookings: rows.map((r) => ({
           id: r.id, tableId: r.table_id, name: r.name, phone: r.phone, amount: Number(r.amount),
-          status: r.status, source: String(r.payment_id || '').startsWith('admin_') ? 'admin' : String(r.payment_id || '').startsWith('test_') ? 'test' : 'site',
+          status: r.status, time: r.time || '', source: String(r.payment_id || '').startsWith('admin_') ? 'admin' : String(r.payment_id || '').startsWith('test_') ? 'test' : 'site',
         })),
       });
     }
@@ -35,8 +35,9 @@ exports.handler = async (event) => {
       if (!bookings.tableById(b.tableId)) return json(400, { error: 'Нет такого стола' });
       const name = String(b.name || '').trim().slice(0, 60) || 'Бронь админа';
       const phone = String(b.phone || '').trim().slice(0, 30);
-      const id = await bookings.adminBook({ date: b.date, tableId: b.tableId, name, phone });
-      if (!id) return json(409, { error: 'Этот стол уже занят на эту дату' });
+      const time = /^\d{1,2}:\d{2}$/.test(String(b.time || '')) ? String(b.time) : '';
+      const id = await bookings.adminBook({ date: b.date, tableId: b.tableId, name, phone, time });
+      if (!id) return json(409, { error: 'Этот стол уже занят на это время' });
       return json(200, { ok: true, id });
     }
     if (b.action === 'release') {

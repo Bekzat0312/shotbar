@@ -144,7 +144,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
       <div class="summary" id="sum"></div>
       <label>Во сколько придёте?</label>
       <div class="times" id="times"></div>
-      <div class="hint">Стол держим за вами с этого времени. Мы работаем 12:00–02:00.</div>
+      <div class="hint">Стол держим за вами 2 часа с этого времени. Бронь принимаем с 12:00 до 20:00. Неактивное время — стол на него уже занят.</div>
       <div id="bdayAsk" style="display:none">
         <label>🎂 Есть ли в компании именинник?</label>
         <div class="yn"><button type="button" id="bdYes">Да</button><button type="button" id="bdNo">Нет</button></div>
@@ -352,10 +352,12 @@ fbq('init','2143626936474556');fbq('track','PageView');
     var curMin = now.getUTCHours() * 60 + now.getUTCMinutes();
     box.innerHTML = '';
     if (state.time && isToday) { var p = state.time.split(':'); if (+p[0] * 60 + +p[1] <= curMin) state.time = null; }
-    for (var m = 12 * 60; m <= 23 * 60 + 30; m += 30) {
+    var busy = (selTable() || {}).busy || [];
+    for (var m = 12 * 60; m <= 20 * 60; m += 30) {
       var label = String(Math.floor(m / 60)).padStart(2, '0') + ':' + (m % 60 ? '30' : '00');
       var b = document.createElement('button'); b.type = 'button'; b.textContent = label;
-      b.disabled = isToday && m <= curMin;
+      b.disabled = (isToday && m <= curMin) || busy.indexOf(label) >= 0;
+      if (b.disabled && state.time === label) state.time = null;
       if (state.time === label) b.className = 'on';
       b.onclick = function () { state.time = this.textContent; [].forEach.call(box.children, function (x) { x.classList.toggle('on', x.textContent === state.time); }); };
       box.appendChild(b);
