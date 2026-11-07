@@ -20,4 +20,21 @@ async function appendBooking(b, tableLabel) {
     return { ok: true };
   } finally { clearTimeout(t); }
 }
-module.exports = { appendBooking };
+
+// Бронь снята — убрать её строку из таблицы (нужен обновлённый скрипт Apps Script, см. docs/).
+async function removeBooking(id) {
+  await settings.refresh();
+  const url = settings.get('GOOGLE_SHEETS_URL');
+  if (!url || !id) return { skipped: true };
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const res = await fetch(url, {
+      method: 'POST', signal: ctrl.signal, headers: { 'content-type': 'text/plain' },
+      body: JSON.stringify({ secret: settings.get('GOOGLE_SHEETS_SECRET'), action: 'delete', id }),
+    });
+    if (!res.ok) throw new Error('Sheets ' + res.status);
+    return { ok: true };
+  } finally { clearTimeout(t); }
+}
+module.exports = { appendBooking, removeBooking };

@@ -251,6 +251,7 @@ async function adminBook({ date, tableId, name, phone, time }) {
 async function adminRelease(id) {
   await init();
   const r = await db().execute({ sql: `UPDATE bookings SET status='cancelled' WHERE id=? AND status IN ('paid','pending')`, args: [id] });
+  if (r.rowsAffected === 1) await require('./sheets').removeBooking(id).catch((e) => console.error('[sheets]', e.message));
   return r.rowsAffected === 1;
 }
 async function listByDate(date) {
