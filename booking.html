@@ -222,7 +222,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
         var xs = z.points.split(' ').map(function (p) { return p.split(',').map(Number); });
         var cx = (Math.min.apply(null, xs.map(function (p) { return p[0]; })) + Math.max.apply(null, xs.map(function (p) { return p[0]; }))) / 2;
         var cy = (Math.min.apply(null, xs.map(function (p) { return p[1]; })) + Math.max.apply(null, xs.map(function (p) { return p[1]; }))) / 2;
-        svg.appendChild(el('text', { x: cx, y: cy + 6, class: 'zlbl', style: 'font-size:18px' }, z.label));
+        svg.appendChild(el('text', { x: z.lx != null ? z.lx : cx, y: (z.ly != null ? z.ly : cy) + 6, class: 'zlbl', style: 'font-size:18px' }, z.label));
       }
     });
     d.tables.filter(function (t) { return floorOf(t) === fl.id; }).forEach(function (t) {
