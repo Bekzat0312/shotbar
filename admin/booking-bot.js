@@ -88,6 +88,7 @@ async function testBookingBot() {
     const d = await res.json();
     if (!res.ok) throw new Error(d.error || 'Ошибка');
     out.innerHTML = d.failed ? `<span style="color:#c2410c">Отправлено: ${d.sent}, не удалось: ${d.failed} (${escH(d.error)})</span>` : `<span style="color:#1a8a3a">✓ Отправлено получателям: ${d.sent}</span>`;
+    if (d.info) out.innerHTML += `<div style="font-size:12px;color:#777;margin-top:6px">${escH(d.info)}</div>`;
   } catch (e) { out.innerHTML = `<span style="color:#c00">⚠️ ${escH(e.message)}</span>`; }
   btn.disabled = false;
 }

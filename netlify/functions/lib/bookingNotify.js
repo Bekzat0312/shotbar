@@ -19,11 +19,13 @@ async function send(text) {
   if (!chats.length) return { sent: 0, failed: 0, error: 'Не указан чат для броней' };
   if (!tok && !settings.get('TG_BOT_TOKEN')) return { sent: 0, failed: 0, error: 'Не задан токен бота' };
   let sent = 0, failed = 0, error;
+  const details = [];
   for (const c of chats) {
     const r = await tg.sendMessage(c, text, {}, tok).catch((e) => ({ ok: false, description: e.message }));
-    if (r && r.ok) sent++; else { failed++; error = (r && r.description) || 'ошибка отправки'; }
+    if (r && r.ok) { sent++; details.push(`${c}: ок`); }
+    else { failed++; error = (r && r.description) || 'ошибка отправки'; details.push(`${c}: ${error}`); }
   }
-  return { sent, failed, error };
+  return { sent, failed, error, details };
 }
 
 function paidText(b, label, test) {
@@ -50,4 +52,14 @@ async function cancelled(info) {
     .catch((err) => console.error('[bookingNotify]', err.message));
 }
 
-module.exports = { send, paid, paidText, cancelled, recipients };
+// Кто отправляет и откуда взят чат — для диагностики в админке.
+async function whoami() {
+  const own = settings.get('BOOKING_TG_TOKEN');
+  const tok = own || settings.get('TG_BOT_TOKEN');
+  let bot = '—';
+  if (tok) { const r = await tg.call('getMe', {}, tok).catch(() => null); bot = r && r.ok ? '@' + r.result.username : 'токен не принят Telegram'; }
+  const src = settings.get('BOOKING_CHAT_ID') ? 'чат броней' : settings.get('ADMIN_CHAT_ID') ? 'чат администраторов (чат броней пуст!)' : 'чат кухни (чат броней пуст!)';
+  return { bot, tokenFrom: own ? 'токен бота броней' : 'основной токен бота', chatFrom: src };
+}
+
+module.exports = { whoami, send, paid, paidText, cancelled, recipients };
