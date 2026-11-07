@@ -7,7 +7,7 @@ async function appendBooking(b, tableLabel) {
   if (!url) return { skipped: true };
   const row = [
     new Date(Number(b.paid_at) || Date.now()).toLocaleString('ru-RU', { timeZone: 'Asia/Oral' }),
-    b.date, tableLabel, b.name, b.phone, b.birthday, Number(b.amount), b.payment_id, b.id,
+    b.date, tableLabel, b.name, b.phone, b.birthday, Number(b.amount), b.payment_id, b.id, b.time || '',
   ];
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 8000);
