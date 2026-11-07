@@ -111,6 +111,19 @@ async function markPaid(paymentId) {
   return { booking, firstTime: false, lost: booking.status !== 'paid' };
 }
 
+// Тестовая бронь: сразу «оплачено», без Kaspi, гостя в базу не пишем.
+async function markPaidTest(id) {
+  await init();
+  await db().execute({ sql: `UPDATE bookings SET status='paid', paid_at=?, payment_id=? WHERE id=? AND status='pending'`, args: [Date.now(), 'test_' + id, id] });
+  return getById(id);
+}
+// Удалить все тестовые брони (освободить столы).
+async function clearTest() {
+  await init();
+  const r = await db().execute({ sql: `DELETE FROM bookings WHERE payment_id LIKE 'test\\_%' ESCAPE '\\'`, args: [] });
+  return r.rowsAffected;
+}
+
 // Разобрать одну просроченную/зависшую бронь. Возвращает актуальную запись.
 async function resolve(b, { force } = {}) {
   if (b.status !== 'pending') return b;
@@ -164,21 +177,22 @@ async function afterPaid(b) {
   const tg = require('./tg');
   const settings = require('./settings');
   const t = tableById(b.table_id) || { label: b.table_id };
+  const test = String(b.payment_id || '').startsWith('test_');
   await Promise.all([
-    capi.send({
+    test ? Promise.resolve() : capi.send({
       eventName: 'Purchase', eventId: 'purchase_' + b.id, url: b.source_url,
       user: { phone: b.phone, name: b.name, birthday: b.birthday, ip: b.ip, ua: b.ua, fbp: b.fbp, fbc: b.fbc },
       custom: { value: Number(b.amount), currency: 'KZT', content_name: 'table_booking', content_ids: [b.table_id] },
     }).catch((e) => console.error('[capi]', e.message)),
-    require('./sheets').appendBooking(b, t.label).catch((e) => console.error('[sheets]', e.message)),
+    require('./sheets').appendBooking(b, t.label + (test ? ' (ТЕСТ)' : '')).catch((e) => console.error('[sheets]', e.message)),
     (async () => {
       const chat = settings.get('ADMIN_CHAT_ID') || settings.get('KITCHEN_CHAT_ID');
       if (!chat) return;
       await tg.sendMessage(chat,
-        `🪑 <b>Новая бронь</b> (оплачено ${Number(b.amount).toLocaleString('ru-RU')} ₸)\n` +
+        `${test ? '🧪 <b>ТЕСТ</b> · ' : ''}🪑 <b>Новая бронь</b> (оплачено ${Number(b.amount).toLocaleString('ru-RU')} ₸)\n` +
         `📅 ${tg.esc(b.date)} · стол ${tg.esc(t.label)}\n👤 ${tg.esc(b.name)} · ${tg.esc(b.phone)}\n🎂 ${tg.esc(b.birthday)}`);
     })().catch((e) => console.error('[tg]', e.message)),
   ]);
 }
 
-module.exports = { config, tableById, validDate, todayLocal, getById, getByPayment, claim, attachPayment, setStatus, markPaid, resolve, sweep, occupancy, afterPaid, newId: () => crypto.randomBytes(12).toString('hex') };
+module.exports = { config, tableById, validDate, todayLocal, getById, getByPayment, claim, attachPayment, setStatus, markPaid, resolve, sweep, occupancy, afterPaid, markPaidTest, clearTest, newId: () => crypto.randomBytes(12).toString('hex') };

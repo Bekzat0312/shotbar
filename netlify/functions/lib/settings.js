@@ -62,6 +62,8 @@ const DEFAULTS = {
   META_PIXEL_ID: '2143626936474556',
   META_CAPI_TOKEN: '',              // секрет — Events Manager → Settings → Conversions API
   META_TEST_EVENT_CODE: '',          // для проверки в Test Events (потом очистить)
+  // --- тест броней ---
+  BOOKING_TEST: 'off',              // on = бронь без оплаты (сразу «оплачено», помечена ТЕСТ)
   // --- Google Таблицы (копия броней) ---
   GOOGLE_SHEETS_URL: '',            // секрет — URL веб-приложения Apps Script
   GOOGLE_SHEETS_SECRET: '',         // секрет — общий с Apps Script

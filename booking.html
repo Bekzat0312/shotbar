@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/fav_j0lcfp.png">
 <title>Бронь стола · CHECHIL Уральск</title>
+<link rel="preload" href="/booking-config.json" as="fetch" crossorigin>
 <style>
 @font-face{font-family:'Mabry Pro';src:url('fonts/MabryPro-Regular.woff2') format('woff2');font-weight:normal;font-display:swap}
 @font-face{font-family:'Mabry Pro';src:url('fonts/MabryPro-Bold.woff2') format('woff2');font-weight:bold;font-display:swap}
@@ -39,6 +40,9 @@ svg{width:100%;height:auto;display:block}
 .t.held rect{fill:#ffe9b8;stroke:#e09a1a;stroke-dasharray:6 4}
 .t.booked rect{fill:#e5e7eb;stroke:#9ca3af}
 .t.held,.t.booked{cursor:not-allowed}
+.t.unk rect{fill:#f1f1f1;stroke:#d1d5db}
+.t.unk{cursor:progress}
+.t.unk .lbl{fill:#9ca3af}
 .t.booked .lbl,.t.held .lbl{fill:#6b7280}
 .t.vip.free rect{fill:#ece3ff;stroke:#7a4fd0}
 .t.sel rect{fill:#f5a623;stroke:#7a4500;stroke-width:3.4;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
@@ -202,9 +206,10 @@ fbq('init','2143626936474556');fbq('track','PageView');
     var d = state.data, box = $('floors'); box.innerHTML = '';
     d.floors.forEach(function (f) {
       var free = d.tables.filter(function (t) { return floorOf(t) === f.id && t.state === 'free'; }).length;
+      var cnt = d.tables.some(function (t) { return t.state === 'unk'; }) ? '…' : free;
       var b = document.createElement('button');
       b.className = f.id === state.floor ? 'on' : '';
-      b.innerHTML = f.label + '<small>свободно: ' + free + '</small>';
+      b.innerHTML = f.label + '<small>свободно: ' + cnt + '</small>';
       b.onclick = function () { state.floor = f.id; render(); };
       box.appendChild(b);
     });
@@ -226,11 +231,12 @@ fbq('init','2143626936474556');fbq('track','PageView');
       }
     });
     d.tables.filter(function (t) { return floorOf(t) === fl.id; }).forEach(function (t) {
-      var g = el('g', { class: 't ' + t.type + ' ' + t.state + (state.sel === t.id ? ' sel' : ''), tabindex: t.state === 'free' ? 0 : -1, role: 'button', 'aria-label': 'Стол ' + t.label + ', ' + (t.state === 'free' ? 'свободен' : 'занят') });
+      var g = el('g', { class: 't ' + t.type + ' ' + t.state + (state.sel === t.id ? ' sel' : ''), tabindex: t.state === 'free' ? 0 : -1, role: 'button', 'aria-label': 'Стол ' + t.label + ', ' + (t.state === 'free' ? 'свободен' : t.state === 'unk' ? 'загрузка' : 'занят') });
       var bw = t.type === 'vip' ? 70 : 38, bh = t.type === 'vip' ? 38 : 32, cx = t.x + t.w / 2, cy = t.y + t.h / 2;
       g.appendChild(el('rect', { x: cx - bw / 2, y: cy - bh / 2, width: bw, height: bh, rx: 8 }));
       g.appendChild(el('text', { x: cx, y: cy + fs * 0.36, class: 'lbl', style: 'font-size:' + fs * (t.type === 'vip' ? 0.9 : 1) + 'px' }, t.label));
       var pick = function () {
+        if (t.state === 'unk') return toast('Загружаем занятость столов…');
         if (t.state !== 'free') return toast(t.state === 'held' ? 'Этот стол сейчас оплачивает другой гость' : 'Стол уже занят на эту дату');
         state.sel = t.id; render(); updatePick();
       };
@@ -263,6 +269,14 @@ fbq('init','2143626936474556');fbq('track','PageView');
       if (state.sel && (!t || t.state !== 'free')) { toast('Этот стол только что заняли — выберите другой'); state.sel = null; }
       render(); updatePick(); $('map').classList.remove('loading');
     }).catch(function () { $('map').classList.remove('loading'); toast('Не удалось обновить схему'); });
+  }
+  // мгновенная отрисовка схемы из статического конфига, пока функция (cold start + БД) считает занятость
+  function preloadLayout() {
+    return fetch('/booking-config.json').then(function (r) { return r.json(); }).then(function (c) {
+      if (state.data) return; // реальные данные уже пришли
+      state.data = { floors: c.floors, deposit: c.deposit, tables: c.tables.map(function (t) { return Object.assign({}, t, { state: 'unk', deposit: c.deposit[t.type] }); }) };
+      render();
+    }).catch(function () {});
   }
   $('zoomBtn').onclick = function () { var z = $('mapwrap').classList.toggle('zoom'); this.textContent = z ? '🔍 Уменьшить схему' : '🔍 Увеличить схему'; };
   // первая загрузка: узнаём «сегодня» с сервера (bad_date → today в ответе нет, поэтому берём локальную дату Уральска)
@@ -341,6 +355,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
 
   // старт
   state.date = localToday();
+  preloadLayout();
   loadMap(true);
   show('s1');
 })();

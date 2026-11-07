@@ -123,6 +123,13 @@ async function renderBotPage() {
       sec('HALYK_CLIENT_ID','ClientID','из кабинета Halyk ePay') +
       sec('HALYK_CLIENT_SECRET','ClientSecret','из кабинета Halyk ePay') +
       fld('HALYK_TERMINAL_ID','Terminal ID','UUID терминала из кабинета Halyk ePay'))}
+    ${card('🧪 Тестовый режим броней',
+      `<label style="display:flex;align-items:center;gap:12px;cursor:pointer;margin-bottom:10px">
+        <input type="checkbox" id="bookingTestToggle" ${op.BOOKING_TEST==='on'?'checked':''} onchange="toggleBookingTest(this.checked)" style="width:22px;height:22px">
+        <b style="font-size:14px">Брони без оплаты Kaspi</b>
+        <span style="font-size:12px;font-weight:700;color:${op.BOOKING_TEST==='on'?'#c2410c':'#1a8a3a'}">${op.BOOKING_TEST==='on'?'● ВКЛЮЧЁН — реальные клиенты тоже бронируют бесплатно!':'○ выключен'}</span></label>
+       <div style="font-size:12px;color:#999;margin-bottom:12px">Включён: бронь сразу «оплачена», стол занимается, в Telegram и Google-таблицу уходит с пометкой ТЕСТ, Meta-событие не шлётся. Выключайте после проверки.</div>
+       <button class="btn" onclick="clearTestBookings()" style="padding:10px 16px">🗑 Удалить тестовые брони (освободить столы)</button>`)}
     ${card('🍳 r_keeper (КИПЕР)',
       selField('RKEEPER_TEST_MODE','Режим',[{v:'',t:'Боевой (реальный r_keeper)'},{v:'on',t:'🧪 Тест (имитация, без отправки в кассу)'}],'в тесте заказ НЕ уходит в КИПЕР — проверка всего потока без реального r_keeper') +
       sec('RKEEPER_SID','Ключ авторизации (sid)','из кабинета dlv.ucs.ru') +
@@ -179,5 +186,27 @@ async function registerBotWebhook() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Ошибка');
     notify('Бот подключён ✓ ' + (data.url || ''));
+  } catch (e) { notify('⚠️ ' + e.message); }
+}
+
+async function toggleBookingTest(on) {
+  try {
+    const res = await fetch('/.netlify/functions/settings-save', {
+      method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ BOOKING_TEST: on ? 'on' : 'off' }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Ошибка сохранения');
+    notify(on ? '🧪 Тестовый режим броней ВКЛЮЧЁН' : 'Тестовый режим выключен ✓');
+  } catch (e) { notify('⚠️ ' + e.message); }
+  renderBotPage();
+}
+async function clearTestBookings() {
+  if (!confirm('Удалить все тестовые брони? Реальные брони не затрагиваются.')) return;
+  try {
+    const res = await fetch('/.netlify/functions/booking-test-clear', { method: 'POST', credentials: 'same-origin' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Ошибка');
+    notify('Удалено тестовых броней: ' + data.deleted);
   } catch (e) { notify('⚠️ ' + e.message); }
 }

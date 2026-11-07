@@ -22,7 +22,8 @@ exports.handler = async (event) => {
   if (!/^8\d{10}$/.test(phone)) return json(400, { ok: false, reason: 'bad_phone', message: 'Введите номер Kaspi в формате 8 7XX XXX XX XX' });
   const age = (Date.now() - bd) / 31557600000;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birthday) || isNaN(bd) || age < 10 || age > 100) return json(400, { ok: false, reason: 'bad_birthday', message: 'Укажите дату рождения' });
-  if (!kaspi.configured()) return json(503, { ok: false, reason: 'pay_unavailable', message: 'Оплата временно недоступна' });
+  const test = settings.get('BOOKING_TEST') === 'on';
+  if (!test && !kaspi.configured()) return json(503, { ok: false, reason: 'pay_unavailable', message: 'Оплата временно недоступна' });
 
   const h = event.headers || {};
   const amount = bookings.config.deposit[t.type];
@@ -35,6 +36,12 @@ exports.handler = async (event) => {
       eventId: String(b.eventId || ''), url: String(b.url || '').slice(0, 500),
     });
     if (!got) return json(409, { ok: false, reason: 'taken', message: 'Этот стол только что заняли. Выберите другой.' });
+
+    if (test) { // тестовый режим из админки: без оплаты
+      const pb = await bookings.markPaidTest(id);
+      await bookings.afterPaid(pb);
+      return json(200, { ok: true, id, amount, test: true, expiresAt: Date.now() + bookings.config.holdSeconds * 1000 });
+    }
 
     let pay;
     try {
