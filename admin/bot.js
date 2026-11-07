@@ -185,7 +185,7 @@ async function registerBotWebhook() {
     const res = await fetch('/.netlify/functions/register-webhook', { method: 'POST', credentials: 'same-origin' });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Ошибка');
-    notify('Бот подключён ✓ ' + (data.url || ''));
+    notify('Бот подключён ✓ ' + (data.url || '') + (data.bookingBot ? ' | Бот броней: ' + data.bookingBot : ' | Бот броней: токен не задан'));
   } catch (e) { notify('⚠️ ' + e.message); }
 }
 

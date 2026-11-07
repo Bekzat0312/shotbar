@@ -51,6 +51,11 @@ exports.handler = async (event) => {
         body: JSON.stringify({ url: `${site}/.netlify/functions/booking-tg-webhook`, allowed_updates: ['message', 'edited_message'], drop_pending_updates: true, secret_token: secret }),
       }).then((r) => r.json()).catch(() => ({}));
       bookingBot = br.ok ? 'ok' : (br.description || 'ошибка');
+      if (br.ok) {
+        const wi = await fetch(`https://api.telegram.org/bot${bTok}/getWebhookInfo`).then((r) => r.json()).catch(() => ({}));
+        const r = wi.result || {};
+        bookingBot = `ok · ${r.url || 'нет url'}` + (r.last_error_message ? ` · ошибка Telegram: ${r.last_error_message}` : '') + ` · ждёт: ${r.pending_update_count || 0}`;
+      }
     }
     // Меню команд по нажатию «/» (в меню Telegram допустима только латиница)
     const commands = [
