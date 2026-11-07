@@ -98,6 +98,7 @@ async function renderDashboard(days) {
 
   const pvDays = (eventStats['page_view']       || {}).days || {};
   const waDays = (eventStats['whatsapp_click']  || {}).days || {};
+  const igDays = (eventStats['instagram_dm_click'] || {}).days || {};
 
   const sparkLine = (periodD, data, color) => {
     const barCount  = Math.min(Math.max(periodD, 1), 30);
@@ -123,6 +124,8 @@ async function renderDashboard(days) {
   };
 
   const waClicks  = (eventStats['whatsapp_click'] || {}).total || 0;
+  const igClicks  = (eventStats['instagram_dm_click'] || {}).total || 0;
+  const hasIgSpark = Object.keys(igDays).length > 0;
   const pageViews = (eventStats['page_view']       || {}).total || 0;
   const hasWaSpark = Object.keys(waDays).length > 0;
   const hasPvSpark = Object.keys(pvDays).length > 0;
@@ -151,6 +154,7 @@ async function renderDashboard(days) {
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:24px">
       ${card('👁', 'Просмотров index', fmtK(pageViews), hasPvSpark ? '' : 'трекинг только что запущен', hasPvSpark ? sparkLine(periodDays, pvDays, '#fecc00') : '')}
       ${card('💬', 'Кликов WhatsApp', fmtK(waClicks), hasWaSpark ? '' : 'трекинг только что запущен', hasWaSpark ? sparkLine(periodDays, waDays, '#25d366') : '')}
+      ${card('📸', 'Кликов Instagram Direct', fmtK(igClicks), hasIgSpark ? '' : 'трекинг только что запущен', hasIgSpark ? sparkLine(periodDays, igDays, '#E1306C') : '')}
     </div>
 
     <div style="font-size:11px;font-weight:700;letter-spacing:1.2px;color:#888;text-transform:uppercase;margin-bottom:10px">Брони столов · ${periodLabel}</div>
