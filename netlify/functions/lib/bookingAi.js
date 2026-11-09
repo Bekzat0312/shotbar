@@ -72,6 +72,17 @@ async function handle(text, opts = {}) {
   if (settings.get('BOOKING_TG_AI') === 'off') return null;
   const body0 = opts.replyToBot && addressed(text) === null ? String(text || '').trim() : addressed(text);
   if (body0 === null || !body0) return null;
+  // «отмени все брони» без даты — снять все предстоящие брони на все даты.
+  if (/^(?:отмени\w*|сними\w*|снять|удали\w*|отмена|cancel)\s+(?:вообще\s+)?(?:все|всё)\s+(?:активные\s+|текущие\s+|предстоящие\s+)?брони(?:\s+на\s+все\s+даты|\s+на\s+все\s+дни|\s+везде)?\s*[.!]*$/i.test(body0.trim())) {
+    const rows = await bookings.listUpcoming(bookings.todayLocal());
+    if (!rows.length) return '🤖 Предстоящих броней нет — снимать нечего.';
+    let paidSite = 0;
+    const flag = (r) => r.status === 'paid' && !/^(admin_|test_)/.test(String(r.payment_id || ''));
+    rows.forEach((r) => { if (flag(r)) paidSite++; });
+    for (let i = 0; i < rows.length; i += 10) await Promise.all(rows.slice(i, i + 10).map((r) => bookings.adminRelease(r.id)));
+    const dates = new Set(rows.map((r) => r.date)).size;
+    return `✅ Сняты все предстоящие брони: ${rows.length} (дат: ${dates}).` + (paidSite ? `\n⚠️ Оплаченных броней с сайта: ${paidSite} — депозиты нужно вернуть вручную.` : '');
+  }
   // Предоплату («Оплачено 42.000») берём детерминированно, а ИИ отдаём текст без неё.
   const pp = tgBooking.extractPrepay(body0);
   const pg = tgBooking.extractGuests(pp.text);

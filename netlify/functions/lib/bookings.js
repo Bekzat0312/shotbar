@@ -260,6 +260,12 @@ async function adminRelease(id) {
   if (r.rowsAffected === 1) await require('./sheets').removeBooking(id).catch((e) => console.error('[sheets]', e.message));
   return r.rowsAffected === 1;
 }
+// Все активные брони, начиная с даты from (включительно), по всем датам.
+async function listUpcoming(from) {
+  await init();
+  const r = await db().execute({ sql: `SELECT id,date,table_id,name,phone,amount,status,payment_id,time FROM bookings WHERE date>=? AND status IN ('paid','pending') ORDER BY date, time`, args: [from] });
+  return r.rows;
+}
 async function listByDate(date) {
   await init();
   const r = await db().execute({ sql: `SELECT id,table_id,name,phone,amount,status,payment_id,created_at,time,guests FROM bookings WHERE date=? AND status IN ('paid','pending') ORDER BY CASE WHEN time IS NULL OR time = '' THEN 1 ELSE 0 END, time, created_at`, args: [date] });
@@ -293,4 +299,4 @@ async function statsPeriod(fromTs, toTs) {
 }
 const newId = () => crypto.randomBytes(12).toString('hex');
 
-module.exports = { validTime, STAY_MIN, SLOT_FIRST, SLOT_LAST, SLOT_STEP, adminBook, adminRelease, listByDate, statsPeriod, depositFor, maxDays, holdSeconds, closedDates, isClosed, config, tableById, validDate, todayLocal, getById, getByPayment, claim, attachPayment, setStatus, markPaid, resolve, sweep, occupancy, afterPaid, markPaidTest, clearTest, newId };
+module.exports = { validTime, STAY_MIN, SLOT_FIRST, SLOT_LAST, SLOT_STEP, adminBook, adminRelease, listByDate, listUpcoming, statsPeriod, depositFor, maxDays, holdSeconds, closedDates, isClosed, config, tableById, validDate, todayLocal, getById, getByPayment, claim, attachPayment, setStatus, markPaid, resolve, sweep, occupancy, afterPaid, markPaidTest, clearTest, newId };
