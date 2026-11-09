@@ -84,6 +84,8 @@ const DEFAULTS = {
   // --- Google Таблицы (копия броней) ---
   GOOGLE_SHEETS_URL: '',            // секрет — URL веб-приложения Apps Script
   GOOGLE_SHEETS_SECRET: '',         // секрет — общий с Apps Script
+  GOOGLE_CRM_URL: '',               // секрет — URL Apps Script «CRM»-таблицы (только добавление, без удаления)
+  GOOGLE_CRM_SECRET: '',            // секрет — общий с Apps Script CRM
   // --- бонусная система ---
   BONUS_ENABLED: 'on',
   BONUS_TIER1_MAX: '100000',
@@ -110,7 +112,7 @@ const SECRET_KEYS = [
   'NOTISEND_API_KEY',
   'TELEGRAM_GATEWAY_TOKEN', 'DIRECT_GATEWAY_TOKEN', 'ADMIN_AI_KEY',
   'GITHUB_TOKEN', 'META_CAPI_TOKEN', 'BOOKING_TG_TOKEN',
-  'GOOGLE_SHEETS_URL', 'GOOGLE_SHEETS_SECRET',
+  'GOOGLE_SHEETS_URL', 'GOOGLE_SHEETS_SECRET', 'GOOGLE_CRM_URL', 'GOOGLE_CRM_SECRET',
 ];
 
 const ALL_KEYS = Object.keys(DEFAULTS);

@@ -161,3 +161,4 @@ Netlify (статика + Functions)
 - CAPI: `META_CAPI_TOKEN` (секрет), `META_PIXEL_ID`, `META_TEST_EVENT_CODE` — env в Netlify или настройки бота.
   Дедупликация с пикселем по `event_id`; Purchase отправляется сервером после оплаты (+ fbp/fbc/IP/UA, сохранённые при брони).
 - Google Таблицы: оплаченные брони копируются через Apps Script (`docs/google-sheets-apps-script.gs`), env `GOOGLE_SHEETS_URL`, `GOOGLE_SHEETS_SECRET`.
+- CRM-таблица (только добавление, строки не удаляются при снятии брони): `docs/google-crm-apps-script.gs`, env `GOOGLE_CRM_URL`, `GOOGLE_CRM_SECRET`.

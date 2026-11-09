@@ -230,6 +230,7 @@ async function afterPaid(b) {
       custom: { value: Number(b.amount), currency: 'KZT', content_name: 'table_booking', content_ids: [b.table_id] },
     }).catch((e) => console.error('[capi]', e.message)),
     require('./sheets').appendBooking(b, t.label + (test ? ' (ТЕСТ)' : '')).catch((e) => console.error('[sheets]', e.message)),
+    require('./sheets').appendCrm(b, t.label + (test ? ' (ТЕСТ)' : '')).catch((e) => console.error('[crm]', e.message)),
     require('./bookingNotify').paid(b, t.label, test).catch((e) => console.error('[tg]', e.message)),
   ]);
 }
@@ -251,6 +252,8 @@ async function adminBook({ date, tableId, name, phone, time, amount, guests }) {
   const t = tableById(tableId) || { label: tableId };
   await require('./sheets').appendBooking({ id, date, time: time || '', name, phone, birthday: '', amount, guests, paid_at: now, payment_id: 'admin_' + id }, t.label + ' (админ)')
     .catch((e) => console.error('[sheets]', e.message));
+  await require('./sheets').appendCrm({ id, date, time: time || '', name, phone, birthday: '', amount, guests, paid_at: now, payment_id: 'admin_' + id }, t.label + ' (админ)')
+    .catch((e) => console.error('[crm]', e.message));
   return id;
 }
 // Админ снимает бронь (освобождает стол). Любая paid/pending бронь на дату.
