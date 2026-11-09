@@ -70,8 +70,11 @@ async function ask(text) {
 // Возвращает текст ответа или null, если сообщение не обращено к боту.
 async function handle(text, opts = {}) {
   if (settings.get('BOOKING_TG_AI') === 'off') return null;
-  const body = opts.replyToBot && addressed(text) === null ? String(text || '').trim() : addressed(text);
-  if (body === null || !body) return null;
+  const body0 = opts.replyToBot && addressed(text) === null ? String(text || '').trim() : addressed(text);
+  if (body0 === null || !body0) return null;
+  // Предоплату («Оплачено 42.000») берём детерминированно, а ИИ отдаём текст без неё.
+  const pp = tgBooking.extractPrepay(body0);
+  const body = pp.text.trim() || body0;
   let p;
   try { p = await ask(body); }
   catch (e) {
@@ -106,8 +109,9 @@ async function handle(text, opts = {}) {
       : `/снять ${table} ${date} ${time}`;
   }
   cmd = cmd.replace(/\s+/g, ' ').trim();
-  const reply = await tgBooking.handle(cmd);
-  return reply ? `🤖 <i>Понял как:</i> <code>${tg.esc(cmd)}</code>\n${reply}` : null;
+  const shown = cmd + (p.action === 'book' && pp.amount ? ` оплачено ${pp.amount}` : '');
+  const reply = await tgBooking.handle(cmd, { prepay: p.action === 'book' ? pp.amount : 0 });
+  return reply ? `🤖 <i>Понял как:</i> <code>${tg.esc(shown)}</code>\n${reply}` : null;
 }
 
 module.exports = { handle };

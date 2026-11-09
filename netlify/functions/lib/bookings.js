@@ -235,19 +235,20 @@ async function afterPaid(b) {
 }
 
 // Админ вручную ставит стол на бронь (звонок/гость на месте) — сразу «оплачено», в гостях не учитывается.
-async function adminBook({ date, tableId, name, phone, time }) {
+async function adminBook({ date, tableId, name, phone, time, amount }) {
+  amount = Math.max(0, Math.min(100000000, Math.round(Number(amount) || 0)));
   await init();
   const id = newId();
   const now = Date.now();
   const r = await db().execute({
     sql: `INSERT INTO bookings (id,date,table_id,name,phone,birthday,amount,status,created_at,paid_at,payment_id,time)
-          SELECT ?,?,?,?,?,'',0,'paid',?,?,?,?
+          SELECT ?,?,?,?,?,'',?,'paid',?,?,?,?
           WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE date = ? AND table_id = ? AND status IN ('paid','pending') AND ${SQL_CONFLICT})`,
-    args: [id, date, tableId, name, phone, now, now, 'admin_' + id, time || '', date, tableId, toMin(time)],
+    args: [id, date, tableId, name, phone, amount, now, now, 'admin_' + id, time || '', date, tableId, toMin(time)],
   });
   if (r.rowsAffected !== 1) return null;
   const t = tableById(tableId) || { label: tableId };
-  await require('./sheets').appendBooking({ id, date, time: time || '', name, phone, birthday: '', amount: 0, paid_at: now, payment_id: 'admin_' + id }, t.label + ' (админ)')
+  await require('./sheets').appendBooking({ id, date, time: time || '', name, phone, birthday: '', amount, paid_at: now, payment_id: 'admin_' + id }, t.label + ' (админ)')
     .catch((e) => console.error('[sheets]', e.message));
   return id;
 }

@@ -13,7 +13,8 @@ const HELP = '🪑 <b>Брони из Telegram</b>\n' +
   '<code>/снять 12 15.11 19:00</code> — снять бронь (время нужно, если на столе несколько броней)\n' +
   'Латиницей: /book, /unbook, /bookings\n' +
   '<code>/брони 15.11</code> — список на дату\n' +
-  'Дата: 15.11, 2026-11-15, сегодня, завтра. Время, имя и телефон — по желанию.';
+  'Дата: 15.11, 2026-11-15, сегодня, завтра. Время, имя и телефон — по желанию.\n' +
+  'Предоплата: добавьте <code>оплачено 42000</code> в конец брони.';
 
 const iso = (d) => d.toISOString().slice(0, 10);
 function parseDate(tok) {
@@ -42,8 +43,19 @@ function takeTable(words) {
   return null;
 }
 
+// Предоплата в тексте: «оплачено 42.000», «предоплата 42 000», «внесли 42000₸». Возвращает { amount, text без этой фразы }.
+const PREPAY = /(?:пред\s*оплат[аыуе]?|оплачено|оплатил[аи]?|внес[лё]\w*|депозит|prepay|paid)\s*[:=-]?\s*(\d{1,3}(?:[ .,\u00a0]\d{3})+|\d+)(?:\s*(?:₸|тг|тенге|т\b))?/i;
+function extractPrepay(text) {
+  const m = String(text || '').match(PREPAY);
+  if (!m) return { amount: 0, text };
+  return { amount: Number(m[1].replace(/\D/g, '')) || 0, text: String(text).replace(m[0], ' ') };
+}
+
 // Возвращает текст ответа или null, если это не команда броней.
-async function handle(text) {
+async function handle(text, opts = {}) {
+  const pp = extractPrepay(text);
+  const prepay = opts.prepay != null ? Number(opts.prepay) || 0 : pp.amount;
+  text = pp.text;
   const m = String(text || '').trim().match(CMD);
   if (!m) return null;
   const cmd = m[1].toLowerCase();
@@ -112,9 +124,9 @@ async function handle(text) {
   const pi = rest.findIndex((w) => w.replace(/\D/g, '').length >= 10);
   const phone = pi >= 0 ? rest.splice(pi, 1)[0] : '';
   const name = rest.join(' ').slice(0, 60) || 'Бронь админа';
-  const id = await bookings.adminBook({ date, tableId: t.id, name, phone, time });
+  const id = await bookings.adminBook({ date, tableId: t.id, name, phone, time, amount: prepay });
   if (!id) return `⚠️ Стол ${e(t.label)} на ${e(date)}${time ? ' в ' + e(time) : ''} уже занят (бронь держит стол 2 часа).`;
-  return `✅ Забронировано: стол ${e(t.label)}, ${e(date)}${time ? ' ' + e(time) : ''}\n👤 ${e(name)}${phone ? ' · ' + e(phone) : ''}\nНа сайте стол уже отмечен занятым.`;
+  return `✅ Забронировано: стол ${e(t.label)}, ${e(date)}${time ? ' ' + e(time) : ''}\n👤 ${e(name)}${phone ? ' · ' + e(phone) : ''}${prepay ? '\n💰 Предоплата: ' + prepay.toLocaleString('ru-RU') + ' ₸' : ''}\nНа сайте стол уже отмечен занятым.`;
 }
 
-module.exports = { handle, HELP };
+module.exports = { handle, HELP, extractPrepay };
