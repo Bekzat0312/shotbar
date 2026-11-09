@@ -130,7 +130,7 @@ async function loadBookingList() {
       ? `<div style="font-weight:600;font-size:13px;margin-bottom:6px">Брони на ${escH(_bkDate.split('-').reverse().join('.'))}: ${data.bookings.length}</div>` + data.bookings.map(b =>
         `<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #f0f0f0;font-size:13px">
           <b style="min-width:80px">${escH(label(b.tableId))}</b>
-          <span style="flex:1">${b.time ? '<b>' + escH(b.time) + '</b> · ' : ''}${escH(b.name || '—')} ${b.phone ? '· ' + escH(b.phone) : ''}<br><span style="font-size:11px;color:#999">${src[b.source]} · ${b.status === 'pending' ? 'ждёт оплаты' : b.amount ? Number(b.amount).toLocaleString('ru-RU') + ' ₸' : 'без оплаты'}</span></span>
+          <span style="flex:1">${b.time ? '<b>' + escH(b.time) + '</b> · ' : ''}${escH(b.name || '—')} ${b.phone ? '· ' + escH(b.phone) : ''}${b.guests ? ' · 👥 ' + b.guests : ''}<br><span style="font-size:11px;color:#999">${src[b.source]} · ${b.status === 'pending' ? 'ждёт оплаты' : b.amount ? Number(b.amount).toLocaleString('ru-RU') + ' ₸' : 'без оплаты'}</span></span>
           <button type="button" onclick="bookingRelease('${escH(b.id)}', ${b.source === 'site' && b.status === 'paid' ? 'true' : 'false'})" style="background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;padding:4px 10px;cursor:pointer;color:#dc2626;font-weight:600">Снять</button>
         </div>`).join('')
       : '<div style="font-size:12px;color:#aaa">На эту дату броней нет</div>';

@@ -32,7 +32,7 @@ function init() {
         phone TEXT PRIMARY KEY, name TEXT, birthday TEXT, bookings_count INTEGER DEFAULT 0,
         first_seen INTEGER, last_seen INTEGER)`,
     ], 'write').then(async () => {
-      for (const c of ['time TEXT', 'src TEXT', 'bday_guest TEXT']) {
+      for (const c of ['time TEXT', 'src TEXT', 'bday_guest TEXT', 'guests INTEGER']) {
         try { await db().execute(`ALTER TABLE bookings ADD COLUMN ${c}`); } catch (e) { /* уже есть */ }
       }
     }).catch((e) => { _ready = null; throw e; });
@@ -235,20 +235,21 @@ async function afterPaid(b) {
 }
 
 // Админ вручную ставит стол на бронь (звонок/гость на месте) — сразу «оплачено», в гостях не учитывается.
-async function adminBook({ date, tableId, name, phone, time, amount }) {
+async function adminBook({ date, tableId, name, phone, time, amount, guests }) {
+  guests = Math.max(0, Math.min(500, Math.round(Number(guests) || 0)));
   amount = Math.max(0, Math.min(100000000, Math.round(Number(amount) || 0)));
   await init();
   const id = newId();
   const now = Date.now();
   const r = await db().execute({
-    sql: `INSERT INTO bookings (id,date,table_id,name,phone,birthday,amount,status,created_at,paid_at,payment_id,time)
-          SELECT ?,?,?,?,?,'',?,'paid',?,?,?,?
+    sql: `INSERT INTO bookings (id,date,table_id,name,phone,birthday,amount,status,created_at,paid_at,payment_id,time,guests)
+          SELECT ?,?,?,?,?,'',?,'paid',?,?,?,?,?
           WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE date = ? AND table_id = ? AND status IN ('paid','pending') AND ${SQL_CONFLICT})`,
-    args: [id, date, tableId, name, phone, amount, now, now, 'admin_' + id, time || '', date, tableId, toMin(time)],
+    args: [id, date, tableId, name, phone, amount, now, now, 'admin_' + id, time || '', guests, date, tableId, toMin(time)],
   });
   if (r.rowsAffected !== 1) return null;
   const t = tableById(tableId) || { label: tableId };
-  await require('./sheets').appendBooking({ id, date, time: time || '', name, phone, birthday: '', amount, paid_at: now, payment_id: 'admin_' + id }, t.label + ' (админ)')
+  await require('./sheets').appendBooking({ id, date, time: time || '', name, phone, birthday: '', amount, guests, paid_at: now, payment_id: 'admin_' + id }, t.label + ' (админ)')
     .catch((e) => console.error('[sheets]', e.message));
   return id;
 }
@@ -261,7 +262,7 @@ async function adminRelease(id) {
 }
 async function listByDate(date) {
   await init();
-  const r = await db().execute({ sql: `SELECT id,table_id,name,phone,amount,status,payment_id,created_at,time FROM bookings WHERE date=? AND status IN ('paid','pending') ORDER BY CASE WHEN time IS NULL OR time = '' THEN 1 ELSE 0 END, time, created_at`, args: [date] });
+  const r = await db().execute({ sql: `SELECT id,table_id,name,phone,amount,status,payment_id,created_at,time,guests FROM bookings WHERE date=? AND status IN ('paid','pending') ORDER BY CASE WHEN time IS NULL OR time = '' THEN 1 ELSE 0 END, time, created_at`, args: [date] });
   return r.rows;
 }
 // Статистика броней за период (по дате создания). Оплаченные = status 'paid'.

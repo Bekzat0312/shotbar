@@ -14,7 +14,8 @@ const HELP = '🪑 <b>Брони из Telegram</b>\n' +
   'Латиницей: /book, /unbook, /bookings\n' +
   '<code>/брони 15.11</code> — список на дату\n' +
   'Дата: 15.11, 2026-11-15, сегодня, завтра. Время, имя и телефон — по желанию.\n' +
-  'Предоплата: добавьте <code>оплачено 42000</code> в конец брони.';
+  'Предоплата: добавьте <code>оплачено 42000</code> в конец брони.\n' +
+  'Гости: <code>3 чел</code>.';
 
 const iso = (d) => d.toISOString().slice(0, 10);
 function parseDate(tok) {
@@ -51,8 +52,19 @@ function extractPrepay(text) {
   return { amount: Number(m[1].replace(/\D/g, '')) || 0, text: String(text).replace(m[0], ' ') };
 }
 
+// Число гостей: «3 чел», «5 человек», «на 4 персоны», «2 гостя».
+const GUESTS = /(?:\bна\s+)?(\d{1,3})\s*(?:чел[а-яё]*|персон[а-яё]*|гост[а-яё]*|pax|ppl)(?![а-яёa-z])/i;
+function extractGuests(text) {
+  const m = String(text || '').match(GUESTS);
+  if (!m) return { guests: 0, text };
+  return { guests: Number(m[1]) || 0, text: String(text).replace(m[0], ' ') };
+}
+
 // Возвращает текст ответа или null, если это не команда броней.
 async function handle(text, opts = {}) {
+  const pg = extractGuests(text);
+  const guests = opts.guests != null ? Number(opts.guests) || 0 : pg.guests;
+  text = pg.text;
   const pp = extractPrepay(text);
   const prepay = opts.prepay != null ? Number(opts.prepay) || 0 : pp.amount;
   text = pp.text;
@@ -69,7 +81,7 @@ async function handle(text, opts = {}) {
     if (!rows.length) return `📅 ${e(date)} — броней нет.`;
     return `📅 <b>${e(date)}</b> · броней: ${rows.length}\n` + rows.map((r) => {
       const t = bookings.tableById(r.table_id) || { label: r.table_id };
-      return `• ${e(t.label)} — ${e(r.name || '—')}${r.phone ? ' · ' + e(r.phone) : ''}${r.time ? ' · ' + e(r.time) : ''}${r.status === 'pending' ? ' (ждёт оплаты)' : ''}`;
+      return `• ${e(t.label)} — ${e(r.name || '—')}${r.phone ? ' · ' + e(r.phone) : ''}${r.time ? ' · ' + e(r.time) : ''}${Number(r.guests) > 0 ? ' · 👥 ' + Number(r.guests) : ''}${r.status === 'pending' ? ' (ждёт оплаты)' : ''}`;
     }).join('\n');
   }
 
@@ -124,9 +136,9 @@ async function handle(text, opts = {}) {
   const pi = rest.findIndex((w) => w.replace(/\D/g, '').length >= 10);
   const phone = pi >= 0 ? rest.splice(pi, 1)[0] : '';
   const name = rest.join(' ').slice(0, 60) || 'Бронь админа';
-  const id = await bookings.adminBook({ date, tableId: t.id, name, phone, time, amount: prepay });
+  const id = await bookings.adminBook({ date, tableId: t.id, name, phone, time, amount: prepay, guests });
   if (!id) return `⚠️ Стол ${e(t.label)} на ${e(date)}${time ? ' в ' + e(time) : ''} уже занят (бронь держит стол 2 часа).`;
-  return `✅ Забронировано: стол ${e(t.label)}, ${e(date)}${time ? ' ' + e(time) : ''}\n👤 ${e(name)}${phone ? ' · ' + e(phone) : ''}${prepay ? '\n💰 Предоплата: ' + prepay.toLocaleString('ru-RU') + ' ₸' : ''}\nНа сайте стол уже отмечен занятым.`;
+  return `✅ Забронировано: стол ${e(t.label)}, ${e(date)}${time ? ' ' + e(time) : ''}\n👤 ${e(name)}${phone ? ' · ' + e(phone) : ''}${guests ? ' · 👥 ' + guests + ' чел.' : ''}${prepay ? '\n💰 Предоплата: ' + prepay.toLocaleString('ru-RU') + ' ₸' : ''}\nНа сайте стол уже отмечен занятым.`;
 }
 
-module.exports = { handle, HELP, extractPrepay };
+module.exports = { handle, HELP, extractPrepay, extractGuests };

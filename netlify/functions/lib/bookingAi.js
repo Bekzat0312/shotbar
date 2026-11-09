@@ -74,7 +74,8 @@ async function handle(text, opts = {}) {
   if (body0 === null || !body0) return null;
   // Предоплату («Оплачено 42.000») берём детерминированно, а ИИ отдаём текст без неё.
   const pp = tgBooking.extractPrepay(body0);
-  const body = pp.text.trim() || body0;
+  const pg = tgBooking.extractGuests(pp.text);
+  const body = pg.text.trim() || body0;
   let p;
   try { p = await ask(body); }
   catch (e) {
@@ -109,8 +110,8 @@ async function handle(text, opts = {}) {
       : `/снять ${table} ${date} ${time}`;
   }
   cmd = cmd.replace(/\s+/g, ' ').trim();
-  const shown = cmd + (p.action === 'book' && pp.amount ? ` оплачено ${pp.amount}` : '');
-  const reply = await tgBooking.handle(cmd, { prepay: p.action === 'book' ? pp.amount : 0 });
+  const shown = cmd + (p.action === 'book' && pg.guests ? ` ${pg.guests} чел` : '') + (p.action === 'book' && pp.amount ? ` оплачено ${pp.amount}` : '');
+  const reply = await tgBooking.handle(cmd, { prepay: p.action === 'book' ? pp.amount : 0, guests: p.action === 'book' ? pg.guests : 0 });
   return reply ? `🤖 <i>Понял как:</i> <code>${tg.esc(shown)}</code>\n${reply}` : null;
 }
 

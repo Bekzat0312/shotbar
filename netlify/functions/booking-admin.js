@@ -20,7 +20,7 @@ exports.handler = async (event) => {
         ok: true, date, today: bookings.todayLocal(),
         tables: bookings.config.tables.map((t) => ({ id: t.id, label: t.label, type: t.type, floor: t.floor || 1, seats: t.seats })),
         bookings: rows.map((r) => ({
-          id: r.id, tableId: r.table_id, name: r.name, phone: r.phone, amount: Number(r.amount),
+          id: r.id, tableId: r.table_id, name: r.name, phone: r.phone, amount: Number(r.amount), guests: Number(r.guests) || 0,
           status: r.status, time: r.time || '', source: String(r.payment_id || '').startsWith('admin_') ? 'admin' : String(r.payment_id || '').startsWith('test_') ? 'test' : 'site',
         })),
       });

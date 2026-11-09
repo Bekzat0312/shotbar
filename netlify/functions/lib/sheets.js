@@ -9,6 +9,7 @@ async function appendBooking(b, tableLabel) {
     new Date(Number(b.paid_at) || Date.now()).toLocaleString('ru-RU', { timeZone: 'Asia/Oral' }),
     b.date + (b.time ? ' ' + b.time : ''), tableLabel, b.name, b.phone, b.birthday, Number(b.amount), b.payment_id, b.id,
   ];
+  if (Number(b.guests) > 0) row.push(Number(b.guests)); // колонка J «Гостей»
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 8000);
   try {
