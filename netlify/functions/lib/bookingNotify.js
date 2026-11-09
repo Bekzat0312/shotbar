@@ -32,6 +32,7 @@ function paidText(b, label, test) {
   const e = tg.esc;
   let t = `${test ? '🧪 <b>ТЕСТ</b> · ' : ''}🪑 <b>Новая бронь</b> (оплачено ${Number(b.amount).toLocaleString('ru-RU')} ₸)\n` +
     `📅 ${e(b.date)}${b.time ? ' ' + e(b.time) : ''} · стол ${e(label)}\n👤 ${e(b.name)}`;
+  if (Number(b.guests) > 0) t += `\n👥 Ожидается: ${Number(b.guests)} чел.`;
   if (on('BOOKING_MSG_PHONE')) t += ` · ${e(b.phone)}`;
   if (on('BOOKING_MSG_BIRTHDAY')) t += `\n🎂 ${e(b.birthday)}${b.bday_guest === 'yes' ? ' · 🎈 именинник в компании' : ''}`;
   if (on('BOOKING_MSG_SOURCE') && b.src) t += `\n🔗 ${e(b.src)}`;

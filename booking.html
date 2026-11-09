@@ -165,6 +165,9 @@ fbq('init','2143626936474556');fbq('track','PageView');
       <label for="fPhone">Номер телефона с Kaspi</label>
       <input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="8 7XX XXX XX XX">
       <div class="hint">На этот номер придёт счёт в приложение Kaspi.kz.</div>
+      <label for="fGuests">Сколько человек придёт?</label>
+      <input id="fGuests" type="number" inputmode="numeric" min="1" max="50" placeholder="Например, 6">
+      <div class="hint" id="guestsHint">Вместе с вами.</div>
       <label for="fBirth">Дата рождения</label>
       <input id="fBirth" type="date" max="">
       <div class="hint">🎂 Поздравим вас и подготовим сюрприз ко дню рождения.</div>
@@ -394,10 +397,12 @@ fbq('init','2143626936474556');fbq('track','PageView');
 
   function formErr(m) { var e = $('formErr'); e.textContent = m; e.style.display = 'block'; }
   $('pay').onclick = function () {
-    var name = $('fName').value.trim(), phone = $('fPhone').value.trim(), birth = $('fBirth').value;
+    var name = $('fName').value.trim(), phone = $('fPhone').value.trim(), birth = $('fBirth').value, guests = parseInt($('fGuests').value, 10);
     if (!state.time) return formErr('Выберите время прихода');
     if (name.length < 2) return formErr('Укажите имя');
     if (phone.replace(/\D/g, '').length < 10) return formErr('Введите номер телефона, привязанный к Kaspi');
+    if (!guests || guests < 1) return formErr('Укажите, сколько человек придёт');
+    if (guests > 50) return formErr('Для компании больше 50 человек позвоните нам');
     if (!birth) return formErr('Укажите дату рождения');
     try { localStorage.setItem('chechil_guest', JSON.stringify({ n: name, p: phone, b: birth })); } catch (e) {}
     $('formErr').style.display = 'none';
@@ -407,7 +412,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
     // InitiateCheckout: пиксель здесь, CAPI-копию отправит сервер при создании брони (тот же event_id)
     if (window.chechilTrack) chechilTrack('InitiateCheckout', { value: t.deposit, currency: 'KZT', content_name: 'table_booking' }, { eventId: eventId, noServer: true });
     fetch(API + 'booking-create', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
-      date: state.date, time: state.time, src: SRC, bdayGuest: FROM_QUIZ ? 'quiz' : state.bday, tableId: state.sel, name: name, phone: phone, birthday: birth,
+      date: state.date, time: state.time, src: SRC, bdayGuest: FROM_QUIZ ? 'quiz' : state.bday, tableId: state.sel, name: name, phone: phone, birthday: birth, guests: guests,
       eventId: eventId, fbp: window.chechilFb ? chechilFb.fbp() : '', fbc: window.chechilFb ? chechilFb.fbc() : '', url: location.href }) })
       .then(function (r) { return r.json(); }).then(function (d) {
         btn.disabled = false; btn.textContent = 'Оплатить';

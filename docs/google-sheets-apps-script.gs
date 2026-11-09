@@ -8,7 +8,7 @@ function doPost(e) {
   if (d.secret !== SECRET) return ContentService.createTextOutput('forbidden');
   const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Брони') ||
              SpreadsheetApp.getActiveSpreadsheet().insertSheet('Брони');
-  if (sh.getLastRow() === 0) sh.appendRow(['Оплачено', 'Дата и время брони', 'Стол', 'Имя', 'Телефон', 'Дата рождения', 'Сумма', 'Payment ID', 'ID брони']);
+  if (sh.getLastRow() === 0) sh.appendRow(['Оплачено', 'Дата и время брони', 'Стол', 'Имя', 'Телефон', 'Дата рождения', 'Сумма', 'Payment ID', 'ID брони', 'Гостей']);
   // снятие брони: удалить строку с этим ID (колонка I)
   if (d.action === 'delete') {
     const last = sh.getLastRow();

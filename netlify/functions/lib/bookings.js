@@ -96,11 +96,11 @@ async function claim(b) {
   await init();
   const now = Date.now();
   const r = await db().execute({
-    sql: `INSERT INTO bookings (id,date,table_id,name,phone,birthday,amount,status,hold_expires_at,created_at,ip,ua,fbp,fbc,event_id,source_url,time,src,bday_guest)
-          SELECT ?,?,?,?,?,?,?,'pending',?,?,?,?,?,?,?,?,?,?,?
+    sql: `INSERT INTO bookings (id,date,table_id,name,phone,birthday,amount,status,hold_expires_at,created_at,ip,ua,fbp,fbc,event_id,source_url,time,src,bday_guest,guests)
+          SELECT ?,?,?,?,?,?,?,'pending',?,?,?,?,?,?,?,?,?,?,?,?
           WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE date = ? AND table_id = ? AND status IN ('paid','pending') AND ${SQL_CONFLICT})`,
     args: [b.id, b.date, b.tableId, b.name, b.phone, b.birthday, b.amount,
-      now + holdSeconds() * 1000 + 15000, now, b.ip, b.ua, b.fbp, b.fbc, b.eventId, b.url, b.time || '', b.src || '', b.bdayGuest || '', b.date, b.tableId, toMin(b.time)],
+      now + holdSeconds() * 1000 + 15000, now, b.ip, b.ua, b.fbp, b.fbc, b.eventId, b.url, b.time || '', b.src || '', b.bdayGuest || '', Number(b.guests) || 0, b.date, b.tableId, toMin(b.time)],
   });
   return r.rowsAffected === 1;
 }
