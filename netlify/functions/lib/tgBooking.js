@@ -141,4 +141,4 @@ async function handle(text, opts = {}) {
   return `✅ Забронировано: стол ${e(t.label)}, ${e(date)}${time ? ' ' + e(time) : ''}\n👤 ${e(name)}${phone ? ' · ' + e(phone) : ''}${guests ? ' · 👥 ' + guests + ' чел.' : ''}${prepay ? '\n💰 Предоплата: ' + prepay.toLocaleString('ru-RU') + ' ₸' : ''}\nНа сайте стол уже отмечен занятым.`;
 }
 
-module.exports = { handle, HELP, extractPrepay, extractGuests };
+module.exports = { handle, HELP, extractPrepay, extractGuests, parseDate };

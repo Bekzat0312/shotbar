@@ -73,14 +73,21 @@ async function handle(text, opts = {}) {
   const body0 = opts.replyToBot && addressed(text) === null ? String(text || '').trim() : addressed(text);
   if (body0 === null || !body0) return null;
   // «отмени все брони» без даты — снять все предстоящие брони на все даты.
-  if (/^(?:отмени\w*|сними\w*|снять|удали\w*|отмена|cancel)\s+(?:вообще\s+)?(?:все|всё)\s+(?:активные\s+|текущие\s+|предстоящие\s+)?брони(?:\s+на\s+все\s+даты|\s+на\s+все\s+дни|\s+везде)?\s*[.!]*$/i.test(body0.trim())) {
-    const rows = await bookings.listUpcoming(bookings.todayLocal());
-    if (!rows.length) return '🤖 Предстоящих броней нет — снимать нечего.';
+  // «отмени все брони на сегодня / на 21.11» — только на эту дату.
+  const cm = body0.trim().match(/^(?:отмени\w*|сними\w*|снять|удали\w*|отмена|cancel)\s+(?:вообще\s+)?(?:все|всё)\s+(?:активные\s+|текущие\s+|предстоящие\s+)?брони(?:\s+на\s+(все\s+даты|все\s+дни|\S+))?(?:\s+везде)?\s*[.!]*$/i);
+  const scope = cm && cm[1] && !/^все/i.test(cm[1]) ? cm[1].replace(/[.!]+$/, '') : '';
+  const scopeDate = scope ? tgBooking.parseDate(scope) : null;
+  if (cm && (!scope || scopeDate)) {
+    const rows = scopeDate
+      ? (await bookings.sweep(scopeDate), await bookings.listByDate(scopeDate))
+      : await bookings.listUpcoming(bookings.todayLocal());
+    if (!rows.length) return scopeDate ? `🤖 На ${tg.esc(scopeDate)} броней нет.` : '🤖 Предстоящих броней нет — снимать нечего.';
     let paidSite = 0;
     const flag = (r) => r.status === 'paid' && !/^(admin_|test_)/.test(String(r.payment_id || ''));
     rows.forEach((r) => { if (flag(r)) paidSite++; });
     for (let i = 0; i < rows.length; i += 10) await Promise.all(rows.slice(i, i + 10).map((r) => bookings.adminRelease(r.id)));
     const dates = new Set(rows.map((r) => r.date)).size;
+    if (scopeDate) return `✅ Сняты все брони на ${tg.esc(scopeDate)}: ${rows.length}.` + (paidSite ? `\n⚠️ Оплаченных броней с сайта: ${paidSite} — депозиты нужно вернуть вручную.` : '');
     return `✅ Сняты все предстоящие брони: ${rows.length} (дат: ${dates}).` + (paidSite ? `\n⚠️ Оплаченных броней с сайта: ${paidSite} — депозиты нужно вернуть вручную.` : '');
   }
   // Предоплату («Оплачено 42.000») берём детерминированно, а ИИ отдаём текст без неё.
