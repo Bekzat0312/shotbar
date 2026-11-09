@@ -7,7 +7,7 @@ async function appendBooking(b, tableLabel) {
   if (!url) return { skipped: true };
   const row = [
     new Date(Number(b.paid_at) || Date.now()).toLocaleString('ru-RU', { timeZone: 'Asia/Oral' }),
-    b.date + (b.time ? ' ' + b.time : ''), tableLabel, b.name, b.phone, b.birthday, Number(b.amount), b.payment_id, b.id, Number(b.guests) || '',
+    b.date + (b.time ? ' ' + b.time : ''), tableLabel, b.name, b.phone, b.birthday, Number(b.amount), b.payment_id, b.id,
   ];
   if (Number(b.guests) > 0) row.push(Number(b.guests)); // колонка J «Гостей»
   const ctrl = new AbortController();
