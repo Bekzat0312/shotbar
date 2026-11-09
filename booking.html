@@ -25,6 +25,9 @@ h2{font-size:1.1rem;margin:0 0 10px}
 .dates button small{display:block;color:#6b7280;font-size:.72rem;text-transform:uppercase}
 .dates button b{font-size:1.15rem}
 .dates button.closed{opacity:.45;text-decoration:line-through}
+.dates button.bday{border-color:#f5a623;background:linear-gradient(#fff3d6,#ffe2a8)}
+.dates button.bday::after{content:'🎂';display:block;font-size:.8rem;line-height:1}
+.bdnote{display:none;font-size:.8rem;color:#7a4500;margin:0 2px 6px}
 .dates button.on{border-color:var(--gold);background:#fff7e6}
 .legend{display:flex;gap:14px;font-size:.78rem;color:#4b5563;margin:4px 2px 8px;flex-wrap:wrap}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px;border:2px solid}
@@ -121,6 +124,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
     <section class="step on" id="s1">
       <h2>Когда придёте?</h2>
       <div class="dates" id="dates"></div>
+      <div class="bdnote" id="bdnote">🎂 Подсвечены акционные дни именинника: пн, вт, ср, чт, вс</div>
       <h2 style="margin-top:6px">Выберите стол или VIP-зал</h2>
       <div class="legend">
         <span><i style="background:var(--free);border-color:var(--freeb)"></i>свободен</span>
@@ -246,6 +250,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
       var b = document.createElement('button');
       b.dataset.d = iso;
       if ((closed || []).indexOf(iso) >= 0) b.className = 'closed';
+      if (FROM_QUIZ && [0, 1, 2, 3, 4].indexOf(d.getDay()) >= 0) b.classList.add('bday');
       b.innerHTML = '<small>' + (i === 0 ? 'сегодня' : DOW[d.getDay()]) + '</small><b>' + d.getDate() + '</b><small>' + MON[d.getMonth()] + '</small>';
       b.onclick = function () { state.date = this.dataset.d; state.sel = null; markDate(); loadMap(true); };
       box.appendChild(b);
@@ -253,6 +258,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
     markDate();
   }
   function markDate() { [].forEach.call($('dates').children, function (b) { b.classList.toggle('on', b.dataset.d === state.date); }); }
+  if (FROM_QUIZ) $('bdnote').style.display = 'block';
   function markClosed(list) { [].forEach.call($('dates').children, function (b) { b.classList.toggle('closed', (list || []).indexOf(b.dataset.d) >= 0); }); }
 
   // ----- схема -----
