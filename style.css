@@ -1252,3 +1252,7 @@ html.ios-safari .cat-pill.active {
 }
 .skip-link:focus { left: 0; }
 
+
+/* Текстовое меню: фото отключены в админке (indexSettings.menuPhotos = false) */
+html.no-photos .card-img,
+html.no-photos .ci-img { display:none !important; }

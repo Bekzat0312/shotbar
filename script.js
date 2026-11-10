@@ -55,6 +55,7 @@ let _menuFetchPending = true;
     .then(r => r.ok ? r.json() : Promise.reject('no file'))
     .then(data => {
       _menuFetchPending = false;
+      document.documentElement.classList.toggle('no-photos', !!(data.indexSettings && data.indexSettings.menuPhotos === false));
       const kit = data.kitchen;
       const bar = data.bar;
       if (kit && Array.isArray(kit) && kit.length) {

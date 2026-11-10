@@ -50,6 +50,7 @@ const DEFAULT_INDEX_SETTINGS = {
   threads: 'https://www.threads.com/@chechil_uralsk?xmt=AQF0AIazac1nlgXQJZDvjbRxj3igDTQ6LjAUtpLyTp12YDQ',
   quizMinAge: 18,
   quizMaxAge: 99,
+  menuPhotos: true,
   indexBanners: [
     {url:'1.png'},{url:'2.png'},{url:'3.png'}
   ],
@@ -195,6 +196,21 @@ function renderIndexPage() {
             <div><label>Описание</label><input id="is-deliveryDesc" value="${escH(s.deliveryDesc)}"></div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Фото в меню -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">🖼️</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Фото в меню</div>
+          <div class="promo-card-sub">Выключите — меню станет чисто текстовым (без фото блюд)</div>
+        </div>
+        <label class="promo-toggle" title="Показывать / скрывать фото в меню">
+          <input type="checkbox" id="is-menuPhotos" ${s.menuPhotos!==false?'checked':''}>
+          <span class="promo-toggle-slider"></span>
+        </label>
       </div>
     </div>
 
@@ -414,6 +430,7 @@ function saveIndexPage() {
     menuUrl:        g('is-menuUrl').value.trim(),
     menuTitle:      g('is-menuTitle').value.trim(),
     menuDesc:       g('is-menuDesc').value.trim(),
+    menuPhotos:     g('is-menuPhotos').checked,
     quizEnabled:    g('is-quizEnabled').checked,
     quizUrl:        g('is-quizUrl')?.value.trim() || 'quiz.html',
     quizMinAge:     parseInt(g('is-quizMinAge')?.value) || 18,
