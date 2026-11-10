@@ -1256,3 +1256,5 @@ html.ios-safari .cat-pill.active {
 /* Текстовое меню: фото отключены в админке (indexSettings.menuPhotos = false) */
 html.no-photos .card-img,
 html.no-photos .ci-img { display:none !important; }
+html.no-photos .menu-card .sale-tag { left:auto; right:10px; top:10px; }
+html.no-photos .menu-card:has(.sale-tag) .card-name { padding-right:48px; }
