@@ -162,9 +162,9 @@ fbq('init','2143626936474556');fbq('track','PageView');
       </div>
       <label for="fName">Имя</label>
       <input id="fName" autocomplete="given-name" maxlength="60" placeholder="Как к вам обращаться">
-      <label for="fPhone">Номер телефона с Kaspi</label>
+      <label for="fPhone" id="phoneLbl">Номер телефона с Kaspi</label>
       <input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="8 7XX XXX XX XX">
-      <div class="hint">На этот номер придёт счёт в приложение Kaspi.kz.</div>
+      <div class="hint" id="phoneHint">На этот номер придёт счёт в приложение Kaspi.kz.</div>
       <label for="fGuests">Сколько человек придёт?</label>
       <input id="fGuests" type="number" inputmode="numeric" min="1" max="50" placeholder="Например, 6">
       <div class="hint" id="guestsHint">Вместе с вами.</div>
@@ -176,7 +176,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
         <button class="btn ghost" id="backTo1">Назад</button>
         <button class="btn primary" id="pay">Оплатить</button>
       </div>
-      <p class="hint" style="margin-top:12px">Стол будет закреплён за вами на 2 минуты, пока вы подтверждаете оплату в Kaspi. Депозит засчитывается в счёт.</p>
+      <p class="hint" id="holdNote" style="margin-top:12px">Стол будет закреплён за вами на 2 минуты, пока вы подтверждаете оплату в Kaspi. Депозит засчитывается в счёт.</p>
     </section>
 
     <!-- 3. Ожидание оплаты -->
@@ -323,7 +323,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
     var t = selTable();
     $('toForm').disabled = !t;
     $('pick').innerHTML = t
-      ? '<b>' + (t.type === 'vip' ? t.label : 'Стол ' + t.label) + '</b> · ' + floorName(t) + ' · до ' + t.seats + ' гостей<br>Депозит: <b>' + fmt(t.deposit) + '</b> (идёт в счёт)'
+      ? '<b>' + (t.type === 'vip' ? t.label : 'Стол ' + t.label) + '</b> · ' + floorName(t) + ' · до ' + t.seats + ' гостей' + (state.mode === 'whatsapp' ? '' : '<br>Депозит: <b>' + fmt(t.deposit) + '</b> (идёт в счёт)')
       : 'Выберите этаж и нажмите на свободный стол';
   }
   function loadMap(showLoading) {
@@ -338,7 +338,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
       markClosed(d.closedDates);
       if (d.closed && !state.closedShown) { state.closedShown = true; toast('На эту дату бронирование закрыто'); } else if (!d.closed) { state.closedShown = false; }
       markDate();
-      state.data = d; state.hold = d.holdSeconds;
+      state.data = d; state.hold = d.holdSeconds; state.mode = d.mode; state.wa = d.whatsapp; applyMode();
       var t = selTable();
       if (state.sel && (!t || t.state !== 'free')) { toast('Этот стол только что заняли — выберите другой'); state.sel = null; }
       render(); updatePick(); $('map').classList.remove('loading');
@@ -396,16 +396,33 @@ fbq('init','2143626936474556');fbq('track','PageView');
   $('fBirth').max = localToday();
 
   function formErr(m) { var e = $('formErr'); e.textContent = m; e.style.display = 'block'; }
+  function applyMode() {
+    if (state.mode !== 'whatsapp') return;
+    $('phoneLbl').textContent = 'Ваш номер телефона';
+    $('phoneHint').textContent = 'Администратор свяжется с вами в WhatsApp для подтверждения.';
+    $('pay').textContent = 'Бронь в WhatsApp';
+    $('holdNote').textContent = 'Откроется WhatsApp с готовым сообщением — останется нажать «Отправить». Администратор подтвердит бронь.';
+  }
+  function waSubmit(name, phone, birth, guests) {
+    var t = selTable();
+    var tl = t.type === 'vip' ? t.label : 'Стол ' + t.label;
+    var msg = 'Здравствуйте! Хочу забронировать:\n📅 ' + dlabel(state.date) + ', ' + state.time + '\n🪑 ' + tl + ' (' + floorName(t) + ')\n👥 Гостей: ' + guests +
+      '\n🙂 Имя: ' + name + '\n📞 Телефон: ' + phone + '\n🎂 Дата рождения: ' + birth.split('-').reverse().join('.') +
+      (state.bday === 'yes' ? '\n🎈 Есть именинник в компании' : '');
+    if (window.chechilTrack) chechilTrack('Lead', { content_name: 'table_booking_wa', value: t.deposit, currency: 'KZT' });
+    window.location.href = 'https://wa.me/' + state.wa + '?text=' + encodeURIComponent(msg);
+  }
   $('pay').onclick = function () {
     var name = $('fName').value.trim(), phone = $('fPhone').value.trim(), birth = $('fBirth').value, guests = parseInt($('fGuests').value, 10);
     if (!state.time) return formErr('Выберите время прихода');
     if (name.length < 2) return formErr('Укажите имя');
-    if (phone.replace(/\D/g, '').length < 10) return formErr('Введите номер телефона, привязанный к Kaspi');
+    if (phone.replace(/\D/g, '').length < 10) return formErr(state.mode === 'whatsapp' ? 'Введите номер телефона' : 'Введите номер телефона, привязанный к Kaspi');
     if (!guests || guests < 1) return formErr('Укажите, сколько человек придёт');
     if (guests > 50) return formErr('Для компании больше 50 человек позвоните нам');
     if (!birth) return formErr('Укажите дату рождения');
     try { localStorage.setItem('chechil_guest', JSON.stringify({ n: name, p: phone, b: birth })); } catch (e) {}
     $('formErr').style.display = 'none';
+    if (state.mode === 'whatsapp') return waSubmit(name, phone, birth, guests);
     var btn = $('pay'); btn.disabled = true; btn.textContent = 'Выставляем счёт…';
     var eventId = window.chechilFb ? chechilFb.id() : String(Date.now());
     var t = selTable();

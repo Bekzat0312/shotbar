@@ -63,6 +63,8 @@ const DEFAULTS = {
   META_CAPI_TOKEN: '',              // секрет — Events Manager → Settings → Conversions API
   META_TEST_EVENT_CODE: '',          // для проверки в Test Events (потом очистить)
   // --- тест броней ---
+  BOOKING_MODE: 'kaspi',            // kaspi = оплата депозита Kaspi; whatsapp = кнопка ведёт в WhatsApp с заполненными данными
+  BOOKING_WHATSAPP: '',             // номер WhatsApp для режима whatsapp (7701XXXXXXX)
   BOOKING_TEST: 'off',
   BOOKING_DEPOSIT_TABLE: '5000',    // депозит за обычный стол, ₸
   BOOKING_DEPOSIT_VIP: '20000',     // депозит за VIP, ₸

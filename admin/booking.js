@@ -24,7 +24,15 @@ async function renderBookingPage() {
   const card = (title, body) => `<div style="background:#fff;border:1px solid #eee;border-radius:14px;padding:18px;margin-bottom:16px"><h3 style="margin:0 0 14px;font-size:15px">${title}</h3>${body}</div>`;
   const inp = 'padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px';
 
+  const wa = op.BOOKING_MODE === 'whatsapp';
   content.innerHTML = `<div style="max-width:720px;margin:0 auto">
+    ${card('🔀 Способ брони на сайте',
+      `<div style="font-size:12px;color:#999;margin-bottom:10px">Kaspi — гость вносит депозит. WhatsApp — гость выбирает стол/дату/время, кнопка «Бронь» открывает WhatsApp с готовым сообщением (без оплаты, стол на сайте не блокируется).</div>
+       <select id="bk-BOOKING_MODE" style="${inp};min-width:240px;margin-bottom:12px"><option value="kaspi"${wa ? '' : ' selected'}>💳 Оплата депозита через Kaspi</option><option value="whatsapp"${wa ? ' selected' : ''}>💬 Бронь через WhatsApp</option></select>
+       <div><label style="display:block;font-weight:600;font-size:13px;margin-bottom:4px">Номер WhatsApp</label>
+       <input id="bk-BOOKING_WHATSAPP" type="tel" value="${escH(op.BOOKING_WHATSAPP || '')}" placeholder="77011234567" style="${inp};width:200px"></div>
+       <div style="font-size:11px;color:#999;margin:3px 0 12px">В международном формате, только цифры (например 77011234567).</div>
+       <button class="btn btn-y" onclick="saveBookingMode()" style="padding:11px 20px">💾 Сохранить</button>`)}
     ${card('💰 Сумма брони и сроки',
       num('BOOKING_DEPOSIT_TABLE', 'Депозит за обычный стол', 'идёт в счёт клиента; сумма выставляется в Kaspi', '₸') +
       num('BOOKING_DEPOSIT_VIP', 'Депозит за VIP', '', '₸') +
@@ -77,6 +85,13 @@ async function _saveBookingKeys(payload, okMsg) {
     notify(okMsg);
     return true;
   } catch (e) { notify('⚠️ ' + e.message); return false; }
+}
+
+async function saveBookingMode() {
+  const mode = document.getElementById('bk-BOOKING_MODE').value;
+  const wa = (document.getElementById('bk-BOOKING_WHATSAPP').value || '').replace(/\D/g, '');
+  if (mode === 'whatsapp' && wa.length < 10) return notify('⚠️ Укажите номер WhatsApp');
+  if (await _saveBookingKeys({ BOOKING_MODE: mode, BOOKING_WHATSAPP: wa }, 'Способ брони сохранён ✓')) renderBookingPage();
 }
 
 async function saveBookingSettings() {

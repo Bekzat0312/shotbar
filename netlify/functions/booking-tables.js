@@ -13,7 +13,9 @@ exports.handler = async (event) => {
     const occ = o.state;
     const c = bookings.config;
     const deposit = { table: bookings.depositFor('table'), vip: bookings.depositFor('vip') };
-    return json(200, { ok: true, date, today: bookings.todayLocal(), maxDays: bookings.maxDays(), floors: c.floors, deposit, holdSeconds: bookings.holdSeconds(),
+    const mode = settings.get('BOOKING_MODE') === 'whatsapp' && String(settings.get('BOOKING_WHATSAPP') || '').replace(/\D/g, '').length >= 10 ? 'whatsapp' : 'kaspi';
+    const whatsapp = mode === 'whatsapp' ? String(settings.get('BOOKING_WHATSAPP')).replace(/\D/g, '') : '';
+    return json(200, { ok: true, mode, whatsapp, date, today: bookings.todayLocal(), maxDays: bookings.maxDays(), floors: c.floors, deposit, holdSeconds: bookings.holdSeconds(),
       closed, closedDates: bookings.closedDates(), stayMinutes: bookings.STAY_MIN, lastTime: '20:00',
       tables: c.tables.map((t) => ({ ...t, state: closed ? 'closed' : (occ[t.id] || 'free'), deposit: bookings.depositFor(t.type, t), busy: o.busy[t.id] || [] })) });
   } catch (e) {
