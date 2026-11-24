@@ -135,6 +135,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
       <div class="floors" id="floors"></div>
       <div class="zoombar"><button id="zoomBtn" type="button">🔍 Увеличить схему</button></div>
       <div class="mapwrap" id="mapwrap"><div class="map loading" id="map"></div></div>
+      <div class="hint" style="margin:0 0 8px;padding:9px 11px;background:#fff7e0;border-radius:10px;color:#7a5a00">⚠️ Сайт не видит реальные брони из зала и по телефону — стол может быть уже занят. Доступность стола уточняйте у менеджера.</div>
       <div class="pick" id="pick">Выберите этаж и нажмите на свободный стол</div>
       <div class="row">
         <a class="btn ghost" href="menu.html" target="_blank" rel="noopener">Меню</a>
@@ -149,7 +150,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
       <div class="summary" id="sum"></div>
       <label>Во сколько придёте?</label>
       <div class="times" id="times"></div>
-      <div class="hint">Стол держим за вами 2 часа с этого времени. Время прихода: 12:00, 14:00, 16:00, 18:00, 20:00. Неактивное время — стол на него уже занят.</div>
+      <div class="hint">Стол держим за вами 2 часа с этого времени. Время прихода: 12:00, 14:00, 16:00, 18:00, 20:00. Неактивное время — стол на него уже занят.<br>⚠️ Сайт не видит все брони — доступность стола уточняйте у менеджера в WhatsApp.</div>
       <div id="bdayAsk" style="display:none">
         <label>🎂 Есть ли в компании именинник?</label>
         <div class="yn"><button type="button" id="bdYes">Да</button><button type="button" id="bdNo">Нет</button></div>
@@ -385,7 +386,7 @@ fbq('init','2143626936474556');fbq('track','PageView');
   // ----- форма -----
   $('toForm').onclick = function () {
     var t = selTable(); if (!t) return;
-    $('sum').innerHTML = '📅 ' + dlabel(state.date) + '<br>🪑 ' + (t.type === 'vip' ? t.label : 'Стол ' + t.label) + ' · ' + floorName(t) + ' · до ' + t.seats + ' гостей<br>💰 Депозит ' + fmt(t.deposit);
+    $('sum').innerHTML = '📅 ' + dlabel(state.date) + '<br>🪑 ' + (t.type === 'vip' ? t.label : 'Стол ' + t.label) + ' · ' + floorName(t) + ' · до ' + t.seats + ' гостей' + (state.mode === 'whatsapp' ? '' : '<br>💰 Депозит ' + fmt(t.deposit));
     $('formErr').style.display = 'none';
     buildTimes();
     show('s2');
