@@ -3,12 +3,6 @@
 body{font-family:'Onest',system-ui,sans-serif;background:#0B0B0C;color:#1a1a18;min-height:100vh}
 :root{--y:#B20305;--y-hi:#E21220;--on-y:#F2EFEA;--dk:#0B0B0C;--wine:#5A0710;--milk:#F2EFEA;--r:8px;--rl:12px}
 @font-face{font-family:'Enthalpy 298';src:url('fonts/shotbar/Enthalpy298-Regular.ttf') format('truetype');font-display:swap}
-@font-face{font-family:'Mabry Pro';src:url('fonts/MabryPro-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Mabry Pro';src:url('fonts/MabryPro-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:'Gilroy';src:url('fonts/gilroy/Gilroy-Semibold.woff') format('woff');font-weight:600;font-style:normal;font-display:swap}
-@font-face{font-family:'Gilroy';src:url('fonts/gilroy/Gilroy-Bold.woff') format('woff');font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:'Gilroy';src:url('fonts/gilroy/Gilroy-Extrabold.woff') format('woff');font-weight:800;font-style:normal;font-display:swap}
-@font-face{font-family:'Gilroy';src:url('fonts/gilroy/Gilroy-Black.woff') format('woff');font-weight:900;font-style:normal;font-display:swap}
 
 /* LOGIN */
 #login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
