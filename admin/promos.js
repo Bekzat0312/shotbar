@@ -293,10 +293,13 @@ function showDailyPromoModal(d) {
       </div>
       <div class="fr">
         <div class="fg"><label>Иконка (emoji)</label><input id="dp-icon" value="${escH(d?.icon||'🔥')}" maxlength="4" placeholder="🔥"></div>
-        <div class="fg"><label>Бейдж (напр. −50%)</label><input id="dp-badge" value="${escH(d?.badge||'')}" placeholder="−50%"></div>
+        <div class="fg"><label>Бейдж / вход</label><input id="dp-badge" value="${escH(d?.badge||'')}" placeholder="2+1 · вход свободный · столы по брони"></div>
       </div>
-      <div class="fg"><label>Название *</label><input id="dp-name" value="${escH(d?.name||'')}" placeholder="Пивной вторник"></div>
-      <div class="fg"><label>Описание</label><input id="dp-desc" value="${escH(d?.desc||'')}" placeholder="Пиво за полцены!"></div>
+      <div class="fr">
+        <div class="fg"><label>Название *</label><input id="dp-name" value="${escH(d?.name||'')}" placeholder="Red Night"></div>
+        <div class="fg"><label>Старт</label><input id="dp-time" type="time" value="${escH(d?.time||'')}"></div>
+      </div>
+      <div class="fg"><label>Описание (строка настроения)</label><input id="dp-desc" value="${escH(d?.desc||'')}" placeholder="DJ set, красный дресс-код"></div>
       <div><button type="button" class="promo-logic-btn" style="width:100%;justify-content:center" onclick="togglePromoLogic(this)">📋 Приоритет и логика ▼</button>${promoLogicHtml()}</div>
     </div>
     <div class="mf"><button class="btn" onclick="closeMo()">Отмена</button><button class="btn btn-y" onclick="saveDailyPromo()">Сохранить</button></div>`;
@@ -313,6 +316,7 @@ function saveDailyPromo() {
     name,
     desc:  document.getElementById('dp-desc').value.trim(),
     badge: document.getElementById('dp-badge').value.trim(),
+    time:  (document.getElementById('dp-time')?.value || '').trim(),
   };
   const isNew = !_editDailyId;
   if (_editDailyId) {

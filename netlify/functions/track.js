@@ -3,7 +3,7 @@
 const blobs = require('./lib/blobs');
 
 const STORE = 'site-stats';
-const ALLOWED_EVENTS = new Set(['whatsapp_click', 'instagram_dm_click', 'page_view', 'delivery_click', 'menu_click', 'quiz_click']);
+const ALLOWED_EVENTS = new Set(['whatsapp_click', 'instagram_dm_click', 'page_view', 'delivery_click', 'menu_click', 'quiz_click', 'call_click', 'gis_click', 'afisha_click']);
 
 exports.handler = async (event) => {
   const headers = { 'content-type': 'application/json', 'access-control-allow-origin': '*' };

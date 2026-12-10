@@ -139,8 +139,31 @@ function renderIndexPage() {
   const s = indexSettings;
   document.getElementById('content').innerHTML = `
   <div class="promo-section">
-    <div class="promo-page-title">🏠 Главная страница</div>
+    <div class="promo-page-title">🔗 Таплинк</div>
     <div class="promo-page-sub">Управление ссылками и кнопками. После сохранения нажмите «Экспорт JSON → 🚀 Экспорт в GitHub»</div>
+
+    <!-- Контакты таплинка -->
+    <div class="promo-card">
+      <div class="promo-card-hdr">
+        <div class="promo-card-icon">📍</div>
+        <div class="promo-card-info">
+          <div class="promo-card-title">Контакты и часы</div>
+          <div class="promo-card-sub">Строка под логотипом, кнопка «Позвонить», адрес и статус «Открыто»</div>
+        </div>
+      </div>
+      <div class="promo-fields">
+        <div><label>Строка настроения</label><input id="is-tagline" value="${escH(s.tagline||'')}" placeholder="Уральск, после полуночи"></div>
+        <div class="fr">
+          <div><label>Телефон</label><input id="is-phone" value="${escH(s.phone||'')}" placeholder="+77000000000"></div>
+          <div><label>Адрес</label><input id="is-address" value="${escH(s.address||'')}" placeholder="Уральск, ул. …"></div>
+        </div>
+        <div class="fr">
+          <div><label>Открываемся</label><input id="is-hoursOpen" type="time" value="${escH(s.hoursOpen||'18:00')}"></div>
+          <div><label>Закрываемся</label><input id="is-hoursClose" type="time" value="${escH(s.hoursClose||'04:00')}"></div>
+        </div>
+        <div><label>Часы — текст в подвале</label><input id="is-hoursText" value="${escH(s.hoursText||'')}" placeholder="Ежедневно с 18:00 до последнего гостя"></div>
+      </div>
+    </div>
 
     <!-- WhatsApp -->
     <div class="promo-card">
@@ -419,6 +442,13 @@ function getBanners() {
 function saveIndexPage() {
   const g = id => document.getElementById(id);
   indexSettings = {
+    ...indexSettings, // сохраняем поля, которых нет в форме
+    tagline:   g('is-tagline')?.value.trim() ?? indexSettings.tagline,
+    phone:     g('is-phone')?.value.trim() ?? indexSettings.phone,
+    address:   g('is-address')?.value.trim() ?? indexSettings.address,
+    hoursOpen: g('is-hoursOpen')?.value || indexSettings.hoursOpen,
+    hoursClose:g('is-hoursClose')?.value || indexSettings.hoursClose,
+    hoursText: g('is-hoursText')?.value.trim() ?? indexSettings.hoursText,
     whatsapp:       g('is-whatsapp').value.trim(),
     whatsappTitle:  g('is-waTitle').value.trim(),
     whatsappDesc:   g('is-waDesc').value.trim(),

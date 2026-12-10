@@ -3,8 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/png" href="/img/fav_j0lcfp.png">
-<title>CHECHIL — Панель управления</title>
+<link rel="icon" type="image/png" href="/img/shotbar/favicon.png">
+<title>SHOT BAR — Панель управления</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
 document.addEventListener('contextmenu', e => {
   e.preventDefault();
@@ -28,7 +31,8 @@ document.addEventListener('keydown', e => {
 <div id="login-screen" style="display:none">
   <div class="login-wrap">
     <div class="login-logo">
-      <div class="login-logo-text">CHECHIL <span>CMS</span></div>
+      <img src="/img/shotbar/logo.png" alt="SHOT BAR" width="1100" height="424">
+      <div class="login-logo-text">Панель <span>бара</span></div>
       <div class="login-logo-sub">Панель управления</div>
     </div>
     <div class="login-card">
@@ -63,22 +67,22 @@ document.addEventListener('keydown', e => {
   <div class="sb">
     <div class="sb-logo">
       <div>
-        <div class="sb-logo-text">CHECHIL <span>CMS</span></div>
-        <div class="sb-logo-sub">Управление меню</div>
+        <div class="sb-logo-text"><img src="/img/shotbar/glass.png" alt="" width="600" height="684">SHOT <span>BAR</span></div>
+        <div class="sb-logo-sub">Уральск · панель управления</div>
       </div>
       <button class="logout-btn" onclick="logout()">Выйти</button>
     </div>
     <nav class="sb-nav" aria-label="Разделы CMS">
       <button type="button" class="sbn-item" id="tab-dashboard" onclick="switchTab('dashboard')"><span class="sbn-em" aria-hidden="true">📊</span> Дашборд</button>
       <div class="sbn-section" id="sbn-sec-menu">Меню</div>
-      <button type="button" class="sbn-item active" id="tab-kitchen" onclick="switchTab('kitchen')"><span class="sbn-em" aria-hidden="true">🍽</span> Кухня</button>
-      <button type="button" class="sbn-item" id="tab-bar" onclick="switchTab('bar')"><span class="sbn-em" aria-hidden="true">🍺</span> Бар</button>
+      <button type="button" class="sbn-item active" id="tab-kitchen" onclick="switchTab('kitchen')"><span class="sbn-em" aria-hidden="true">🍟</span> Кухня</button>
+      <button type="button" class="sbn-item" id="tab-bar" onclick="switchTab('bar')"><span class="sbn-em" aria-hidden="true">🥃</span> Бар</button>
       <div class="sbn-section" id="sbn-sec-mkt">Маркетинг</div>
-      <button type="button" class="sbn-item" id="tab-promos" onclick="switchTab('promos')"><span class="sbn-em" aria-hidden="true">🔥</span> Акции</button>
+      <button type="button" class="sbn-item" id="tab-promos" onclick="switchTab('promos')"><span class="sbn-em" aria-hidden="true">🔴</span> Афиша и акции</button>
       <button type="button" class="sbn-item" id="tab-clients" onclick="switchTab('clients')"><span class="sbn-em" aria-hidden="true">👥</span> Клиенты</button>
       <button type="button" class="sbn-item" id="tab-promocodes" onclick="switchTab('promocodes')"><span class="sbn-em" aria-hidden="true">🎟</span> Промокоды</button>
       <div class="sbn-section" id="sbn-sec-settings">Настройки</div>
-      <button type="button" class="sbn-item" id="tab-index" onclick="switchTab('index')"><span class="sbn-em" aria-hidden="true">🏠</span> Сайт</button>
+      <button type="button" class="sbn-item" id="tab-index" onclick="switchTab('index')"><span class="sbn-em" aria-hidden="true">🔗</span> Таплинк</button>
       <button type="button" class="sbn-item" id="tab-booking" onclick="switchTab('booking')"><span class="sbn-em" aria-hidden="true">🪑</span> Брони</button>
       <button type="button" class="sbn-item" id="tab-bkbot" onclick="switchTab('bkbot')"><span class="sbn-em" aria-hidden="true">📨</span> Бот броней</button>
       <button type="button" class="sbn-item" id="tab-bot" onclick="switchTab('bot')"><span class="sbn-em" aria-hidden="true">🤖</span> Бот</button>
