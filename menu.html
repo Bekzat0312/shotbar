@@ -7,15 +7,15 @@
 <meta name="description" content="Меню SHOT BAR в Уральске: шоты, сеты, коктейли, крепкое, пиво, кальян и закуски. Цены в тенге.">
 <meta name="theme-color" content="#0B0B0C">
 <meta property="og:title" content="Шот-карта — SHOT BAR Уральск">
-<meta property="og:image" content="/img/shotbar/icon-512.png">
-<link rel="icon" type="image/png" href="/img/shotbar/favicon.png">
-<link rel="apple-touch-icon" href="/img/shotbar/apple-touch-icon.png">
+<meta property="og:image" content="img/shotbar/icon-512.png">
+<link rel="icon" type="image/png" href="img/shotbar/favicon.png">
+<link rel="apple-touch-icon" href="img/shotbar/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" href="/fonts/shotbar/Enthalpy298-Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/css/shotbar.css?v=1">
+<link rel="preload" href="fonts/shotbar/Enthalpy298-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="css/shotbar.css?v=1">
 <style>
 .wrap{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:0 16px calc(48px + env(safe-area-inset-bottom))}
 
@@ -78,10 +78,10 @@
 <div class="wrap">
   <header class="top">
     <div class="top-row">
-      <a class="back" href="/" aria-label="На главную">
+      <a class="back" href="./" aria-label="На главную">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Назад
       </a>
-      <img class="top-logo" src="/img/shotbar/logo.png" alt="SHOT BAR" width="1100" height="424">
+      <img class="top-logo" src="img/shotbar/logo.png" alt="SHOT BAR" width="1100" height="424">
       <span class="top-spacer"></span>
     </div>
     <div class="tabs" role="tablist" aria-label="Раздел меню">
@@ -97,12 +97,12 @@
         <h1 class="display" id="h1">Шот-<span class="neon">карта</span></h1>
         <p class="head-mood mood" id="h1-mood">Третий шот за счёт бара — по вторникам</p>
       </div>
-      <img class="head-glass" src="/img/shotbar/glass.png" alt="" width="600" height="684">
+      <img class="head-glass" src="img/shotbar/glass.png" alt="" width="600" height="684">
     </div>
     <div id="promo"></div>
     <div id="list"><div class="empty">Наливаем…</div></div>
     <p class="note">Цены в тенге · 18+</p>
-    <img class="foot-mark" src="/img/shotbar/mark.png" alt="" width="400" height="459">
+    <img class="foot-mark" src="img/shotbar/mark.png" alt="" width="400" height="459">
   </main>
 </div>
 
@@ -126,7 +126,7 @@
     if(!p) return;
     var a=el('div','promo');
     var ICONS={'🎤':'07_karaoke','🥃':'02_shots','🎵':'05_dj','💨':'03_hookah','🔴':'05_dj','🎧':'05_dj','🎲':'08_guests'};
-    var ic=document.createElement('img'); ic.alt=''; ic.src='/img/shotbar/icons/'+(ICONS[p.icon]||'04_afisha')+'.png';
+    var ic=document.createElement('img'); ic.alt=''; ic.src='img/shotbar/icons/'+(ICONS[p.icon]||'04_afisha')+'.png';
     var t=el('div'); t.appendChild(el('b',null,'Сегодня · '+p.name)); if(p.desc) t.appendChild(el('span',null,p.desc+(p.time?' · с '+p.time:'')));
     a.appendChild(ic); a.appendChild(t); box.appendChild(a);
   }
@@ -201,7 +201,7 @@
     if(!visible(DATA.kitchen).length) $('tab-kitchen').hidden=true;
     renderPromo(); render();
   }
-  fetch('/menu.json?_='+Date.now()).then(function(r){return r.json()}).then(boot)
+  fetch('menu.json?_='+Date.now()).then(function(r){return r.json()}).then(boot)
     .catch(function(){ $('list').textContent=''; $('list').appendChild(el('div','empty','Меню не загрузилось. Обнови страницу')); });
 })();
 </script>
