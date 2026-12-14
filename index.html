@@ -73,6 +73,29 @@
 .credit{margin-top:22px;font-size:11px;color:var(--faint)}
 .credit a{color:var(--muted)}
 
+/* ── акции ── */
+button.link{width:100%;text-align:left}
+.sheet{width:min(460px,calc(100% - 24px));max-height:min(86vh,86dvh);margin:auto;padding:0 16px 20px;overflow-y:auto;overscroll-behavior:contain;
+  border-radius:22px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text)}
+.sheet::backdrop{background:rgba(5,5,6,.78)}
+.sheet[open]{animation:rise-in .35s var(--ease)}
+@keyframes rise-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.sheet-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 8px;background:var(--surface)}
+.sheet-head h2{font-size:34px}
+.sheet-x{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line-strong);font-size:22px;line-height:1}
+.sheet h3{margin:16px 0 8px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.offer{display:flex;gap:13px;padding:14px;margin-bottom:8px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+a.offer:active{transform:scale(.985)}
+.offer.now{border-color:rgba(226,18,32,.55);background:linear-gradient(150deg,rgba(178,3,5,.28),var(--surface-2) 70%)}
+.offer>img{width:30px;height:30px;flex:none}
+.offer-main{flex:1;min-width:0}
+.offer-t{display:block;font-weight:600;font-size:15.5px}
+.offer-when{display:block;font-size:12px;color:var(--neon);margin-top:2px}
+.offer-d{display:block;font-size:13.5px;line-height:1.45;color:var(--chrome);margin-top:5px}
+.offer-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.offer-tags span{font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--wine)}
+.offer-go{display:block;margin-top:10px;font-size:13.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
 .reveal{opacity:0;transform:translateY(10px);animation:rise .7s var(--ease) forwards}
 @keyframes rise{to{opacity:1;transform:none}}
 </style>
@@ -111,6 +134,11 @@
       <span class="link-txt"><span class="link-t" id="l-menu-t">Шот-карта</span><span class="link-d" id="l-menu-d">Шоты, коктейли, кальян</span></span>
       <svg class="link-arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
     </a>
+    <button class="link" id="l-promo" type="button" aria-haspopup="dialog" data-ev="afisha_click">
+      <span class="link-ic"><img src="img/shotbar/icons/06_promo.png" alt=""></span>
+      <span class="link-txt"><span class="link-t">Акции</span><span class="link-d">День рождения, четверг, воскресенье</span></span>
+      <svg class="link-arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
     <a class="link" id="l-gis" href="https://2gis.kz/uralsk" target="_blank" rel="noopener" data-ev="gis_click">
       <span class="link-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#F2EFEA" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4" fill="#E21220" stroke="none"/></svg></span>
       <span class="link-txt"><span class="link-t">Как добраться</span><span class="link-d" id="l-gis-d">Маршрут в 2ГИС</span></span>
@@ -126,6 +154,17 @@
     <div class="credit"><a href="https://www.instagram.com/bekzatoffi/" target="_blank" rel="noopener">Сайт — Бекзат Габдушев</a></div>
   </footer>
 </main>
+
+<dialog class="sheet" id="promos" aria-labelledby="promos-title">
+  <div class="sheet-head">
+    <h2 class="display" id="promos-title">Акции <span class="neon">бара</span></h2>
+    <button class="sheet-x" id="promos-x" type="button" aria-label="Закрыть">×</button>
+  </div>
+  <h3>Весь год</h3>
+  <div id="promos-main"></div>
+  <h3>По дням недели</h3>
+  <div id="promos-days"></div>
+</dialog>
 
 <script>
 (function(){
@@ -170,7 +209,7 @@
     desc:'Торт и цветы от ONE LOVE, фирменные шоты от бара',
     meta:[['На весь счёт','−10%'],['Обслуживание','0%']]};
   var PROMO_DAYS={
-    4:{icon:'02_shots',title:'Шотный четверг',desc:'Сегодня вечер шотов — собирай своих',meta:[['Обслуживание','0%']]},
+    4:{icon:'02_shots',title:'Шотный четверг',desc:'Вечер шотов — собирай своих',meta:[['Обслуживание','0%']]},
     0:{icon:'08_guests',title:'Похмельное воскресенье',desc:'Неспешный вечер после бурных выходных',meta:[['Обслуживание','0%']]}
   };
 
@@ -192,6 +231,37 @@
     });
     $('tonight').hidden=false;
   }
+
+  // Раздел «Акции»: берёт те же PROMO_*, что и карточка дня — править только там
+  function offer(p,when,now,href){
+    var el=function(tag,cls,txt){var e=document.createElement(tag); if(cls) e.className=cls; if(txt) e.textContent=txt; return e;};
+    var box=el(href?'a':'div','offer'+(now?' now':''));
+    if(href) box.href=href;
+    var ic=el('img'); ic.alt=''; ic.src='img/shotbar/icons/'+p.icon+'.png';
+    var main=el('span','offer-main');
+    main.appendChild(el('span','offer-t',p.title));
+    main.appendChild(el('span','offer-when',now?'Сегодня':when));
+    main.appendChild(el('span','offer-d',p.desc));
+    var tags=el('span','offer-tags');
+    p.meta.forEach(function(m){ tags.appendChild(el('span','',m[0]+' '+m[1])); });
+    main.appendChild(tags);
+    if(href) main.appendChild(el('span','offer-go','Получить подарок'));
+    box.appendChild(ic); box.appendChild(main);
+    return box;
+  }
+
+  function renderPromoList(){
+    var today=barDay(Date.now()).getDay();
+    $('promos-main').textContent=''; $('promos-days').textContent='';
+    $('promos-main').appendChild(offer(PROMO_MAIN,'Для именинников',false,'quiz.html'));
+    [[4,'Каждый четверг'],[0,'Каждое воскресенье']].forEach(function(d){
+      $('promos-days').appendChild(offer(PROMO_DAYS[d[0]],d[1],today===d[0]));
+    });
+  }
+
+  $('l-promo').addEventListener('click',function(){ renderPromoList(); $('promos').showModal(); });
+  $('promos-x').addEventListener('click',function(){ $('promos').close(); });
+  $('promos').addEventListener('click',function(e){ if(e.target===this) this.close(); }); // тап по затемнению
 
   function apply(data){
     var s=(data&&data.indexSettings)||{};

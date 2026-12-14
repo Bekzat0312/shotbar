@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "quiz.html"
+        ],
+        "createdAt": "2026-12-14T13:11:39.341Z",
+        "reason": "agent: intentional brand film grain at 7% opacity from css/shotbar.css, same on index and menu"
+      }
+    ]
+  }
+}
