@@ -9,7 +9,7 @@ body{font-family:'Onest',system-ui,sans-serif;background:#0B0B0C;color:#1a1a18;m
 .login-wrap{width:340px}
 .login-logo{text-align:center;margin-bottom:32px}
 .login-logo-text{font-family:'Enthalpy 298',sans-serif;font-size:30px;letter-spacing:1px;color:var(--milk)}
-.login-logo img{width:200px;margin:0 auto 10px;display:block}
+.login-logo img{width:200px;height:auto;margin:0 auto 10px;display:block}
 .login-logo-text span{color:var(--y-hi)}
 .login-logo-sub{font-size:11px;color:rgba(255,255,255,.3);margin-top:4px;letter-spacing:1.5px;text-transform:uppercase}
 .login-card{background:#fff;border-radius:var(--rl);padding:28px 24px}
