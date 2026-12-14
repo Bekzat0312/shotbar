@@ -89,16 +89,14 @@
     <div class="status" id="status"><i></i><span id="status-txt">Ежедневно с 18:00</span></div>
   </header>
 
+  <!-- Акция дня: меняется сама по дню недели, тексты в PROMO_* ниже -->
   <section class="tonight reveal" style="animation-delay:.08s" id="tonight" aria-labelledby="tonight-title" hidden>
     <div class="tonight-ghost" id="tonight-ghost" aria-hidden="true"></div>
-    <div class="eyebrow"><b>Сегодня</b> <span id="tonight-date"></span></div>
-    <img class="tonight-icon" id="tonight-icon" src="img/shotbar/icons/02_shots.png" alt="">
+    <div class="eyebrow"><b id="tonight-kicker"></b> <span id="tonight-date"></span></div>
+    <img class="tonight-icon" id="tonight-icon" src="img/shotbar/icons/06_promo.png" alt="">
     <h2 class="tonight-title display" id="tonight-title"></h2>
     <p class="tonight-desc mood" id="tonight-desc"></p>
-    <div class="tonight-meta">
-      <div><span>Старт</span><strong id="tonight-time"></strong></div>
-      <div><span id="tonight-badge-l">Вход</span><strong id="tonight-badge"></strong></div>
-    </div>
+    <div class="tonight-meta" id="tonight-meta"></div>
   </section>
 
   <a class="cta reveal" style="animation-delay:.14s" id="cta" href="https://wa.me/77051855588" target="_blank" rel="noopener" data-ev="whatsapp_click">
@@ -134,7 +132,6 @@
   var DAYS=['ВС','ПН','ВТ','СР','ЧТ','ПТ','СБ'];
   var DAYS_FULL=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
   var MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-  var ICONS={'🎤':'07_karaoke','🥃':'02_shots','🎵':'05_dj','💨':'03_hookah','🔴':'05_dj','🎧':'05_dj','🎲':'08_guests','🔥':'06_promo','%':'06_promo'};
   var $=function(id){return document.getElementById(id)};
   var setText=function(id,v){var el=$(id); if(el&&v!=null&&v!=='') el.textContent=v;};
   var safeUrl=function(u){u=String(u||'').trim(); return /^(https?:|tel:|mailto:|\/|[\w-]+\.html)/i.test(u)?u:'';};
@@ -168,27 +165,32 @@
     return frag;
   }
 
-  function renderTonight(daily){
-    var bd=barDay(Date.now()), today=bd.getDay();
-    var byDay={}; (daily||[]).forEach(function(p){ var d=+p.day%7; byDay[d]=p; });
+  // Главная акция — в обычные дни; у четверга (4) и воскресенья (0) своя
+  var PROMO_MAIN={kicker:'Главная акция',icon:'06_promo',ghost:'−10',title:'День рождения',
+    desc:'Торт и цветы от ONE LOVE, фирменные шоты от бара',
+    meta:[['На весь счёт','−10%'],['Обслуживание','0%']]};
+  var PROMO_DAYS={
+    4:{icon:'02_shots',title:'Шотный четверг',desc:'Сегодня вечер шотов — собирай своих',meta:[['Обслуживание','0%']]},
+    0:{icon:'08_guests',title:'Похмельное воскресенье',desc:'Неспешный вечер после бурных выходных',meta:[['Обслуживание','0%']]}
+  };
 
-    var tp=byDay[today];
-    if(tp){
-      $('tonight').hidden=false;
-      $('tonight-ghost').textContent=DAYS[today];
-      $('tonight-date').textContent='· '+DAYS_FULL[today]+', '+bd.getDate()+' '+MONTHS[bd.getMonth()];
-      var title=$('tonight-title'); title.textContent=''; title.appendChild(splitNeon(tp.name||''));
-      $('tonight-desc').textContent=tp.desc||'';
-      $('tonight-time').textContent=tp.time||'';
-      var badge=String(tp.badge||'').trim(), lab='Вход';
-      if(/брон/i.test(badge)){ lab='Столы'; badge=badge.replace(/^столы\s*/i,''); }
-      else if(/вход/i.test(badge)){ badge=badge.replace(/^вход\s*/i,''); }
-      else if(badge){ lab='Акция'; }
-      else { lab='Столы'; badge='по брони'; }
-      $('tonight-badge-l').textContent=lab;
-      $('tonight-badge').textContent=badge;
-      var ic=ICONS[tp.icon]; if(ic) $('tonight-icon').src='img/shotbar/icons/'+ic+'.png';
-    }
+  function renderPromo(){
+    var bd=barDay(Date.now()), today=bd.getDay();
+    var day=PROMO_DAYS[today], p=day||PROMO_MAIN;
+    $('tonight-kicker').textContent=day?'Сегодня':p.kicker;
+    $('tonight-date').textContent=day?'· '+DAYS_FULL[today]+', '+bd.getDate()+' '+MONTHS[bd.getMonth()]:'· весь год';
+    $('tonight-ghost').textContent=day?DAYS[today]:p.ghost;
+    $('tonight-icon').src='img/shotbar/icons/'+p.icon+'.png';
+    var title=$('tonight-title'); title.textContent=''; title.appendChild(splitNeon(p.title));
+    $('tonight-desc').textContent=p.desc;
+    var meta=$('tonight-meta'); meta.textContent='';
+    p.meta.forEach(function(m){
+      var box=document.createElement('div');
+      var l=document.createElement('span'); l.textContent=m[0];
+      var v=document.createElement('strong'); v.textContent=m[1];
+      box.appendChild(l); box.appendChild(v); meta.appendChild(box);
+    });
+    $('tonight').hidden=false;
   }
 
   function apply(data){
@@ -205,12 +207,12 @@
     if(s.address){ setText('l-gis-d',s.address); setText('f-address',s.address); }
     setText('f-hours',s.hoursText);
     renderStatus(s);
-    renderTonight(((data&&data.promos)||{}).daily);
   }
 
   window.SHOTBAR_APPLY=apply; // для превью/отладки без сервера
   renderStatus({});
-  fetch('menu.json?_='+Date.now()).then(function(r){return r.json()}).then(apply).catch(function(){ renderTonight([]); });
+  renderPromo();
+  fetch('menu.json?_='+Date.now()).then(function(r){return r.json()}).then(apply).catch(function(){});
 })();
 </script>
 </body>
