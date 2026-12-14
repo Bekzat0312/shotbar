@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Шот-карта — SHOT BAR Уральск</title>
-<meta name="description" content="Меню SHOT BAR в Уральске: шоты, сеты, коктейли, крепкое, пиво, кальян и закуски. Цены в тенге.">
+<meta name="description" content="Меню SHOT BAR в Уральске: настойки, коктейли, пиво, вино, крепкое, лимонады, чай и кухня. Цены в тенге.">
 <meta name="theme-color" content="#0B0B0C">
 <meta property="og:title" content="Шот-карта — SHOT BAR Уральск">
 <meta property="og:image" content="img/shotbar/icon-512.png">
@@ -150,7 +150,8 @@
 
       var sec=el('section','sec'); sec.id='c-'+c.id;
       var hd=el('div','sec-h'); hd.appendChild(el('h2','display',c.name));
-      if(c.promoDay!=null && +c.promoDay%7===TODAY) hd.appendChild(el('small',null,'акция сегодня'));
+      var note=[c.note, c.promoDay!=null && +c.promoDay%7===TODAY ? 'акция сегодня' : ''].filter(Boolean).join(' · ');
+      if(note) hd.appendChild(el('small',null,note));
       sec.appendChild(hd);
 
       c.items.filter(function(i){return !i.hidden;}).forEach(function(i){
@@ -163,7 +164,7 @@
         row.appendChild(n); row.appendChild(el('span','item-dots'));
         var p=el('span','item-p');
         if(saleOn(i)){ p.appendChild(el('s',null,fmt(i.price))); p.appendChild(document.createTextNode(fmt(i.salePrice))); }
-        else p.textContent=fmt(i.price);
+        else p.textContent=(i.priceFrom?'от ':'')+fmt(i.price);
         row.appendChild(p); m.appendChild(row);
         if(i.desc) m.appendChild(el('div','item-d',i.desc));
         var v=i.volume||i.weight; if(v) m.appendChild(el('div','item-v',v));

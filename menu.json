@@ -7,45 +7,303 @@
       "hidden": false,
       "items": [
         {
-          "id": 132,
-          "name": "Сет к шотам",
-          "price": 6900,
+          "id": 211,
+          "name": "Сельдь с тёплым картофелем",
+          "price": 2790,
           "hidden": false,
-          "desc": "Крылья, сырные палочки, гренки, фри, три соуса"
+          "desc": "Филе сельди, картофель, маринованный лук"
         },
         {
-          "id": 133,
-          "name": "Куриные крылья",
-          "price": 3200,
+          "id": 212,
+          "name": "Бастурма куриная",
+          "price": 2850,
           "hidden": false,
-          "desc": "Острые или BBQ"
+          "desc": "Вяленое куриное филе, хрен, карнишоны"
         },
         {
-          "id": 134,
-          "name": "Начос",
-          "price": 2900,
+          "id": 213,
+          "name": "Язык говяжий с хреном",
+          "price": 3590,
           "hidden": false,
-          "desc": "С сыром, сальсой и халапеньо"
+          "desc": "Язык говяжий, хрен"
         },
         {
-          "id": 135,
-          "name": "Сырные палочки",
-          "price": 2500,
+          "id": 214,
+          "name": "Ростбиф",
+          "price": 3590,
           "hidden": false,
-          "desc": "Моцарелла в панировке, ягодный соус"
+          "desc": "Говядина, маринованный лук, горчица"
         },
         {
-          "id": 136,
-          "name": "Гренки",
-          "price": 1800,
-          "hidden": false,
-          "desc": "Чесночные, с сырным соусом"
-        },
-        {
-          "id": 137,
-          "name": "Картофель фри",
-          "price": 1500,
+          "id": 215,
+          "name": "Чесночные гренки с соусом",
+          "price": 1250,
           "hidden": false
+        },
+        {
+          "id": 216,
+          "name": "Хрустящие кальмары",
+          "price": 1550,
+          "hidden": false
+        },
+        {
+          "id": 217,
+          "name": "Крылья с соусом яннём",
+          "price": 2990,
+          "hidden": false
+        },
+        {
+          "id": 218,
+          "name": "Крылья хрустящие с соусом",
+          "price": 2990,
+          "hidden": false
+        },
+        {
+          "id": 219,
+          "name": "Пивные креветки жареные",
+          "price": 4050,
+          "hidden": false
+        },
+        {
+          "id": 220,
+          "name": "Куриные стрипсы",
+          "price": 1590,
+          "hidden": false
+        },
+        {
+          "id": 221,
+          "name": "Сырные палочки",
+          "price": 1590,
+          "hidden": false
+        },
+        {
+          "id": 222,
+          "name": "Луковые кольца",
+          "price": 1590,
+          "hidden": false
+        },
+        {
+          "id": 223,
+          "name": "Чесночные гренки с пармезаном",
+          "price": 1590,
+          "hidden": false
+        },
+        {
+          "id": 224,
+          "name": "Мини чебуреки",
+          "price": 2790,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "id": "salaty",
+      "name": "Салаты",
+      "emoji": "🥗",
+      "hidden": false,
+      "items": [
+        {
+          "id": 225,
+          "name": "Салат овощной",
+          "price": 2890,
+          "hidden": false,
+          "desc": "Огурец, помидор, красный лук"
+        },
+        {
+          "id": 226,
+          "name": "Хрустящие баклажаны",
+          "price": 3090,
+          "hidden": false,
+          "desc": "Баклажаны, помидор, кинза"
+        },
+        {
+          "id": 227,
+          "name": "Оливье с сёмгой",
+          "price": 3190,
+          "hidden": false,
+          "desc": "Картофель, морковь, солёный огурец, зелёный горошек, малосольная сёмга, майонез, зелень"
+        },
+        {
+          "id": 228,
+          "name": "Сельдь под шубой",
+          "price": 2890,
+          "hidden": false,
+          "desc": "Сельдь слабосолёная, картофель, морковь, свёкла, репчатый лук, яйцо, майонез"
+        },
+        {
+          "id": 229,
+          "name": "Цезарь: курица / креветка",
+          "price": 3590,
+          "hidden": false,
+          "desc": "Айсберг, сухари, помидоры черри, курица, креветки, пармезан"
+        }
+      ]
+    },
+    {
+      "id": "supy",
+      "name": "Супы",
+      "emoji": "🍲",
+      "hidden": false,
+      "items": [
+        {
+          "id": 230,
+          "name": "Пельмени с грибами",
+          "price": 3190,
+          "hidden": false,
+          "desc": "Пельмени с говядиной, грибы, сметана"
+        },
+        {
+          "id": 231,
+          "name": "Том-ям",
+          "price": 4590,
+          "hidden": false,
+          "desc": "База том-ям, креветки, мидии, кальмары, сёмга, грибы"
+        }
+      ]
+    },
+    {
+      "id": "goryachee",
+      "name": "Горячие блюда",
+      "emoji": "🍳",
+      "hidden": false,
+      "items": [
+        {
+          "id": 232,
+          "name": "Пельмени жареные",
+          "price": 3290,
+          "hidden": false,
+          "desc": "Пельмени с говядиной, сметана"
+        },
+        {
+          "id": 233,
+          "name": "Жареная картошка с луком и грибами",
+          "price": 1990,
+          "hidden": false,
+          "desc": "Картофель, грибы, лук"
+        },
+        {
+          "id": 234,
+          "name": "Жареная требуха",
+          "price": 2690,
+          "hidden": false,
+          "desc": "Говяжий желудок, лук"
+        },
+        {
+          "id": 235,
+          "name": "Рваная говядина с пюре",
+          "price": 3090,
+          "hidden": false,
+          "desc": "Томлёная говядина, картофельное пюре"
+        },
+        {
+          "id": 236,
+          "name": "Курица азия с рисом",
+          "price": 2890,
+          "hidden": false,
+          "desc": "Куриное филе, цукини, огурец, болгарский перец"
+        },
+        {
+          "id": 237,
+          "name": "Бургер говяжий",
+          "price": 3390,
+          "hidden": false,
+          "desc": "Булочка, котлета говяжья, сыр, помидор, солёный огурец, лист салата, бургер-соус, красный лук"
+        },
+        {
+          "id": 238,
+          "name": "Чикен бургер",
+          "price": 2990,
+          "hidden": false,
+          "desc": "Булочка, шницель куриный, помидор, огурец, лист салата, бургер-соус, красный лук"
+        }
+      ]
+    },
+    {
+      "id": "kompaniya",
+      "name": "На компанию",
+      "emoji": "🍖",
+      "hidden": false,
+      "items": [
+        {
+          "id": 239,
+          "name": "Мясной микс",
+          "price": 25000,
+          "hidden": false,
+          "desc": "Курица, говядина, колбаски, утка, овощи гриль, картофельные дольки"
+        },
+        {
+          "id": 240,
+          "name": "Пивная горка",
+          "price": 5990,
+          "hidden": false,
+          "desc": "Сырные палочки, куриные стрипсы, гренки, луковые кольца, крылья BBQ, соус сырный, айоли"
+        }
+      ]
+    },
+    {
+      "id": "solenya",
+      "name": "Соленья и нарезки",
+      "emoji": "🥒",
+      "hidden": false,
+      "items": [
+        {
+          "id": 241,
+          "name": "Ассорти солений",
+          "price": 5790,
+          "hidden": false,
+          "desc": "Солёные огурцы, солёные помидоры, квашеная капуста, маринованные грибы, перец чили"
+        },
+        {
+          "id": 242,
+          "name": "Квашеная капуста",
+          "price": 1590,
+          "hidden": false
+        },
+        {
+          "id": 243,
+          "name": "Шампиньоны маринованные",
+          "price": 2290,
+          "hidden": false
+        },
+        {
+          "id": 244,
+          "name": "Нарезка сало",
+          "price": 1590,
+          "hidden": false,
+          "desc": "Копчёное или солёное на выбор"
+        },
+        {
+          "id": 245,
+          "name": "Хлебная корзина",
+          "price": 1300,
+          "hidden": false
+        },
+        {
+          "id": 246,
+          "name": "Хлебная корзина 0,5",
+          "price": 690,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "id": "deserty",
+      "name": "Десерты",
+      "emoji": "🍰",
+      "hidden": false,
+      "items": [
+        {
+          "id": 247,
+          "name": "Медовик",
+          "price": 1490,
+          "hidden": false
+        },
+        {
+          "id": 248,
+          "name": "Фруктовая нарезка",
+          "price": 3690,
+          "hidden": false,
+          "desc": "Груша, яблоко, апельсин, киви, виноград, банан"
         }
       ]
     }
@@ -53,76 +311,145 @@
   "bar": [
     {
       "id": "shoty",
-      "name": "Шоты",
+      "name": "Настойки",
       "emoji": "🥃",
       "hidden": false,
+      "promoDay": 2,
+      "note": "50 мл",
       "items": [
         {
           "id": 101,
-          "name": "Shot Red",
-          "price": 2000,
-          "hidden": false,
-          "desc": "Фирменный — спроси у бармена",
-          "volume": "40 мл"
+          "name": "Марс",
+          "price": 1300,
+          "hidden": false
         },
         {
           "id": 102,
-          "name": "B-52",
-          "price": 1900,
-          "hidden": false,
-          "desc": "Кофейный ликёр, айриш, трипл-сек",
-          "volume": "40 мл"
+          "name": "Сникерс",
+          "price": 1300,
+          "hidden": false
         },
         {
           "id": 103,
-          "name": "Текила бум",
-          "price": 1700,
-          "hidden": false,
-          "desc": "Текила, тоник, хлопок по столу",
-          "volume": "40 мл"
+          "name": "Баунти",
+          "price": 1300,
+          "hidden": false
         },
         {
           "id": 104,
-          "name": "Зелёный мексиканец",
-          "price": 1600,
-          "hidden": false,
-          "desc": "Пизанг, лайм",
-          "volume": "40 мл"
+          "name": "Нутелла",
+          "price": 1300,
+          "hidden": false
         },
         {
           "id": 105,
-          "name": "Камикадзе",
-          "price": 1600,
-          "hidden": false,
-          "desc": "Водка, трипл-сек, лайм",
-          "volume": "40 мл"
+          "name": "Орео",
+          "price": 1300,
+          "hidden": false
         },
         {
           "id": 106,
-          "name": "Боярский",
-          "price": 1500,
-          "hidden": false,
-          "desc": "Водка, гренадин, капля табаско",
-          "volume": "40 мл"
+          "name": "Пина колада",
+          "price": 1300,
+          "hidden": false
         },
         {
           "id": 107,
-          "name": "Хиросима",
-          "price": 1700,
-          "hidden": false,
-          "desc": "Самбука, бейлис, абсент, гренадин",
-          "volume": "40 мл"
+          "name": "Ананасовый",
+          "price": 1300,
+          "hidden": false
         },
         {
           "id": 108,
-          "name": "Медуза",
-          "price": 1700,
-          "hidden": false,
-          "desc": "Кокосовый ликёр, трипл-сек, бейлис, блю кюрасао",
-          "volume": "40 мл"
+          "name": "Мандариновый",
+          "price": 1300,
+          "hidden": false
+        },
+        {
+          "id": 109,
+          "name": "Лимончелло",
+          "price": 1300,
+          "hidden": false
+        },
+        {
+          "id": 110,
+          "name": "Банановый",
+          "price": 1300,
+          "hidden": false
+        },
+        {
+          "id": 111,
+          "name": "Джин малина",
+          "price": 1300,
+          "hidden": false
+        },
+        {
+          "id": 112,
+          "name": "Вишня коньяк",
+          "price": 1300,
+          "hidden": false
+        },
+        {
+          "id": 113,
+          "name": "Клубника текила",
+          "price": 1300,
+          "hidden": false
+        },
+        {
+          "id": 114,
+          "name": "Клюква джин",
+          "price": 1300,
+          "hidden": false
+        },
+        {
+          "id": 115,
+          "name": "Текила ежевика",
+          "price": 1300,
+          "hidden": false
+        },
+        {
+          "id": 116,
+          "name": "Джин смородина",
+          "price": 1300,
+          "hidden": false
+        },
+        {
+          "id": 117,
+          "name": "Джин вишня",
+          "price": 1300,
+          "hidden": false
+        },
+        {
+          "id": 118,
+          "name": "Джин облепиха",
+          "price": 1300,
+          "hidden": false
+        },
+        {
+          "id": 119,
+          "name": "Джин клубника",
+          "price": 1300,
+          "hidden": false
+        },
+        {
+          "id": 120,
+          "name": "Текила малина",
+          "price": 1300,
+          "hidden": false
+        },
+        {
+          "id": 121,
+          "name": "Клубничный пломбир",
+          "price": 1300,
+          "hidden": false
+        },
+        {
+          "id": 122,
+          "name": "Кофейный",
+          "price": 1300,
+          "hidden": false
         }
-      ],
-      "promoDay": 2
+      ]
     },
     {
       "id": "sety",
@@ -131,17 +458,15 @@
       "hidden": false,
       "items": [
         {
-          "id": 120,
-          "name": "Сет из 5 шотов",
-          "price": 7500,
-          "desc": "Любые пять из шот-карты",
+          "id": 123,
+          "name": "Рулетка",
+          "price": 10000,
           "hidden": false
         },
         {
-          "id": 121,
-          "name": "Сет из 10 шотов",
-          "price": 13900,
-          "desc": "На компанию",
+          "id": 124,
+          "name": "Пробирки",
+          "price": 13000,
           "hidden": false
         }
       ]
@@ -153,177 +478,673 @@
       "hidden": false,
       "items": [
         {
-          "id": 112,
-          "name": "Long Island",
-          "price": 3500,
-          "hidden": false,
-          "desc": "Водка, ром, джин, текила, трипл-сек, кола"
-        },
-        {
-          "id": 113,
-          "name": "Negroni",
-          "price": 3200,
-          "hidden": false,
-          "desc": "Джин, кампари, красный вермут"
-        },
-        {
-          "id": 114,
-          "name": "Aperol Spritz",
-          "price": 3200,
-          "hidden": false,
-          "desc": "Апероль, просекко, содовая"
-        },
-        {
-          "id": 115,
-          "name": "Margarita",
+          "id": 125,
+          "name": "Фиеро тоник",
           "price": 3000,
-          "hidden": false,
-          "desc": "Текила, трипл-сек, лайм"
+          "hidden": false
         },
         {
-          "id": 116,
-          "name": "Cosmopolitan",
+          "id": 126,
+          "name": "Облако",
           "price": 3000,
-          "hidden": false,
-          "desc": "Водка, трипл-сек, клюква, лайм"
+          "hidden": false
         },
         {
-          "id": 117,
-          "name": "Mojito",
-          "price": 2800,
-          "hidden": false,
-          "desc": "Ром, мята, лайм, содовая"
-        }
-      ]
-    },
-    {
-      "id": "krepkoe",
-      "name": "Крепкое",
-      "emoji": "🥂",
-      "hidden": false,
-      "items": [
-        {
-          "id": 118,
-          "name": "Водка",
-          "price": 900,
-          "hidden": false,
-          "volume": "50 мл"
+          "id": 127,
+          "name": "Негрони",
+          "price": 3000,
+          "hidden": false
         },
         {
-          "id": 119,
-          "name": "Текила silver",
+          "id": 128,
+          "name": "Порн стар",
+          "price": 3000,
+          "hidden": false
+        },
+        {
+          "id": 129,
+          "name": "Лонг айленд",
+          "price": 3000,
+          "hidden": false
+        },
+        {
+          "id": 130,
+          "name": "Виски сауэр",
+          "price": 3000,
+          "hidden": false
+        },
+        {
+          "id": 131,
+          "name": "Апероль шприц",
+          "price": 3000,
+          "hidden": false
+        },
+        {
+          "id": 132,
+          "name": "Джин тоник",
+          "price": 3000,
+          "hidden": false
+        },
+        {
+          "id": 133,
+          "name": "Дынный сауэр",
+          "price": 3000,
+          "hidden": false
+        },
+        {
+          "id": 134,
+          "name": "Безалкогольный коктейль",
           "price": 1500,
-          "hidden": false,
-          "volume": "50 мл"
+          "hidden": false
         },
         {
-          "id": 120,
-          "name": "Ром",
-          "price": 1400,
-          "hidden": false,
-          "volume": "50 мл"
-        },
-        {
-          "id": 121,
-          "name": "Виски",
-          "price": 1800,
-          "hidden": false,
-          "volume": "50 мл"
-        },
-        {
-          "id": 122,
-          "name": "Джин",
-          "price": 1400,
-          "hidden": false,
-          "volume": "50 мл"
-        },
-        {
-          "id": 123,
-          "name": "Самбука",
-          "price": 1300,
-          "hidden": false,
-          "volume": "50 мл"
+          "id": 135,
+          "name": "Отрезвляющий напиток",
+          "price": 500,
+          "hidden": false
         }
       ]
     },
     {
       "id": "pivo",
-      "name": "Пиво",
+      "name": "Пиво разливное",
       "emoji": "🍺",
       "hidden": false,
+      "note": "0,5 л",
       "items": [
         {
-          "id": 124,
-          "name": "Светлое разливное",
-          "price": 1500,
-          "hidden": false,
-          "volume": "0,5 л"
+          "id": 136,
+          "name": "Прага",
+          "price": 1000,
+          "hidden": false
         },
         {
-          "id": 125,
-          "name": "Corona Extra",
-          "price": 1900,
-          "hidden": false,
-          "volume": "0,33 л"
+          "id": 137,
+          "name": "Эфес",
+          "price": 1200,
+          "hidden": false
+        },
+        {
+          "id": 138,
+          "name": "Бавария",
+          "price": 1500,
+          "hidden": false
         }
       ]
     },
     {
-      "id": "kalyan",
-      "name": "Кальян",
-      "emoji": "💨",
+      "id": "butylochnoe",
+      "name": "Пиво бутылочное",
+      "emoji": "🍾",
       "hidden": false,
       "items": [
         {
-          "id": 126,
-          "name": "Классический",
-          "price": 6000,
+          "id": 139,
+          "name": "Крафтовое",
+          "price": 3000,
           "hidden": false,
-          "desc": "На чаше, табак на выбор"
+          "desc": "от 3 000 до 5 000, зависит от сорта",
+          "priceFrom": true
         },
         {
-          "id": 127,
-          "name": "На фрукте",
-          "price": 8000,
+          "id": 140,
+          "name": "Bud",
+          "price": 2000,
+          "hidden": false
+        },
+        {
+          "id": 141,
+          "name": "Paulaner",
+          "price": 3000,
           "hidden": false,
-          "desc": "Грейпфрут или ананас"
+          "desc": "Светлое или тёмное"
+        },
+        {
+          "id": 142,
+          "name": "Miller",
+          "price": 1500,
+          "hidden": false
+        },
+        {
+          "id": 143,
+          "name": "Bud 0%",
+          "price": 1200,
+          "hidden": false,
+          "desc": "Безалкогольное"
+        }
+      ]
+    },
+    {
+      "id": "vino",
+      "name": "Вино",
+      "emoji": "🍷",
+      "hidden": false,
+      "items": [
+        {
+          "id": 144,
+          "name": "Киндзмараули",
+          "price": 9000,
+          "hidden": false,
+          "desc": "Teliani Valley · красное полусладкое"
+        },
+        {
+          "id": 145,
+          "name": "Цинандали",
+          "price": 9000,
+          "hidden": false,
+          "desc": "Teliani Valley · белое сухое"
+        },
+        {
+          "id": 146,
+          "name": "Алазанская долина",
+          "price": 9000,
+          "hidden": false,
+          "desc": "Teliani Valley · красное или белое"
+        },
+        {
+          "id": 147,
+          "name": "Пиросмани",
+          "price": 9000,
+          "hidden": false,
+          "desc": "Teliani Valley · красное полусухое"
+        },
+        {
+          "id": 148,
+          "name": "Бокал вина",
+          "price": 2000,
+          "hidden": false,
+          "volume": "150 мл"
+        }
+      ]
+    },
+    {
+      "id": "igristoe",
+      "name": "Игристое и шампанское",
+      "emoji": "🥂",
+      "hidden": false,
+      "items": [
+        {
+          "id": 149,
+          "name": "Lambrusco",
+          "price": 10000,
+          "hidden": false
+        },
+        {
+          "id": 150,
+          "name": "Martini Prosecco",
+          "price": 15000,
+          "hidden": false
+        },
+        {
+          "id": 151,
+          "name": "Martini Asti",
+          "price": 15000,
+          "hidden": false
+        },
+        {
+          "id": 152,
+          "name": "Martini Brut",
+          "price": 15000,
+          "hidden": false
+        },
+        {
+          "id": 153,
+          "name": "Perrier-Jouët Grand Brut",
+          "price": 70000,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "id": "viski",
+      "name": "Виски",
+      "emoji": "🥃",
+      "hidden": false,
+      "note": "50 мл",
+      "items": [
+        {
+          "id": 154,
+          "name": "Four Roses Original",
+          "price": 2400,
+          "hidden": false
+        },
+        {
+          "id": 155,
+          "name": "Jameson Original",
+          "price": 2300,
+          "hidden": false
+        },
+        {
+          "id": 156,
+          "name": "Jameson Orange",
+          "price": 2400,
+          "hidden": false
+        },
+        {
+          "id": 157,
+          "name": "Jameson Crested / Black Barrel",
+          "price": 2600,
+          "hidden": false
+        },
+        {
+          "id": 158,
+          "name": "Jack Daniel’s",
+          "price": 2500,
+          "hidden": false
+        },
+        {
+          "id": 159,
+          "name": "Ballantine’s Finest",
+          "price": 2000,
+          "hidden": false
+        },
+        {
+          "id": 160,
+          "name": "Ballantine’s 7 YO",
+          "price": 2600,
+          "hidden": false
+        },
+        {
+          "id": 161,
+          "name": "Chivas Regal 12",
+          "price": 3400,
+          "hidden": false
+        },
+        {
+          "id": 162,
+          "name": "Chivas Regal XV 15",
+          "price": 4700,
+          "hidden": false
+        },
+        {
+          "id": 163,
+          "name": "Glenlivet 12",
+          "price": 5200,
+          "hidden": false
+        },
+        {
+          "id": 164,
+          "name": "Glenlivet 15",
+          "price": 7300,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "id": "vodka",
+      "name": "Водка",
+      "emoji": "🧊",
+      "hidden": false,
+      "note": "50 мл",
+      "items": [
+        {
+          "id": 165,
+          "name": "Absolut",
+          "price": 1900,
+          "hidden": false,
+          "desc": "Pears, vanilla, mango, tabasco"
+        },
+        {
+          "id": 166,
+          "name": "Grey Goose",
+          "price": 3600,
+          "hidden": false
+        },
+        {
+          "id": 167,
+          "name": "Finlandia",
+          "price": 1400,
+          "hidden": false
+        },
+        {
+          "id": 168,
+          "name": "Nemiroff",
+          "price": 1000,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "id": "dzhin",
+      "name": "Джин",
+      "emoji": "🌿",
+      "hidden": false,
+      "note": "50 мл",
+      "items": [
+        {
+          "id": 169,
+          "name": "Beefeater",
+          "price": 1800,
+          "hidden": false
+        },
+        {
+          "id": 170,
+          "name": "Beefeater Pink / Orange",
+          "price": 1900,
+          "hidden": false
+        },
+        {
+          "id": 171,
+          "name": "Bombay Sapphire",
+          "price": 2700,
+          "hidden": false
+        },
+        {
+          "id": 172,
+          "name": "Monkey 47",
+          "price": 4900,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "id": "tekila",
+      "name": "Текила",
+      "emoji": "🌵",
+      "hidden": false,
+      "note": "50 мл",
+      "items": [
+        {
+          "id": 173,
+          "name": "Olmeca Silver",
+          "price": 1900,
+          "hidden": false
+        },
+        {
+          "id": 174,
+          "name": "Olmeca Gold",
+          "price": 1900,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "id": "rom",
+      "name": "Ром",
+      "emoji": "🏝",
+      "hidden": false,
+      "note": "50 мл",
+      "items": [
+        {
+          "id": 175,
+          "name": "Havana Club 3 YO",
+          "price": 1500,
+          "hidden": false
+        },
+        {
+          "id": 176,
+          "name": "Havana Club Especial",
+          "price": 1700,
+          "hidden": false
+        },
+        {
+          "id": 177,
+          "name": "Havana Club Spiced",
+          "price": 1700,
+          "hidden": false
+        },
+        {
+          "id": 178,
+          "name": "Bacardi Carta Negra",
+          "price": 1700,
+          "hidden": false
+        },
+        {
+          "id": 179,
+          "name": "Bacardi Oakheart",
+          "price": 1900,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "id": "brendi",
+      "name": "Бренди",
+      "emoji": "🥃",
+      "hidden": false,
+      "note": "50 мл",
+      "items": [
+        {
+          "id": 180,
+          "name": "Арарат 3*",
+          "price": 1500,
+          "hidden": false
+        },
+        {
+          "id": 181,
+          "name": "Арарат 5*",
+          "price": 1900,
+          "hidden": false
+        },
+        {
+          "id": 182,
+          "name": "Арарат Cherry / Apricot / Coffee",
+          "price": 1900,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "id": "likery",
+      "name": "Ликёры",
+      "emoji": "🍫",
+      "hidden": false,
+      "note": "50 мл",
+      "items": [
+        {
+          "id": 183,
+          "name": "Kahlúa",
+          "price": 2000,
+          "hidden": false
+        },
+        {
+          "id": 184,
+          "name": "Baileys",
+          "price": 2300,
+          "hidden": false
+        },
+        {
+          "id": 185,
+          "name": "Jägermeister",
+          "price": 2100,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "id": "vermuty",
+      "name": "Вермуты",
+      "emoji": "🍋",
+      "hidden": false,
+      "note": "100 мл",
+      "items": [
+        {
+          "id": 186,
+          "name": "Martini Rosso",
+          "price": 2600,
+          "hidden": false
+        },
+        {
+          "id": 187,
+          "name": "Martini Fiero",
+          "price": 2600,
+          "hidden": false
+        },
+        {
+          "id": 188,
+          "name": "Martini Bianco",
+          "price": 2600,
+          "hidden": false
+        },
+        {
+          "id": 189,
+          "name": "Martini Extra Dry",
+          "price": 2600,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "id": "limonady",
+      "name": "Лимонады",
+      "emoji": "🍹",
+      "hidden": false,
+      "note": "1 л",
+      "items": [
+        {
+          "id": 190,
+          "name": "Мохито",
+          "price": 2700,
+          "hidden": false
+        },
+        {
+          "id": 191,
+          "name": "Ягодный",
+          "price": 2700,
+          "hidden": false
+        },
+        {
+          "id": 192,
+          "name": "Малина барбарис",
+          "price": 2700,
+          "hidden": false
+        },
+        {
+          "id": 193,
+          "name": "Киви яблоко тархун",
+          "price": 2700,
+          "hidden": false
+        },
+        {
+          "id": 194,
+          "name": "Манго маракуйя",
+          "price": 2700,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "id": "chay",
+      "name": "Чай",
+      "emoji": "🫖",
+      "hidden": false,
+      "note": "1 л",
+      "items": [
+        {
+          "id": 195,
+          "name": "Ташкентский",
+          "price": 2000,
+          "hidden": false
+        },
+        {
+          "id": 196,
+          "name": "Ягодный",
+          "price": 2000,
+          "hidden": false
+        },
+        {
+          "id": 197,
+          "name": "Фруктовый",
+          "price": 2000,
+          "hidden": false
+        },
+        {
+          "id": 198,
+          "name": "Имбирный",
+          "price": 2000,
+          "hidden": false
+        },
+        {
+          "id": 199,
+          "name": "Облепиховый с мандарином",
+          "price": 2000,
+          "hidden": false
         }
       ]
     },
     {
       "id": "bezalko",
       "name": "Безалкогольное",
-      "emoji": "🧊",
+      "emoji": "🥤",
       "hidden": false,
       "items": [
         {
-          "id": 128,
-          "name": "Лимонад",
-          "price": 1500,
+          "id": 200,
+          "name": "Cola / Zero / Fanta / Sprite",
+          "price": 1000,
           "hidden": false,
-          "desc": "Клубника-базилик или маракуйя",
-          "volume": "0,4 л"
+          "volume": "250 мл"
         },
         {
-          "id": 129,
+          "id": 201,
+          "name": "Schweppes Tonic",
+          "price": 1000,
+          "hidden": false
+        },
+        {
+          "id": 202,
           "name": "Red Bull",
-          "price": 1500,
+          "price": 1600,
           "hidden": false,
-          "volume": "0,25 л"
+          "desc": "В ассортименте"
         },
         {
-          "id": 130,
-          "name": "Кола / Спрайт",
-          "price": 700,
-          "hidden": false,
-          "volume": "0,33 л"
-        },
-        {
-          "id": 131,
+          "id": 203,
           "name": "Вода",
-          "price": 500,
+          "price": 1000,
           "hidden": false,
-          "volume": "0,5 л"
+          "desc": "С газом или без"
+        },
+        {
+          "id": 204,
+          "name": "Сок",
+          "price": 1800,
+          "hidden": false,
+          "desc": "В ассортименте"
+        },
+        {
+          "id": 205,
+          "name": "Borjomi",
+          "price": 1700,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "id": "sneki",
+      "name": "Снеки",
+      "emoji": "🥜",
+      "hidden": false,
+      "items": [
+        {
+          "id": 206,
+          "name": "Чипсы",
+          "price": 1000,
+          "hidden": false
+        },
+        {
+          "id": 207,
+          "name": "Чечил",
+          "price": 1000,
+          "hidden": false
+        },
+        {
+          "id": 208,
+          "name": "Фисташки",
+          "price": 1400,
+          "hidden": false
+        },
+        {
+          "id": 209,
+          "name": "Арахис",
+          "price": 1000,
+          "hidden": false
+        },
+        {
+          "id": 210,
+          "name": "Шоколад",
+          "price": 1500,
+          "hidden": false
         }
       ]
     }
@@ -430,7 +1251,7 @@
     "deliveryDesc": "",
     "menuUrl": "menu.html",
     "menuTitle": "Шот-карта",
-    "menuDesc": "Шоты, коктейли, кальян",
+    "menuDesc": "Настойки, коктейли, бар, кухня",
     "menuPhotos": false,
     "quizEnabled": false,
     "quizUrl": "",

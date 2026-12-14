@@ -326,6 +326,7 @@ async function saveItem(){
     ...(bar ? {volume: document.getElementById('f-vol').value.trim()} : {weight: document.getElementById('f-vol').value.trim()}),
     ...(bar && saleDay ? {saleDay, salePrice} : {}),
     ...(imgVal ? {img: imgVal} : {}),
+    ...(editCtx.item?.priceFrom ? {priceFrom: true} : {}),
   };
   if(!d.desc) delete d.desc;
   if(bar && !d.volume) delete d.volume;
