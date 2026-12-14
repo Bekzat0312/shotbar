@@ -131,16 +131,6 @@
       <span class="link-txt"><span class="link-t">Афиша недели</span><span class="link-d">Караоке, живой звук, DJ по выходным</span></span>
       <svg class="link-arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
     </a>
-    <a class="link" id="l-ig" href="https://www.instagram.com/shotbar.uralsk/" target="_blank" rel="noopener" data-ev="instagram_dm_click">
-      <span class="link-ic"><img src="img/shotbar/icons/08_guests.png" alt=""></span>
-      <span class="link-txt"><span class="link-t">Instagram</span><span class="link-d" id="l-ig-d">@shotbar.uralsk — гости и афиши</span></span>
-      <svg class="link-arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-    </a>
-    <a class="link" id="l-call" href="tel:+77051855588" data-ev="call_click">
-      <span class="link-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#F2EFEA" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3.5l1.6 4.2-2.2 1.4a11 11 0 0 0 6.5 6.5l1.4-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4Z"/><circle cx="17.5" cy="6.5" r="2" fill="#E21220" stroke="none"/></svg></span>
-      <span class="link-txt"><span class="link-t">Позвонить</span><span class="link-d" id="l-call-d">+7 705 185 55 88</span></span>
-      <svg class="link-arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-    </a>
     <a class="link" id="l-gis" href="https://2gis.kz/uralsk" target="_blank" rel="noopener" data-ev="gis_click">
       <span class="link-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#F2EFEA" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4" fill="#E21220" stroke="none"/></svg></span>
       <span class="link-txt"><span class="link-t">Как добраться</span><span class="link-d" id="l-gis-d">Маршрут в 2ГИС</span></span>
@@ -241,8 +231,6 @@
     }
   }
 
-  function fmtPhone(p){ var d=String(p||'').replace(/\D/g,''); if(d.length===11) return '+'+d[0]+' '+d.slice(1,4)+' '+d.slice(4,7)+' '+d.slice(7,9)+' '+d.slice(9); return p; }
-
   function apply(data){
     var s=(data&&data.indexSettings)||{};
     setText('tagline',s.tagline);
@@ -253,11 +241,6 @@
     }
     if(safeUrl(s.menuUrl)) $('l-menu').href=s.menuUrl;
     setText('l-menu-t',s.menuTitle); setText('l-menu-d',s.menuDesc);
-    if(safeUrl(s.instagram)){
-      $('l-ig').href=s.instagram;
-      var h=(s.instagram.match(/instagram\.com\/([^/?#]+)/)||[])[1]; if(h) $('l-ig-d').textContent='@'+h+' — гости и афиши';
-    }
-    if(s.phone){ $('l-call').href='tel:'+String(s.phone).replace(/[^\d+]/g,''); $('l-call-d').textContent=fmtPhone(s.phone); }
     if(safeUrl(s.gisUrl)) $('l-gis').href=s.gisUrl;
     if(s.address){ setText('l-gis-d',s.address); setText('f-address',s.address); }
     setText('f-hours',s.hoursText);

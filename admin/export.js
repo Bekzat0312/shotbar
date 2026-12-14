@@ -148,7 +148,7 @@ function renderIndexPage() {
         <div class="promo-card-icon">📍</div>
         <div class="promo-card-info">
           <div class="promo-card-title">Контакты и часы</div>
-          <div class="promo-card-sub">Строка под логотипом, кнопка «Позвонить», адрес и статус «Открыто»</div>
+          <div class="promo-card-sub">Строка под логотипом, адрес и статус «Открыто»</div>
         </div>
       </div>
       <div class="promo-fields">
