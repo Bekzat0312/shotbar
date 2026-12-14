@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SHOT BAR — Уральск, после полуночи</title>
-<meta name="description" content="SHOT BAR в Уральске: шоты, коктейли, кальян, DJ по пятницам и субботам. Шот-карта, афиша недели и бронь стола.">
+<meta name="description" content="SHOT BAR в Уральске: шоты, коктейли, кальян, DJ по пятницам и субботам. Шот-карта и бронь стола.">
 <meta name="theme-color" content="#0B0B0C">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SHOT BAR — Уральск, после полуночи">
-<meta property="og:description" content="Шоты, коктейли, кальян. Афиша недели и бронь стола.">
+<meta property="og:description" content="Шоты, коктейли, кальян. Бронь стола.">
 <meta property="og:image" content="img/shotbar/icon-512.png">
 <meta property="og:locale" content="ru_RU">
 <link rel="icon" type="image/png" href="img/shotbar/favicon.png">
@@ -66,19 +66,6 @@
 .link-d{display:block;font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .link-arr{color:var(--faint);flex:none}
 
-/* ── афиша недели ── */
-.week{margin-top:40px}
-.week-h{font-size:40px}
-.week-list{margin-top:14px;border-top:1px solid var(--line)}
-.wrow{display:grid;grid-template-columns:34px 1fr auto;align-items:baseline;gap:10px;padding:12px 0 12px 10px;border-bottom:1px solid var(--line);position:relative}
-.wrow-d{font-family:var(--f-display);font-size:17px;color:var(--neon)}
-.wrow-n{font-family:var(--f-display);font-size:21px;text-transform:uppercase;line-height:1.05}
-.wrow-s{font-family:var(--f-mood);font-style:italic;font-size:15.5px;color:var(--muted);margin-top:1px}
-.wrow-t{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
-.wrow.today{background:linear-gradient(90deg,rgba(178,3,5,.22),transparent 80%)}
-.wrow.today::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--neon);box-shadow:0 0 10px var(--neon)}
-.wrow.today .wrow-t{color:var(--milk)}
-
 /* ── подвал ── */
 .foot{margin-top:40px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
 .foot-mark{width:34px;margin:0 auto 12px;opacity:.9}
@@ -126,23 +113,12 @@
       <span class="link-txt"><span class="link-t" id="l-menu-t">Шот-карта</span><span class="link-d" id="l-menu-d">Шоты, коктейли, кальян</span></span>
       <svg class="link-arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
     </a>
-    <a class="link" href="#week" data-ev="afisha_click">
-      <span class="link-ic"><img src="img/shotbar/icons/04_afisha.png" alt=""></span>
-      <span class="link-txt"><span class="link-t">Афиша недели</span><span class="link-d">Караоке, живой звук, DJ по выходным</span></span>
-      <svg class="link-arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-    </a>
     <a class="link" id="l-gis" href="https://2gis.kz/uralsk" target="_blank" rel="noopener" data-ev="gis_click">
       <span class="link-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#F2EFEA" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4" fill="#E21220" stroke="none"/></svg></span>
       <span class="link-txt"><span class="link-t">Как добраться</span><span class="link-d" id="l-gis-d">Маршрут в 2ГИС</span></span>
       <svg class="link-arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
     </a>
   </nav>
-
-  <section class="week" id="week" aria-labelledby="week-h">
-    <div class="eyebrow" id="week-range"></div>
-    <h2 class="week-h display" id="week-h" style="margin-top:6px">Афиша <span class="neon">недели</span></h2>
-    <div class="week-list" id="week-list"></div>
-  </section>
 
   <footer class="foot">
     <img class="foot-mark" src="img/shotbar/mark.png" alt="" width="400" height="459">
@@ -192,25 +168,9 @@
     return frag;
   }
 
-  function renderWeek(daily){
+  function renderTonight(daily){
     var bd=barDay(Date.now()), today=bd.getDay();
-    // неделя с понедельника
-    var mon=new Date(bd); mon.setDate(bd.getDate()-((today+6)%7));
-    var sun=new Date(mon); sun.setDate(mon.getDate()+6);
-    $('week-range').textContent = mon.getDate()+' — '+sun.getDate()+' '+MONTHS[sun.getMonth()];
     var byDay={}; (daily||[]).forEach(function(p){ var d=+p.day%7; byDay[d]=p; });
-    var list=$('week-list'); list.textContent='';
-    [1,2,3,4,5,6,0].forEach(function(d){
-      var p=byDay[d]; if(!p) return;
-      var row=document.createElement('div'); row.className='wrow'+(d===today?' today':'');
-      var dd=document.createElement('div'); dd.className='wrow-d'; dd.textContent=DAYS[d];
-      var mid=document.createElement('div');
-      var n=document.createElement('div'); n.className='wrow-n'; n.textContent=p.name||'';
-      var s=document.createElement('div'); s.className='wrow-s'; s.textContent=p.desc||'';
-      mid.appendChild(n); if(p.desc) mid.appendChild(s);
-      var t=document.createElement('div'); t.className='wrow-t'; t.textContent=p.time||'';
-      row.appendChild(dd); row.appendChild(mid); row.appendChild(t); list.appendChild(row);
-    });
 
     var tp=byDay[today];
     if(tp){
@@ -245,12 +205,12 @@
     if(s.address){ setText('l-gis-d',s.address); setText('f-address',s.address); }
     setText('f-hours',s.hoursText);
     renderStatus(s);
-    renderWeek(((data&&data.promos)||{}).daily);
+    renderTonight(((data&&data.promos)||{}).daily);
   }
 
   window.SHOTBAR_APPLY=apply; // для превью/отладки без сервера
   renderStatus({});
-  fetch('menu.json?_='+Date.now()).then(function(r){return r.json()}).then(apply).catch(function(){ renderWeek([]); });
+  fetch('menu.json?_='+Date.now()).then(function(r){return r.json()}).then(apply).catch(function(){ renderTonight([]); });
 })();
 </script>
 </body>
