@@ -320,135 +320,180 @@
           "id": 101,
           "name": "Марс",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 102,
           "name": "Сникерс",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 103,
           "name": "Баунти",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 104,
           "name": "Нутелла",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 105,
           "name": "Орео",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 106,
           "name": "Пина колада",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 107,
           "name": "Ананасовый",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 108,
           "name": "Мандариновый",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 109,
           "name": "Лимончелло",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 110,
           "name": "Банановый",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 111,
           "name": "Джин малина",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 112,
           "name": "Вишня коньяк",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 113,
           "name": "Клубника текила",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 114,
           "name": "Клюква джин",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 115,
           "name": "Текила ежевика",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 116,
           "name": "Джин смородина",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 117,
           "name": "Джин вишня",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 118,
           "name": "Джин облепиха",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 119,
           "name": "Джин клубника",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 120,
           "name": "Текила малина",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 121,
           "name": "Клубничный пломбир",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         },
         {
           "id": 122,
           "name": "Кофейный",
           "price": 1300,
-          "hidden": false
+          "hidden": false,
+          "saleDay": 4,
+          "salePrice": 990
         }
-      ]
+      ],
+      "promoDay": 4
     },
     {
       "id": "sety",
@@ -1166,7 +1211,7 @@
         "day": 4,
         "icon": "🥃",
         "name": "Шотный четверг",
-        "desc": "Вечер шотов",
+        "desc": "Все шоты по 990 ₸",
         "time": "20:00",
         "badge": ""
       },
