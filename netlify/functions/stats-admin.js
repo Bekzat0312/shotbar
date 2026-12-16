@@ -11,6 +11,7 @@ function json(code, body) {
 }
 
 exports.handler = async (event) => {
+  blobs.connect(event);
   const cookies = parseCookies(getCookieHeader(event));
   if (!requireAdmin(cookies.cms_session)) return json(401, { error: 'unauthorized' });
   if (!isSameOrigin(event)) return json(403, { error: 'forbidden' });
@@ -60,7 +61,7 @@ exports.handler = async (event) => {
         eventStats[evName].total += count;
         eventStats[evName].days[date] = (eventStats[evName].days[date] || 0) + count;
       }
-    } catch (e) {}
+    } catch (e) { console.error('[stats-admin] events', e.message); }
 
     let bookStats = null;
     try { bookStats = await bookings.statsPeriod(fromTs, toTs); } catch (e) { console.error('[stats-admin] bookings', e.message); }

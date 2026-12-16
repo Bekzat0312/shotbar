@@ -4,7 +4,14 @@
 // используем ручные креды из env:
 //   BLOBS_SITE_ID — Site ID (Netlify → Site configuration → General → Site ID)
 //   BLOBS_TOKEN   — Netlify Personal Access Token (User settings → Applications)
-const { getStore } = require('@netlify/blobs');
+const { getStore, connectLambda } = require('@netlify/blobs');
+
+// Функции в Lambda-стиле (exports.handler) получают контекст Blobs только из event.
+// Вызывать в начале handler: blobs.connect(event).
+function connect(event) {
+  try { if (event && typeof connectLambda === 'function') connectLambda(event); }
+  catch (e) { console.error('[blobs] connectLambda', e.message); }
+}
 
 function store(name) {
   const opts = { name, consistency: 'strong' };
@@ -17,4 +24,4 @@ function store(name) {
   return getStore(opts);
 }
 
-module.exports = { store };
+module.exports = { store, connect };

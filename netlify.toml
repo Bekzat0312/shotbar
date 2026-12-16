@@ -47,6 +47,7 @@
 [build]
   command = "node scripts/inject-version.js"
   publish = "."
+  ignore = "sh scripts/netlify-ignore.sh"
 
 [functions]
   directory = "netlify/functions"

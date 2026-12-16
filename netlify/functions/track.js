@@ -6,6 +6,7 @@ const STORE = 'site-stats';
 const ALLOWED_EVENTS = new Set(['whatsapp_click', 'instagram_dm_click', 'page_view', 'delivery_click', 'menu_click', 'quiz_click', 'call_click', 'gis_click', 'afisha_click']);
 
 exports.handler = async (event) => {
+  blobs.connect(event);
   const headers = { 'content-type': 'application/json', 'access-control-allow-origin': '*' };
 
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers };
@@ -28,7 +29,10 @@ exports.handler = async (event) => {
       if (val) current = parseInt(val, 10) || 0;
     } catch (e) {}
     await store.set(key, String(current + 1));
-  } catch (e) {}
+  } catch (e) {
+    console.error('[track] blobs', ev, e.message);
+    return { statusCode: 500, headers, body: '{}' };
+  }
 
   return { statusCode: 200, headers, body: '{}' };
 };

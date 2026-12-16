@@ -11,6 +11,7 @@ function json(code, body) {
 }
 
 exports.handler = async (event) => {
+  blobs.connect(event);
   const cookies = parseCookies(getCookieHeader(event));
   if (!requireAdmin(cookies.cms_session)) return json(401, { error: 'unauthorized' });
   if (!isSameOrigin(event)) return json(403, { error: 'forbidden' });
