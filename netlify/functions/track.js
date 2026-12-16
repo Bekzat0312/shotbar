@@ -31,7 +31,7 @@ exports.handler = async (event) => {
     await store.set(key, String(current + 1));
   } catch (e) {
     console.error('[track] blobs', ev, e.message);
-    return { statusCode: 500, headers, body: '{}' };
+    return { statusCode: 500, headers, body: JSON.stringify({ error: String(e.message || e).slice(0, 300) }) };
   }
 
   return { statusCode: 200, headers, body: '{}' };
