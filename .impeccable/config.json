@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-14T13:11:39.341Z",
         "reason": "agent: intentional brand film grain at 7% opacity from css/shotbar.css, same on index and menu"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "booking.html"
+        ],
+        "createdAt": "2026-12-16T11:48:29.140Z",
+        "reason": "Брендбук SHOT BAR: зерно grain.png на opacity .07 с overlay — штатный токен из css/shotbar.css, так же на index/menu; не решение пользователя, моё суждение"
       }
     ]
   }

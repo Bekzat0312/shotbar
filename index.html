@@ -122,7 +122,7 @@ a.offer:active{transform:scale(.985)}
     <div class="tonight-meta" id="tonight-meta"></div>
   </section>
 
-  <a class="cta reveal" style="animation-delay:.14s" id="cta" href="https://wa.me/77051855588" target="_blank" rel="noopener" data-ev="whatsapp_click">
+  <a class="cta reveal" style="animation-delay:.14s" id="cta" href="booking.html">
     <img src="img/shotbar/icons/09_booking.png" alt="" width="22" height="22">
     <span id="cta-title">Забронировать стол</span>
   </a>
@@ -267,10 +267,6 @@ a.offer:active{transform:scale(.985)}
     var s=(data&&data.indexSettings)||{};
     setText('tagline',s.tagline);
     setText('cta-title',s.whatsappTitle);
-    if(safeUrl(s.whatsapp)){
-      var wa=s.whatsapp; if(/wa\.me\/\d+$/.test(wa)) wa+='?text='+encodeURIComponent('Привет! Хочу забронировать стол в SHOT BAR');
-      $('cta').href=wa;
-    }
     if(safeUrl(s.menuUrl)) $('l-menu').href=s.menuUrl;
     setText('l-menu-t',s.menuTitle); setText('l-menu-d',s.menuDesc);
     if(safeUrl(s.gisUrl)) $('l-gis').href=s.gisUrl;
