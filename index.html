@@ -42,6 +42,11 @@
 .tonight-icon{width:40px;height:40px;margin:18px 0 10px}
 .tonight-title{font-size:clamp(44px,13vw,58px)}
 .tonight-desc{font-size:19px;color:var(--chrome);margin-top:8px;max-width:28ch}
+.tonight-dots{display:flex;gap:6px;margin-top:14px}
+.tonight-dots i{width:6px;height:6px;border-radius:50%;background:rgba(242,239,234,.25);transition:background .3s,width .3s}
+.tonight-dots i.on{width:18px;border-radius:3px;background:var(--neon)}
+.tonight.fade>*{opacity:0;transition:opacity .25s}
+.tonight>*{transition:opacity .25s}
 .tonight-meta{display:flex;gap:26px;margin-top:20px;padding-top:14px;border-top:1px solid rgba(226,18,32,.28)}
 .tonight-meta span{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .tonight-meta strong{display:block;font-family:var(--f-display);font-weight:400;font-size:20px;margin-top:3px;text-transform:uppercase}
@@ -120,6 +125,7 @@ a.offer:active{transform:scale(.985)}
     <h2 class="tonight-title display" id="tonight-title"></h2>
     <p class="tonight-desc mood" id="tonight-desc"></p>
     <div class="tonight-meta" id="tonight-meta"></div>
+    <div class="tonight-dots" id="tonight-dots" aria-hidden="true"></div>
   </section>
 
   <a class="cta reveal" style="animation-delay:.14s" id="cta" href="booking.html">
@@ -136,7 +142,7 @@ a.offer:active{transform:scale(.985)}
     </a>
     <button class="link" id="l-promo" type="button" aria-haspopup="dialog" data-ev="afisha_click">
       <span class="link-ic"><img src="img/shotbar/icons/06_promo.png" alt=""></span>
-      <span class="link-txt"><span class="link-t">Акции</span><span class="link-d">День рождения, четверг, воскресенье</span></span>
+      <span class="link-txt"><span class="link-t">Акции</span><span class="link-d">День рождения, счастливые часы, четверг, воскресенье</span></span>
       <svg class="link-arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
     </button>
     <a class="link" id="l-gis" href="https://2gis.kz/uralsk" target="_blank" rel="noopener" data-ev="gis_click">
@@ -213,12 +219,36 @@ a.offer:active{transform:scale(.985)}
     0:{icon:'08_guests',title:'Похмельное воскресенье',desc:'Неспешный вечер после бурных выходных',meta:[['Обслуживание','0%']]}
   };
 
+  // Счастливые часы — показываются каждый день вторым слайдом
+  var PROMO_HH={kicker:'Счастливые часы',icon:'03_hookah',ghost:'18–21',title:'Счастливые часы',
+    desc:'Кальян + чай по 3500 ₸ — с 18 до 21',
+    meta:[['Кальян + чай','3500 ₸'],['Время','18:00–21:00']]};
+
+  var slideTimer=null;
   function renderPromo(){
     var bd=barDay(Date.now()), today=bd.getDay();
-    var day=PROMO_DAYS[today], p=day||PROMO_MAIN;
-    $('tonight-kicker').textContent=day?'Сегодня':p.kicker;
-    $('tonight-date').textContent=day?'· '+DAYS_FULL[today]+', '+bd.getDate()+' '+MONTHS[bd.getMonth()]:'· весь год';
-    $('tonight-ghost').textContent=day?DAYS[today]:p.ghost;
+    var day=PROMO_DAYS[today];
+    var slides=[{p:day||PROMO_MAIN,day:!!day},{p:PROMO_HH,day:false,hh:true}];
+    var idx=0, box=$('tonight'), dots=$('tonight-dots'); dots.textContent='';
+    slides.forEach(function(){dots.appendChild(document.createElement('i'));});
+    function show(i){
+      idx=i; fill(slides[i].p,slides[i].day,slides[i].hh,bd,today);
+      Array.prototype.forEach.call(dots.children,function(d,k){d.className=k===i?'on':'';});
+    }
+    show(0);
+    if(slideTimer) clearInterval(slideTimer);
+    slideTimer=setInterval(function(){
+      if(document.hidden) return;
+      box.classList.add('fade');
+      setTimeout(function(){ show((idx+1)%slides.length); box.classList.remove('fade'); },250);
+    },5500);
+  }
+
+  function fill(p,isDay,isHH,bd,today){
+    var day=isDay;
+    $('tonight-kicker').textContent=(day&&!isHH)?'Сегодня':p.kicker;
+    $('tonight-date').textContent=isHH?'· каждый день':day?'· '+DAYS_FULL[today]+', '+bd.getDate()+' '+MONTHS[bd.getMonth()]:'· весь год';
+    $('tonight-ghost').textContent=(day&&!isHH)?DAYS[today]:p.ghost;
     $('tonight-icon').src='img/shotbar/icons/'+p.icon+'.png';
     var title=$('tonight-title'); title.textContent=''; title.appendChild(splitNeon(p.title));
     $('tonight-desc').textContent=p.desc;
@@ -254,6 +284,7 @@ a.offer:active{transform:scale(.985)}
     var today=barDay(Date.now()).getDay();
     $('promos-main').textContent=''; $('promos-days').textContent='';
     $('promos-main').appendChild(offer(PROMO_MAIN,'Для именинников',false,'quiz.html'));
+    $('promos-main').appendChild(offer(PROMO_HH,'Каждый день, 18:00–21:00',false));
     [[4,'Каждый четверг'],[0,'Каждое воскресенье']].forEach(function(d){
       $('promos-days').appendChild(offer(PROMO_DAYS[d[0]],d[1],today===d[0]));
     });
