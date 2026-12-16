@@ -57,6 +57,7 @@
 .legend i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(226,18,32,.6);background:rgba(178,3,5,.2)}
 .legend i.sel{background:var(--shot);border-color:var(--milk)}
 .legend i.off{border-color:var(--line-strong);background:var(--surface-2);border-style:dashed}
+.warn{margin-top:12px;padding:11px 14px;border-radius:12px;border:1px solid rgba(226,18,32,.35);background:rgba(178,3,5,.1);font-size:13px;line-height:1.5;color:var(--chrome)}
 .zoombar{display:flex;justify-content:flex-end;margin:10px 0 8px}
 .zoom{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line-strong);font-size:13px;color:var(--chrome);transition:background .2s}
 @media (hover:hover){.zoom:hover{background:var(--surface)}}
@@ -156,6 +157,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--neon)}
       <span><i class="sel"></i>ваш выбор</span>
       <span><i class="off"></i>бар, кальян — без брони</span>
     </div>
+    <p class="warn">Сайт не видит все брони, поэтому стол на схеме может быть уже занят. Свободен ли он, подтвердит администратор в WhatsApp.</p>
     <div class="zoombar"><button class="zoom" id="zoomBtn" type="button">Увеличить схему</button></div>
     <div class="mapwrap" id="mapwrap"><div class="map" id="map"></div></div>
   </section>
@@ -197,7 +199,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--neon)}
       <button class="btn ghost" id="back" type="button">Назад</button>
       <button class="btn primary" id="send" type="button"><img src="img/shotbar/icons/09_booking.png" alt="">Отправить в WhatsApp</button>
     </div>
-    <p class="hint" style="margin-top:12px;text-align:center">Откроется WhatsApp с готовым сообщением — останется нажать «Отправить».</p>
+    <p class="hint" style="margin-top:12px;text-align:center">Откроется WhatsApp с готовым сообщением — останется нажать «Отправить». Бронь подтверждена, только когда администратор ответит: стол может оказаться занятым.</p>
   </section>
 
   <p class="foot">21+ · чрезмерное употребление алкоголя вредит здоровью</p>
