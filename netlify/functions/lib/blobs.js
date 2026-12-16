@@ -14,13 +14,15 @@ function connect(event) {
 }
 
 function store(name) {
-  const opts = { name, consistency: 'strong' };
+  const opts = { name };
   const siteID = process.env.BLOBS_SITE_ID || process.env.NETLIFY_BLOBS_SITE_ID;
   const token = process.env.BLOBS_TOKEN || process.env.NETLIFY_BLOBS_TOKEN;
   if (siteID && token) {
     opts.siteID = siteID;
     opts.token = token;
+    opts.consistency = 'strong';
   }
+  // Без ручных кредов (режим connectLambda) strong-консистентность недоступна — нужен uncachedEdgeURL.
   return getStore(opts);
 }
 

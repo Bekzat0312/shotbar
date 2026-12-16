@@ -19,19 +19,15 @@ exports.handler = async (event) => {
   if (!ALLOWED_EVENTS.has(ev)) return { statusCode: 400, headers, body: '{}' };
 
   const today = new Date().toISOString().slice(0, 10);
-  const key = `${ev}/${today}`;
+  // Каждое событие — отдельный ключ без чтения: нет гонок и потерь счётчика.
+  // stats-admin суммирует значения по {event}/{date}/*.
+  const key = `${ev}/${today}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
   try {
-    const store = blobs.store(STORE);
-    let current = 0;
-    try {
-      const val = await store.get(key);
-      if (val) current = parseInt(val, 10) || 0;
-    } catch (e) {}
-    await store.set(key, String(current + 1));
+    await blobs.store(STORE).set(key, '1');
   } catch (e) {
     console.error('[track] blobs', ev, e.message);
-    return { statusCode: 500, headers, body: JSON.stringify({ error: String(e.message || e).slice(0, 300) }) };
+    return { statusCode: 500, headers, body: '{}' };
   }
 
   return { statusCode: 200, headers, body: '{}' };
