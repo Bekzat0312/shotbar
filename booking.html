@@ -317,6 +317,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--neon)}
 
   $('next').onclick=function(){
     var t=tableOf(state.sel); if(!t) return;
+    if(!state.counted){ state.counted=true; track('whatsapp_click'); } // стол выбран — фиксируем заявку один раз за визит
     $('sum').innerHTML='<div><span>Дата</span><strong>'+dlabel(state.date)+'</strong></div><div><span>Стол</span><strong>№'+t.label+'</strong></div><small>До '+t.seats+' гостей · бар откроется в 18:00</small>';
     $('formErr').style.display='none';
     buildTimes(); setGuests(Math.min(state.guests,t.seats));
@@ -343,7 +344,6 @@ input:focus,textarea:focus{outline:none;border-color:var(--neon)}
       'Телефон: '+phone+
       (state.bday==='yes'?'\nЕсть именинник в компании':'')+
       (note?'\nПожелания: '+note:'');
-    track('whatsapp_click');
     window.location.href='https://wa.me/'+state.wa+'?text='+encodeURIComponent(msg);
   };
 
