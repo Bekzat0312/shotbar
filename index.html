@@ -71,6 +71,21 @@
 .link-d{display:block;font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .link-arr{color:var(--faint);flex:none}
 
+/* ── правила ── */
+.rules{margin-top:40px}
+.rules h2{font-size:clamp(30px,9vw,40px)}
+.rules-sub{font-size:18px;color:var(--chrome);margin-top:6px}
+.rules ol{list-style:none;counter-reset:rule;margin-top:14px;border-top:1px solid rgba(226,18,32,.35)}
+.rules li{counter-increment:rule;position:relative;padding:14px 0 14px 46px;border-bottom:1px solid rgba(226,18,32,.35)}
+.rules li::before{content:counter(rule,decimal-leading-zero);position:absolute;left:0;top:13px;font-family:var(--f-display);font-size:26px;color:var(--neon)}
+.rules li b{display:block;font-size:15.5px}
+.rules li p{font-size:13.5px;line-height:1.45;margin-top:4px}
+.rules li .rule-ru{color:var(--muted)}
+.rules li .rule-ru strong{color:var(--chrome);font-weight:600}
+.rules li a{text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.rules-end{font-size:18px;line-height:1.4;margin-top:16px;text-align:center}
+.rules-end em{color:var(--neon)}
+
 /* ── подвал ── */
 .foot{margin-top:40px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
 .foot-mark{width:34px;margin:0 auto 12px;opacity:.9}
@@ -142,7 +157,7 @@ a.offer:active{transform:scale(.985)}
     </a>
     <button class="link" id="l-promo" type="button" aria-haspopup="dialog" data-ev="afisha_click">
       <span class="link-ic"><img src="img/shotbar/icons/06_promo.png" alt=""></span>
-      <span class="link-txt"><span class="link-t">Акции</span><span class="link-d">День рождения, счастливые часы, четверг, воскресенье</span></span>
+      <span class="link-txt"><span class="link-t">Акции</span><span class="link-d">День рождения, счастливые часы, вторник, четверг, воскресенье</span></span>
       <svg class="link-arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
     </button>
     <a class="link" id="l-gis" href="https://2gis.kz/uralsk" target="_blank" rel="noopener" data-ev="gis_click">
@@ -151,6 +166,49 @@ a.offer:active{transform:scale(.985)}
       <svg class="link-arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
     </a>
   </nav>
+
+  <section class="rules" aria-labelledby="rules-title">
+    <h2 class="display" id="rules-title">Правила <span class="neon">заведения</span></h2>
+    <p class="rules-sub mood"><span lang="kk">Біздің бардың ережелері</span> · чтобы всем было комфортно</p>
+    <ol>
+      <li>
+        <b lang="kk">21 жастан бастап</b>
+        <p lang="kk">21-ге толмағандарды кіргізбейміз, ата-анасымен келсе де.</p>
+        <p class="rule-ru"><strong>Возраст — не просто цифра.</strong> Пускаем только с 21 года, даже если вы с родителями.</p>
+      </li>
+      <li>
+        <b lang="kk">Мас болып келмеңіз</b>
+        <p lang="kk">Ішіп келген қонақты кіргізбеуіміз мүмкін.</p>
+        <p class="rule-ru"><strong>Сначала трезвость, потом веселье.</strong> Пришли уже навеселе — можем не пустить.</p>
+      </li>
+      <li>
+        <b lang="kk">Бір-бірімізді сыйлайық</b>
+        <p lang="kk">Ұрыс-керіс пен дөрекілік болса, кетуді сұраймыз.</p>
+        <p class="rule-ru"><strong>Давайте без токсичности.</strong> Агрессия и неуважение к гостям и персоналу — попросим уйти.</p>
+      </li>
+      <li>
+        <b lang="kk">Құжатыңызды алып жүріңіз</b>
+        <p lang="kk">Жасыңызды тексеру үшін куәлік сұрауымыз мүмкін.</p>
+        <p class="rule-ru"><strong>Документы — это нормально.</strong> Можем попросить удостоверение: просто соблюдаем закон.</p>
+      </li>
+      <li>
+        <b lang="kk">Темекі — тек арнайы жерде</b>
+        <p lang="kk">Айналадағыларды сыйлайық.</p>
+        <p class="rule-ru"><strong>Курение — по правилам.</strong> Сигареты — только в отведённых местах.</p>
+      </li>
+      <li>
+        <b lang="kk">Бізде камера бар</b>
+        <p lang="kk">Бар ішінде видеобақылау жүреді.</p>
+        <p class="rule-ru"><strong>Камеры не только для сторис.</strong> В заведении ведётся видеонаблюдение.</p>
+      </li>
+      <li>
+        <b lang="kk">Орын жоқ па? Алдын ала брондаңыз</b>
+        <p lang="kk">Бронь: WhatsApp <a href="https://wa.me/77051855588" target="_blank" rel="noopener">+7 705 185 55 88</a></p>
+        <p class="rule-ru"><strong>Нет столиков? Не расстраивайтесь.</strong> Бронируйте заранее в WhatsApp.</p>
+      </li>
+    </ol>
+    <p class="rules-end mood"><span lang="kk">Бізде шектеу аз. <em>Ең бастысы — адам болып қалайық.</em></span><br>У нас можно почти всё. Главное — оставаться человеком.</p>
+  </section>
 
   <footer class="foot">
     <img class="foot-mark" src="img/shotbar/mark.png" alt="" width="400" height="459">
@@ -215,6 +273,7 @@ a.offer:active{transform:scale(.985)}
     desc:'Торт и цветы от ONE LOVE, фирменные шоты от бара',
     meta:[['На весь счёт','−10%'],['Обслуживание','0%']]};
   var PROMO_DAYS={
+    2:{from:'2027-01-01',icon:'06_promo',title:'Пенный вторник',desc:'Пиво 2+1 — каждый третий в подарок',meta:[['На пиво','2+1']]},
     4:{icon:'02_shots',title:'Шотный четверг',desc:'Вечер шотов — собирай своих',meta:[['Обслуживание','0%']]},
     0:{icon:'08_guests',title:'Похмельное воскресенье',desc:'Неспешный вечер после бурных выходных',meta:[['Обслуживание','0%']]}
   };
@@ -224,10 +283,18 @@ a.offer:active{transform:scale(.985)}
     desc:'Кальян + чай по 3500 ₸ — с 18 до 21',
     meta:[['Кальян + чай','3500 ₸'],['Время','18:00–21:00']]};
 
+  // акция с датой старта (from) до этой даты не идёт «сегодня»
+  function started(p,bd){
+    if(!p) return false;
+    if(!p.from) return true;
+    var f=p.from.split('-');
+    return bd>=new Date(+f[0],+f[1]-1,+f[2]);
+  }
+
   var slideTimer=null;
   function renderPromo(){
     var bd=barDay(Date.now()), today=bd.getDay();
-    var day=PROMO_DAYS[today];
+    var day=started(PROMO_DAYS[today],bd)?PROMO_DAYS[today]:null;
     var slides=[{p:day||PROMO_MAIN,day:!!day},{p:PROMO_HH,day:false,hh:true}];
     var idx=0, box=$('tonight'), dots=$('tonight-dots'); dots.textContent='';
     slides.forEach(function(){dots.appendChild(document.createElement('i'));});
@@ -281,12 +348,14 @@ a.offer:active{transform:scale(.985)}
   }
 
   function renderPromoList(){
-    var today=barDay(Date.now()).getDay();
+    var bd=barDay(Date.now()), today=bd.getDay();
     $('promos-main').textContent=''; $('promos-days').textContent='';
     $('promos-main').appendChild(offer(PROMO_MAIN,'Для именинников',false,'quiz.html'));
     $('promos-main').appendChild(offer(PROMO_HH,'Каждый день, 18:00–21:00',false));
-    [[4,'Каждый четверг'],[0,'Каждое воскресенье']].forEach(function(d){
-      $('promos-days').appendChild(offer(PROMO_DAYS[d[0]],d[1],today===d[0]));
+    var tue=PROMO_DAYS[2];
+    [[2,started(tue,bd)?'Каждый вторник':'Каждый вторник с 1 января'],[4,'Каждый четверг'],[0,'Каждое воскресенье']].forEach(function(d){
+      var p=PROMO_DAYS[d[0]];
+      $('promos-days').appendChild(offer(p,d[1],today===d[0]&&started(p,bd)));
     });
   }
 

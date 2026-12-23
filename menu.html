@@ -54,6 +54,14 @@
 .sec-h h2{font-size:30px}
 .sec-h small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--neon)}
 
+.one-price{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 0 2px;font-size:14px;color:var(--chrome)}
+.one-price .item-p{font-size:24px}
+.one-price .item-p s{font-size:16px}
+.bonus{margin-top:12px;padding:4px 16px;border-radius:14px;background:linear-gradient(110deg,rgba(178,3,5,.35),rgba(26,5,7,.6));border:1px solid rgba(226,18,32,.3)}
+.bonus div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:14px}
+.bonus div+div{border-top:1px solid var(--line)}
+.bonus dd{font-weight:600;text-align:right}
+
 .item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
 .item-ph{width:72px;height:72px;flex:none;border-radius:12px;object-fit:cover;background:var(--surface)}
 .item-main{flex:1;min-width:0}
@@ -95,7 +103,7 @@
     <div class="head">
       <div>
         <h1 class="display" id="h1">Шот-<span class="neon">карта</span></h1>
-        <p class="head-mood mood" id="h1-mood">Третий шот за счёт бара — по вторникам</p>
+        <p class="head-mood mood" id="h1-mood">Попробуй все вкусы</p>
       </div>
       <img class="head-glass" src="img/shotbar/glass.png" alt="" width="600" height="684">
     </div>
@@ -112,17 +120,26 @@
   var el=function(tag,cls,txt){var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e;};
   var fmt=function(n){return Number(n||0).toLocaleString('ru-RU').replace(/,/g,' ');};
   var safeImg=function(u){u=String(u||'').trim(); return /^(https?:\/\/|\/)/i.test(u)?u:'';};
-  function barDay(){var d=new Date(); if(d.getHours()<6) d.setDate(d.getDate()-1); return d.getDay();}
-  var TODAY=barDay();
+  function barDate(){var d=new Date(); if(d.getHours()<6) d.setDate(d.getDate()-1); return d;}
+  var NOW=barDate(), TODAY=NOW.getDay();
+  // дата бара в формате YYYY-MM-DD — для акций с датой старта (поле from)
+  var ISO=NOW.getFullYear()+'-'+('0'+(NOW.getMonth()+1)).slice(-2)+'-'+('0'+NOW.getDate()).slice(-2);
   var DATA=null, SEC='bar';
   var HEAD={bar:['Шот-','карта'],kitchen:['К шотам','']};
 
   function visible(list){return (list||[]).filter(function(c){return !c.hidden && (c.items||[]).some(function(i){return !i.hidden;});});}
   function saleOn(i){return i.salePrice && +i.saleDay%7===TODAY && +i.salePrice<+i.price;}
 
+  function priceEl(i){
+    var p=el('span','item-p');
+    if(saleOn(i)){ p.appendChild(el('s',null,fmt(i.price))); p.appendChild(document.createTextNode(fmt(i.salePrice))); }
+    else p.textContent=(i.priceFrom?'от ':'')+fmt(i.price);
+    return p;
+  }
+
   function renderPromo(){
     var box=$('promo'); box.textContent='';
-    var p=((DATA.promos||{}).daily||[]).filter(function(d){return +d.day%7===TODAY;})[0];
+    var p=((DATA.promos||{}).daily||[]).filter(function(d){return +d.day%7===TODAY && (!d.from || ISO>=d.from);})[0];
     if(!p) return;
     var a=el('div','promo');
     var ICONS={'🎤':'07_karaoke','🥃':'02_shots','🎵':'05_dj','💨':'03_hookah','🔴':'05_dj','🎧':'05_dj','🎲':'08_guests'};
@@ -135,7 +152,7 @@
     var cats=visible(DATA[SEC]);
     var h=HEAD[SEC]; var h1=$('h1'); h1.textContent=h[0];
     if(h[1]){var s=el('span','neon',h[1]); h1.appendChild(s);}
-    $('h1-mood').textContent = SEC==='bar' ? 'Третий шот за счёт бара — по вторникам' : 'Чтобы шоты шли дольше';
+    $('h1-mood').textContent = SEC==='bar' ? 'Попробуй все вкусы' : 'Чтобы шоты шли дольше';
     document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected',String(t.dataset.sec===SEC));});
 
     var nav=$('cats'); nav.textContent='';
@@ -154,18 +171,31 @@
       if(note) hd.appendChild(el('small',null,note));
       sec.appendChild(hd);
 
-      c.items.filter(function(i){return !i.hidden;}).forEach(function(i){
+      // onePrice: цена одна на всю категорию — пишем её один раз, пока у всех позиций она совпадает
+      var items=c.items.filter(function(i){return !i.hidden;});
+      var key=function(i){return [i.price,saleOn(i)?i.salePrice:'',!!i.priceFrom].join('|');};
+      var one=!!c.onePrice && items.every(function(i){return key(i)===key(items[0]);});
+      if(one){
+        var op=el('div','one-price'); op.appendChild(el('span',null,'Любая настойка'));
+        op.appendChild(priceEl(items[0])); sec.appendChild(op);
+      }
+
+      if(c.bonus && c.bonus.length){
+        var bn=el('dl','bonus');
+        c.bonus.forEach(function(r){ var row=el('div'); row.appendChild(el('dt',null,'Закажи '+r[0])); row.appendChild(el('dd',null,r[1])); bn.appendChild(row); });
+        sec.appendChild(bn);
+      }
+
+      items.forEach(function(i){
         var it=el('div','item');
         var src=photos&&safeImg(i.img);
         if(src){ var im=document.createElement('img'); im.className='item-ph'; im.src=src; im.alt=''; im.loading='lazy'; im.onerror=function(){this.remove();}; it.appendChild(im); }
         var m=el('div','item-main');
         var row=el('div','item-row');
         var n=el('span','item-n',i.name); if(i.isNew) n.appendChild(el('span','tag','new'));
-        row.appendChild(n); row.appendChild(el('span','item-dots'));
-        var p=el('span','item-p');
-        if(saleOn(i)){ p.appendChild(el('s',null,fmt(i.price))); p.appendChild(document.createTextNode(fmt(i.salePrice))); }
-        else p.textContent=(i.priceFrom?'от ':'')+fmt(i.price);
-        row.appendChild(p); m.appendChild(row);
+        row.appendChild(n);
+        if(!one){ row.appendChild(el('span','item-dots')); row.appendChild(priceEl(i)); }
+        m.appendChild(row);
         if(i.desc) m.appendChild(el('div','item-d',i.desc));
         var v=i.volume||i.weight; if(v) m.appendChild(el('div','item-v',v));
         it.appendChild(m); sec.appendChild(it);

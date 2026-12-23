@@ -322,7 +322,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе водки: шоколад, карамель"
         },
         {
           "id": 102,
@@ -330,7 +331,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе водки: арахис, карамель"
         },
         {
           "id": 103,
@@ -338,7 +340,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе водки: кокос, сливки"
         },
         {
           "id": 104,
@@ -346,7 +349,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе водки: орех, шоколад"
         },
         {
           "id": 105,
@@ -354,7 +358,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе водки: печенье, сливки"
         },
         {
           "id": 106,
@@ -362,7 +367,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе водки: ананас, кокос"
         },
         {
           "id": 107,
@@ -370,7 +376,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе водки: ананас"
         },
         {
           "id": 108,
@@ -378,7 +385,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе водки: мандарин"
         },
         {
           "id": 109,
@@ -386,7 +394,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе водки: лимон"
         },
         {
           "id": 110,
@@ -394,7 +403,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе водки: банан"
         },
         {
           "id": 111,
@@ -402,7 +412,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе джина: малина"
         },
         {
           "id": 112,
@@ -410,7 +421,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе коньяка: вишня"
         },
         {
           "id": 113,
@@ -418,7 +430,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе текилы: клубника"
         },
         {
           "id": 114,
@@ -426,7 +439,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе джина: клюква"
         },
         {
           "id": 115,
@@ -434,7 +448,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе текилы: ежевика"
         },
         {
           "id": 116,
@@ -442,7 +457,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе джина: смородина"
         },
         {
           "id": 117,
@@ -450,7 +466,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе джина: вишня"
         },
         {
           "id": 118,
@@ -458,7 +475,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе джина: облепиха"
         },
         {
           "id": 119,
@@ -466,7 +484,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе джина: клубника"
         },
         {
           "id": 120,
@@ -474,7 +493,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе текилы: малина"
         },
         {
           "id": 121,
@@ -482,7 +502,8 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе водки: клубника, сливки"
         },
         {
           "id": 122,
@@ -490,10 +511,30 @@
           "price": 1300,
           "hidden": false,
           "saleDay": 4,
-          "salePrice": 990
+          "salePrice": 990,
+          "desc": "На основе водки: кофе, карамель"
         }
       ],
-      "promoDay": 4
+      "promoDay": 4,
+      "bonus": [
+        [
+          "5 настоек",
+          "+1 бесплатно"
+        ],
+        [
+          "10 настоек",
+          "+2 бесплатных"
+        ],
+        [
+          "15 настоек",
+          "+3 бесплатных"
+        ],
+        [
+          "20 настоек",
+          "Крути лототрон!"
+        ]
+      ],
+      "onePrice": true
     },
     {
       "id": "sety",
@@ -1206,6 +1247,16 @@
       "minSum": 25000
     },
     "daily": [
+      {
+        "id": 2,
+        "day": 2,
+        "from": "2027-01-01",
+        "icon": "🍺",
+        "name": "Пенный вторник",
+        "desc": "Пиво 2+1",
+        "time": "",
+        "badge": "2+1"
+      },
       {
         "id": 4,
         "day": 4,
