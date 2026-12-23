@@ -268,7 +268,7 @@ a.offer:active{transform:scale(.985)}
     return frag;
   }
 
-  // Главная акция — в обычные дни; у четверга (4) и воскресенья (0) своя
+  // Главная акция — каждый день; у вторника (2), четверга (4) и воскресенья (0) есть ещё своя
   var PROMO_MAIN={kicker:'Главная акция',icon:'06_promo',ghost:'−10',title:'День рождения',
     desc:'Торт и цветы от ONE LOVE, фирменные шоты от бара',
     meta:[['На весь счёт','−10%'],['Обслуживание','0%']]};
@@ -295,7 +295,9 @@ a.offer:active{transform:scale(.985)}
   function renderPromo(){
     var bd=barDay(Date.now()), today=bd.getDay();
     var day=started(PROMO_DAYS[today],bd)?PROMO_DAYS[today]:null;
-    var slides=[{p:day||PROMO_MAIN,day:!!day},{p:PROMO_HH,day:false,hh:true}];
+    // акция дня (если есть) идёт первой и не вытесняет день рождения
+    var slides=[{p:PROMO_MAIN,day:false},{p:PROMO_HH,day:false,hh:true}];
+    if(day) slides.unshift({p:day,day:true});
     var idx=0, box=$('tonight'), dots=$('tonight-dots'); dots.textContent='';
     slides.forEach(function(){dots.appendChild(document.createElement('i'));});
     function show(i){
